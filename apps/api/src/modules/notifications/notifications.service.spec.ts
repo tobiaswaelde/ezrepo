@@ -149,7 +149,9 @@ describe('NotificationsService', () => {
     prisma.notificationChannel.findMany.mockResolvedValue([
       {
         eventSubscriptions: [{ eventType: 'WORKFLOW_RUN_SUCCEEDED', repositories: [], workflowPatterns: ['Deploy*'] }],
+        deliveryMode: 'IMMEDIATE',
         id: 'channel-a',
+        urgentSeverity: 'HIGH',
       },
     ]);
     prisma.notificationDelivery.findMany.mockResolvedValue([{ id: 'delivery-a' }]);
@@ -174,7 +176,9 @@ describe('NotificationsService', () => {
     prisma.notificationChannel.findMany.mockResolvedValue([
       {
         eventSubscriptions: [{ eventType: 'WORKFLOW_RUN_FAILED', repositories: [], workflowPatterns: ['Test*'] }],
+        deliveryMode: 'IMMEDIATE',
         id: 'channel-a',
+        urgentSeverity: 'HIGH',
       },
     ]);
 
@@ -188,7 +192,9 @@ describe('NotificationsService', () => {
     prisma.notificationChannel.findMany.mockResolvedValue([
       {
         eventSubscriptions: [{ eventType: 'SECRET_ALERT_OPENED', repositories: [], workflowPatterns: [] }],
+        deliveryMode: 'IMMEDIATE',
         id: 'channel-a',
+        urgentSeverity: 'HIGH',
       },
     ]);
     prisma.notificationDelivery.findMany.mockResolvedValue([{ id: 'delivery-a' }]);
@@ -197,6 +203,7 @@ describe('NotificationsService', () => {
       id: 'alert-a',
       providerUpdatedAt: new Date('2026-09-29T00:00:00Z'),
       repositoryId: 'repository-a',
+      severity: 'UNKNOWN',
     });
 
     expect(prisma.notificationDelivery.createMany).toHaveBeenCalledWith({
@@ -209,6 +216,36 @@ describe('NotificationsService', () => {
       ],
       skipDuplicates: true,
     });
+    expect(delivery.deliverPending).toHaveBeenCalledWith(['delivery-a']);
+  });
+
+  it('collects events for digest channels and sends urgent alerts of the same channel immediately', async () => {
+    const { delivery, prisma, service } = createService();
+    prisma.notificationChannel.findMany.mockResolvedValue([
+      {
+        deliveryMode: 'HOURLY',
+        eventSubscriptions: [{ eventType: 'DEPENDENCY_ALERT_OPENED', repositories: [], workflowPatterns: [] }],
+        id: 'channel-a',
+        urgentSeverity: 'HIGH',
+      },
+    ]);
+    const alert = { id: 'alert-a', providerUpdatedAt: new Date('2026-09-29T00:00:00Z'), repositoryId: 'repository-a' };
+
+    await service.emitSecurityAlertEvent('DEPENDENCY_ALERT_OPENED', { ...alert, severity: 'LOW' });
+
+    expect(prisma.notificationDelivery.createMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: [expect.objectContaining({ digestId: expect.any(String), dueAt: expect.any(Date) })],
+      }),
+    );
+    expect(delivery.deliverPending).not.toHaveBeenCalled();
+
+    prisma.notificationDelivery.findMany.mockResolvedValue([{ id: 'delivery-a' }]);
+    await service.emitSecurityAlertEvent('DEPENDENCY_ALERT_OPENED', { ...alert, severity: 'CRITICAL' });
+
+    expect(prisma.notificationDelivery.createMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: [expect.objectContaining({ digestId: null, dueAt: null })] }),
+    );
     expect(delivery.deliverPending).toHaveBeenCalledWith(['delivery-a']);
   });
 

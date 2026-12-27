@@ -34,7 +34,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T002 [US1] Add delivery modes to `apps/api/prisma/notification-channel.prisma` and digest fields to `apps/api/prisma/notification-delivery.prisma` with a migration, and expose them in `apps/api/src/modules/notifications/dto/notification-channel.dto.ts`. Follow `data-model.md` for `NotificationChannel.deliveryMode`, `NotificationChannel.urgentSeverity`, `NotificationDelivery.dueAt`, and `NotificationDelivery.digestId`.
   - Depends on: T001. Requirements: FR-001, FR-003.
   - Acceptance: Existing channels stay `IMMEDIATE` after the migration. Invalid values are rejected.
-- [ ] T003 [US1] Set `dueAt` when deliveries are created in `apps/api/src/modules/notifications/notifications.service.ts`, including the urgent bypass for security alerts.
+- [x] T003 [US1] Set `dueAt` when deliveries are created in `apps/api/src/modules/notifications/notifications.service.ts`, including the urgent bypass for security alerts.
   - Depends on: T002. Requirements: FR-001, FR-003.
   - Acceptance: Tests cover all modes, the hour boundary, the daily time, each severity, and a disabled threshold.
 - [ ] T004 [US1] Group due deliveries per channel in `apps/api/src/modules/notifications/notification-delivery.service.ts` and render digests in `apps/api/src/modules/notifications/notification-channel-adapter.ts` for Apprise and browser push.

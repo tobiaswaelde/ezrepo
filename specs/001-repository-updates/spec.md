@@ -104,7 +104,7 @@ For an update that needs help, the user can allow one AI repair attempt in the c
 
 - **FR-001**: Users MUST be able to choose immediate, hourly, or daily delivery per notification channel. Hourly digests are sent at the full hour and daily digests at 08:00 server time. Existing channels MUST stay immediate.
 - **FR-002**: A digest MUST group events by repository, contain each event once, and be skipped when empty.
-- **FR-003**: Critical and high security alerts MUST bypass the digest. The user MUST be able to change this severity threshold per channel.
+- **FR-003**: Critical and high security alerts MUST bypass the digest. Exposed secrets that a provider does not rate count as high. The user MUST be able to change this severity threshold per channel.
 - **FR-004**: Telegram MUST be available as a guided channel type.
 
 **Package overview**

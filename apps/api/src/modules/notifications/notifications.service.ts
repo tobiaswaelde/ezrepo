@@ -12,6 +12,7 @@ import {
   NotificationDeliveryKind,
   NotificationEventType,
   type Prisma,
+  type SecurityAlertSeverity,
   type WorkflowRunStatus,
 } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -27,6 +28,7 @@ import type {
 } from './dto/notification-channel.dto.js';
 import { NotificationChannelUrlService } from './notification-channel-url.service.js';
 import { NotificationDeliveryService } from './notification-delivery.service.js';
+import { scheduleNotification, type NotificationScheduleChannel } from './notification-schedule.js';
 
 export const notificationChannelInclude = {
   eventSubscriptions: {
@@ -67,6 +69,7 @@ interface EventSource {
   pullRequestId?: string;
   repositoryId: string;
   securityAlertId?: string;
+  severity?: SecurityAlertSeverity;
   workflowName?: string;
   workflowRunId?: string;
 }
@@ -496,18 +499,19 @@ export class NotificationsService {
    * Enqueue an opened or resolved security-alert event from normalized, secret-free fields.
    *
    * @param eventType - Security-alert lifecycle event to deliver.
-   * @param alert - Safe persisted alert identity and update timestamp.
+   * @param alert - Safe persisted alert identity, severity, and update timestamp.
    * @returns A promise that resolves after matching deliveries are queued.
    */
   async emitSecurityAlertEvent(
     eventType: NotificationEventType,
-    alert: { id: string; providerUpdatedAt: Date; repositoryId: string },
+    alert: { id: string; providerUpdatedAt: Date; repositoryId: string; severity: SecurityAlertSeverity },
   ): Promise<void> {
     await this.emitEvent({
       deduplicationKey: `security-alert:${alert.id}:${eventType}:${alert.providerUpdatedAt.toISOString()}`,
       eventType,
       repositoryId: alert.repositoryId,
       securityAlertId: alert.id,
+      severity: alert.severity,
     });
   }
 
@@ -521,19 +525,16 @@ export class NotificationsService {
   private async emitEvent(source: EventSource): Promise<void> {
     const channels = await this.findMatchingChannels(source);
     if (channels.length === 0) return;
-    await this.createEventDeliveries(
-      source,
-      channels.map(({ id }) => id),
-    );
+    await this.createEventDeliveries(source, channels);
   }
 
   /**
    * Select enabled channels whose event, repository, and workflow filters match the source.
    *
    * @param source - Normalized domain event, repository scope, and idempotent delivery key.
-   * @returns Matching channel records with at least their local identifiers.
+   * @returns Matching channel records with their identifiers and delivery settings.
    */
-  private async findMatchingChannels(source: EventSource): Promise<{ id: string }[]> {
+  private async findMatchingChannels(source: EventSource): Promise<NotificationScheduleChannel[]> {
     const matchingEventTypes = source.matchingEventTypes ?? [source.eventType];
     const channels = await this.prisma.notificationChannel.findMany({
       include: {
@@ -567,21 +568,23 @@ export class NotificationsService {
   }
 
   /**
-   * Create missing event deliveries and execute pending deliveries for the selected channels.
+   * Create missing event deliveries and execute those that do not wait for a digest.
    *
    * @param source - Normalized domain event, repository scope, and idempotent delivery key.
-   * @param channelIds - Matching notification channels that should receive the event.
+   * @param channels - Matching notification channels that should receive the event.
    * @returns A promise that resolves when the operation completes.
    * @throws Error - When an event delivery lacks its repository, event type, or source work item.
    */
-  private async createEventDeliveries(source: EventSource, channelIds: string[]): Promise<void> {
+  private async createEventDeliveries(source: EventSource, channels: NotificationScheduleChannel[]): Promise<void> {
+    const now = new Date();
     await this.prisma.notificationDelivery.createMany({
-      data: channelIds.map((channelId) => ({
+      data: channels.map((channel) => ({
+        ...scheduleNotification(channel, source.eventType, source.severity, now),
         deduplicationKey: source.deduplicationKey,
         eventType: source.eventType,
         issueId: source.issueId,
         kind: NotificationDeliveryKind.EVENT,
-        notificationChannelId: channelId,
+        notificationChannelId: channel.id,
         pullRequestId: source.pullRequestId,
         repositoryId: source.repositoryId,
         securityAlertId: source.securityAlertId,
@@ -593,7 +596,8 @@ export class NotificationsService {
       select: { id: true },
       where: {
         deduplicationKey: source.deduplicationKey,
-        notificationChannelId: { in: channelIds },
+        digestId: null,
+        notificationChannelId: { in: channels.map(({ id }) => id) },
         status: 'PENDING',
       },
     });

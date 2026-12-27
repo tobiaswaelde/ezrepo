@@ -84,7 +84,10 @@ export class NotificationDeliveryService {
       where: {
         status: NotificationDeliveryStatus.PENDING,
         ...(deliveryIds ? { id: { in: deliveryIds } } : {}),
-        OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: now } }],
+        AND: [
+          { OR: [{ dueAt: null }, { dueAt: { lte: now } }] },
+          { OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: now } }] },
+        ],
       },
     });
     for (const delivery of deliveries) await this.deliver(delivery);
