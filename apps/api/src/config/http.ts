@@ -25,3 +25,6 @@ export function getCorsOrigins(corsOrigin: string): true | string[] {
     .map((origin) => origin.trim())
     .filter(Boolean);
 }
+
+/** Largest accepted JSON body; package inventories of large repositories exceed Express's default of 100 kB. */
+export const jsonBodyLimit = '1mb';

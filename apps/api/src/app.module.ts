@@ -10,6 +10,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { IssuesModule } from './modules/issues/issues.module.js';
 import { McpModule } from './modules/mcp/mcp.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { PackageUpdatesModule } from './modules/package-updates/package-updates.module.js';
 import { ProvidersModule } from './modules/providers/providers.module.js';
 import { PullRequestsModule } from './modules/pull-requests/pull-requests.module.js';
 import { RepositoriesModule } from './modules/repositories/repositories.module.js';
@@ -29,6 +30,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     McpModule,
     IssuesModule,
     NotificationsModule,
+    PackageUpdatesModule,
     RepositoriesModule,
     RunnersModule,
     SettingsModule,

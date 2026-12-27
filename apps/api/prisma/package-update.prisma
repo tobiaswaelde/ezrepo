@@ -1,0 +1,35 @@
+enum PackageUpdateState {
+  AVAILABLE
+  GONE
+}
+
+enum PackageUpdateType {
+  MAJOR
+  MINOR
+  PATCH
+}
+
+model PackageUpdate {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  manager            String             @db.VarChar(64)
+  manifest           String             @db.VarChar(512)
+  packageName        String             @db.VarChar(255)
+  currentVersion     String             @db.VarChar(128)
+  newVersion         String             @db.VarChar(128)
+  updateType         PackageUpdateType
+  engineBranch       String             @db.VarChar(255)
+  state              PackageUpdateState @default(AVAILABLE)
+  fixesSecurityAlert Boolean            @default(false)
+  announcedAt        DateTime?
+
+  repositoryId String     @db.Uuid
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([repositoryId, manager, manifest, packageName, currentVersion, newVersion])
+  @@index([repositoryId, state, fixesSecurityAlert])
+  @@index([state, announcedAt])
+  @@map("package_updates")
+}

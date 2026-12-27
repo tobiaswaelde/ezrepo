@@ -2,12 +2,13 @@ import 'reflect-metadata';
 
 import { ClassSerializerInterceptor, RequestMethod, ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 
 import { AppModule } from './app.module.js';
 import { ENV } from './config/env.js';
-import { getCorsOrigins, validationOptions } from './config/http.js';
+import { getCorsOrigins, jsonBodyLimit, validationOptions } from './config/http.js';
 import { HttpExceptionFilter } from './filters/http-exception.filter.js';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 
@@ -17,7 +18,8 @@ import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
  * @returns A promise that resolves when the operation completes.
  */
 export async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { rawBody: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
+  app.useBodyParser('json', { limit: jsonBodyLimit });
 
   app.enableVersioning({
     type: VersioningType.URI,
