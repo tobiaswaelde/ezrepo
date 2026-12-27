@@ -29,6 +29,15 @@ describe('CaslAbilityFactory', () => {
 
     expect(ability.can(CaslAction.Read, subject(CaslSubject.Repository, { id: 'repository-a' }))).toBe(true);
     expect(ability.can(CaslAction.Read, subject(CaslSubject.WorkflowRun, { repositoryId: 'repository-b' }))).toBe(true);
+    expect(ability.can(CaslAction.Read, subject(CaslSubject.PackageUpdate, { repositoryId: 'repository-a' }))).toBe(
+      true,
+    );
+    expect(ability.can(CaslAction.Read, subject(CaslSubject.PackageUpdate, { repositoryId: 'repository-c' }))).toBe(
+      false,
+    );
+    expect(ability.can(CaslAction.Read, subject(CaslSubject.SecurityAlert, { repositoryId: 'repository-b' }))).toBe(
+      false,
+    );
     expect(ability.can(CaslAction.Read, CaslSubject.NotificationChannel)).toBe(true);
     expect(ability.can(CaslAction.Read, CaslSubject.NotificationDelivery)).toBe(false);
     expect(ability.can(CaslAction.Read, subject(CaslSubject.Repository, { id: 'repository-c' }))).toBe(false);

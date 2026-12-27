@@ -1,5 +1,6 @@
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import type { NotificationsService } from '../notifications/notifications.service.js';
+import type { SecurityUpdateService } from '../package-updates/security-update.service.js';
 import type { ProviderAdapter, ProviderSecurityAlert } from './provider-adapter.js';
 import { SecurityAlertSyncService } from './security-alert-sync.service.js';
 
@@ -47,15 +48,18 @@ describe('SecurityAlertSyncService', () => {
       .mockResolvedValueOnce({ state: 'RESOLVED' })
       .mockResolvedValueOnce({ state: 'RESOLVED' })
       .mockResolvedValueOnce({ state: 'OPEN' });
+    const securityUpdates = { refresh: jest.fn().mockResolvedValue(undefined) };
     const notifications = { emitSecurityAlertEvent: jest.fn().mockResolvedValue(undefined) };
     const adapter = createAdapter({ ...dependencyAlert });
     const service = new SecurityAlertSyncService(
       prisma as unknown as PrismaService,
       notifications as unknown as NotificationsService,
+      securityUpdates as unknown as SecurityUpdateService,
     );
 
     await expect(service.synchronize(context, repository, adapter)).resolves.toEqual([]);
     expect(notifications.emitSecurityAlertEvent).not.toHaveBeenCalled();
+    expect(securityUpdates.refresh).toHaveBeenCalledWith(repository.id);
 
     adapter.listSecurityAlerts = jest.fn().mockResolvedValue(
       results({
@@ -111,6 +115,7 @@ describe('SecurityAlertSyncService', () => {
     const service = new SecurityAlertSyncService(
       prisma as unknown as PrismaService,
       { emitSecurityAlertEvent: jest.fn() } as unknown as NotificationsService,
+      { refresh: jest.fn() } as unknown as SecurityUpdateService,
     );
 
     await expect(service.synchronize(context, repository, {} as ProviderAdapter)).resolves.toEqual([]);

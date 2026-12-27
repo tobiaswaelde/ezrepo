@@ -4,6 +4,7 @@ import { CaslModule } from '../../casl/casl.module.js';
 import { JobsModule } from '../../jobs/jobs.module.js';
 import { SecurityModule } from '../../security/security.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
+import { PackageUpdatesModule } from '../package-updates/package-updates.module.js';
 import { RepositoriesModule } from '../repositories/repositories.module.js';
 import { SystemStatusModule } from '../system-status/system-status.module.js';
 import { ForgejoActionsAdapter } from './forgejo/forgejo-actions.adapter.js';
@@ -29,7 +30,15 @@ import { ProviderSyncService } from './sync.service.js';
 import { WorkItemSyncService } from './work-item-sync.service.js';
 
 @Module({
-  imports: [CaslModule, JobsModule, NotificationsModule, RepositoriesModule, SecurityModule, SystemStatusModule],
+  imports: [
+    CaslModule,
+    JobsModule,
+    NotificationsModule,
+    PackageUpdatesModule,
+    RepositoriesModule,
+    SecurityModule,
+    SystemStatusModule,
+  ],
   controllers: [
     ProviderAccountsController,
     ProviderOAuthController,

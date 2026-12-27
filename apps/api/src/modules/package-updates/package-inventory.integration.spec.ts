@@ -6,6 +6,7 @@ import { TestDatabaseService } from '../../prisma/test-database.service.js';
 import { RunnersService } from '../runners/runners.service.js';
 import { type InventoryUpdateDto, PackageInventoryDto } from './dto/package-inventory.dto.js';
 import { PackageInventoryService } from './package-inventory.service.js';
+import { SecurityUpdateService } from './security-update.service.js';
 
 const commitSha = 'b5ab70aeb9274603c505be0f7f0f8813ca90a7ab';
 
@@ -32,7 +33,7 @@ function inventory(minute: number, updates: InventoryUpdateDto[]): PackageInvent
 describe('package inventory integration', () => {
   const prisma = new PrismaService();
   const database = new TestDatabaseService(prisma);
-  const service = new PackageInventoryService(prisma);
+  const service = new PackageInventoryService(prisma, new SecurityUpdateService(prisma));
   let repositoryId: string;
   let runnerId: string;
 

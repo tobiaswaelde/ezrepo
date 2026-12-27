@@ -3,6 +3,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { PackageUpdateState, PackageUpdateType, type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { InventoryUpdateDto, PackageInventoryDto } from './dto/package-inventory.dto.js';
+import { SecurityUpdateService } from './security-update.service.js';
 
 const maximumClockSkewMs = 5 * 60_000;
 
@@ -34,8 +35,12 @@ export class PackageInventoryService {
    * Initialize PackageInventoryService with its required dependencies.
    *
    * @param prisma - Database client used for persisted application state.
+   * @param securityUpdates - Service marking updates that fix open vulnerabilities.
    */
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly securityUpdates: SecurityUpdateService,
+  ) {}
 
   /**
    * Import one inventory. Repeating the same inventory changes nothing.
@@ -69,6 +74,7 @@ export class PackageInventoryService {
         if (inventory && capturedAt < inventory.capturedAt)
           throw new ConflictException('A newer inventory is already stored.');
         await this.replaceUpdates(transaction, repositoryId, input.updates, inventory ? null : now);
+        await this.securityUpdates.refresh(repositoryId, transaction);
         const data = { capturedAt, commitSha: input.commitSha };
         await transaction.packageInventory.upsert({
           create: { ...data, repositoryId },

@@ -1,0 +1,15 @@
+meta {
+  name: list package updates
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{host}}/api/v1/package-updates?page=1&perPage=25
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

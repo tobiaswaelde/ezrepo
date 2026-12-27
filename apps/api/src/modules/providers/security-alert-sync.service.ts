@@ -8,6 +8,7 @@ import {
 } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { SecurityUpdateService } from '../package-updates/security-update.service.js';
 import type {
   ProviderAccountContext,
   ProviderAdapter,
@@ -27,10 +28,12 @@ export class SecurityAlertSyncService {
    *
    * @param prisma - Database client for normalized alerts and synchronization state.
    * @param notifications - Idempotent alert lifecycle notification service.
+   * @param securityUpdates - Service marking package updates that fix open vulnerabilities.
    */
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly securityUpdates: SecurityUpdateService,
   ) {}
 
   /**
@@ -70,6 +73,7 @@ export class SecurityAlertSyncService {
       await this.persistKind(repository.id, result);
       await reportProgress?.({ current: index + 1, phase: 'SYNCING_ALERTS', total: alertKinds.length });
     }
+    await this.securityUpdates.refresh(repository.id);
     return warnings;
   }
 
