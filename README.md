@@ -160,6 +160,7 @@ auditable justification in GitHub.
 - [GitHub Issues](https://github.com/tobiaswaelde/ezrepo/issues): ordered
   implementation epics and tasks.
 - `AGENTS.md`: repository-specific instructions for coding agents.
+- `.specify`: [Spec Kit](https://github.com/github/spec-kit) setup for Claude Code and Codex; feature artifacts live in `specs`.
 
 ## Development toolchain
 

@@ -92,6 +92,19 @@
 - Verify visual changes in a browser or screenshot-based test; linting and
   typechecking alone do not prove visual correctness.
 
+## Spec Kit
+
+- Feature work uses [Spec Kit](https://github.com/github/spec-kit). Claude Code invokes the skills as
+  `/speckit-<command>`, Codex as `$speckit-<command>`.
+- Follow the order `specify`, `plan`, `tasks`, `implement`. Wait for explicit approval before generating tasks,
+  creating an issue or branch, implementing, and merging.
+- Commit the artifacts in `specs/<feature>/` separately from the implementation.
+- `.specify/memory/constitution.md` holds the principles that every plan is checked against.
+- Do not edit or reformat the generated `speckit-*` skills or the files in `.specify/`, except the constitution.
+  To update them, install the desired CLI release and run `specify integration upgrade claude` and
+  `specify integration upgrade codex`.
+- Do not install the Spec Kit `git` extension. Branches, commits, and pull requests follow the rules in this file.
+
 ## Validation and commits
 
 - Add or update focused tests with each behavior change. Run the smallest
@@ -100,7 +113,8 @@
   stage only the files in scope.
 - Every substantive implementation commit requires exactly one focused
   Changeset for the `ezrepo` package. Do not add Changesets for generated
-  version-release output.
+  version-release output. For Spec Kit features, create one Changeset for the
+  whole feature after all tasks are complete instead.
 - Push the current branch to its configured remote after every commit unless
   the user explicitly requests a local-only commit or a different remote
   workflow.
