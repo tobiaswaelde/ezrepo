@@ -13,6 +13,8 @@ import { providerRetryDecision } from './provider-retry.js';
 import type { RepositorySyncProgressUpdate } from './sync-progress.js';
 import { ProviderSyncService } from './sync.service.js';
 
+/** Interval in which repositories with a running package update are synchronized. */
+export const updateSyncIntervalMs = 5 * 60_000;
 const webhookDebounceMs = 15_000;
 const queueWorkerIntervalMs = 5_000;
 const syncLeaseMs = 60 * 60_000;
@@ -198,6 +200,40 @@ export class ProviderSyncQueueService {
     });
     if (!repository) return false;
     await this.enqueueRepository(repository.id, webhookDebounceMs, database, scopes);
+    return true;
+  }
+
+  /**
+   * Queue pull requests and workflows of one repository when their last synchronization is too old.
+   *
+   * Waiting, running, and recently failed synchronizations are left alone, so repeated calls cause no extra load.
+   *
+   * @param repositoryId - Local identifier of the tracked repository.
+   * @param requiredSince - Time after which the last synchronization must have started.
+   * @param now - Reference time for deterministic time-dependent calculations.
+   * @returns Whether a synchronization was queued.
+   */
+  async enqueueOutdatedPullRequests(repositoryId: string, requiredSince: Date, now = new Date()): Promise<boolean> {
+    const retryBefore = new Date(now.getTime() - updateSyncIntervalMs);
+    const repository = await this.prisma.repository.findFirst({
+      select: { id: true },
+      where: {
+        AND: [
+          { OR: [{ lastSyncAt: null }, { lastSyncAt: { lt: requiredSince } }] },
+          {
+            OR: [
+              { syncRequest: null },
+              { syncRequest: { status: { in: ['FAILED', 'WARNING'] }, updatedAt: { lt: retryBefore } } },
+            ],
+          },
+        ],
+        enabled: true,
+        id: repositoryId,
+        providerAccount: { enabled: true },
+      },
+    });
+    if (!repository) return false;
+    await this.enqueueRepository(repository.id, 0, this.prisma, ['PULL_REQUESTS', 'WORKFLOWS']);
     return true;
   }
 

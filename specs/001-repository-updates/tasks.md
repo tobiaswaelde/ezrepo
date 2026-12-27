@@ -103,7 +103,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T019 [US3] Add claim, heartbeat, and result routes in `apps/api/src/modules/runners/runner-jobs.controller.ts` with durable leases. Follow `data-model.md` for `UpdateJob.leaseExpiresAt`.
   - Depends on: T008, T017. Requirements: FR-010, FR-017.
   - Acceptance: Two parallel claims never return the same job. Expired leases return. Repeated results change nothing. Unknown fields and free-form logs are rejected.
-- [ ] T020 [US3] Advance requests from synchronized checks in `apps/api/src/modules/update-requests/update-request-progress.service.ts`, including targeted synchronization in `apps/api/src/modules/providers/sync-queue.service.ts`.
+- [x] T020 [US3] Advance requests from synchronized checks in `apps/api/src/modules/update-requests/update-request-progress.service.ts`, including targeted synchronization in `apps/api/src/modules/providers/sync-queue.service.ts`.
   - Depends on: T016, T018, T019. Requirements: FR-014, FR-015.
   - Acceptance: Tests cover merge policy, repair order, changed head commits, pending and missing checks, and manual merge or closure.
 - [ ] T021 [P] [US3] Emit `UPDATE_ACTION_REQUIRED` and `UPDATE_COMPLETED` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationDelivery.updateRequestId`.
