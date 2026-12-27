@@ -1,15 +1,30 @@
 ---
 title: Notification management
-description: Configure channels, rules, delivery history, and optional browser push for ezRepo workflow events.
+description: Configure channels, event subscriptions, delivery history, and optional browser push.
 ---
 
 # Notification management
 
-The **Notifications** area contains three tabs:
+The **Notifications** area contains two pages:
 
-- **Channels** configures Email, Gotify, ntfy, Discord, browser push, or a custom Apprise URL per repository.
-- **Rules** selects which channels receive a completed `SUCCESS` or `FAILED` workflow run matching a workflow glob.
-- **Delivery history** shows workflow and test deliveries, retry state, and safe channel/device attempt details.
+- **Channels** configures global destinations: Email, Gotify, ntfy, Discord, browser push, or a custom Apprise URL.
+- **Delivery history** shows event and test deliveries, retry state, and safe channel/device attempt details.
+
+System administrators manage channels and see the delivery history. Other users see a channel's name, type, and events.
+
+## Event subscriptions
+
+Each channel subscribes to at least one event:
+
+- workflow runs that succeed, fail, or recover after a failure
+- pull requests and issues that are opened, closed, or reopened, and merged pull requests
+- dependency, code scanning, and secret scanning alerts that are opened or resolved
+
+Every event can be limited to selected repositories. Workflow events also accept workflow patterns such as `deploy-*`.
+Without filters, the subscription applies to every tracked repository and workflow. **Preview matching runs** shows
+recent workflow runs that match the draft.
+
+The first synchronization of a repository does not send notifications. Each channel receives an event at most once.
 
 Email, Gotify, ntfy, and Discord forms are translated into canonical
 [Apprise service URLs](https://appriseit.com/services/) by the API. A separate Apprise server is not required;
@@ -40,5 +55,5 @@ all browsers that creator has enabled. Expired subscriptions reported with HTTP 
 ## Existing channels
 
 Existing Apprise channels are assigned a stable type from their stored URL scheme. Unknown schemes remain available
-as **Custom Apprise URL**. Existing encrypted URLs, repository ownership, rule links, and delivery records are not
+as **Custom Apprise URL**. Existing encrypted URLs and delivery records are not
 rewritten or exposed.

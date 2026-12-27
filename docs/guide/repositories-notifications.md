@@ -1,6 +1,6 @@
 ---
 title: Repositories and notifications
-description: Review tracked repositories and configure read-only workflow notifications.
+description: Review tracked repositories and configure notifications.
 ---
 
 # Repositories and notifications
@@ -35,19 +35,17 @@ is empty, check provider configuration, repository enablement, and the current u
 
 ## Review notifications
 
-Open **Notifications** to review visible repository channels, rules, and delivery history.
+Open **Notifications** to review global channels and delivery history.
 
-- **Channels** show the friendly name, safe URL scheme metadata, and whether delivery is enabled.
-- **Rules** show the workflow glob and terminal outcome that triggers delivery.
-- **Delivery history** shows the final status and number of persisted attempts without exposing credentials.
+- **Channels** show the friendly name, safe URL scheme metadata, subscribed events, and whether delivery is enabled.
+- **Delivery history** shows the final status and number of persisted attempts without exposing credentials. Only system
+  administrators can open it.
 
 ![Notification history](/screenshots/notifications.png)
 
-Notification configuration requires Manager access to the repository or system-administrator access. The current web
-page is an overview; authorized configuration uses the protected API. Store an Apprise URL only in ezRepo. It is
-write-only, encrypted at rest, and never returned to the browser after saving. See [Notification configuration](../notifications)
-for supported channel behavior and migration guidance.
+Notification configuration requires system-administrator access. Destination settings are write-only, encrypted at rest,
+and never returned to the browser after saving. See [Notification configuration](../notifications) for events, channel
+types, and browser push.
 
-Use **Refresh** after changing configuration or resolving a delivery problem. A channel marked **Requires
-reconfiguration** retains its rules and history but cannot deliver until an authorized manager supplies a replacement
-Apprise URL and enables it.
+A channel marked **Requires reconfiguration** keeps its subscriptions and history but cannot deliver until an
+administrator supplies a replacement destination and enables it.

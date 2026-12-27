@@ -18,10 +18,9 @@ Do not copy Machine Admin domain models or endpoints.
 
 ## Technical Baseline
 
-- Use Node.js 24, pnpm via Corepack, and TypeScript pinned exactly to `6.0.3`.
+- Use Node.js 26 LTS and pnpm via Corepack. Build with TypeScript 7 and use the TypeScript 6 compatibility package for
+  lint and compiler-API tooling.
 - Load and validate API environment variables with `envalid`; use `dotenv` only to load local environment files before validation.
-- Configure TypeScript 6 at the workspace root and verify it in CI with API and web typechecks. Re-evaluate
-  TypeScript 7 when the lint and import-organization toolchain supports its compiler API.
 - Use strict TypeScript settings unless a framework-generated configuration requires an explicit compatibility override.
 - Use Prettier, ESLint, JSDoc/TSDoc, and explicit types for exported APIs.
 
@@ -56,7 +55,7 @@ Persist at least:
 - workflow whitelist and blacklist glob patterns, with blacklist precedence;
 - provider run ID, repository, workflow name, URL, start time, completion time, duration, and normalized status;
 - global retention policy and optional repository override;
-- notification channels, rules, delivery attempts, and delivery outcome.
+- notification channels, event subscriptions, delivery attempts, and delivery outcome.
 
 Normalize provider statuses into:
 
@@ -70,7 +69,12 @@ Provider integration must be read-only:
 - Accept manually configured, signature-validated provider webhooks to trigger targeted syncs.
 - Do not create or modify provider webhooks through ezRepo credentials.
 
-Encrypt provider tokens and Gotify/ntfy credentials at rest. Never return secrets from API responses.
+ezRepo stays read-only when repositories are updated through it. It records approvals and exposes approved work, but a
+separate, opt-in runner with its own credentials performs every provider write. The runner starts all connections,
+enforces its own repository allowlist, and never receives commands or credentials from ezRepo. See the
+[repository updates plan](specs/001-repository-updates/plan.md).
+
+Encrypt provider tokens and notification-channel credentials at rest. Never return secrets from API responses.
 
 ## Frontend Implementation
 
@@ -94,19 +98,17 @@ Create these pages:
 - Provider account administration for system administrators.
 - Repository selection, tracking, workflow filters, retention, and memberships.
 - Permission-scoped repository synchronization jobs with administrator-only manual start actions and live progress.
-- Notification channel, rule, and delivery-history management.
+- Global notification channels with event subscriptions, and delivery history.
 - User administration for system administrators.
 
 All pages, navigation items, API calls, charts, and tables must respect repository-level permissions.
 
 ## Notifications
 
-- Support repository-scoped channels:
-  - email recipient addresses using a globally configured SMTP transport;
-  - Gotify;
-  - ntfy.
-- Support rules with repository, workflow glob pattern, outcome (`failed` or `success`), and one or more channels.
-- Create at most one delivery per notification rule and workflow run.
+- Support global channels for email, Gotify, ntfy, Discord, custom Apprise URLs, and native browser push.
+- Let each channel subscribe to workflow, pull-request, issue, and security-alert events with optional repository
+  filters. Workflow events also support workflow glob patterns.
+- Create at most one delivery per channel and event.
 - Persist every delivery attempt.
 - Retry failed deliveries with bounded exponential backoff.
 - Show final delivery status and errors to authorized users.

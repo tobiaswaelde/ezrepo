@@ -9,7 +9,7 @@ ezRepo identifies a tracked repository by its provider account and stable provid
 namespace, name, and URL are provider-owned metadata and are not editable as free-form local values.
 
 Before every workflow synchronization, ezRepo reads the repository metadata from the provider. Renames and transfers
-therefore retain the existing workflow history, filters, memberships, notification rules, and notification channels.
+therefore retain the existing workflow history, filters, memberships, and notification subscriptions.
 A system administrator can trigger the same read-only update immediately with **Refresh provider data** in the
 repository dialog opened from the repository table.
 

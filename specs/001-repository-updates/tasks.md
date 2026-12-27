@@ -18,7 +18,7 @@
 
 **Purpose**: Make the documented product boundary match the plan.
 
-- [ ] T001 Update `PLAN.md`, the status section in `README.md`, and `docs/notifications.md` to the behavior of version 1.0.1, and add the approved runner boundary to `PLAN.md`.
+- [x] T001 Update `PLAN.md`, the status section in `README.md`, and `docs/notifications.md` to the behavior of version 1.0.1, and add the approved runner boundary to `PLAN.md`.
   - Acceptance: No page describes the removed repository-scoped rules. `PLAN.md` states that ezRepo stays read-only and that a separate opt-in runner performs writes. `pnpm docs:check` passes.
 
 ## Phase 2: Foundational

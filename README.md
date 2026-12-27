@@ -10,16 +10,15 @@ and sends notifications without modifying provider resources.
 
 ## Status
 
-The repository currently contains the monorepo bootstrap. API and web
-implementation are tracked in [GitHub Issues](https://github.com/tobiaswaelde/ezrepo/issues).
+ezRepo is released and in use. It tracks workflow runs, issues, pull requests, and security alerts and sends
+notifications about them. Planned work is tracked in [GitHub Issues](https://github.com/tobiaswaelde/ezrepo/issues).
 
 ## Prerequisites
 
-- Node.js 24.18.0, managed through [nvm](https://github.com/nvm-sh/nvm) or an
+- Node.js 26.13.0, managed through [nvm](https://github.com/nvm-sh/nvm) or an
   equivalent Node version manager.
-- Corepack-enabled pnpm 11.15.1.
-- Docker and Docker Compose for the future local PostgreSQL and application
-  stack.
+- Corepack-enabled pnpm 11.28.9.
+- Docker and Docker Compose for PostgreSQL and the application stack.
 
 ## Setup
 
@@ -99,9 +98,6 @@ pnpm docs:check
 pnpm docs:build
 pnpm changeset status
 ```
-
-The API and web targets are intentionally introduced before their application
-implementations so CI and local commands have stable names from the start.
 
 ## Changesets and releases
 
