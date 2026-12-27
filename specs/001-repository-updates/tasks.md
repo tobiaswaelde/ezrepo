@@ -118,6 +118,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [ ] T024 [US3] Enable updates for ezRepo as pilot and turn off Dependabot version updates in `.github/dependabot.yml`.
   - Depends on: T021, T022, T023.
   - Acceptance: Security updates stay enabled. One patch update completes, and one major update waits for confirmation. Open Dependabot pull requests are listed for the maintainer and not closed automatically.
+  - Status: Dependabot is configured. The task stays open until the maintainer has set up the runner and the pilot updates have completed.
 
 **Checkpoint**: US3 is releasable. Run Scenario 3.
 

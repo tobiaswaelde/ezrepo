@@ -11,7 +11,8 @@ updates:
       day: monday
       time: '06:00'
       timezone: Europe/Berlin
-    open-pull-requests-limit: 5
+    # ezRepo applies approved version updates. A limit of 0 turns off version updates only, not security updates.
+    open-pull-requests-limit: 0
     groups:
       production-dependencies:
         dependency-type: production
@@ -41,7 +42,8 @@ updates:
       day: monday
       time: '06:00'
       timezone: Europe/Berlin
-    open-pull-requests-limit: 5
+    # ezRepo applies approved version updates. A limit of 0 turns off version updates only, not security updates.
+    open-pull-requests-limit: 0
     groups:
       workflow-actions:
         patterns:
