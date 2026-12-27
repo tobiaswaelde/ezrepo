@@ -70,6 +70,20 @@ describe('n8n lookup workflow', () => {
     expect(new Set(validated.updates.map((update) => JSON.stringify(update))).size).toBe(validated.updates.length);
   });
 
+  it('reports the configured repair rules of the repository', () => {
+    const updateSettings = {
+      'owner/other': { repairRules: ['format'] },
+      'owner/repository-0': { repairRules: ['add-changeset', 'unknown', 'add-changeset'] },
+    };
+    const result = lookup();
+    result.stdout = JSON.stringify({ ...(JSON.parse(result.stdout) as object), updateSettings });
+
+    const [configured, unconfigured] = build([result, result]);
+
+    expect(configured!.json.inventory!.repairRules).toEqual(['add-changeset']);
+    expect(unconfigured!.json.inventory!.repairRules).toEqual([]);
+  });
+
   it('ignores updates that the overview does not support', () => {
     const update = { branchName: 'renovate/example', newVersion: '1.0.0' };
     const deps = [

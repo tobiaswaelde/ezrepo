@@ -112,7 +112,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T022 [P] [US3] Add approval, bundle selection, confirmation, and history in `apps/web/app/pages/updates/[id].vue` and `apps/web/app/components/modules/updates/`, and opt-in in `apps/web/app/components/modules/repositories/details/`.
   - Depends on: T020. Requirements: FR-011, FR-012, FR-016, FR-017.
   - Acceptance: Browser tests cover approval, major confirmation, offline runner, unavailable approval, and a viewer.
-- [ ] T023 [US3] Add the update workflow in `integrations/n8n/apply.json` with allowlist, version comparison, merge guard, and the repair rules `regenerate-lockfile`, `format`, and `add-changeset`. Document the setup and the security boundary in `docs/guide/package-updates.md`.
+- [x] T023 [US3] Add the update workflow in `integrations/n8n/apply.json` with allowlist, version comparison, merge guard, and the repair rules `regenerate-lockfile`, `format`, and `add-changeset`. Document the setup and the security boundary in `docs/guide/package-updates.md`.
   - Depends on: T015, T019. Requirements: FR-009, FR-014, FR-015.
   - Acceptance: A changed head commit is not merged. A repository outside the allowlist is refused. Restarting during `APPLY` creates no second pull request.
 - [ ] T024 [US3] Enable updates for ezRepo as pilot and turn off Dependabot version updates in `.github/dependabot.yml`.

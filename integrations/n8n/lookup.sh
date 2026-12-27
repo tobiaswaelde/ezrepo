@@ -7,7 +7,8 @@
 # mode on it. Each line of the allowlist holds a repository name and its clone URL, separated by a space.
 #
 # Optional environment variables:
-#   EZREPO_RUNNER_HOME      Directory with repositories.txt, renovate-lookup.json, and github-token (default: script directory)
+#   EZREPO_RUNNER_HOME      Directory with repositories.txt, renovate-lookup.json, updates.json, and github-token
+#                           (default: script directory)
 #   RENOVATE_IMAGE          Renovate container image
 #   LOOKUP_TIMEOUT          Maximum duration of the Renovate run (default: 15m)
 set -euo pipefail
@@ -51,4 +52,7 @@ fi
 
 printf '{"capturedAt":"%s","commitSha":"%s","report":' "$captured_at" "$commit_sha"
 cat "$work/output/report.json"
+# The workflow tells ezRepo which repair rules are configured for the repository.
+printf ',"updateSettings":'
+if [[ -r $home/updates.json ]]; then cat "$home/updates.json"; else printf '{}'; fi
 printf '}\n'
