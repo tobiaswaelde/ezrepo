@@ -722,6 +722,18 @@
       "urgentSeverity": "Direct verzenden vanaf ernst",
       "urgentSeverityHelp": "Beveiligingsmeldingen vanaf deze ernst wachten niet op de samenvatting. Gelekte geheimen zonder ernst tellen als hoog."
     },
+    "deliveryModes": {
+      "DAILY": "Dagelijkse samenvatting",
+      "HOURLY": "Samenvatting per uur",
+      "IMMEDIATE": "Direct"
+    },
+    "urgentSeverities": {
+      "CRITICAL": "Kritiek",
+      "HIGH": "Hoog of hoger",
+      "LOW": "Laag of hoger",
+      "MEDIUM": "Gemiddeld of hoger",
+      "NONE": "Nooit"
+    },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
       "CODE_ALERT_RESOLVED": "Code scanning alert resolved",
@@ -749,18 +761,6 @@
       "requestedBy": "Requested by"
     },
     "push": {
-      "deliveryModes": {
-        "DAILY": "Dagelijkse samenvatting",
-        "HOURLY": "Samenvatting per uur",
-        "IMMEDIATE": "Direct"
-      },
-      "urgentSeverities": {
-        "CRITICAL": "Kritiek",
-        "HIGH": "Hoog of hoger",
-        "LOW": "Laag of hoger",
-        "MEDIUM": "Gemiddeld of hoger",
-        "NONE": "Nooit"
-      },
       "description": "{count} browser devices are registered for your account.",
       "disable": "Disable on this device",
       "enable": "Enable on this device",

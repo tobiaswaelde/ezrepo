@@ -722,6 +722,18 @@
       "urgentSeverity": "Enviar imediatamente a partir da gravidade",
       "urgentSeverityHelp": "Os alertas de segurança desta gravidade ou superior não esperam pelo resumo. Segredos expostos sem gravidade contam como alta."
     },
+    "deliveryModes": {
+      "DAILY": "Resumo diário",
+      "HOURLY": "Resumo por hora",
+      "IMMEDIATE": "Imediata"
+    },
+    "urgentSeverities": {
+      "CRITICAL": "Crítica",
+      "HIGH": "Alta ou superior",
+      "LOW": "Baixa ou superior",
+      "MEDIUM": "Média ou superior",
+      "NONE": "Nunca"
+    },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
       "CODE_ALERT_RESOLVED": "Code scanning alert resolved",
@@ -749,18 +761,6 @@
       "requestedBy": "Requested by"
     },
     "push": {
-      "deliveryModes": {
-        "DAILY": "Resumo diário",
-        "HOURLY": "Resumo por hora",
-        "IMMEDIATE": "Imediata"
-      },
-      "urgentSeverities": {
-        "CRITICAL": "Crítica",
-        "HIGH": "Alta ou superior",
-        "LOW": "Baixa ou superior",
-        "MEDIUM": "Média ou superior",
-        "NONE": "Nunca"
-      },
       "description": "{count} browser devices are registered for your account.",
       "disable": "Disable on this device",
       "enable": "Enable on this device",

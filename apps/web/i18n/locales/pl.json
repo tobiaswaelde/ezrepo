@@ -722,6 +722,18 @@
       "urgentSeverity": "Wysyłaj natychmiast od poziomu",
       "urgentSeverityHelp": "Alerty bezpieczeństwa od tego poziomu nie czekają na podsumowanie. Ujawnione sekrety bez poziomu są traktowane jako wysokie."
     },
+    "deliveryModes": {
+      "DAILY": "Podsumowanie codzienne",
+      "HOURLY": "Podsumowanie co godzinę",
+      "IMMEDIATE": "Natychmiast"
+    },
+    "urgentSeverities": {
+      "CRITICAL": "Krytyczny",
+      "HIGH": "Wysoki lub wyższy",
+      "LOW": "Niski lub wyższy",
+      "MEDIUM": "Średni lub wyższy",
+      "NONE": "Nigdy"
+    },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
       "CODE_ALERT_RESOLVED": "Code scanning alert resolved",
@@ -749,18 +761,6 @@
       "requestedBy": "Requested by"
     },
     "push": {
-      "deliveryModes": {
-        "DAILY": "Podsumowanie codzienne",
-        "HOURLY": "Podsumowanie co godzinę",
-        "IMMEDIATE": "Natychmiast"
-      },
-      "urgentSeverities": {
-        "CRITICAL": "Krytyczny",
-        "HIGH": "Wysoki lub wyższy",
-        "LOW": "Niski lub wyższy",
-        "MEDIUM": "Średni lub wyższy",
-        "NONE": "Nigdy"
-      },
       "description": "{count} browser devices are registered for your account.",
       "disable": "Disable on this device",
       "enable": "Enable on this device",
