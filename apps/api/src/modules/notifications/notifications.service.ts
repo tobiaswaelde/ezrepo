@@ -11,6 +11,7 @@ import {
   NotificationChannelType,
   NotificationDeliveryKind,
   NotificationEventType,
+  type PackageUpdate,
   type Prisma,
   type SecurityAlertSeverity,
   type WorkflowRunStatus,
@@ -48,6 +49,9 @@ export const notificationDeliveryHistoryInclude = {
   },
   issue: { select: { id: true, number: true, title: true, url: true } },
   notificationChannel: { select: { id: true, name: true, type: true } },
+  packageUpdate: {
+    select: { currentVersion: true, id: true, newVersion: true, packageName: true, repositoryId: true },
+  },
   pullRequest: { select: { id: true, number: true, title: true, url: true } },
   repository: { select: { id: true, name: true, owner: true } },
   securityAlert: { select: { id: true, kind: true, providerUrl: true, title: true } },
@@ -66,6 +70,7 @@ interface EventSource {
   eventType: NotificationEventType;
   issueId?: string;
   matchingEventTypes?: NotificationEventType[];
+  packageUpdateId?: string;
   pullRequestId?: string;
   repositoryId: string;
   securityAlertId?: string;
@@ -516,6 +521,23 @@ export class NotificationsService {
   }
 
   /**
+   * Enqueue the announcement of one new package version.
+   *
+   * @param update - Persisted update that represents the version in its repository.
+   * @returns A promise that resolves after matching deliveries are queued.
+   */
+  async emitPackageUpdateEvent(
+    update: Pick<PackageUpdate, 'id' | 'manager' | 'newVersion' | 'packageName' | 'repositoryId'>,
+  ): Promise<void> {
+    await this.emitEvent({
+      deduplicationKey: `package-update:${update.repositoryId}:${update.manager}:${update.packageName}:${update.newVersion}`,
+      eventType: NotificationEventType.PACKAGE_UPDATE_AVAILABLE,
+      packageUpdateId: update.id,
+      repositoryId: update.repositoryId,
+    });
+  }
+
+  /**
    * Find subscribed channels and enqueue idempotent deliveries for one domain event.
    *
    * @param source - Normalized domain event, repository scope, and idempotent delivery key.
@@ -585,6 +607,7 @@ export class NotificationsService {
         issueId: source.issueId,
         kind: NotificationDeliveryKind.EVENT,
         notificationChannelId: channel.id,
+        packageUpdateId: source.packageUpdateId,
         pullRequestId: source.pullRequestId,
         repositoryId: source.repositoryId,
         securityAlertId: source.securityAlertId,

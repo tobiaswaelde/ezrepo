@@ -6,7 +6,9 @@ import type {
   NotificationDeliveryAttempt,
   NotificationDeliveryKind,
   NotificationEventType,
+  PackageUpdate,
 } from '../../../generated/prisma/client.js';
+import { packageUpdateSubject } from '../package-update-subject.js';
 
 type DeliveryAttemptModel = NotificationDeliveryAttempt & {
   browserPushSubscription?: { id: string } | null;
@@ -19,6 +21,7 @@ export type DeliveryHistoryModel = NotificationDelivery & {
   notificationChannel: { id: string; name: string; type: NotificationChannelType };
   pullRequest?: { id: string; number: string; title: string; url: string } | null;
   repository?: { id: string; name: string; owner: string } | null;
+  packageUpdate?: Pick<PackageUpdate, 'currentVersion' | 'id' | 'newVersion' | 'packageName' | 'repositoryId'> | null;
   securityAlert?: { id: string; kind: string; providerUrl: string; title: string } | null;
   requestedBy?: { username: string } | null;
   workflowRun?: { id: string; url: string; workflowName: string } | null;
@@ -90,7 +93,7 @@ export class NotificationDeliveryDto {
   @ApiPropertyOptional()
   repositoryName!: string | null;
   @ApiPropertyOptional()
-  subjectKind!: 'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | null;
+  subjectKind!: 'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | 'PACKAGE_UPDATE' | null;
   @ApiPropertyOptional()
   subjectTitle!: string | null;
   @ApiPropertyOptional()
@@ -128,7 +131,10 @@ export class NotificationDeliveryDto {
           ? 'ISSUE'
           : model.securityAlert
             ? 'SECURITY_ALERT'
-            : null;
+            : model.packageUpdate
+              ? 'PACKAGE_UPDATE'
+              : null;
+    const update = model.packageUpdate ? packageUpdateSubject(model.packageUpdate) : undefined;
     return {
       id: model.id,
       kind: model.kind,
@@ -145,12 +151,14 @@ export class NotificationDeliveryDto {
         (model.pullRequest ? `#${model.pullRequest.number} ${model.pullRequest.title}` : undefined) ??
         (model.issue ? `#${model.issue.number} ${model.issue.title}` : undefined) ??
         model.securityAlert?.title ??
+        update?.title ??
         null,
       subjectUrl:
         model.workflowRun?.url ??
         model.pullRequest?.url ??
         model.issue?.url ??
         model.securityAlert?.providerUrl ??
+        update?.url ??
         null,
       requestedByUsername: model.requestedBy?.username ?? null,
       status: model.status,

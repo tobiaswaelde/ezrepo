@@ -574,7 +574,8 @@ export type NotificationEventType =
   | 'CODE_ALERT_OPENED'
   | 'CODE_ALERT_RESOLVED'
   | 'SECRET_ALERT_OPENED'
-  | 'SECRET_ALERT_RESOLVED';
+  | 'SECRET_ALERT_RESOLVED'
+  | 'PACKAGE_UPDATE_AVAILABLE';
 
 export interface NotificationEventSubscription {
   eventType: NotificationEventType;
@@ -674,7 +675,7 @@ export interface NotificationDelivery {
   repositoryOwner: string | null;
   requestedByUsername: string | null;
   status: NotificationDeliveryStatus;
-  subjectKind: 'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | null;
+  subjectKind: 'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | 'PACKAGE_UPDATE' | null;
   subjectTitle: string | null;
   subjectUrl: string | null;
   updatedAt: ApiTimestamp;

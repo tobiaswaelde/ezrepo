@@ -25,6 +25,8 @@ model NotificationDelivery {
   pullRequest     PullRequest?   @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
   securityAlertId String?        @db.Uuid
   securityAlert   SecurityAlert? @relation(fields: [securityAlertId], references: [id], onDelete: Cascade)
+  packageUpdateId String?        @db.Uuid
+  packageUpdate   PackageUpdate? @relation(fields: [packageUpdateId], references: [id], onDelete: Cascade)
 
   requestedByUserId String? @db.Uuid
   requestedBy       User?   @relation("NotificationDeliveryRequester", fields: [requestedByUserId], references: [id], onDelete: SetNull)

@@ -67,7 +67,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T010 [US2] Add the permission-aware update list with filters, security match, and outdated marker in `apps/api/src/modules/package-updates/package-updates-query.service.ts` and `apps/api/src/casl/casl-ability.factory.ts`.
   - Depends on: T009. Requirements: FR-005, FR-007, FR-008.
   - Acceptance: Integration tests prove isolation between repositories. Security updates sort first. Security details stay hidden from users who cannot read alerts.
-- [ ] T011 [P] [US2] Emit `PACKAGE_UPDATE_AVAILABLE` from `apps/api/src/modules/package-updates/` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationEventType` and `NotificationDelivery.packageUpdateId`.
+- [x] T011 [P] [US2] Emit `PACKAGE_UPDATE_AVAILABLE` from `apps/api/src/modules/package-updates/` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationEventType` and `NotificationDelivery.packageUpdateId`.
   - Depends on: T009. Requirements: FR-006.
   - Acceptance: The first import is silent. Each version is announced once per repository and package, even when it appears in several manifests.
 - [ ] T012 [P] [US2] Add the Updates page in `apps/web/app/pages/updates/index.vue` with components in `apps/web/app/components/modules/updates/` and an entry in `apps/web/app/composables/app/navigation-items.ts`.

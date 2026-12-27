@@ -20,12 +20,15 @@ Each channel subscribes to at least one event:
 - workflow runs that succeed, fail, or recover after a failure
 - pull requests and issues that are opened, closed, or reopened, and merged pull requests
 - dependency, code scanning, and secret scanning alerts that are opened or resolved
+- new package versions reported by the update runner
 
 Every event can be limited to selected repositories. Workflow events also accept workflow patterns such as `deploy-*`.
 Without filters, the subscription applies to every tracked repository and workflow. **Preview matching runs** shows
 recent workflow runs that match the draft.
 
 The first synchronization of a repository does not send notifications. Each channel receives an event at most once.
+A package version is announced once per repository, even when several manifests declare the package. Many versions can
+appear at the same time, so use a digest for this event.
 
 ## Delivery and digests
 

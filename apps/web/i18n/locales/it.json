@@ -750,7 +750,8 @@
       "SECRET_ALERT_RESOLVED": "Secret scanning alert resolved",
       "WORKFLOW_RUN_FAILED": "Workflow failed",
       "WORKFLOW_RUN_RECOVERED": "Workflow recovered after failure",
-      "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded"
+      "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded",
+      "PACKAGE_UPDATE_AVAILABLE": "Nuova versione del pacchetto disponibile"
     },
     "historyView": {
       "attemptNumber": "Attempt {count}",
