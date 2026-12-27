@@ -676,7 +676,9 @@
       "target": "Target",
       "type": "Type",
       "updatedAt": "Updated",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "deliveryMode": "Envoi",
+      "digest": "Résumé"
     },
     "deliveryKinds": {
       "EVENT": "Event",
@@ -714,7 +716,11 @@
       "botToken": "Jeton du bot",
       "botTokenHelp": "Créez un bot avec {'@'}BotFather dans Telegram pour obtenir un jeton.",
       "chatId": "ID du chat",
-      "chatIdHelp": "ID numérique d’un chat avec le bot ou {'@'}nom d’un canal public."
+      "chatIdHelp": "ID numérique d’un chat avec le bot ou {'@'}nom d’un canal public.",
+      "deliveryMode": "Envoi",
+      "deliveryModeHelp": "Les résumés sont envoyés à l’heure pile ou chaque jour à 8 h 00, heure du serveur.",
+      "urgentSeverity": "Envoyer immédiatement à partir de la gravité",
+      "urgentSeverityHelp": "Les alertes de sécurité de cette gravité ou plus n’attendent pas le résumé. Les secrets exposés sans gravité comptent comme élevés."
     },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
@@ -743,6 +749,18 @@
       "requestedBy": "Requested by"
     },
     "push": {
+      "deliveryModes": {
+        "DAILY": "Résumé quotidien",
+        "HOURLY": "Résumé horaire",
+        "IMMEDIATE": "Immédiat"
+      },
+      "urgentSeverities": {
+        "CRITICAL": "Critique",
+        "HIGH": "Élevée ou plus",
+        "LOW": "Faible ou plus",
+        "MEDIUM": "Moyenne ou plus",
+        "NONE": "Jamais"
+      },
       "description": "{count} browser devices are registered for your account.",
       "disable": "Disable on this device",
       "enable": "Enable on this device",

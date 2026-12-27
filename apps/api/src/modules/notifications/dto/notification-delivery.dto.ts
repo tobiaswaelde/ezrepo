@@ -101,6 +101,9 @@ export class NotificationDeliveryDto {
   status!: NotificationDelivery['status'];
   @ApiPropertyOptional()
   finalError!: string | null;
+  /** Time of the digest that contains this delivery, or null for an immediate delivery. */
+  @ApiPropertyOptional()
+  dueAt!: Date | null;
   @ApiPropertyOptional()
   nextAttemptAt!: Date | null;
   @ApiProperty()
@@ -152,6 +155,7 @@ export class NotificationDeliveryDto {
       requestedByUsername: model.requestedBy?.username ?? null,
       status: model.status,
       finalError: model.finalError,
+      dueAt: model.dueAt,
       nextAttemptAt: model.nextAttemptAt,
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,

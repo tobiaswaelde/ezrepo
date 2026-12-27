@@ -676,7 +676,9 @@
       "target": "Target",
       "type": "Type",
       "updatedAt": "Updated",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "deliveryMode": "Bezorging",
+      "digest": "Samenvatting"
     },
     "deliveryKinds": {
       "EVENT": "Event",
@@ -714,7 +716,11 @@
       "botToken": "Bottoken",
       "botTokenHelp": "Maak in Telegram een bot met {'@'}BotFather om een token te krijgen.",
       "chatId": "Chat-ID",
-      "chatIdHelp": "Numerieke ID van een chat met de bot of de {'@'}naam van een openbaar kanaal."
+      "chatIdHelp": "Numerieke ID van een chat met de bot of de {'@'}naam van een openbaar kanaal.",
+      "deliveryMode": "Bezorging",
+      "deliveryModeHelp": "Samenvattingen worden op het hele uur of dagelijks om 8:00 uur servertijd verzonden.",
+      "urgentSeverity": "Direct verzenden vanaf ernst",
+      "urgentSeverityHelp": "Beveiligingsmeldingen vanaf deze ernst wachten niet op de samenvatting. Gelekte geheimen zonder ernst tellen als hoog."
     },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
@@ -743,6 +749,18 @@
       "requestedBy": "Requested by"
     },
     "push": {
+      "deliveryModes": {
+        "DAILY": "Dagelijkse samenvatting",
+        "HOURLY": "Samenvatting per uur",
+        "IMMEDIATE": "Direct"
+      },
+      "urgentSeverities": {
+        "CRITICAL": "Kritiek",
+        "HIGH": "Hoog of hoger",
+        "LOW": "Laag of hoger",
+        "MEDIUM": "Gemiddeld of hoger",
+        "NONE": "Nooit"
+      },
       "description": "{count} browser devices are registered for your account.",
       "disable": "Disable on this device",
       "enable": "Enable on this device",

@@ -38,6 +38,10 @@
               <span v-else>{{ delivery.subjectTitle ?? '—' }}</span>
             </dd>
           </div>
+          <div v-if="delivery.dueAt">
+            <dt class="text-muted">{{ $t('notifications.columns.digest') }}</dt>
+            <dd>{{ formatDateTime(delivery.dueAt) }}</dd>
+          </div>
           <div v-if="delivery.requestedByUsername">
             <dt class="text-muted">{{ $t('notifications.historyView.requestedBy') }}</dt>
             <dd>@{{ delivery.requestedByUsername }}</dd>

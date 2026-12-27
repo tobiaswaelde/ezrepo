@@ -7,8 +7,9 @@ description: Configure channels, event subscriptions, delivery history, and opti
 
 The **Notifications** area contains two pages:
 
-- **Channels** configures global destinations: Email, Gotify, ntfy, Discord, browser push, or a custom Apprise URL.
-- **Delivery history** shows event and test deliveries, retry state, and safe channel/device attempt details.
+- **Channels** configures global destinations: Email, Gotify, ntfy, Discord, Telegram, browser push, or a
+  custom Apprise URL.
+- **Delivery history** shows event and test deliveries, the digest that contains an event, retry state, and safe channel/device attempt details.
 
 System administrators manage channels and see the delivery history. Other users see a channel's name, type, and events.
 
@@ -26,7 +27,40 @@ recent workflow runs that match the draft.
 
 The first synchronization of a repository does not send notifications. Each channel receives an event at most once.
 
-Email, Gotify, ntfy, and Discord forms are translated into canonical
+## Delivery and digests
+
+**Delivery** controls when a channel sends its events:
+
+- **Immediately** sends one message per event. This is the default, also for existing channels.
+- **Hourly digest** collects events and sends one message at the next full hour.
+- **Daily digest** collects events and sends one message at 8:00 AM server time.
+
+A digest groups its events by repository and links each of them. ezRepo sends no message without new events. Long
+digests are shortened to fit every transport and link to ezRepo for the remaining events. If a digest fails, ezRepo
+retries the whole message and does not send it again after a successful delivery.
+
+Opened security alerts can skip the digest. **Send immediately from severity** sets the lowest severity that is sent
+right away. The default is **High or above**; **Never** keeps all alerts in the digest. Exposed secrets for which the
+provider reports no severity count as high.
+
+Changing the delivery mode affects new events. Events that already wait for a digest are still sent with it.
+
+The time zone of the API server determines the daily digest. The Docker image uses UTC. Set `TZ` in `.env` to change
+it, for example `TZ=Europe/Berlin`.
+
+## Telegram
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) in Telegram and copy its token.
+2. Send the bot a message, or add it to the group or channel that receives the notifications.
+3. Add a channel of the type **Telegram** in ezRepo. Enter the bot token and the chat ID, or the `@name` of a public
+   channel. IDs of groups and channels are negative numbers.
+4. Send a test notification from the channel list.
+
+The numeric chat ID is part of the response of `https://api.telegram.org/bot<token>/getUpdates` after step 2.
+
+## Destination credentials
+
+Email, Gotify, ntfy, Discord, and Telegram forms are translated into canonical
 [Apprise service URLs](https://appriseit.com/services/) by the API. A separate Apprise server is not required;
 ezRepo invokes its bundled Apprise CLI for these transports.
 

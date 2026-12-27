@@ -43,7 +43,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T005 [P] [US1] Add the Telegram channel type in `apps/api/prisma/notification-channel-type.prisma`, `apps/api/src/modules/notifications/notification-channel-url.service.ts`, and `apps/web/app/components/modules/notifications/channel-dialog.vue`. Follow `data-model.md` for `NotificationChannelType`.
   - Depends on: T002. Requirements: FR-004.
   - Acceptance: Bot token and chat ID are validated, encrypted, and never returned. A test message arrives in a real chat, or the missing check is reported.
-- [ ] T006 [US1] Add delivery mode and urgent threshold to `apps/web/app/components/modules/notifications/channel-dialog.vue`, show digests in `apps/web/app/pages/notifications/history.vue`, and document them in `docs/notifications.md`.
+- [x] T006 [US1] Add delivery mode and urgent threshold to `apps/web/app/components/modules/notifications/channel-dialog.vue`, show digests in `apps/web/app/pages/notifications/history.vue`, and document them in `docs/notifications.md`.
   - Depends on: T004, T005. Requirements: FR-001, FR-003.
   - Acceptance: `apps/web/tests/e2e/notifications.spec.ts` covers creating and editing an hourly channel.
 

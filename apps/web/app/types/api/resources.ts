@@ -660,6 +660,7 @@ export interface NotificationDeliveryAttempt {
 export interface NotificationDelivery {
   attempts: NotificationDeliveryAttempt[];
   createdAt: ApiTimestamp;
+  dueAt: ApiTimestamp | null;
   finalError: string | null;
   id: string;
   eventType: NotificationEventType | null;

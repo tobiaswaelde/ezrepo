@@ -91,6 +91,11 @@
           }}
         </span>
       </template>
+      <template #deliveryMode-cell="{ row }">
+        <span class="whitespace-nowrap text-sm">
+          {{ $t(`notifications.deliveryModes.${row.original.deliveryMode}`) }}
+        </span>
+      </template>
       <template #eventSubscriptions-cell="{ row }">
         <div class="flex max-w-96 flex-wrap gap-1">
           <UBadge
@@ -213,6 +218,7 @@ const columnDefinition = computed<ChannelColumn[]>(() => [
   { accessorKey: 'name', header: t('notifications.columns.name'), id: 'name' },
   { accessorKey: 'type', header: t('notifications.columns.type'), id: 'type' },
   { header: t('notifications.columns.target'), id: 'urlScheme' },
+  { accessorKey: 'deliveryMode', header: t('notifications.columns.deliveryMode'), id: 'deliveryMode' },
   { header: t('notifications.columns.events'), id: 'eventSubscriptions' },
   { accessorKey: 'enabled', header: t('notifications.columns.status'), id: 'enabled' },
   { accessorKey: 'updatedAt', header: t('notifications.columns.updatedAt'), id: 'updatedAt' },
@@ -238,7 +244,17 @@ const channelTable = useTable({
   defaultItemsPerPage: 10,
   endpoint: 'notification-channels/query',
   name: 'notification-channels',
-  staticFields: ['id', 'type', 'urlScheme', 'browserRecipients', 'eventSubscriptions', 'enabled', 'canManage'],
+  staticFields: [
+    'id',
+    'type',
+    'urlScheme',
+    'browserRecipients',
+    'deliveryMode',
+    'urgentSeverity',
+    'eventSubscriptions',
+    'enabled',
+    'canManage',
+  ],
 });
 const {
   columnOrder,

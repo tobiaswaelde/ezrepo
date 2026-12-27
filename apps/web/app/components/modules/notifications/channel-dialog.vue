@@ -27,6 +27,24 @@
           </UFormField>
         </div>
 
+        <div class="grid gap-4 sm:grid-cols-2">
+          <UFormField
+            :help="$t('notifications.fields.deliveryModeHelp')"
+            :label="$t('notifications.fields.deliveryMode')"
+            required
+          >
+            <USelect v-model="form.deliveryMode" class="w-full" :items="deliveryModeOptions" />
+          </UFormField>
+          <UFormField
+            v-if="form.deliveryMode !== 'IMMEDIATE'"
+            :help="$t('notifications.fields.urgentSeverityHelp')"
+            :label="$t('notifications.fields.urgentSeverity')"
+            required
+          >
+            <USelect v-model="form.urgentSeverity" class="w-full" :items="urgentSeverityOptions" />
+          </UFormField>
+        </div>
+
         <UCheckbox
           v-if="channel && form.type !== 'BROWSER_PUSH'"
           v-model="replaceConfiguration"
@@ -237,9 +255,11 @@ import type {
   NotificationChannel,
   NotificationChannelConfiguration,
   NotificationChannelType,
+  NotificationDeliveryMode,
   NotificationEventSubscription,
   NotificationEventType,
   NotificationRulePreview,
+  NotificationUrgentSeverity,
 } from '~/types/api/resources';
 
 const props = defineProps<{
@@ -288,6 +308,7 @@ const form = reactive({
   appriseUrl: '',
   browserRecipientUserIds: [] as string[],
   chatId: '',
+  deliveryMode: 'IMMEDIATE' as NotificationDeliveryMode,
   enabled: true,
   from: '',
   name: '',
@@ -302,6 +323,7 @@ const form = reactive({
   token: '',
   topic: '',
   type: 'EMAIL' as NotificationChannelType,
+  urgentSeverity: 'HIGH' as NotificationUrgentSeverity | 'NONE',
   username: '',
   webhookUrl: '',
 });
@@ -315,6 +337,18 @@ const typeOptions = computed(() =>
   ).map((value) => ({
     disabled: value === 'BROWSER_PUSH' && !props.browserPushAvailable,
     label: t(`notifications.channelTypes.${value}`),
+    value,
+  })),
+);
+const deliveryModeOptions = computed(() =>
+  (['IMMEDIATE', 'HOURLY', 'DAILY'] as const).map((value) => ({
+    label: t(`notifications.deliveryModes.${value}`),
+    value,
+  })),
+);
+const urgentSeverityOptions = computed(() =>
+  (['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'NONE'] as const).map((value) => ({
+    label: t(`notifications.urgentSeverities.${value}`),
     value,
   })),
 );
@@ -342,6 +376,7 @@ watch(open, (isOpen) => {
     appriseUrl: '',
     browserRecipientUserIds: props.channel?.browserRecipients.map(({ id }) => id) ?? [],
     chatId: '',
+    deliveryMode: props.channel?.deliveryMode ?? 'IMMEDIATE',
     enabled: props.channel?.enabled ?? true,
     from: '',
     name: props.channel?.name ?? '',
@@ -356,6 +391,7 @@ watch(open, (isOpen) => {
     token: '',
     topic: '',
     type: props.channel?.type ?? 'EMAIL',
+    urgentSeverity: props.channel ? (props.channel.urgentSeverity ?? 'NONE') : 'HIGH',
     username: '',
     webhookUrl: '',
   });
@@ -449,22 +485,27 @@ async function save(): Promise<void> {
   saveError.value = false;
   try {
     const subscriptions = eventSubscriptions();
+    const urgentSeverity = form.urgentSeverity === 'NONE' ? null : form.urgentSeverity;
     if (props.channel) {
       await api.notificationChannels.update(props.channel.id, {
         browserRecipientUserIds: form.type === 'BROWSER_PUSH' ? form.browserRecipientUserIds : [],
         configuration: configuration(),
+        deliveryMode: form.deliveryMode,
         enabled: form.enabled,
         eventSubscriptions: subscriptions,
         name: form.name.trim(),
+        urgentSeverity,
       });
     } else {
       await api.notificationChannels.create({
         browserRecipientUserIds: form.type === 'BROWSER_PUSH' ? form.browserRecipientUserIds : [],
         configuration: configuration(),
+        deliveryMode: form.deliveryMode,
         enabled: form.enabled,
         eventSubscriptions: subscriptions,
         name: form.name.trim(),
         type: form.type,
+        urgentSeverity,
       });
     }
     open.value = false;

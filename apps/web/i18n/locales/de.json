@@ -674,12 +674,26 @@
       "target": "Ziel",
       "type": "Typ",
       "updatedAt": "Aktualisiert",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "deliveryMode": "Zustellung",
+      "digest": "Sammelmeldung"
     },
     "deliveryKinds": {
       "EVENT": "Ereignis",
       "TEST": "Test",
       "WORKFLOW_RUN": "Workflow-Lauf"
+    },
+    "deliveryModes": {
+      "DAILY": "Täglich gesammelt",
+      "HOURLY": "Stündlich gesammelt",
+      "IMMEDIATE": "Sofort"
+    },
+    "urgentSeverities": {
+      "CRITICAL": "Kritisch",
+      "HIGH": "Hoch oder höher",
+      "LOW": "Niedrig oder höher",
+      "MEDIUM": "Mittel oder höher",
+      "NONE": "Nie"
     },
     "description": "Globale Benachrichtigungskanäle und Zustellverlauf.",
     "disabled": "Deaktiviert",
@@ -715,7 +729,11 @@
       "botToken": "Bot-Token",
       "botTokenHelp": "Erstelle in Telegram mit {'@'}BotFather einen Bot, um ein Token zu erhalten.",
       "chatId": "Chat-ID",
-      "chatIdHelp": "Numerische ID eines Chats mit dem Bot oder der {'@'}Name eines öffentlichen Kanals."
+      "chatIdHelp": "Numerische ID eines Chats mit dem Bot oder der {'@'}Name eines öffentlichen Kanals.",
+      "deliveryMode": "Zustellung",
+      "deliveryModeHelp": "Sammelmeldungen kommen zur vollen Stunde oder täglich um 8:00 Uhr Serverzeit.",
+      "urgentSeverity": "Sofort senden ab Schweregrad",
+      "urgentSeverityHelp": "Sicherheitswarnungen ab diesem Schweregrad warten nicht auf die Sammelmeldung. Offengelegte Secrets ohne Schweregrad gelten als hoch."
     },
     "events": {
       "CODE_ALERT_OPENED": "Code-Scanning-Warnung geöffnet",

@@ -61,6 +61,11 @@
           {{ $t(`notificationDeliveryStatus.${row.original.status}`) }}
         </UBadge>
       </template>
+      <template #dueAt-cell="{ row }">
+        <span class="whitespace-nowrap text-sm text-muted">
+          {{ row.original.dueAt ? formatDateTime(row.original.dueAt) : '—' }}
+        </span>
+      </template>
       <template #attempts-cell="{ row }">
         <span class="tabular-nums">{{ row.original.attempts.length }}</span>
       </template>
@@ -122,6 +127,7 @@ const columnDefinition = computed<DeliveryColumn[]>(() => [
   { accessorKey: 'subjectTitle', header: t('notifications.columns.subject'), id: 'subjectTitle' },
   { accessorKey: 'notificationChannelName', header: t('notifications.columns.channel'), id: 'notificationChannelName' },
   { accessorKey: 'status', header: t('notifications.columns.status'), id: 'status' },
+  { accessorKey: 'dueAt', header: t('notifications.columns.digest'), id: 'dueAt' },
   { header: t('notifications.columns.attempts'), id: 'attempts' },
   { accessorKey: 'nextAttemptAt', header: t('notifications.columns.nextAttempt'), id: 'nextAttemptAt' },
   { accessorKey: 'finalError', header: t('notifications.columns.error'), id: 'finalError' },
@@ -131,6 +137,7 @@ const sortableFields = computed<SortingField[]>(() => [
   { label: t('notifications.columns.createdAt'), value: 'createdAt' },
   { label: t('notifications.columns.kind'), value: 'kind' },
   { label: t('notifications.columns.status'), value: 'status' },
+  { label: t('notifications.columns.digest'), value: 'dueAt' },
   { label: t('notifications.columns.nextAttempt'), value: 'nextAttemptAt' },
 ]);
 const filterFields = computed<FilterField[]>(() => [
@@ -168,6 +175,7 @@ const deliveryTable = useTable({
     'subjectKind',
     'subjectTitle',
     'subjectUrl',
+    'dueAt',
     'attempts',
     'status',
     'finalError',

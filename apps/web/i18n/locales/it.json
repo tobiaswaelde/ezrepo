@@ -676,7 +676,9 @@
       "target": "Target",
       "type": "Type",
       "updatedAt": "Updated",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "deliveryMode": "Invio",
+      "digest": "Riepilogo"
     },
     "deliveryKinds": {
       "EVENT": "Event",
@@ -714,7 +716,11 @@
       "botToken": "Token del bot",
       "botTokenHelp": "Crea un bot con {'@'}BotFather in Telegram per ottenere un token.",
       "chatId": "ID chat",
-      "chatIdHelp": "ID numerico di una chat con il bot o il {'@'}nome di un canale pubblico."
+      "chatIdHelp": "ID numerico di una chat con il bot o il {'@'}nome di un canale pubblico.",
+      "deliveryMode": "Invio",
+      "deliveryModeHelp": "I riepiloghi vengono inviati allo scoccare dell’ora o ogni giorno alle 8:00, ora del server.",
+      "urgentSeverity": "Invia subito a partire dalla gravità",
+      "urgentSeverityHelp": "Gli avvisi di sicurezza di questa gravità o superiore non attendono il riepilogo. I segreti esposti senza gravità contano come alta."
     },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
@@ -743,6 +749,18 @@
       "requestedBy": "Requested by"
     },
     "push": {
+      "deliveryModes": {
+        "DAILY": "Riepilogo giornaliero",
+        "HOURLY": "Riepilogo orario",
+        "IMMEDIATE": "Immediato"
+      },
+      "urgentSeverities": {
+        "CRITICAL": "Critica",
+        "HIGH": "Alta o superiore",
+        "LOW": "Bassa o superiore",
+        "MEDIUM": "Media o superiore",
+        "NONE": "Mai"
+      },
       "description": "{count} browser devices are registered for your account.",
       "disable": "Disable on this device",
       "enable": "Enable on this device",

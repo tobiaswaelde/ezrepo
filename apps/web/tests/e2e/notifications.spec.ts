@@ -52,6 +52,7 @@ test('shows global channel events and system-wide delivery history', async ({ pa
             browserRecipients: [],
             canManage: true,
             createdAt: '2026-09-14T10:00:00Z',
+            deliveryMode: 'IMMEDIATE',
             enabled: true,
             eventSubscriptions: [
               { eventType: 'WORKFLOW_RUN_FAILED', repositoryIds: [], workflowPatterns: ['deploy-*'] },
@@ -61,6 +62,7 @@ test('shows global channel events and system-wide delivery history', async ({ pa
             requiresReconfiguration: false,
             type: 'GOTIFY',
             updatedAt: '2026-09-14T10:00:00Z',
+            urgentSeverity: 'HIGH',
             urlScheme: 'gotifys',
           },
         ],
@@ -108,6 +110,7 @@ test('shows global channel events and system-wide delivery history', async ({ pa
               },
             ],
             createdAt: '2026-09-14T10:00:00Z',
+            dueAt: '2026-09-14T11:00:00Z',
             eventType: 'WORKFLOW_RUN_FAILED',
             finalError: 'The notification channel failed.',
             id: 'delivery-1',
@@ -148,7 +151,9 @@ test('shows global channel events and system-wide delivery history', async ({ pa
   await expect(page.getByRole('cell', { name: 'Operations' })).toBeVisible();
   await expect(page.getByText('Workflow failed', { exact: true })).toBeVisible();
   const channelFields = channelQueryUrl?.searchParams.get('fields')?.split(',') ?? [];
-  expect(channelFields).toEqual(expect.arrayContaining(['urlScheme', 'browserRecipients', 'eventSubscriptions']));
+  expect(channelFields).toEqual(
+    expect.arrayContaining(['urlScheme', 'browserRecipients', 'deliveryMode', 'urgentSeverity', 'eventSubscriptions']),
+  );
   expect(channelFields).not.toContain('target');
   expect(channelFields).not.toContain('events');
 
@@ -178,6 +183,7 @@ test('shows global channel events and system-wide delivery history', async ({ pa
   await expect(page.getByRole('dialog', { name: 'Delivery details' })).toContainText(
     'Apprise notification delivery failed.',
   );
+  await expect(page.getByRole('dialog', { name: 'Delivery details' })).toContainText('Digest');
   await page.setViewportSize({ height: 844, width: 390 });
   await expect(page.getByRole('dialog', { name: 'Delivery details' })).toBeVisible();
 });
@@ -191,4 +197,68 @@ test('redirects the removed rules route to global channels', async ({ page }) =>
   await page.goto('/notifications/rules');
 
   await expect(page).toHaveURL(/\/notifications$/);
+});
+
+test('creates and edits an hourly Telegram channel', async ({ page }) => {
+  await mockShell(page);
+  const requests: Array<{ body: Record<string, unknown>; method: string }> = [];
+  let channel: Record<string, unknown> | undefined;
+  await page.route('**/api/v1/notification-channels/query**', (route) =>
+    route.fulfill({ json: { items: channel ? [channel] : [], meta: pageMeta } }),
+  );
+  await page.route(/\/api\/v1\/notification-channels(?:\/channel-1)?$/, async (route) => {
+    const { configuration, ...body } = route.request().postDataJSON() as Record<string, unknown>;
+    requests.push({ body: { ...body, configuration }, method: route.request().method() });
+    channel = {
+      ...channel,
+      ...body,
+      browserRecipients: [],
+      canManage: true,
+      id: 'channel-1',
+      requiresReconfiguration: false,
+      type: 'TELEGRAM',
+      updatedAt: '2026-12-27T10:00:00Z',
+      urlScheme: 'tgram',
+    };
+    await route.fulfill({ json: channel });
+  });
+
+  await page.goto('/notifications');
+  await page.getByRole('button', { name: 'Add channel' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add notification channel' });
+  await dialog.getByRole('textbox', { name: /^Name/ }).fill('Phone');
+  await dialog.getByRole('combobox', { name: 'Type' }).click();
+  await page.getByRole('option', { name: 'Telegram' }).click();
+  await dialog.getByLabel('Bot token').fill('123456789:example');
+  await dialog.getByLabel('Chat ID').fill('-1001234567890');
+  await expect(dialog.getByText('Send immediately from severity')).toHaveCount(0);
+  await dialog.getByRole('combobox', { name: 'Delivery' }).click();
+  await page.getByRole('option', { name: 'Hourly digest' }).click();
+  await expect(dialog.getByRole('combobox', { name: 'Send immediately from severity' })).toHaveText('High or above');
+  await dialog.getByRole('checkbox', { name: 'New issue' }).check();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+
+  await expect(page.getByRole('cell', { name: 'Hourly digest' })).toBeVisible();
+  expect(requests[0]).toMatchObject({
+    body: {
+      configuration: { botToken: '123456789:example', chatId: '-1001234567890' },
+      deliveryMode: 'HOURLY',
+      type: 'TELEGRAM',
+      urgentSeverity: 'HIGH',
+    },
+    method: 'POST',
+  });
+
+  await page.getByRole('button', { name: 'Edit channel' }).click();
+  const editDialog = page.getByRole('dialog', { name: 'Edit notification channel' });
+  await expect(editDialog.getByRole('combobox', { name: 'Delivery' })).toHaveText('Hourly digest');
+  await editDialog.getByRole('combobox', { name: 'Send immediately from severity' }).click();
+  await page.getByRole('option', { name: 'Never' }).click();
+  await editDialog.getByRole('button', { name: 'Save' }).click();
+  await expect(editDialog).toBeHidden();
+  expect(requests[1]).toMatchObject({ body: { deliveryMode: 'HOURLY', urgentSeverity: null }, method: 'PATCH' });
+  expect(requests[1]?.body.configuration).toBeUndefined();
+
+  await page.getByRole('button', { name: 'Edit channel' }).click();
+  await expect(editDialog.getByRole('combobox', { name: 'Send immediately from severity' })).toHaveText('Never');
 });

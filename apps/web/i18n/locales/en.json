@@ -668,12 +668,26 @@
       "target": "Target",
       "type": "Type",
       "updatedAt": "Updated",
-      "workflow": "Workflow"
+      "workflow": "Workflow",
+      "deliveryMode": "Delivery",
+      "digest": "Digest"
     },
     "deliveryKinds": {
       "EVENT": "Event",
       "TEST": "Test",
       "WORKFLOW_RUN": "Workflow run"
+    },
+    "deliveryModes": {
+      "DAILY": "Daily digest",
+      "HOURLY": "Hourly digest",
+      "IMMEDIATE": "Immediately"
+    },
+    "urgentSeverities": {
+      "CRITICAL": "Critical",
+      "HIGH": "High or above",
+      "LOW": "Low or above",
+      "MEDIUM": "Medium or above",
+      "NONE": "Never"
     },
     "description": "Global notification channels and delivery history.",
     "disabled": "Disabled",
@@ -709,7 +723,11 @@
       "botToken": "Bot token",
       "botTokenHelp": "Create a bot with {'@'}BotFather in Telegram to get a token.",
       "chatId": "Chat ID",
-      "chatIdHelp": "Numeric ID of a chat with the bot, or the {'@'}name of a public channel."
+      "chatIdHelp": "Numeric ID of a chat with the bot, or the {'@'}name of a public channel.",
+      "deliveryMode": "Delivery",
+      "deliveryModeHelp": "Digests are sent at the full hour or daily at 8:00 AM server time.",
+      "urgentSeverity": "Send immediately from severity",
+      "urgentSeverityHelp": "Security alerts of at least this severity skip the digest. Exposed secrets without a severity count as high."
     },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
