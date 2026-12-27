@@ -8,7 +8,7 @@ import type {
   NotificationEventType,
   PackageUpdate,
 } from '../../../generated/prisma/client.js';
-import { packageUpdateSubject } from '../package-update-subject.js';
+import { packageUpdateSubject, updateRequestSubject } from '../update-subject.js';
 
 type DeliveryAttemptModel = NotificationDeliveryAttempt & {
   browserPushSubscription?: { id: string } | null;
@@ -23,6 +23,7 @@ export type DeliveryHistoryModel = NotificationDelivery & {
   repository?: { id: string; name: string; owner: string } | null;
   packageUpdate?: Pick<PackageUpdate, 'currentVersion' | 'id' | 'newVersion' | 'packageName' | 'repositoryId'> | null;
   securityAlert?: { id: string; kind: string; providerUrl: string; title: string } | null;
+  updateRequest?: Parameters<typeof updateRequestSubject>[0] | null;
   requestedBy?: { username: string } | null;
   workflowRun?: { id: string; url: string; workflowName: string } | null;
 };
@@ -93,7 +94,8 @@ export class NotificationDeliveryDto {
   @ApiPropertyOptional()
   repositoryName!: string | null;
   @ApiPropertyOptional()
-  subjectKind!: 'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | 'PACKAGE_UPDATE' | null;
+  subjectKind!:
+    'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | 'PACKAGE_UPDATE' | 'UPDATE_REQUEST' | null;
   @ApiPropertyOptional()
   subjectTitle!: string | null;
   @ApiPropertyOptional()
@@ -133,8 +135,14 @@ export class NotificationDeliveryDto {
             ? 'SECURITY_ALERT'
             : model.packageUpdate
               ? 'PACKAGE_UPDATE'
-              : null;
-    const update = model.packageUpdate ? packageUpdateSubject(model.packageUpdate) : undefined;
+              : model.updateRequest
+                ? 'UPDATE_REQUEST'
+                : null;
+    const update = model.packageUpdate
+      ? packageUpdateSubject(model.packageUpdate)
+      : model.updateRequest
+        ? updateRequestSubject(model.updateRequest)
+        : undefined;
     return {
       id: model.id,
       kind: model.kind,

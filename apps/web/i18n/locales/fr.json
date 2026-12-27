@@ -752,7 +752,9 @@
       "WORKFLOW_RUN_FAILED": "Workflow failed",
       "WORKFLOW_RUN_RECOVERED": "Workflow recovered after failure",
       "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded",
-      "PACKAGE_UPDATE_AVAILABLE": "Nouvelle version de paquet disponible"
+      "PACKAGE_UPDATE_AVAILABLE": "Nouvelle version de paquet disponible",
+      "UPDATE_ACTION_REQUIRED": "La mise à jour attend votre décision",
+      "UPDATE_COMPLETED": "Mise à jour terminée"
     },
     "historyView": {
       "attemptNumber": "Attempt {count}",

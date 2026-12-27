@@ -52,7 +52,7 @@ export class AppriseNotificationAdapter implements NotificationChannelAdapter {
           '--body',
           formatNotificationMessage(payload),
           '--notification-type',
-          'events' in payload ? 'info' : payload.eventType.endsWith('FAILED') ? 'failure' : 'success',
+          this.notificationType(payload),
         ],
         { timeout: 30_000 },
       );
@@ -61,5 +61,17 @@ export class AppriseNotificationAdapter implements NotificationChannelAdapter {
     } finally {
       await rm(directory, { force: true, recursive: true });
     }
+  }
+
+  /**
+   * Choose the Apprise type that decides about color and icon of the message.
+   *
+   * @param payload - Digest or single event.
+   * @returns The Apprise notification type.
+   */
+  private notificationType(payload: NotificationContent): 'failure' | 'info' | 'success' | 'warning' {
+    if ('events' in payload) return 'info';
+    if (payload.eventType === 'UPDATE_ACTION_REQUIRED') return 'warning';
+    return payload.eventType.endsWith('FAILED') ? 'failure' : 'success';
   }
 }

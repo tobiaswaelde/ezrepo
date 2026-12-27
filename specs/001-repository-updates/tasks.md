@@ -106,7 +106,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T020 [US3] Advance requests from synchronized checks in `apps/api/src/modules/update-requests/update-request-progress.service.ts`, including targeted synchronization in `apps/api/src/modules/providers/sync-queue.service.ts`.
   - Depends on: T016, T018, T019. Requirements: FR-014, FR-015.
   - Acceptance: Tests cover merge policy, repair order, changed head commits, pending and missing checks, and manual merge or closure.
-- [ ] T021 [P] [US3] Emit `UPDATE_ACTION_REQUIRED` and `UPDATE_COMPLETED` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationDelivery.updateRequestId`.
+- [x] T021 [P] [US3] Emit `UPDATE_ACTION_REQUIRED` and `UPDATE_COMPLETED` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationDelivery.updateRequestId`.
   - Depends on: T020. Requirements: FR-018.
   - Acceptance: Each event is sent once and links to the update in ezRepo.
 - [ ] T022 [P] [US3] Add approval, bundle selection, confirmation, and history in `apps/web/app/pages/updates/[id].vue` and `apps/web/app/components/modules/updates/`, and opt-in in `apps/web/app/components/modules/repositories/details/`.

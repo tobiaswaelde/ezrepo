@@ -21,6 +21,7 @@ Each channel subscribes to at least one event:
 - pull requests and issues that are opened, closed, or reopened, and merged pull requests
 - dependency, code scanning, and secret scanning alerts that are opened or resolved
 - new package versions reported by the update runner
+- approved package updates that need your decision or are completed, with a link to the update in ezRepo
 
 Every event can be limited to selected repositories. Workflow events also accept workflow patterns such as `deploy-*`.
 Without filters, the subscription applies to every tracked repository and workflow. **Preview matching runs** shows

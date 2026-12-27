@@ -61,7 +61,7 @@ export class UpdateRequestTransitionService {
     });
     if (final) await this.releasePackageUpdates(transaction, request.id, state);
     const changed = await transaction.updateRequest.update({
-      data: { ...data, finishedAt: final ? now : null, state, stateChangedAt: now },
+      data: { ...data, announcedAt: null, finishedAt: final ? now : null, state, stateChangedAt: now },
       where: { id: request.id },
     });
     if (state === UpdateRequestState.REPAIRING && repairRule)

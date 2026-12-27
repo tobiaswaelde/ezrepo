@@ -12,6 +12,7 @@ import {
 import { JobRunnerService } from '../../jobs/job-runner.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ProviderSyncQueueService, updateSyncIntervalMs } from '../providers/sync-queue.service.js';
+import { UpdateRequestAnnouncementService } from './update-request-announcement.service.js';
 import { activeUpdateRequestStates } from './update-request-state.js';
 import { UpdateRequestTransitionService } from './update-request-transition.service.js';
 import { UpdateRequestsService } from './update-requests.service.js';
@@ -62,6 +63,7 @@ export class UpdateRequestProgressService {
    * @param queue - Durable queue used for targeted synchronizations.
    * @param requests - Service cancelling requests without a valid approval.
    * @param transitions - Service applying state changes and creating runner jobs.
+   * @param announcements - Service notifying channels about the resulting states.
    */
   constructor(
     private readonly prisma: PrismaService,
@@ -69,10 +71,11 @@ export class UpdateRequestProgressService {
     private readonly queue: ProviderSyncQueueService,
     private readonly requests: UpdateRequestsService,
     private readonly transitions: UpdateRequestTransitionService,
+    private readonly announcements: UpdateRequestAnnouncementService,
   ) {}
 
   /**
-   * Advance all active requests, unless the previous run is still working.
+   * Advance all active requests and announce the results, unless the previous run is still working.
    *
    * @returns A promise that resolves when the operation completes.
    */
@@ -81,7 +84,10 @@ export class UpdateRequestProgressService {
     if (this.running) return;
     this.running = true;
     try {
-      await this.jobs.run('update-request-progress', () => this.advanceAll());
+      await this.jobs.run('update-request-progress', async () => {
+        await this.advanceAll();
+        await this.announcements.announce();
+      });
     } finally {
       this.running = false;
     }

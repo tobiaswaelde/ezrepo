@@ -14,7 +14,7 @@ import { AppriseNotificationAdapter } from './apprise-notification.adapter.js';
 import { BrowserPushService } from './browser-push.service.js';
 import { groupBy } from './group-by.js';
 import type { NotificationContent, NotificationPayload } from './notification-channel-adapter.js';
-import { packageUpdateSubject } from './package-update-subject.js';
+import { packageUpdateSubject, updateRequestSubject } from './update-subject.js';
 
 const deliveryInclude = {
   attempts: { orderBy: { createdAt: 'desc' } },
@@ -26,6 +26,7 @@ const deliveryInclude = {
   pullRequest: true,
   repository: { include: { providerAccount: true } },
   securityAlert: true,
+  updateRequest: { include: { items: true } },
   workflowRun: true,
 } as const;
 
@@ -327,7 +328,11 @@ export class NotificationDeliveryService {
       };
     }
     if (!delivery.eventType || !delivery.repository) throw new Error('Notification event context is missing.');
-    const update = delivery.packageUpdate ? packageUpdateSubject(delivery.packageUpdate) : undefined;
+    const update = delivery.packageUpdate
+      ? packageUpdateSubject(delivery.packageUpdate)
+      : delivery.updateRequest
+        ? updateRequestSubject(delivery.updateRequest)
+        : undefined;
     const subject = delivery.workflowRun ?? delivery.pullRequest ?? delivery.issue ?? delivery.securityAlert ?? update;
     if (!subject) throw new Error('Notification event subject is missing.');
     return {

@@ -14,6 +14,7 @@ import {
   type PackageUpdate,
   type Prisma,
   type SecurityAlertSeverity,
+  type UpdateRequest,
   type WorkflowRunStatus,
 } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -55,6 +56,9 @@ export const notificationDeliveryHistoryInclude = {
   pullRequest: { select: { id: true, number: true, title: true, url: true } },
   repository: { select: { id: true, name: true, owner: true } },
   securityAlert: { select: { id: true, kind: true, providerUrl: true, title: true } },
+  updateRequest: {
+    select: { id: true, items: { select: { fromVersion: true, packageName: true, toVersion: true } } },
+  },
   requestedBy: { select: { username: true } },
   workflowRun: { select: { id: true, url: true, workflowName: true } },
 } satisfies Prisma.NotificationDeliveryInclude;
@@ -75,6 +79,7 @@ interface EventSource {
   repositoryId: string;
   securityAlertId?: string;
   severity?: SecurityAlertSeverity;
+  updateRequestId?: string;
   workflowName?: string;
   workflowRunId?: string;
 }
@@ -538,6 +543,26 @@ export class NotificationsService {
   }
 
   /**
+   * Enqueue a message about an update that needs a decision or is completed.
+   *
+   * @param request - Persisted request whose current state is announced.
+   * @returns A promise that resolves after matching deliveries are queued.
+   */
+  async emitUpdateRequestEvent(
+    request: Pick<UpdateRequest, 'id' | 'repositoryId' | 'state' | 'stateChangedAt'>,
+  ): Promise<void> {
+    await this.emitEvent({
+      deduplicationKey: `update-request:${request.id}:${request.stateChangedAt.toISOString()}`,
+      eventType:
+        request.state === 'COMPLETED'
+          ? NotificationEventType.UPDATE_COMPLETED
+          : NotificationEventType.UPDATE_ACTION_REQUIRED,
+      repositoryId: request.repositoryId,
+      updateRequestId: request.id,
+    });
+  }
+
+  /**
    * Find subscribed channels and enqueue idempotent deliveries for one domain event.
    *
    * @param source - Normalized domain event, repository scope, and idempotent delivery key.
@@ -611,6 +636,7 @@ export class NotificationsService {
         pullRequestId: source.pullRequestId,
         repositoryId: source.repositoryId,
         securityAlertId: source.securityAlertId,
+        updateRequestId: source.updateRequestId,
         workflowRunId: source.workflowRunId,
       })),
       skipDuplicates: true,

@@ -753,7 +753,9 @@
       "WORKFLOW_RUN_FAILED": "Workflow fehlgeschlagen",
       "WORKFLOW_RUN_RECOVERED": "Workflow nach Fehler wieder erfolgreich",
       "WORKFLOW_RUN_SUCCEEDED": "Workflow erfolgreich",
-      "PACKAGE_UPDATE_AVAILABLE": "Neue Paketversion verfügbar"
+      "PACKAGE_UPDATE_AVAILABLE": "Neue Paketversion verfügbar",
+      "UPDATE_ACTION_REQUIRED": "Update braucht deine Entscheidung",
+      "UPDATE_COMPLETED": "Update abgeschlossen"
     },
     "historyView": {
       "attemptNumber": "Versuch {count}",

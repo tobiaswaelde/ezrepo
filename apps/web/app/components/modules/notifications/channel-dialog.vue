@@ -296,6 +296,8 @@ const eventTypes: NotificationEventType[] = [
   'SECRET_ALERT_OPENED',
   'SECRET_ALERT_RESOLVED',
   'PACKAGE_UPDATE_AVAILABLE',
+  'UPDATE_ACTION_REQUIRED',
+  'UPDATE_COMPLETED',
 ];
 const eventStates = reactive(
   Object.fromEntries(

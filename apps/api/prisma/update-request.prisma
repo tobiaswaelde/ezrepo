@@ -12,13 +12,16 @@ model UpdateRequest {
   aiAttempted       Boolean             @default(false)
   failureUrl        String?             @db.VarChar(2048)
   finishedAt        DateTime?
+  /// Null until channels were notified about the current state, if it needs a notification.
+  announcedAt       DateTime?
 
   repositoryId String     @db.Uuid
   repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
-  items     UpdateRequestItem[]
-  decisions UpdateDecision[]
-  jobs      UpdateJob[]
+  items                  UpdateRequestItem[]
+  decisions              UpdateDecision[]
+  jobs                   UpdateJob[]
+  notificationDeliveries NotificationDelivery[]
 
   @@index([repositoryId, state])
   @@index([state, stateChangedAt])
