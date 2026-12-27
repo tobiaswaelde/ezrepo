@@ -527,6 +527,12 @@ export interface SecurityAlertFilterOptions {
 /** Supported guided or native notification destination. */
 export type NotificationChannelType = 'EMAIL' | 'GOTIFY' | 'NTFY' | 'DISCORD' | 'CUSTOM_APPRISE' | 'BROWSER_PUSH';
 
+/** Whether a channel sends events immediately or collects them in a digest. */
+export type NotificationDeliveryMode = 'IMMEDIATE' | 'HOURLY' | 'DAILY';
+
+/** Selectable lower bounds for security alerts that bypass a digest. */
+export type NotificationUrgentSeverity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
 /** Complete write-only destination configuration for one guided Apprise channel. */
 export type NotificationChannelConfiguration =
   | {
@@ -595,12 +601,14 @@ export interface NotificationChannel {
   browserRecipients: Array<{ id: string; username: string }>;
   canManage: boolean;
   createdAt: ApiTimestamp;
+  deliveryMode: NotificationDeliveryMode;
   enabled: boolean;
   id: string;
   name: string;
   eventSubscriptions: NotificationEventSubscription[];
   requiresReconfiguration: boolean;
   updatedAt: ApiTimestamp;
+  urgentSeverity: NotificationUrgentSeverity | null;
   urlScheme: string | null;
   type: NotificationChannelType;
 }
@@ -609,20 +617,24 @@ export interface NotificationChannel {
 export interface CreateNotificationChannel {
   browserRecipientUserIds?: string[];
   configuration?: NotificationChannelConfiguration;
+  deliveryMode?: NotificationDeliveryMode;
   enabled?: boolean;
   eventSubscriptions: NotificationEventSubscription[];
   name: string;
   type: NotificationChannelType;
+  urgentSeverity?: NotificationUrgentSeverity | null;
 }
 
 /** Input for updating a global notification channel. */
 export interface UpdateNotificationChannel {
   browserRecipientUserIds?: string[];
   configuration?: NotificationChannelConfiguration;
+  deliveryMode?: NotificationDeliveryMode;
   enabled?: boolean;
   eventSubscriptions?: NotificationEventSubscription[];
   name?: string;
   url?: string;
+  urgentSeverity?: NotificationUrgentSeverity | null;
 }
 
 /** Current state of an idempotent notification delivery. */

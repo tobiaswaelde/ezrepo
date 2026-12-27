@@ -6,19 +6,31 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsObject,
   IsOptional,
   IsString,
   IsUUID,
   MaxLength,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
 import {
   NotificationChannelType,
+  NotificationDeliveryMode,
   NotificationEventType,
+  SecurityAlertSeverity,
   type NotificationChannel,
 } from '../../../generated/prisma/client.js';
+
+/** Severities that can be selected as the lower bound for immediate security notifications. */
+export const urgentSeverities = [
+  SecurityAlertSeverity.CRITICAL,
+  SecurityAlertSeverity.HIGH,
+  SecurityAlertSeverity.MEDIUM,
+  SecurityAlertSeverity.LOW,
+] as const;
 
 export interface EmailNotificationConfigurationInput {
   from: string;
@@ -149,6 +161,10 @@ export class NotificationChannelDto {
   canManage!: boolean;
   @ApiProperty()
   requiresReconfiguration!: boolean;
+  @ApiProperty({ enum: NotificationDeliveryMode })
+  deliveryMode!: NotificationDeliveryMode;
+  @ApiPropertyOptional({ enum: urgentSeverities, nullable: true })
+  urgentSeverity!: SecurityAlertSeverity | null;
   @ApiProperty()
   createdAt!: Date;
   @ApiProperty()
@@ -176,6 +192,8 @@ export class NotificationChannelDto {
       browserRecipients: model.recipients.map(({ user }) => user),
       canManage,
       requiresReconfiguration: model.requiresReconfiguration,
+      deliveryMode: model.deliveryMode,
+      urgentSeverity: model.urgentSeverity,
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
     };
@@ -225,6 +243,18 @@ export class CreateNotificationChannelDto {
   @IsOptional()
   @IsBoolean()
   enabled?: boolean;
+
+  /** Whether events are sent immediately or collected in an hourly or daily digest. */
+  @ApiPropertyOptional({ enum: NotificationDeliveryMode, default: NotificationDeliveryMode.IMMEDIATE })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEnum(NotificationDeliveryMode)
+  deliveryMode?: NotificationDeliveryMode;
+
+  /** Lowest security-alert severity that bypasses a digest, or null to collect every alert. */
+  @ApiPropertyOptional({ enum: urgentSeverities, nullable: true, default: SecurityAlertSeverity.HIGH })
+  @IsOptional()
+  @IsIn(urgentSeverities)
+  urgentSeverity?: SecurityAlertSeverity | null;
 }
 
 /** Input accepted when updating a global notification channel. */
@@ -267,4 +297,16 @@ export class UpdateNotificationChannelDto {
   @IsOptional()
   @IsBoolean()
   enabled?: boolean;
+
+  /** Whether events are sent immediately or collected in an hourly or daily digest. */
+  @ApiPropertyOptional({ enum: NotificationDeliveryMode })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEnum(NotificationDeliveryMode)
+  deliveryMode?: NotificationDeliveryMode;
+
+  /** Lowest security-alert severity that bypasses a digest, or null to collect every alert. */
+  @ApiPropertyOptional({ enum: urgentSeverities, nullable: true })
+  @IsOptional()
+  @IsIn(urgentSeverities)
+  urgentSeverity?: SecurityAlertSeverity | null;
 }

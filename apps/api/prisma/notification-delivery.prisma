@@ -9,6 +9,8 @@ model NotificationDelivery {
   status           NotificationDeliveryStatus @default(PENDING)
   finalError       String?                    @db.Text
   nextAttemptAt    DateTime?
+  dueAt            DateTime?
+  digestId         String?                    @db.Uuid
 
   notificationChannelId String              @db.Uuid
   notificationChannel   NotificationChannel @relation(fields: [notificationChannelId], references: [id], onDelete: Cascade)
@@ -32,6 +34,8 @@ model NotificationDelivery {
   @@unique([notificationChannelId, deduplicationKey])
   @@index([status, createdAt])
   @@index([status, nextAttemptAt])
+  @@index([status, dueAt])
+  @@index([digestId])
   @@index([repositoryId, createdAt])
   @@index([eventType, createdAt])
   @@index([requestedByUserId, createdAt])

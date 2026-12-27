@@ -1,0 +1,26 @@
+meta {
+  name: create notification channel
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{host}}/api/v1/notification-channels
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Hourly digest",
+    "type": "NTFY",
+    "configuration": { "topic": "ezrepo-example" },
+    "deliveryMode": "HOURLY",
+    "urgentSeverity": "HIGH",
+    "eventSubscriptions": [{ "eventType": "ISSUE_OPENED" }]
+  }
+}

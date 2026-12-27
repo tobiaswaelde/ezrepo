@@ -1,0 +1,15 @@
+meta {
+  name: list notification channels
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{host}}/api/v1/notification-channels
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

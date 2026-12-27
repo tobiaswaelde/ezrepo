@@ -267,6 +267,8 @@ export class NotificationsService {
         name: input.name.trim(),
         type,
         enabled: input.enabled ?? true,
+        deliveryMode: input.deliveryMode,
+        urgentSeverity: input.urgentSeverity,
         encryptedUrl: url ? this.credentials.encrypt(url.value) : null,
         urlScheme: url?.scheme ?? 'browser-push',
         requiresReconfiguration: false,
@@ -318,6 +320,8 @@ export class NotificationsService {
               urlScheme: url.scheme,
             }),
         ...(input.enabled === undefined ? {} : { enabled: input.enabled }),
+        deliveryMode: input.deliveryMode,
+        urgentSeverity: input.urgentSeverity,
         ...(subscriptions === undefined ? {} : { eventSubscriptions: { create: subscriptions, deleteMany: {} } }),
         ...(recipientIds === undefined
           ? {}
