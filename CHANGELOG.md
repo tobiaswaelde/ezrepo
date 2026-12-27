@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0
+
+### Minor Changes
+
+- 0b4a289: Approve package updates in ezRepo and let your own n8n runner apply them. The runner creates one pull request with exactly the approved versions, merges patch and minor updates after all checks pass, and waits for a second confirmation before it merges a major update. Failed checks are repaired with configured rules or reported to the maintainers, and each request shows its complete history. ezRepo itself still never writes to a provider.
+- 0116605: Allow one AI repair when an approved package update still fails after all repair rules. A manager confirms the commit, and your own n8n runner starts a time-limited session in a linked OpenCode 2 project. The session can only edit files, the runner checks and pushes the result, and the merge always waits for a confirmation. Without a linked project, nothing changes.
+- 49ea90f: Show new versions of the packages your repositories use on the new **Package updates** page, with security updates first. An external n8n runner finds them, and system administrators manage runners in the settings. Notification channels can subscribe to new package versions.
+- 9f644ec: Collect notifications in an hourly or daily digest per channel. Security alerts from a selectable severity are still sent immediately. Add Telegram as a guided notification channel, and show the names of security alerts in the delivery history.
+
+### Patch Changes
+
+- 5a4eba3: Fix known security vulnerabilities in dependencies, including Nuxt, vue-i18n, axios, DOMPurify, Hono, and the WebSocket server.
+
 ## 1.0.1
 
 ### Patch Changes
