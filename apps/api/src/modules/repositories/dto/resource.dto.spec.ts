@@ -76,6 +76,7 @@ describe('resource DTO mappings', () => {
       name: 'ezrepo',
       url: 'https://example.test/ezrepo',
       enabled: true,
+      updatesEnabled: false,
       encryptedWebhookSecret: 'must-not-appear',
       lastSyncAt: null,
       issueRetentionDays: 14,
@@ -106,6 +107,7 @@ describe('resource DTO mappings', () => {
       name: 'ezrepo',
       url: 'https://example.test/ezrepo',
       enabled: true,
+      updatesEnabled: false,
       lastSyncAt: null,
       issueRetentionDays: 14,
       members: [

@@ -50,7 +50,10 @@ export class PackageUpdatesController {
     const ability = await this.updates.getReadAbility(request.user);
     return ResourceQuery.query({
       ability,
-      include: { repository: { select: { name: true, owner: true } } },
+      include: {
+        activeRequestItem: { select: { updateRequestId: true } },
+        repository: { select: { name: true, owner: true } },
+      },
       map: (update: PackageUpdateResourceModel) => PackageUpdateDto.fromModel(update, ability),
       query: this.updates.toQueryOptions(query, ability),
       schema: PackageUpdateDto,

@@ -1,0 +1,21 @@
+meta {
+  name: approve package updates
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{host}}/api/v1/update-requests
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "packageUpdateIds": ["{{packageUpdateId}}"]
+  }
+}

@@ -13,6 +13,7 @@ describe('CASL authorization contract', () => {
       'PullRequest',
       'SecurityAlert',
       'PackageUpdate',
+      'UpdateRequest',
       'NotificationChannel',
       'NotificationDelivery',
       'Runner',

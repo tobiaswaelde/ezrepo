@@ -1,0 +1,21 @@
+meta {
+  name: confirm update merge
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{host}}/api/v1/update-requests/{{updateRequestId}}/merge
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "headSha": "{{headSha}}"
+  }
+}

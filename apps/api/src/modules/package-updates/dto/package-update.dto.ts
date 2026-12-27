@@ -9,7 +9,10 @@ import type { PackageUpdate, PackageUpdateType, Repository } from '../../../gene
 const outdatedAfterMs = 48 * 60 * 60_000;
 
 /** Package update with the repository data shown in the overview. */
-export type PackageUpdateResourceModel = PackageUpdate & { repository: Pick<Repository, 'name' | 'owner'> };
+export type PackageUpdateResourceModel = PackageUpdate & {
+  activeRequestItem: { updateRequestId: string } | null;
+  repository: Pick<Repository, 'name' | 'owner'>;
+};
 
 /**
  * Decide whether an inventory is too old to describe the current state.
@@ -40,6 +43,8 @@ export class PackageUpdateDto {
     type: Boolean,
   })
   fixesSecurityAlert!: boolean | null;
+  @ApiPropertyOptional({ description: 'Active request for this update.', format: 'uuid', nullable: true, type: String })
+  activeRequestId!: string | null;
   @ApiProperty({ format: 'date-time' }) createdAt!: Date;
 
   /**
@@ -55,6 +60,7 @@ export class PackageUpdateDto {
       subject(CaslSubject.SecurityAlert, { repositoryId: model.repositoryId }),
     );
     return {
+      activeRequestId: model.activeRequestItem?.updateRequestId ?? null,
       createdAt: model.createdAt,
       currentVersion: model.currentVersion,
       fixesSecurityAlert: canReadAlerts ? model.fixesSecurityAlert : null,

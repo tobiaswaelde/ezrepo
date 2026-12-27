@@ -1,0 +1,15 @@
+meta {
+  name: list update availability
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{host}}/api/v1/update-requests/repositories
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -81,6 +81,8 @@ export class RepositoryDto {
   url!: string;
   @ApiProperty()
   enabled!: boolean;
+  @ApiProperty({ description: 'Whether approved package updates may be applied by the external runner.' })
+  updatesEnabled!: boolean;
   @ApiPropertyOptional({ format: 'date-time', nullable: true })
   lastSyncAt!: Date | null;
   @ApiPropertyOptional({ nullable: true })
@@ -115,6 +117,7 @@ export class RepositoryDto {
         lastSyncAt: model.lastSyncAt,
         issueRetentionDays: model.issueRetentionDays,
         pullRequestRetentionDays: model.pullRequestRetentionDays,
+        updatesEnabled: model.updatesEnabled,
         workflowRunRetentionDays: model.workflowRunRetentionDays,
         providerAccountId: model.providerAccountId,
         members: (model.memberships ?? []).map((membership) => ({

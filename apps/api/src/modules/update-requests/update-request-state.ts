@@ -38,34 +38,35 @@ export function nextUpdateRequestState(
 ): UpdateRequestState | null {
   if (finalUpdateRequestStates.includes(state)) return null;
 
-  const from = (...states: UpdateRequestState[]) => states.includes(state);
   switch (event.type) {
     case 'CANCELLED':
       return UpdateRequestState.CANCELLED;
     case 'MERGED':
       return UpdateRequestState.COMPLETED;
     case 'PULL_REQUEST_REPORTED':
-      return from(UpdateRequestState.QUEUED) ? UpdateRequestState.CHECKING : null;
+      return state === UpdateRequestState.QUEUED ? UpdateRequestState.CHECKING : null;
     case 'APPLY_FAILED':
-      return from(UpdateRequestState.QUEUED) ? UpdateRequestState.NEEDS_HELP : null;
+      return state === UpdateRequestState.QUEUED ? UpdateRequestState.NEEDS_HELP : null;
     case 'CHECKS_PASSED':
       // A failed check can pass after a rerun, without a new head commit.
-      if (!from(UpdateRequestState.CHECKING, UpdateRequestState.NEEDS_HELP)) return null;
+      if (state !== UpdateRequestState.CHECKING && state !== UpdateRequestState.NEEDS_HELP) return null;
       return event.confirmationRequired ? UpdateRequestState.AWAITING_MERGE : UpdateRequestState.MERGING;
     case 'CHECKS_FAILED':
-      if (!from(UpdateRequestState.CHECKING)) return null;
+      if (state !== UpdateRequestState.CHECKING) return null;
       return event.repairAvailable ? UpdateRequestState.REPAIRING : UpdateRequestState.NEEDS_HELP;
     case 'REPAIR_UNSUCCESSFUL':
-      if (from(UpdateRequestState.AI_REPAIRING)) return UpdateRequestState.NEEDS_HELP;
-      if (!from(UpdateRequestState.REPAIRING)) return null;
+      if (state === UpdateRequestState.AI_REPAIRING) return UpdateRequestState.NEEDS_HELP;
+      if (state !== UpdateRequestState.REPAIRING) return null;
       return event.repairAvailable ? UpdateRequestState.REPAIRING : UpdateRequestState.NEEDS_HELP;
     case 'HEAD_CHANGED':
-      return from(UpdateRequestState.QUEUED, UpdateRequestState.CHECKING) ? null : UpdateRequestState.CHECKING;
+      return state === UpdateRequestState.QUEUED || state === UpdateRequestState.CHECKING
+        ? null
+        : UpdateRequestState.CHECKING;
     case 'AI_CONFIRMED':
-      return from(UpdateRequestState.NEEDS_HELP) ? UpdateRequestState.AI_REPAIRING : null;
+      return state === UpdateRequestState.NEEDS_HELP ? UpdateRequestState.AI_REPAIRING : null;
     case 'MERGE_CONFIRMED':
-      return from(UpdateRequestState.AWAITING_MERGE) ? UpdateRequestState.MERGING : null;
+      return state === UpdateRequestState.AWAITING_MERGE ? UpdateRequestState.MERGING : null;
     case 'MERGE_REFUSED':
-      return from(UpdateRequestState.MERGING) ? UpdateRequestState.AWAITING_MERGE : null;
+      return state === UpdateRequestState.MERGING ? UpdateRequestState.AWAITING_MERGE : null;
   }
 }

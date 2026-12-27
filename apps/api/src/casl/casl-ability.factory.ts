@@ -38,6 +38,7 @@ export class CaslAbilityFactory {
       can(CaslAction.Read, CaslSubject.PullRequest, { repositoryId: { in: [] } });
       can(CaslAction.Read, CaslSubject.SecurityAlert, { repositoryId: { in: [] } });
       can(CaslAction.Read, CaslSubject.PackageUpdate, { repositoryId: { in: [] } });
+      can(CaslAction.Read, CaslSubject.UpdateRequest, { repositoryId: { in: [] } });
       return build();
     }
 
@@ -46,6 +47,7 @@ export class CaslAbilityFactory {
     can(CaslAction.Read, CaslSubject.Issue, { repositoryId: { in: repositoryIds } });
     can(CaslAction.Read, CaslSubject.PullRequest, { repositoryId: { in: repositoryIds } });
     can(CaslAction.Read, CaslSubject.PackageUpdate, { repositoryId: { in: repositoryIds } });
+    can(CaslAction.Read, CaslSubject.UpdateRequest, { repositoryId: { in: repositoryIds } });
 
     if (user.role === 'MANAGER') {
       const managedRepositoryIds = memberships
@@ -55,6 +57,7 @@ export class CaslAbilityFactory {
       if (managedRepositoryIds.length > 0) {
         can(CaslAction.Update, CaslSubject.Repository, { id: { in: managedRepositoryIds } });
         can(CaslAction.Read, CaslSubject.SecurityAlert, { repositoryId: { in: managedRepositoryIds } });
+        can(CaslAction.Update, CaslSubject.UpdateRequest, { repositoryId: { in: managedRepositoryIds } });
       }
     }
 

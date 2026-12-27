@@ -38,6 +38,12 @@ describe('CaslAbilityFactory', () => {
     expect(ability.can(CaslAction.Read, subject(CaslSubject.SecurityAlert, { repositoryId: 'repository-b' }))).toBe(
       false,
     );
+    expect(ability.can(CaslAction.Read, subject(CaslSubject.UpdateRequest, { repositoryId: 'repository-b' }))).toBe(
+      true,
+    );
+    expect(ability.can(CaslAction.Update, subject(CaslSubject.UpdateRequest, { repositoryId: 'repository-b' }))).toBe(
+      false,
+    );
     expect(ability.can(CaslAction.Read, CaslSubject.NotificationChannel)).toBe(true);
     expect(ability.can(CaslAction.Read, CaslSubject.NotificationDelivery)).toBe(false);
     expect(ability.can(CaslAction.Read, subject(CaslSubject.Repository, { id: 'repository-c' }))).toBe(false);
@@ -51,6 +57,12 @@ describe('CaslAbilityFactory', () => {
     );
 
     expect(ability.can(CaslAction.Update, subject(CaslSubject.Repository, { id: 'repository-b' }))).toBe(true);
+    expect(ability.can(CaslAction.Update, subject(CaslSubject.UpdateRequest, { repositoryId: 'repository-b' }))).toBe(
+      true,
+    );
+    expect(ability.can(CaslAction.Update, subject(CaslSubject.UpdateRequest, { repositoryId: 'repository-a' }))).toBe(
+      false,
+    );
     expect(ability.can(CaslAction.Update, CaslSubject.NotificationChannel)).toBe(false);
     expect(ability.can(CaslAction.Read, CaslSubject.NotificationDelivery)).toBe(false);
     expect(ability.can(CaslAction.Update, subject(CaslSubject.Repository, { id: 'repository-a' }))).toBe(false);

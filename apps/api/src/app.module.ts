@@ -17,6 +17,7 @@ import { RepositoriesModule } from './modules/repositories/repositories.module.j
 import { RunnersModule } from './modules/runners/runners.module.js';
 import { SecurityAlertsModule } from './modules/security-alerts/security-alerts.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
+import { UpdateRequestsModule } from './modules/update-requests/update-requests.module.js';
 import { VersionModule } from './modules/version/version.module.js';
 import { WebhooksModule } from './modules/webhooks/webhooks.module.js';
 import { WorkflowRunsModule } from './modules/workflow-runs/workflow-runs.module.js';
@@ -31,6 +32,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     IssuesModule,
     NotificationsModule,
     PackageUpdatesModule,
+    UpdateRequestsModule,
     RepositoriesModule,
     RunnersModule,
     SettingsModule,

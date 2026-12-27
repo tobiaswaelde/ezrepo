@@ -41,6 +41,7 @@ import { RepositoryConfigurationService } from './repository-configuration.servi
 
 export class UpdateRepositoryDto {
   @IsOptional() @IsBoolean() enabled?: boolean;
+  @IsOptional() @IsBoolean() updatesEnabled?: boolean;
   @IsOptional() @IsInt() @Min(1) @Max(3650) issueRetentionDays?: number | null;
   @IsOptional() @IsInt() @Min(1) @Max(3650) pullRequestRetentionDays?: number | null;
   @IsOptional() @IsInt() @Min(1) @Max(3650) workflowRunRetentionDays?: number | null;
@@ -74,6 +75,7 @@ const repositoryFieldSchema = {
   providerAccountId: true,
   providerRepositoryId: true,
   pullRequestRetentionDays: true,
+  updatesEnabled: true,
   url: true,
   workflowRunCount: true,
   workflowRunRetentionDays: true,

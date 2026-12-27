@@ -97,7 +97,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T017 [US3] Add the request models in `apps/api/prisma/update-request.prisma`, `apps/api/prisma/update-request-item.prisma`, `apps/api/prisma/update-decision.prisma`, and `apps/api/prisma/update-job.prisma` with a migration, and the state machine in `apps/api/src/modules/update-requests/update-request-state.ts`. Follow `data-model.md` for `UpdateRequest.state`, `UpdateRequest.aiAttempted`, `UpdateRequestItem.toVersion`, `UpdateDecision.kind`, `UpdateJob.kind`, and `UpdateJob.status`.
   - Depends on: T009. Requirements: FR-013, FR-017.
   - Acceptance: Table tests cover every allowed and forbidden transition. The database permits one active request per package update.
-- [ ] T018 [US3] Add approval, cancellation, merge confirmation, and history in `apps/api/src/modules/update-requests/` with opt-in from `apps/api/prisma/repository.prisma`. Follow `data-model.md` for `Repository.updatesEnabled`.
+- [x] T018 [US3] Add approval, cancellation, merge confirmation, and history in `apps/api/src/modules/update-requests/` with opt-in from `apps/api/prisma/repository.prisma`. Follow `data-model.md` for `Repository.updatesEnabled`.
   - Depends on: T017. Requirements: FR-011, FR-012, FR-013, FR-016, FR-017.
   - Acceptance: Integration tests cover viewers, managers of other repositories, double approval, bundles, single major updates, missing checks, and lost access.
 - [ ] T019 [US3] Add claim, heartbeat, and result routes in `apps/api/src/modules/runners/runner-jobs.controller.ts` with durable leases. Follow `data-model.md` for `UpdateJob.leaseExpiresAt`.
