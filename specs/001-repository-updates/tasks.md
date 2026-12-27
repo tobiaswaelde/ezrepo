@@ -134,7 +134,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T026 [US4] Add the AI confirmation, attempt limit, and time limit in `apps/api/src/modules/update-requests/` and the project link in `apps/api/prisma/repository.prisma`. Follow `data-model.md` for `Repository.codingProjectKey` and `UpdateRequest.aiAttempted`.
   - Depends on: T020. Requirements: FR-019, FR-020.
   - Acceptance: No `AI_REPAIR` job exists without a decision. A second attempt is rejected. A changed update always waits for a merge confirmation.
-- [ ] T027 [P] [US4] Add the AI confirmation and result to `apps/web/app/pages/updates/[id].vue` and the project link to `apps/web/app/components/modules/repositories/details/`.
+- [x] T027 [P] [US4] Add the AI confirmation and result to `apps/web/app/pages/updates/[id].vue` and the project link to `apps/web/app/components/modules/repositories/details/`.
   - Depends on: T022, T026. Requirements: FR-019.
   - Acceptance: Browser tests cover confirmation, a missing project, a failed attempt, and the final merge confirmation.
 - [ ] T028 [US4] Add the repair workflow in `integrations/n8n/ai-repair.json` with a time limit and a restricted session, and document it in `docs/guide/package-updates.md`.

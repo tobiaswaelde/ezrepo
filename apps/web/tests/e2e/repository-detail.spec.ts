@@ -6,6 +6,8 @@ const emptyPage = {
 };
 
 const repository = {
+  aiTimeLimitMinutes: 30,
+  codingProjectKey: null,
   enabled: true,
   id: 'repository-1',
   issueRetentionDays: 14,
@@ -188,9 +190,10 @@ test('updates repository-specific retention overrides', async ({ page }, testInf
 });
 
 test('turns on package updates and names the remaining obstacle', async ({ page }, testInfo) => {
+  const changes: unknown[] = [];
   await mockViewerShell(page, 'SYSTEM_ADMIN');
   await page.route('**/api/v1/repositories/repository-1', async (route) => {
-    if (route.request().method() === 'PATCH') expect(route.request().postDataJSON()).toEqual({ updatesEnabled: true });
+    if (route.request().method() === 'PATCH') changes.push(route.request().postDataJSON());
     await route.fulfill({ json: { ...repository, updatesEnabled: false } });
   });
   await page.route('**/api/v1/update-requests/repositories', (route) =>
@@ -218,7 +221,16 @@ test('turns on package updates and names the remaining obstacle', async ({ page 
 
   await expect(setting).toBeChecked();
   await expect(page.getByText('No runner is assigned.')).toBeVisible();
+
+  const save = page.getByRole('button', { name: 'Save AI settings' });
+  await page.getByLabel('Coding project').fill('../ezrepo');
+  await expect(page.getByText(/Use letters, digits/)).toBeVisible();
+  await expect(save).toBeDisabled();
+  await page.getByLabel('Coding project').fill('ezrepo');
   await page.screenshot({ fullPage: true, path: testInfo.outputPath('repository-updates.png') });
+  await save.click();
+  await expect(save).toBeDisabled();
+  expect(changes).toEqual([{ updatesEnabled: true }, { aiTimeLimitMinutes: 30, codingProjectKey: 'ezrepo' }]);
 });
 
 test('shows the permission error without loading repository activity', async ({ page }) => {

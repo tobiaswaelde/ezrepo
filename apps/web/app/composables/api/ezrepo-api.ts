@@ -213,6 +213,8 @@ export function useEzRepoApi() {
         input: Partial<
           Pick<
             Repository,
+            | 'aiTimeLimitMinutes'
+            | 'codingProjectKey'
             | 'enabled'
             | 'issueRetentionDays'
             | 'pullRequestRetentionDays'
@@ -247,6 +249,8 @@ export function useEzRepoApi() {
       overview: (): Promise<AxiosResponse<PackageUpdateOverview>> => api.get(`${apiEndpoints.packageUpdates}/overview`),
     },
     updateRequests: {
+      allowAiRepair: (id: string, headSha: string): Promise<AxiosResponse<UpdateRequestDetail>> =>
+        api.post(`${apiEndpoints.updateRequests}/${id}/ai-repair`, { headSha }),
       approve: (packageUpdateIds: string[]): Promise<AxiosResponse<UpdateRequestDetail>> =>
         api.post(apiEndpoints.updateRequests, { packageUpdateIds }),
       cancel: (id: string): Promise<AxiosResponse<UpdateRequestDetail>> =>

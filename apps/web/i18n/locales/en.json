@@ -1217,7 +1217,7 @@
       "VERSION_MISMATCH": "The versions no longer match.",
       "HEAD_CHANGED": "The pull request changed.",
       "CHECKS_NOT_PASSED": "Required checks have not passed.",
-      "RULE_FAILED": "The repair rule failed.",
+      "RULE_FAILED": "The repair failed.",
       "TIME_LIMIT": "The time limit was reached.",
       "NOT_ALLOWED": "The runner does not allow this repository.",
       "INTERNAL": "The runner reported an internal error."
@@ -1225,6 +1225,21 @@
     "settingsTitle": "Package updates",
     "settingsDescription": "Managers may approve updates. A separate runner creates the pull request, and ezRepo itself stays read-only.",
     "settingsLabel": "Allow updates for this repository",
-    "settingsError": "The setting could not be saved."
+    "settingsError": "The setting could not be saved.",
+    "allowAiRepair": "Allow AI repair",
+    "aiRepairTitle": "Allow one AI repair?",
+    "aiRepairDescription": "A coding session gets the failed checks and the files of this commit and may change the pull request for up to {minutes} minutes. Only one attempt is possible. You confirm the merge afterward.",
+    "aiRepairBlockers": {
+      "ALREADY_ATTEMPTED": "The AI attempt for this update was already used.",
+      "NO_PULL_REQUEST": "An AI repair needs a pull request.",
+      "NO_CODING_PROJECT": "An AI repair is not available, because no coding project is linked in the repository settings."
+    },
+    "aiSettingsTitle": "AI repair",
+    "aiSettingsDescription": "If the repair rules fail, a manager can allow one attempt in the linked coding project.",
+    "codingProject": "Coding project",
+    "codingProjectHint": "Name in the runner configuration",
+    "codingProjectInvalid": "Use letters, digits, periods, hyphens, and underscores.",
+    "aiTimeLimit": "Time limit in minutes",
+    "saveSettings": "Save AI settings"
   }
 }

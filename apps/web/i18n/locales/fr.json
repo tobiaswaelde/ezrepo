@@ -1222,7 +1222,7 @@
       "VERSION_MISMATCH": "Les versions ne correspondent plus.",
       "HEAD_CHANGED": "La pull request a changé.",
       "CHECKS_NOT_PASSED": "Les vérifications requises n’ont pas réussi.",
-      "RULE_FAILED": "La règle de réparation a échoué.",
+      "RULE_FAILED": "La réparation a échoué.",
       "TIME_LIMIT": "La limite de temps a été atteinte.",
       "NOT_ALLOWED": "Le runner n’autorise pas ce dépôt.",
       "INTERNAL": "Le runner a signalé une erreur interne."
@@ -1230,6 +1230,21 @@
     "settingsTitle": "Mises à jour de paquets",
     "settingsDescription": "Les gestionnaires peuvent approuver des mises à jour. Un runner distinct crée la pull request ; ezRepo reste en lecture seule.",
     "settingsLabel": "Autoriser les mises à jour pour ce dépôt",
-    "settingsError": "Le paramètre n’a pas pu être enregistré."
+    "settingsError": "Le paramètre n’a pas pu être enregistré.",
+    "allowAiRepair": "Autoriser la réparation par IA",
+    "aiRepairTitle": "Autoriser une réparation par IA ?",
+    "aiRepairDescription": "Une session de développement reçoit les vérifications échouées et les fichiers de ce commit et peut modifier la pull request pendant {minutes} minutes au maximum. Une seule tentative est possible. Vous confirmez ensuite la fusion.",
+    "aiRepairBlockers": {
+      "ALREADY_ATTEMPTED": "La tentative par IA pour cette mise à jour a déjà été utilisée.",
+      "NO_PULL_REQUEST": "Une réparation par IA nécessite une pull request.",
+      "NO_CODING_PROJECT": "La réparation par IA n’est pas disponible, car aucun projet de développement n’est associé dans les paramètres du dépôt."
+    },
+    "aiSettingsTitle": "Réparation par IA",
+    "aiSettingsDescription": "Si les règles de réparation échouent, un gestionnaire peut autoriser une tentative dans le projet de développement associé.",
+    "codingProject": "Projet de développement",
+    "codingProjectHint": "Nom dans la configuration du runner",
+    "codingProjectInvalid": "Utilisez des lettres, des chiffres, des points, des tirets et des tirets bas.",
+    "aiTimeLimit": "Limite de temps en minutes",
+    "saveSettings": "Enregistrer les paramètres d’IA"
   }
 }

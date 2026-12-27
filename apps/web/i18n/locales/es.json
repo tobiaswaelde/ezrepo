@@ -1222,7 +1222,7 @@
       "VERSION_MISMATCH": "Las versiones ya no coinciden.",
       "HEAD_CHANGED": "La pull request cambió.",
       "CHECKS_NOT_PASSED": "No se han superado las comprobaciones obligatorias.",
-      "RULE_FAILED": "La regla de reparación falló.",
+      "RULE_FAILED": "La reparación ha fallado.",
       "TIME_LIMIT": "Se alcanzó el límite de tiempo.",
       "NOT_ALLOWED": "El runner no permite este repositorio.",
       "INTERNAL": "El runner informó de un error interno."
@@ -1230,6 +1230,21 @@
     "settingsTitle": "Actualizaciones de paquetes",
     "settingsDescription": "Los gestores pueden aprobar actualizaciones. Un runner independiente crea la pull request; ezRepo solo tiene acceso de lectura.",
     "settingsLabel": "Permitir actualizaciones en este repositorio",
-    "settingsError": "No se pudo guardar el ajuste."
+    "settingsError": "No se pudo guardar el ajuste.",
+    "allowAiRepair": "Permitir reparación con IA",
+    "aiRepairTitle": "¿Permitir una reparación con IA?",
+    "aiRepairDescription": "Una sesión de programación recibe las comprobaciones fallidas y los archivos de este commit y puede modificar la pull request durante un máximo de {minutes} minutos. Solo es posible un intento. Después confirmas la fusión.",
+    "aiRepairBlockers": {
+      "ALREADY_ATTEMPTED": "El intento con IA de esta actualización ya se ha utilizado.",
+      "NO_PULL_REQUEST": "Una reparación con IA necesita una pull request.",
+      "NO_CODING_PROJECT": "La reparación con IA no está disponible porque no hay ningún proyecto de programación vinculado en la configuración del repositorio."
+    },
+    "aiSettingsTitle": "Reparación con IA",
+    "aiSettingsDescription": "Si las reglas de reparación fallan, un gestor puede permitir un intento en el proyecto de programación vinculado.",
+    "codingProject": "Proyecto de programación",
+    "codingProjectHint": "Nombre en la configuración del runner",
+    "codingProjectInvalid": "Usa letras, dígitos, puntos, guiones y guiones bajos.",
+    "aiTimeLimit": "Límite de tiempo en minutos",
+    "saveSettings": "Guardar ajustes de IA"
   }
 }

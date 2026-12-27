@@ -1222,7 +1222,7 @@
       "VERSION_MISMATCH": "Wersje już się nie zgadzają.",
       "HEAD_CHANGED": "Pull request się zmienił.",
       "CHECKS_NOT_PASSED": "Wymagane testy nie przeszły.",
-      "RULE_FAILED": "Reguła naprawcza nie powiodła się.",
+      "RULE_FAILED": "Naprawa nie powiodła się.",
       "TIME_LIMIT": "Osiągnięto limit czasu.",
       "NOT_ALLOWED": "Runner nie zezwala na to repozytorium.",
       "INTERNAL": "Runner zgłosił błąd wewnętrzny."
@@ -1230,6 +1230,21 @@
     "settingsTitle": "Aktualizacje pakietów",
     "settingsDescription": "Menedżerowie mogą zatwierdzać aktualizacje. Osobny runner tworzy pull request, a samo ezRepo ma dostęp tylko do odczytu.",
     "settingsLabel": "Zezwól na aktualizacje w tym repozytorium",
-    "settingsError": "Nie udało się zapisać ustawienia."
+    "settingsError": "Nie udało się zapisać ustawienia.",
+    "allowAiRepair": "Zezwól na naprawę przez AI",
+    "aiRepairTitle": "Zezwolić na jedną naprawę przez AI?",
+    "aiRepairDescription": "Sesja programistyczna otrzymuje nieudane kontrole i pliki tego commita i może zmieniać pull request przez maksymalnie {minutes} min. Możliwa jest tylko jedna próba. Następnie potwierdzasz scalenie.",
+    "aiRepairBlockers": {
+      "ALREADY_ATTEMPTED": "Próba AI dla tej aktualizacji została już wykorzystana.",
+      "NO_PULL_REQUEST": "Naprawa przez AI wymaga pull requesta.",
+      "NO_CODING_PROJECT": "Naprawa przez AI jest niedostępna, ponieważ w ustawieniach repozytorium nie powiązano projektu programistycznego."
+    },
+    "aiSettingsTitle": "Naprawa przez AI",
+    "aiSettingsDescription": "Jeśli reguły naprawy zawiodą, menedżer może zezwolić na jedną próbę w powiązanym projekcie programistycznym.",
+    "codingProject": "Projekt programistyczny",
+    "codingProjectHint": "Nazwa w konfiguracji runnera",
+    "codingProjectInvalid": "Użyj liter, cyfr, kropek, łączników i podkreśleń.",
+    "aiTimeLimit": "Limit czasu w minutach",
+    "saveSettings": "Zapisz ustawienia AI"
   }
 }

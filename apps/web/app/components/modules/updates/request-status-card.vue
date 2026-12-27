@@ -30,12 +30,21 @@
           : $t('updateRequests.runnerNeverSeen')
       }}
     </p>
+    <p v-if="needsHelp && request.aiRepairBlocker" class="text-sm text-muted">
+      {{ $t(`updateRequests.aiRepairBlockers.${request.aiRepairBlocker}`) }}
+    </p>
     <div class="flex flex-wrap gap-2">
       <UButton
-        v-if="canConfirm"
+        v-if="request.canManage && request.state === 'AWAITING_MERGE'"
         icon="i-lucide-git-merge"
         :label="$t('updateRequests.confirmMerge')"
-        @click="confirmOpen = true"
+        @click="mergeOpen = true"
+      />
+      <UButton
+        v-if="needsHelp && !request.aiRepairBlocker"
+        icon="i-lucide-sparkles"
+        :label="$t('updateRequests.allowAiRepair')"
+        @click="aiRepairOpen = true"
       />
       <UButton
         v-if="request.pullRequestUrl"
@@ -69,36 +78,26 @@
     </div>
   </UCard>
 
-  <UModal
-    v-model:open="confirmOpen"
+  <ModulesUpdatesCommitConfirmDialog
+    v-model:open="mergeOpen"
+    icon="i-lucide-git-merge"
+    :confirm-label="$t('updateRequests.confirmMerge')"
     :description="$t('updateRequests.confirmMergeDescription')"
-    :dismissible="!merging"
+    :head-sha="request.headSha"
+    :loading="confirming"
     :title="$t('updateRequests.confirmMergeTitle')"
-  >
-    <template #body>
-      <dl class="text-sm">
-        <dt class="text-muted">{{ $t('updateRequests.commit') }}</dt>
-        <dd class="font-mono wrap-anywhere">{{ request.headSha }}</dd>
-      </dl>
-    </template>
-    <template #footer>
-      <div class="flex w-full justify-end gap-2">
-        <UButton
-          color="neutral"
-          variant="ghost"
-          :disabled="merging"
-          :label="$t('updateRequests.close')"
-          @click="confirmOpen = false"
-        />
-        <UButton
-          icon="i-lucide-git-merge"
-          :label="$t('updateRequests.confirmMerge')"
-          :loading="merging"
-          @click="confirmMerge"
-        />
-      </div>
-    </template>
-  </UModal>
+    @confirm="confirm(api.updateRequests.confirmMerge)"
+  />
+  <ModulesUpdatesCommitConfirmDialog
+    v-model:open="aiRepairOpen"
+    icon="i-lucide-sparkles"
+    :confirm-label="$t('updateRequests.allowAiRepair')"
+    :description="$t('updateRequests.aiRepairDescription', { minutes: request.aiTimeLimitMinutes })"
+    :head-sha="request.headSha"
+    :loading="confirming"
+    :title="$t('updateRequests.aiRepairTitle')"
+    @confirm="confirm(api.updateRequests.allowAiRepair)"
+  />
 </template>
 
 <script setup lang="ts">
@@ -120,19 +119,12 @@ const { formatDateTime } = useDateTime();
 const { getColor, isActive } = useUpdateRequestState();
 const actionError = ref(false);
 const cancelling = ref(false);
-const confirmOpen = ref(false);
-const merging = ref(false);
-const canConfirm = computed(() => props.request.canManage && props.request.state === 'AWAITING_MERGE');
+const confirming = ref(false);
+const mergeOpen = ref(false);
+const aiRepairOpen = ref(false);
+const needsHelp = computed(() => props.request.canManage && props.request.state === 'NEEDS_HELP');
 const waitsForRunner = computed(() =>
   props.request.jobs.some(({ status }) => status === 'AVAILABLE' || status === 'LEASED'),
-);
-
-// A new commit needs a new look at the pull request before it can be confirmed.
-watch(
-  () => props.request.headSha,
-  () => {
-    confirmOpen.value = false;
-  },
 );
 
 async function cancel(): Promise<void> {
@@ -142,13 +134,15 @@ async function cancel(): Promise<void> {
   cancelling.value = false;
 }
 
-async function confirmMerge(): Promise<void> {
+/** Confirm the displayed commit for a merge or an AI repair. */
+async function confirm(action: (id: string, headSha: string) => Promise<{ data: UpdateRequestDetail }>): Promise<void> {
   const { headSha, id } = props.request;
   if (!headSha) return;
-  merging.value = true;
-  await perform(() => api.updateRequests.confirmMerge(id, headSha));
-  merging.value = false;
-  confirmOpen.value = false;
+  confirming.value = true;
+  await perform(() => action(id, headSha));
+  confirming.value = false;
+  mergeOpen.value = false;
+  aiRepairOpen.value = false;
 }
 
 /** Run one action and show its result or the changed state. */

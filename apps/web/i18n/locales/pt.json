@@ -1222,7 +1222,7 @@
       "VERSION_MISMATCH": "As versões não correspondem mais.",
       "HEAD_CHANGED": "A pull request mudou.",
       "CHECKS_NOT_PASSED": "As verificações obrigatórias não passaram.",
-      "RULE_FAILED": "A regra de reparo falhou.",
+      "RULE_FAILED": "O reparo falhou.",
       "TIME_LIMIT": "O limite de tempo foi atingido.",
       "NOT_ALLOWED": "O runner não permite este repositório.",
       "INTERNAL": "O runner relatou um erro interno."
@@ -1230,6 +1230,21 @@
     "settingsTitle": "Atualizações de pacotes",
     "settingsDescription": "Gerentes podem aprovar atualizações. Um runner separado cria a pull request; o próprio ezRepo tem acesso somente de leitura.",
     "settingsLabel": "Permitir atualizações neste repositório",
-    "settingsError": "Não foi possível salvar a configuração."
+    "settingsError": "Não foi possível salvar a configuração.",
+    "allowAiRepair": "Permitir reparo com IA",
+    "aiRepairTitle": "Permitir um reparo com IA?",
+    "aiRepairDescription": "Uma sessão de programação recebe as verificações com falha e os arquivos deste commit e pode alterar a pull request durante, no máximo, {minutes} minutos. Só é possível uma tentativa. Depois, você confirma o merge.",
+    "aiRepairBlockers": {
+      "ALREADY_ATTEMPTED": "A tentativa com IA para esta atualização já foi utilizada.",
+      "NO_PULL_REQUEST": "Um reparo com IA precisa de uma pull request.",
+      "NO_CODING_PROJECT": "O reparo com IA não está disponível porque não há nenhum projeto de programação vinculado nas configurações do repositório."
+    },
+    "aiSettingsTitle": "Reparo com IA",
+    "aiSettingsDescription": "Se as regras de reparo falharem, um gerente pode permitir uma tentativa no projeto de programação vinculado.",
+    "codingProject": "Projeto de programação",
+    "codingProjectHint": "Nome na configuração do runner",
+    "codingProjectInvalid": "Use letras, dígitos, pontos, hífenes e sublinhados.",
+    "aiTimeLimit": "Limite de tempo em minutos",
+    "saveSettings": "Salvar configurações de IA"
   }
 }

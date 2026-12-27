@@ -25,6 +25,8 @@ function createUpdate(id: string, packageName: string, updateType: string, activ
 function createRequest(overrides: object = {}) {
   return {
     ...repository,
+    aiRepairBlocker: null,
+    aiTimeLimitMinutes: 30,
     canManage: true,
     cancelReason: null,
     createdAt: '2026-12-27T01:00:00.000Z',
@@ -228,7 +230,7 @@ test('links the failed check and cancels an update that needs help', async ({ pa
   await page.goto('/updates/request-1');
 
   await expect(page.getByRole('link', { name: 'Open failed check' })).toHaveAttribute('href', /actions\/runs\/1$/);
-  await expect(page.getByText(/The repair rule failed/)).toBeVisible();
+  await expect(page.getByText(/The repair failed/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
     true,
   );
@@ -238,6 +240,68 @@ test('links the failed check and cancels an update that needs help', async ({ pa
 
   await expect(page.getByText(/Canceled by a user/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel update' })).toHaveCount(0);
+});
+
+test('allows one AI repair and asks for the merge afterward', async ({ page }, testInfo) => {
+  let request = createRequest({
+    failureUrl: 'https://github.com/tobiaswaelde/ezrepo/actions/runs/1',
+    headSha,
+    jobs: [createJob('APPLY', 'SUCCEEDED')],
+    pullRequestNumber: '254',
+    state: 'NEEDS_HELP',
+  });
+  let confirmed: unknown;
+  await mockShell(page);
+  await mockRequest(page, () => request);
+  await page.route('**/api/v1/update-requests/request-1/ai-repair', (route) => {
+    confirmed = route.request().postDataJSON();
+    request = {
+      ...request,
+      aiRepairBlocker: 'ALREADY_ATTEMPTED',
+      jobs: [...request.jobs, createJob('AI_REPAIR', 'LEASED', { finishedAt: null })],
+      state: 'AI_REPAIRING',
+    } as unknown as typeof request;
+    return route.fulfill({ json: request });
+  });
+  await page.goto('/updates/request-1');
+
+  await page.getByRole('button', { name: 'Allow AI repair' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Allow one AI repair?' });
+  await expect(dialog.getByText(/up to 30 minutes/)).toBeVisible();
+  await expect(dialog.getByText(headSha)).toBeVisible();
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('ai-repair-dialog.png') });
+  expect(confirmed).toBeUndefined();
+  await dialog.getByRole('button', { name: 'Allow AI repair' }).click();
+
+  await expect(page.getByText('AI repair running')).toBeVisible();
+  expect(confirmed).toEqual({ headSha });
+  await expect(page.getByRole('button', { name: 'Allow AI repair' })).toHaveCount(0);
+
+  request = { ...request, state: 'AWAITING_MERGE' };
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(page.getByRole('button', { name: 'Confirm merge' })).toBeVisible();
+});
+
+test('explains why no AI repair is available', async ({ page }, testInfo) => {
+  let request = createRequest({
+    aiRepairBlocker: 'NO_CODING_PROJECT',
+    headSha,
+    jobs: [createJob('APPLY', 'SUCCEEDED'), createJob('AI_REPAIR', 'FAILED', { errorCode: 'TIME_LIMIT' })],
+    pullRequestNumber: '254',
+    state: 'NEEDS_HELP',
+  });
+  await mockShell(page);
+  await mockRequest(page, () => request);
+  await page.goto('/updates/request-1');
+
+  await expect(page.getByText(/no coding project is linked/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Allow AI repair' })).toHaveCount(0);
+
+  request = { ...request, aiRepairBlocker: 'ALREADY_ATTEMPTED' } as unknown as typeof request;
+  await page.reload();
+  await expect(page.getByText('The AI attempt for this update was already used.')).toBeVisible();
+  await expect(page.getByText(/The time limit was reached/)).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('ai-repair-used.png') });
 });
 
 test('explains why approval is unavailable and lists recent approvals', async ({ page }, testInfo) => {
