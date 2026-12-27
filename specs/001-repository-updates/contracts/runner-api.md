@@ -2,13 +2,13 @@
 
 The runner starts every connection. All routes are below `/api/v1/runner` and need `Authorization: Bearer <runner token>`. The token is accepted by no other route.
 
-| Route                              | Purpose                                                                                      | Result                     |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------- |
-| `GET /repositories`                | List assigned repositories with provider type, base URL, owner, name, and `codingProjectKey` | `200`                      |
-| `PUT /repositories/{id}/inventory` | Replace the package inventory of one repository                                              | `204`                      |
-| `POST /jobs/claim`                 | Lease the oldest available job                                                               | `200` with a job, or `204` |
-| `POST /jobs/{id}/heartbeat`        | Extend the lease                                                                             | `204`                      |
-| `POST /jobs/{id}/result`           | Finish the job                                                                               | `204`                      |
+| Route                              | Purpose                                                                                                   | Result                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `GET /repositories`                | List assigned repositories with provider type, base URL, owner, and name; phase 4 adds `codingProjectKey` | `200`                      |
+| `PUT /repositories/{id}/inventory` | Replace the package inventory of one repository                                                           | `204`                      |
+| `POST /jobs/claim`                 | Lease the oldest available job                                                                            | `200` with a job, or `204` |
+| `POST /jobs/{id}/heartbeat`        | Extend the lease                                                                                          | `204`                      |
+| `POST /jobs/{id}/result`           | Finish the job                                                                                            | `204`                      |
 
 ## Inventory
 

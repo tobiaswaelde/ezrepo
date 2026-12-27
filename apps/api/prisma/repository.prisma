@@ -22,6 +22,7 @@ model Repository {
   notificationDeliveries   NotificationDelivery[]
   securityAlerts           SecurityAlert[]
   securityAlertSyncStates  SecurityAlertSyncState[]
+  runnerAssignment         RunnerRepository?
   syncRequest              RepositorySyncRequest?
   workItemSyncCursors      WorkItemSyncCursor[]
   workItemLabels           WorkItemLabel[]

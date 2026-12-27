@@ -10,5 +10,6 @@ export enum CaslSubject {
   SecurityAlert = 'SecurityAlert',
   NotificationChannel = 'NotificationChannel',
   NotificationDelivery = 'NotificationDelivery',
+  Runner = 'Runner',
   Settings = 'Settings',
 }

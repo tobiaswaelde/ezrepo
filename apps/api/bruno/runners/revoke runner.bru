@@ -1,0 +1,15 @@
+meta {
+  name: revoke runner
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{host}}/api/v1/runners/{{runnerId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -14,6 +14,7 @@ describe('CASL authorization contract', () => {
       'SecurityAlert',
       'NotificationChannel',
       'NotificationDelivery',
+      'Runner',
       'Settings',
     ]);
     expect(CaslAction.Manage).toBe('manage');

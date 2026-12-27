@@ -1,0 +1,15 @@
+model RunnerRepository {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  repairRules String[]
+
+  runnerId     String     @db.Uuid
+  runner       Runner     @relation(fields: [runnerId], references: [id], onDelete: Cascade)
+  repositoryId String     @unique @db.Uuid
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([runnerId])
+  @@map("runner_repositories")
+}

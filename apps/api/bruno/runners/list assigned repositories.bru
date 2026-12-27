@@ -1,0 +1,15 @@
+meta {
+  name: list assigned repositories
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{host}}/api/v1/runner/repositories
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{runnerToken}}
+}
