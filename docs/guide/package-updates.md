@@ -87,6 +87,7 @@ You can approve updates in ezRepo and let the runner apply them in GitHub reposi
 3. The workflows of the repository test the pull request.
 4. When all checks pass, the runner merges patch and minor updates. A major update waits until you confirm the merge.
 5. When a check fails, the runner tries each configured repair rule once. If the checks still fail, ezRepo asks for help.
+   You can then repair the pull request yourself or [allow one AI repair](#allow-an-ai-repair).
 
 ezRepo itself never writes to a provider. It only offers jobs to the runner, and the runner decides with its own
 allowlist which repositories it changes.
@@ -151,6 +152,71 @@ runner then continues with the existing pull request instead of creating a secon
 
 The log of a job stays on the host for a week, in `~/.local/state/ezrepo-runner/jobs`. ezRepo receives only the outcome.
 
+### Allow an AI repair
+
+AI is optional and never starts on its own. When an update needs help, a manager can allow exactly one attempt:
+
+1. The manager selects **Allow AI repair** in the request and confirms the displayed commit.
+2. The runner starts a session in a linked project of [OpenCode](https://opencode.ai). The session gets the files of the
+   branch and the logs of the failed checks.
+3. The runner commits the changed files to the pull request, and the workflows of the repository test them.
+4. When all checks pass, the merge always waits for your confirmation, even for a patch update.
+
+You can follow the session in OpenCode, or in [OpenChamber](https://docs.openchamber.dev/opencode-server/) if it uses the same OpenCode server.
+The session is interrupted at the time limit of the repository, 30 minutes by default.
+
+The session can only read and edit files. It has no shell and no network access, so it cannot run the tests, push, or
+merge. If it changes a workflow, a symbolic link, or the configuration of OpenCode, the runner discards the whole repair.
+
+This step requires OpenCode 2 with a configured model provider. Prepare the host where OpenCode runs:
+
+1. Set up the host as described in [Prepare the host](#prepare-the-host), with a separate user for the runner. Also
+   copy `ai-repair.mjs` to `/opt/ezrepo-runner`.
+2. Start OpenCode with a password: `OPENCODE_PASSWORD=… opencode serve`. Save the same password as
+   `/opt/ezrepo-runner/opencode-password`, readable only for the runner's user.
+3. Clone the repository for the user of OpenCode if necessary, and give both users access with a shared group. In this
+   example, `coder` runs OpenCode and `runner` is the runner's user:
+
+   ```bash
+   sudo groupadd ezrepo-coding
+   sudo usermod -aG ezrepo-coding coder
+   sudo usermod -aG ezrepo-coding runner
+   sudo install -d -o coder -g ezrepo-coding -m 2775 /srv/projects/repository.ezrepo
+   sudo chgrp -R ezrepo-coding /srv/projects/repository
+   sudo chmod -R g+rwX /srv/projects/repository
+   sudo find /srv/projects/repository -type d -exec chmod g+s {} +
+   sudo -u coder git -C /srv/projects/repository config core.sharedRepository group
+   sudo -u coder git config --global --add safe.directory '/srv/projects/repository.ezrepo/*'
+   ```
+
+   Restart OpenCode afterward so that it uses the new group.
+
+4. Add the project to the repository in `/opt/ezrepo-runner/updates.json`:
+
+   ```json
+   {
+     "owner/repository": {
+       "codingProjects": {
+         "project": {
+           "directory": "/srv/projects/repository",
+           "url": "http://127.0.0.1:4096",
+           "model": { "providerID": "provider", "id": "model" }
+         }
+       }
+     }
+   }
+   ```
+
+   `url` defaults to the value shown. Without `model`, OpenCode uses its default model.
+
+5. In the settings of the repository in ezRepo, enter the name of the project, here `project`, as **Coding project**, and
+   set the time limit.
+6. Import `ai-repair.json` into n8n and configure it like `apply.json`. Select the **SSH Private Key** credential for the
+   host where OpenCode runs. It may be another host than the one for `apply.json`.
+
+Each session works in its own directory in `/srv/projects/repository.ezrepo`, on a local branch named `ezrepo-ai/…`. The
+runner removes it after a week when the next AI repair starts.
+
 ### Cancel a request
 
 You can cancel a request in ezRepo at any time before the merge. An existing pull request stays open, because only the
@@ -171,3 +237,14 @@ If the runner applies updates, also consider the following:
 - That container can still reach the network. Restrict access to your internal network on the host if necessary.
 - Protect the default branch and require the checks there. GitHub then enforces them independently of the runner.
 - A user who can start `apply.sh` with SSH can write to all repositories in `updates.json`. Protect the SSH key in n8n.
+
+If you allow AI repairs, also consider the following:
+
+- Logs and package names can contain instructions from third parties. The runner marks them as untrusted data, but a model
+  can still follow them. The restrictions of the session therefore do not depend on the model.
+- OpenCode enforces these restrictions, not the operating system. Run OpenCode as a user who can read neither the write
+  token nor other secrets.
+- The files of the branch and the logs are sent to the model provider that you configured in OpenCode.
+- The workflows of the repository run the changed code before you review it, like for every pull request. Do not give
+  workflows for pull requests access to secrets that they do not need.
+- Review the changes in the pull request before you confirm the merge.
