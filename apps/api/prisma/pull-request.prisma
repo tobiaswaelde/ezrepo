@@ -11,6 +11,7 @@ model PullRequest {
   draft                    Boolean                   @default(false)
   sourceBranch             String                    @db.VarChar(1024)
   targetBranch             String                    @db.VarChar(1024)
+  headSha                  String?                   @db.VarChar(64)
   url                      String                    @db.VarChar(2048)
   providerCreatedAt        DateTime
   providerUpdatedAt        DateTime

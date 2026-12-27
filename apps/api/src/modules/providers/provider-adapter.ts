@@ -79,6 +79,8 @@ export interface ProviderPullRequest {
   body: string | null;
   closedAt: Date | null;
   draft: boolean;
+  /** Current head commit, or null when the adapter does not bind workflow runs to it. */
+  headSha: string | null;
   labels: ProviderWorkItemLabel[];
   mergedAt: Date | null;
   number: string;

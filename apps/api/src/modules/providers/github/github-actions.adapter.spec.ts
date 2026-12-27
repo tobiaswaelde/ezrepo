@@ -317,7 +317,13 @@ describe('GitHubActionsAdapter change requests', () => {
       { labels: [{ name: 'bug' }], number: '7', providerIssueId: '70', state: 'OPEN' },
     ]);
     await expect(adapter.listPullRequests(context, repository, query)).resolves.toMatchObject([
-      { draft: true, number: '8', sourceBranch: 'feature/work', targetBranch: 'main' },
+      {
+        draft: true,
+        headSha: '9f2c0b7f4c1d4e6a8b0c2d4e6f8a0b1c2d3e4f50',
+        number: '8',
+        sourceBranch: 'feature/work',
+        targetBranch: 'main',
+      },
     ]);
   });
 

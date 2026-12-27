@@ -91,7 +91,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T015 [US3] Verify that the pinned Renovate can apply exactly one approved update, and record the result in `specs/001-repository-updates/research.md`.
   - Depends on: T014.
   - Acceptance: Exactly one pull request appears in a test repository, and no dashboard issue is needed. A gap stops this story until the plan is revised.
-- [ ] T016 [US3] Add `headSha` to `apps/api/prisma/pull-request.prisma` with a migration and fill it in `apps/api/src/modules/providers/github/github-actions.adapter.ts` and `apps/api/src/modules/providers/work-item-sync.service.ts`. Follow `data-model.md` for `PullRequest.headSha`.
+- [x] T016 [US3] Add `headSha` to `apps/api/prisma/pull-request.prisma` with a migration and fill it in `apps/api/src/modules/providers/github/github-actions.adapter.ts` and `apps/api/src/modules/providers/work-item-sync.service.ts`. Follow `data-model.md` for `PullRequest.headSha`.
   - Depends on: T001. Requirements: FR-014.
   - Acceptance: The workflow status refers only to runs of the current head commit. Other providers keep working with an empty value.
 - [ ] T017 [US3] Add the request models in `apps/api/prisma/update-request.prisma`, `apps/api/prisma/update-request-item.prisma`, `apps/api/prisma/update-decision.prisma`, and `apps/api/prisma/update-job.prisma` with a migration, and the state machine in `apps/api/src/modules/update-requests/update-request-state.ts`. Follow `data-model.md` for `UpdateRequest.state`, `UpdateRequest.aiAttempted`, `UpdateRequestItem.toVersion`, `UpdateDecision.kind`, `UpdateJob.kind`, and `UpdateJob.status`.

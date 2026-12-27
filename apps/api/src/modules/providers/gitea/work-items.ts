@@ -120,6 +120,7 @@ export function toProviderPullRequest(pullRequest: GiteaPullRequestResponse): Pr
     providerCreatedAt: new Date(pullRequest.created_at),
     providerPullRequestId: String(pullRequest.id),
     providerUpdatedAt: new Date(pullRequest.updated_at),
+    headSha: null,
     sourceBranch: pullRequest.head.ref,
     state: pullRequest.merged || mergedAt ? 'MERGED' : pullRequest.state === 'closed' ? 'CLOSED' : 'OPEN',
     targetBranch: pullRequest.base.ref,

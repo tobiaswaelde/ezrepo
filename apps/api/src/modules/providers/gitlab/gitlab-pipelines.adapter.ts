@@ -700,6 +700,7 @@ export class GitLabPipelinesAdapter implements ProviderAdapter {
       providerCreatedAt: new Date(pullRequest.created_at),
       providerPullRequestId: String(pullRequest.id),
       providerUpdatedAt: new Date(pullRequest.updated_at),
+      headSha: null,
       sourceBranch: pullRequest.source_branch,
       state: mergedAt || pullRequest.state === 'merged' ? 'MERGED' : pullRequest.state === 'closed' ? 'CLOSED' : 'OPEN',
       targetBranch: pullRequest.target_branch,

@@ -14,7 +14,7 @@
     "user": { "id": 1, "login": "author" },
     "assignees": [],
     "labels": [{ "id": 4, "name": "enhancement", "color": "00ff00" }],
-    "head": { "ref": "feature/work" },
+    "head": { "ref": "feature/work", "sha": "9f2c0b7f4c1d4e6a8b0c2d4e6f8a0b1c2d3e4f50" },
     "base": { "ref": "main" }
   }
 ]

@@ -88,7 +88,7 @@ interface GitHubIssueResponse {
 interface GitHubPullResponse extends GitHubIssueResponse {
   base: { ref: string };
   draft?: boolean;
-  head: { ref: string };
+  head: { ref: string; sha?: string };
   merged_at?: string | null;
 }
 interface GitHubDependabotAlert {
@@ -724,6 +724,7 @@ export class GitHubActionsAdapter implements ProviderAdapter {
       body: pullRequest.body ?? null,
       closedAt: pullRequest.closed_at ? new Date(pullRequest.closed_at) : null,
       draft: pullRequest.draft ?? false,
+      headSha: pullRequest.head.sha ?? null,
       labels: (pullRequest.labels ?? []).map((label) => this.toLabel(label)),
       mergedAt,
       number: String(pullRequest.number),
