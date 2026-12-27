@@ -21,7 +21,19 @@ import {
   ResourceQuery,
 } from '@querry-kit/nest';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
 
 import { ENV } from '../../config/env.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -42,6 +54,14 @@ import { RepositoryConfigurationService } from './repository-configuration.servi
 export class UpdateRepositoryDto {
   @IsOptional() @IsBoolean() enabled?: boolean;
   @IsOptional() @IsBoolean() updatesEnabled?: boolean;
+  @IsOptional()
+  @Matches(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/)
+  codingProjectKey?: string | null;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsInt()
+  @Min(1)
+  @Max(240)
+  aiTimeLimitMinutes?: number;
   @IsOptional() @IsInt() @Min(1) @Max(3650) issueRetentionDays?: number | null;
   @IsOptional() @IsInt() @Min(1) @Max(3650) pullRequestRetentionDays?: number | null;
   @IsOptional() @IsInt() @Min(1) @Max(3650) workflowRunRetentionDays?: number | null;
@@ -65,6 +85,8 @@ class SetRepositoryWebhookSecretDto {
 }
 
 const repositoryFieldSchema = {
+  aiTimeLimitMinutes: true,
+  codingProjectKey: true,
   enabled: true,
   id: true,
   issueRetentionDays: true,

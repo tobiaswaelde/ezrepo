@@ -14,7 +14,7 @@ import type { UpdateRequest } from '../../generated/prisma/client.js';
 import { Prisma, UpdateRequestState } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
-import { eligibilitySelect, findUpdateBlocker } from './update-eligibility.service.js';
+import { eligibilitySelect, findAiRepairBlocker, findUpdateBlocker } from './update-eligibility.service.js';
 import { activeUpdateRequestStates } from './update-request-state.js';
 import { UpdateRequestTransitionService } from './update-request-transition.service.js';
 
@@ -159,6 +159,34 @@ export class UpdateRequestsService {
         data: { headSha, kind: 'MERGE', updateRequestId: id, userId: user.id, username: user.username },
       });
       await this.transitions.apply(transaction, request, { type: 'MERGE_CONFIRMED' });
+    });
+  }
+
+  /**
+   * Allow one AI attempt to repair exactly the commit that the user has seen.
+   *
+   * @param user - Authenticated user who allows the attempt.
+   * @param ability - Current ability of the user.
+   * @param id - Local identifier of the update request.
+   * @param headSha - Head commit the user has seen.
+   * @returns A promise that resolves when the attempt is queued.
+   * @throws NotFoundException - The request does not exist or is not visible.
+   * @throws ForbiddenException - The user does not manage the repository.
+   * @throws ConflictException - The request needs no help, permits no attempt, or its commit changed.
+   */
+  async allowAiRepair(user: AuthenticatedUser, ability: AppAbility, id: string, headSha: string): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      const request = await this.lockManageable(transaction, ability, id);
+      if (request.state !== UpdateRequestState.NEEDS_HELP)
+        throw new ConflictException('The update request does not need help.');
+      if (request.headSha !== headSha) throw new ConflictException('The pull request changed after it was displayed.');
+      const repository = await transaction.repository.findUniqueOrThrow({ where: { id: request.repositoryId } });
+      const blocker = findAiRepairBlocker({ ...request, repository });
+      if (blocker) throw new ConflictException(`An AI repair is unavailable for this request: ${blocker}.`);
+      await transaction.updateDecision.create({
+        data: { headSha, kind: 'AI_REPAIR', updateRequestId: id, userId: user.id, username: user.username },
+      });
+      await this.transitions.apply(transaction, request, { type: 'AI_CONFIRMED' }, { aiAttempted: true });
     });
   }
 

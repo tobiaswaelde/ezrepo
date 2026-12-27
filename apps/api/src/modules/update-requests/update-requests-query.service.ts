@@ -17,6 +17,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { UpdateRequestQueryDto } from './dto/update-request-query.dto.js';
 import { UpdateRequestDetailDto, updateRequestDetailInclude } from './dto/update-request.dto.js';
+import { findAiRepairBlocker } from './update-eligibility.service.js';
 
 export interface UpdateRequestTypeMap extends BaseDelegateTypeMap {
   select: Prisma.UpdateRequestSelect;
@@ -132,6 +133,7 @@ export class UpdateRequestsQueryService extends QueryService<
         })
       : null;
     return UpdateRequestDetailDto.fromDetailModel(request, {
+      aiRepairBlocker: findAiRepairBlocker(request),
       canManage: ability.can(
         CaslAction.Update,
         subject(CaslSubject.UpdateRequest, { repositoryId: request.repositoryId }),

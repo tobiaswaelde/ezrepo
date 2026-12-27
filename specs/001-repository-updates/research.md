@@ -45,10 +45,20 @@
 
 ## R7: AI fallback
 
-- **Decision**: The runner starts one opencode session in the linked project through opencode's HTTP API. OpenChamber stays the interface for watching and intervening.
-- **Rationale**: opencode documents endpoints to create a session, send a prompt, read the diff, and interrupt. OpenChamber can connect to an existing opencode server.
-- **Risk**: Logs and changelogs are untrusted text and can contain instructions. The session gets no merge permission and no other credentials.
-- **Still to verify**: Whether n8n can reach the opencode server, whether a session created through the API appears in OpenChamber under the right project, and which endpoints the installed opencode version offers.
+- **Decision**: A host script starts one opencode session through the HTTP API of opencode 2. The session works in a separate Git worktree of the linked project and may only read, search, and edit files there. Afterward, trusted code checks the changed files and pushes them. OpenChamber stays the interface for watching and intervening.
+- **Rationale**: The session never needs a shell, a provider token, or network access, because the checks of the pull request test its result. A worktree keeps the working copy of the user unchanged and appears in OpenChamber below the linked project.
+- **Verified on 2026-12-27**: opencode 2.6.7 with OpenChamber 2.12.1 and a scripted model.
+  - OpenChamber 2.12.1 refuses opencode 1.19.6 and requires version 2, so the workflow supports only the API of version 2: `POST /api/session` with `permissions` and `location`, `POST /api/session/{id}/prompt`, `GET /api/session/active`, `GET /api/session/{id}` with `outcome`, and `POST /api/session/{id}/interrupt`.
+  - Interrupting a running session ends it immediately with the outcome `interrupted`.
+  - A session in a worktree appears in OpenChamber below the linked project, named after the branch. A session in an independent clone does not appear there.
+  - A denied action such as `shell` or `subagent` is not offered to the model. `external_directory` denies absolute and relative paths outside the worktree.
+- **Gaps found, and how the plan closes them**:
+  - Symbolic links in the worktree lead outside: the session could read and write their targets. The script removes all symbolic links from the worktree before the session starts, and the session cannot create new ones.
+  - The built-in tool `opencode_worktree_remove` stays available although every other action is denied, and it ignores `external_directory`. It asks for the `edit` permission, so denying `edit` for absolute paths, `.`, and the empty path blocks it.
+  - Editing `.git`, `.opencode`, or `opencode.json` could make Git or opencode run code. These paths are denied for `edit`, and the pushed commit never contains such changes.
+- **Risk**: Logs and changelogs are untrusted text and can contain instructions. The session gets no shell, no merge permission, and no credentials. The changed pull request always waits for a merge confirmation.
+- **Alternatives considered**: Calling opencode from n8n nodes needs the same script to prepare and push files, and an interrupted n8n execution would leave the session running. A shell for the session would let it run tests, but also read every file and credential of the opencode user.
+- **Still to verify**: A session with a real model.
 
 ## R8: Digest
 

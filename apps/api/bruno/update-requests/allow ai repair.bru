@@ -1,0 +1,21 @@
+meta {
+  name: allow ai repair
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{host}}/api/v1/update-requests/{{updateRequestId}}/ai-repair
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "headSha": "{{headSha}}"
+  }
+}

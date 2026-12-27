@@ -1222,7 +1222,7 @@
       "VERSION_MISMATCH": "De versies komen niet meer overeen.",
       "HEAD_CHANGED": "De pull request is gewijzigd.",
       "CHECKS_NOT_PASSED": "Vereiste controles zijn niet geslaagd.",
-      "RULE_FAILED": "De reparatieregel is mislukt.",
+      "RULE_FAILED": "De reparatie is mislukt.",
       "TIME_LIMIT": "De tijdslimiet is bereikt.",
       "NOT_ALLOWED": "De runner staat deze repository niet toe.",
       "INTERNAL": "De runner meldde een interne fout."
@@ -1230,6 +1230,21 @@
     "settingsTitle": "Pakketupdates",
     "settingsDescription": "Beheerders van de repository mogen updates goedkeuren. Een aparte runner maakt de pull request, ezRepo zelf leest alleen.",
     "settingsLabel": "Updates voor deze repository toestaan",
-    "settingsError": "De instelling kon niet worden opgeslagen."
+    "settingsError": "De instelling kon niet worden opgeslagen.",
+    "allowAiRepair": "AI-reparatie toestaan",
+    "aiRepairTitle": "Eén AI-reparatie toestaan?",
+    "aiRepairDescription": "Een programmeersessie krijgt de mislukte controles en de bestanden van deze commit en mag de pull request maximaal {minutes} minuten wijzigen. Er is maar één poging mogelijk. Daarna bevestig je het samenvoegen.",
+    "aiRepairBlockers": {
+      "ALREADY_ATTEMPTED": "De AI-poging voor deze update is al gebruikt.",
+      "NO_PULL_REQUEST": "Een AI-reparatie heeft een pull request nodig.",
+      "NO_CODING_PROJECT": "AI-reparatie is niet beschikbaar, omdat er in de repository-instellingen geen programmeerproject is gekoppeld."
+    },
+    "aiSettingsTitle": "AI-reparatie",
+    "aiSettingsDescription": "Als de reparatieregels niet helpen, kan een beheerder één poging in het gekoppelde programmeerproject toestaan.",
+    "codingProject": "Programmeerproject",
+    "codingProjectHint": "Naam in de runnerconfiguratie",
+    "codingProjectInvalid": "Gebruik letters, cijfers, punten, koppeltekens en onderstrepingstekens.",
+    "aiTimeLimit": "Tijdslimiet in minuten",
+    "saveSettings": "AI-instellingen opslaan"
   }
 }

@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const source = readFileSync(resolve(process.cwd(), '../../integrations/n8n/apply.json'), 'utf8');
-const workflow = JSON.parse(source) as {
-  nodes: { credentials?: unknown; name: string; parameters: { jsCode?: string } }[];
-};
+/** Read one exported workflow. */
+function readWorkflow(name: string) {
+  return JSON.parse(readFileSync(resolve(process.cwd(), '../../integrations/n8n', name), 'utf8')) as {
+    nodes: { credentials?: unknown; id: string; name: string; parameters: { jsCode?: string; jsonBody?: string } }[];
+  };
+}
+
+const workflow = readWorkflow('apply.json');
 const job = {
   branchName: 'ezrepo/8c0f7f2e-3f0b-4a57-8a6e-0e8f0c5f2b11',
   id: '0b8e0a52-54f3-4c57-9c8b-3f6f5f7a9d10',
@@ -79,5 +83,16 @@ describe('n8n update workflow', () => {
 
   it('contains no credentials', () => {
     expect(workflow.nodes.filter((node) => node.credentials)).toEqual([]);
+  });
+
+  it('matches the AI repair workflow, which claims only AI repairs', () => {
+    const repair = readWorkflow('ai-repair.json');
+    const claim = repair.nodes.find(({ name }) => name === 'Claim job')!;
+
+    expect(JSON.parse(claim.parameters.jsonBody!)).toEqual({ kinds: ['AI_REPAIR'] });
+    const others = (nodes: typeof repair.nodes) =>
+      nodes.filter(({ name }) => name !== 'Claim job').map(({ name, parameters }) => ({ name, parameters }));
+    expect(others(repair.nodes)).toEqual(others(workflow.nodes));
+    expect(repair.nodes.filter((node) => node.credentials)).toEqual([]);
   });
 });

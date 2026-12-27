@@ -1,0 +1,401 @@
+{
+  "name": "ezRepo AI repair",
+  "nodes": [
+    {
+      "id": "27af8b91-6fa5-5035-9a6b-58dab502628f",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf81cc5f-4044-5748-aeef-26ca3d7373a1",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "url",
+              "name": "ezRepoUrl",
+              "type": "string",
+              "value": "https://ezrepo.example.com"
+            },
+            {
+              "id": "repositories",
+              "name": "repositories",
+              "type": "array",
+              "value": "[\"owner/repository\"]"
+            },
+            {
+              "id": "script",
+              "name": "applyScript",
+              "type": "string",
+              "value": "/opt/ezrepo-runner/apply.sh"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ea312e6e-0aa1-5a66-ad01-25c4387c68c6",
+      "name": "List assigned repositories",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0],
+      "parameters": {
+        "url": "={{ $json.ezRepoUrl }}/api/v1/runner/repositories",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "waitBetweenTries": 5000,
+      "retryOnFail": true
+    },
+    {
+      "id": "2aa48c79-309d-596b-97d3-a5f2f46ce5f7",
+      "name": "Claim job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.ezRepoUrl }}/api/v1/runner/jobs/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"kinds\":[\"AI_REPAIR\"]}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "waitBetweenTries": 5000,
+      "executeOnce": true
+    },
+    {
+      "id": "02d8dae4-8ff6-5f8f-bab3-ad97e4ce4755",
+      "name": "Prepare job",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 0],
+      "parameters": {
+        "jsCode": "// Stop when there is no job. Refuse jobs of repositories that are not on the allowlist of this workflow.\nconst { body: job, statusCode } = $input.first().json;\nif (statusCode === 204 || !job?.id) return [];\nif (!/^[0-9a-f-]{36}$/.test(job.id)) throw new Error('The job ID is not valid.');\n\nconst found = $('List assigned repositories').all().find(({ json }) => json.id === job.repositoryId)?.json;\nconst repository = found ? `${found.owner}/${found.name}` : '';\nconst allowed =\n  $('Settings').first().json.repositories.includes(repository) && /^[\\w.-]+(?:\\/[\\w.-]+)+$/.test(repository);\nconst result = allowed ? null : { errorCode: 'NOT_ALLOWED', leaseId: job.leaseId, outcome: 'FAILED' };\nconst encodedJob = Buffer.from(JSON.stringify(job)).toString('base64');\nreturn [{ json: { allowed, encodedJob, jobId: job.id, leaseId: job.leaseId, repository, result } }];\n"
+      }
+    },
+    {
+      "id": "3b3f5a73-c9ba-516f-b567-e1f641b77760",
+      "name": "Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1100, 0],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "condition",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": "",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2188ccd9-d619-5ad9-980b-07137e407cd5",
+      "name": "Start job",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [1320, -100],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ $('Settings').first().json.applyScript }} start '{{ $json.jobId }}' '{{ $json.repository }}' '{{ $json.encodedJob }}'"
+      },
+      "retryOnFail": true
+    },
+    {
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "id": "1b86dbfd-0ce4-5f83-99cc-ebf8289db00d",
+      "name": "Wait",
+      "parameters": {
+        "amount": 30
+      },
+      "position": [1540, -100],
+      "webhookId": "55722918-62fe-5cb1-81b3-4a500d0361ad"
+    },
+    {
+      "id": "51b262fd-7556-5b3b-824c-f2dfa1986405",
+      "name": "Get status",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [1760, -100],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ $('Settings').first().json.applyScript }} status '{{ $('Prepare job').first().json.jobId }}'"
+      },
+      "retryOnFail": true
+    },
+    {
+      "id": "07444bfb-28a1-5298-b80f-81e8fb116697",
+      "name": "Read status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1980, -100],
+      "parameters": {
+        "jsCode": "// A job without a readable result is not reported: its lease expires and ezRepo offers it again.\nconst { code, stderr, stdout } = $input.first().json;\nif (code !== 0) throw new Error(`The job has no result: ${stderr}`);\nconst { errorCode, headSha, outcome, pullRequestNumber, running } = JSON.parse(stdout);\nif (running) return [{ json: { running: true } }];\nconst { leaseId } = $('Prepare job').first().json;\nreturn [{ json: { result: { errorCode, headSha, leaseId, outcome, pullRequestNumber }, running: false } }];\n"
+      }
+    },
+    {
+      "id": "0bc9bfb2-b34f-514b-8650-557c031a6510",
+      "name": "Running?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2200, -100],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "condition",
+              "leftValue": "={{ $json.running }}",
+              "rightValue": "",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "93c1c20c-1ff5-5fd5-80ca-991086143cae",
+      "name": "Extend lease",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2420, -220],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.ezRepoUrl }}/api/v1/runner/jobs/{{ $('Prepare job').first().json.jobId }}/heartbeat",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ leaseId: $('Prepare job').first().json.leaseId }) }}",
+        "options": {}
+      },
+      "waitBetweenTries": 5000,
+      "retryOnFail": true
+    },
+    {
+      "id": "1a78aeb5-3155-54ad-a8c6-825d629456b7",
+      "name": "Report result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2420, 60],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.ezRepoUrl }}/api/v1/runner/jobs/{{ $('Prepare job').first().json.jobId }}/result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.result) }}",
+        "options": {}
+      },
+      "waitBetweenTries": 5000,
+      "retryOnFail": true
+    }
+  ],
+  "connections": {
+    "Every minute": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settings",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "List assigned repositories",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "List assigned repositories": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Claim job",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Claim job": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare job",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare job": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Allowed?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Allowed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Start job",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Report result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start job": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Wait",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get status",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read status",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Running?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extend lease": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Wait",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Running?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extend lease",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Report result",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

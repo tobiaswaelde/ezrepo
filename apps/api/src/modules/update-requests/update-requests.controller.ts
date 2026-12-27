@@ -12,7 +12,7 @@ import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { UpdateRequestQueryDto } from './dto/update-request-query.dto.js';
 import {
-  ConfirmUpdateMergeDto,
+  ConfirmUpdateCommitDto,
   CreateUpdateRequestDto,
   UpdateRepositoryStatusDto,
   UpdateRequestDetailDto,
@@ -163,10 +163,35 @@ export class UpdateRequestsController {
   async confirmMerge(
     @Req() request: { user: AuthenticatedUser },
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() body: ConfirmUpdateMergeDto,
+    @Body() body: ConfirmUpdateCommitDto,
   ): Promise<UpdateRequestDetailDto> {
     const ability = await this.queries.getAbility(request.user);
     await this.requests.confirmMerge(request.user, ability, id, body.headSha);
+    return this.queries.findDetail(id, ability);
+  }
+
+  /**
+   * Allow one AI attempt to repair the displayed commit.
+   *
+   * @param request - Authenticated request.
+   * @param id - Local identifier of the update request.
+   * @param body - Commit that the user has seen.
+   * @returns The request with its queued AI repair.
+   * @throws NotFoundException - The request does not exist or is not visible.
+   * @throws ForbiddenException - The user does not manage the repository.
+   * @throws ConflictException - The request needs no help, permits no attempt, or its commit changed.
+   */
+  @Post(':id/ai-repair')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Allow one AI repair of an update request' })
+  @ApiOkResponse({ type: UpdateRequestDetailDto })
+  async allowAiRepair(
+    @Req() request: { user: AuthenticatedUser },
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: ConfirmUpdateCommitDto,
+  ): Promise<UpdateRequestDetailDto> {
+    const ability = await this.queries.getAbility(request.user);
+    await this.requests.allowAiRepair(request.user, ability, id, body.headSha);
     return this.queries.findDetail(id, ability);
   }
 }

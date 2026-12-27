@@ -166,6 +166,28 @@ describe('update request progress integration', () => {
     expect(await prisma.updateJob.count()).toBe(2);
   });
 
+  it('ends an AI repair whose runner disappeared without repeating it', async () => {
+    const id = await createRequest({
+      aiAttempted: true,
+      jobs: {
+        create: {
+          headSha: oldHead,
+          kind: 'AI_REPAIR',
+          leaseExpiresAt: new Date(Date.now() + minute),
+          status: 'LEASED',
+        },
+      },
+      state: 'AI_REPAIRING',
+    });
+    expect((await advance(id)).state).toBe('AI_REPAIRING');
+
+    await prisma.updateJob.updateMany({ data: { leaseExpiresAt: new Date(0) } });
+    expect(await advance(id)).toMatchObject({
+      jobs: [{ errorCode: 'TIME_LIMIT', kind: 'AI_REPAIR', status: 'FAILED' }],
+      state: 'NEEDS_HELP',
+    });
+  });
+
   it('continues after a failed check passes on a rerun', async () => {
     const id = await createRequest({ failureUrl: 'https://github.test/run', state: 'NEEDS_HELP' });
     expect(await advance(id)).toMatchObject({ failureUrl: null, state: 'MERGING' });

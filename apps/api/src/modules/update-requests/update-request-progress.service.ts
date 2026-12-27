@@ -26,7 +26,6 @@ const failedStatuses: WorkflowRunStatus[] = ['FAILED', 'CANCELLED'];
 const passedStatuses: WorkflowRunStatus[] = ['SUCCESS', 'SKIPPED'];
 /** States that end through a change at the provider and therefore need recent data. */
 const waitingStates: UpdateRequestState[] = [UpdateRequestState.CHECKING, UpdateRequestState.MERGING];
-const repairingStates: UpdateRequestState[] = [UpdateRequestState.REPAIRING, UpdateRequestState.AI_REPAIRING];
 
 type CheckRun = Pick<WorkflowRun, 'awaitingApproval' | 'status' | 'url'>;
 
@@ -154,7 +153,8 @@ export class UpdateRequestProgressService {
         { type: 'CANCELLED' },
         { cancelReason: 'PULL_REQUEST_CLOSED' },
       );
-    if (repairingStates.includes(request.state)) return null;
+    if (request.state === UpdateRequestState.AI_REPAIRING) return this.endAbandonedAiRepair(transaction, request, now);
+    if (request.state === UpdateRequestState.REPAIRING) return null;
 
     const synchronizedMs = (repository.lastSyncAt?.getTime() ?? 0) - request.stateChangedAt.getTime();
     if (pullRequest?.headSha && pullRequest.headSha !== request.headSha) {
@@ -172,6 +172,28 @@ export class UpdateRequestProgressService {
           { repairAvailable: false, type: 'CHECKS_FAILED' },
           { failureUrl: null },
         )
+      : null;
+  }
+
+  /**
+   * End an AI attempt whose runner stopped extending the lease. Only one attempt is allowed, so it is not repeated.
+   *
+   * @param transaction - Transaction that holds the lock of the request.
+   * @param request - Locked update request.
+   * @param now - Reference time for deterministic time-dependent calculations.
+   * @returns The changed request, or null while the attempt is waiting or running.
+   */
+  private async endAbandonedAiRepair(
+    transaction: Prisma.TransactionClient,
+    request: UpdateRequest,
+    now: Date,
+  ): Promise<UpdateRequest | null> {
+    const { count } = await transaction.updateJob.updateMany({
+      data: { errorCode: 'TIME_LIMIT', finishedAt: now, leaseExpiresAt: null, status: 'FAILED' },
+      where: { kind: 'AI_REPAIR', leaseExpiresAt: { lte: now }, status: 'LEASED', updateRequestId: request.id },
+    });
+    return count > 0
+      ? this.transitions.apply(transaction, request, { repairAvailable: false, type: 'REPAIR_UNSUCCESSFUL' })
       : null;
   }
 

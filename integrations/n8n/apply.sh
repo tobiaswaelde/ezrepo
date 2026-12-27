@@ -9,7 +9,7 @@
 # result as one JSON object. Jobs run one after the other. The host needs Bash and Docker only.
 #
 # Optional environment variables:
-#   EZREPO_RUNNER_HOME      Directory with apply.mjs, repair.sh, updates.json, and update-token (default: script directory)
+#   EZREPO_RUNNER_HOME      Directory with the other files of the runner (default: script directory)
 #   EZREPO_RUNNER_STATE     Directory for running jobs and their logs (default: ~/.local/state/ezrepo-runner)
 #   RENOVATE_IMAGE          Renovate container image
 #   APPLY_TIMEOUT           Maximum duration of one step (default: 30m)
@@ -28,7 +28,7 @@ fail() {
 # Runs one container of the job and removes it even when the time limit stopped the client.
 run_container() {
   local status=0
-  timeout "${APPLY_TIMEOUT:-30m}" docker run --rm --name "$container" \
+  timeout "${step_timeout:-${APPLY_TIMEOUT:-30m}}" docker run --rm --name "$container" \
     --cap-drop ALL --security-opt no-new-privileges "$@" || status=$?
   docker rm --force "$container" >/dev/null 2>&1 || true
   return "$status"
@@ -46,6 +46,30 @@ run_trusted() {
     "$image" node /runner/apply.mjs "$1"
 }
 
+# Runs the coding session of an AI repair. This container gets the password of OpenCode, but not the write token.
+run_coding() {
+  local directory step_timeout
+  directory=$(<"$work/coding-directory")
+  # The session is interrupted at its own time limit. This one only stops a step that hangs.
+  step_timeout=$(($(<"$work/coding-seconds") + 300))
+  if [[ ! -d $directory/.git || ! -d $directory.ezrepo ]]; then
+    echo "$directory must be a Git repository, and the directory $directory.ezrepo must exist." >&2
+    return 2
+  fi
+  OPENCODE_PASSWORD=$(<"$home/opencode-password")
+  export OPENCODE_PASSWORD
+  # The group of the project gives both the runner and OpenCode access to the worktree.
+  run_container --user "$(id -u):$(stat --format %g "$directory.ezrepo")" --network host \
+    --volume "$work/coding.json:/work/coding.json:ro" \
+    --volume "$work/git:/work/git:ro" \
+    --volume "$work/changes:/work/changes" \
+    --volume "$home/ai-repair.mjs:/runner/ai-repair.mjs:ro" \
+    --volume "$directory:$directory" \
+    --volume "$directory.ezrepo:$directory.ezrepo" \
+    --env HOME=/tmp --env OPENCODE_PASSWORD \
+    "$image" node /runner/ai-repair.mjs
+}
+
 # Performs the steps of one job and writes result.json.
 run_job() {
   local status=0
@@ -60,6 +84,11 @@ run_job() {
       --entrypoint bash \
       "$(<"$work/repair-image")" /runner/repair.sh "$(<"$work/repair-rule")" || repair_status=$?
     if [[ $repair_status -eq 124 ]]; then status=124; else run_trusted finish-repair "$repair_status" || status=$?; fi
+  elif [[ $status -eq 0 && -f $work/coding.json ]]; then
+    local coding_status=0
+    # A subshell, so that the write token is not in the environment.
+    (unset RENOVATE_TOKEN && run_coding) || coding_status=$?
+    if [[ $coding_status -eq 124 ]]; then status=124; else run_trusted finish-ai-repair "$coding_status" || status=$?; fi
   fi
   if [[ $status -eq 124 ]]; then
     echo '{"outcome":"FAILED","errorCode":"TIME_LIMIT"}' >"$work/result.json"
@@ -98,7 +127,10 @@ case $action in
     ;;
   run)
     docker rm --force "$container" >/dev/null 2>&1 || true
-    exec 7>"$state/locks/queue"
+    # A coding session may take hours, so it does not block the other jobs.
+    queue=queue
+    if grep --quiet '"kind":"AI_REPAIR"' "$work/job.json"; then queue=ai-queue; fi
+    exec 7>"$state/locks/$queue"
     flock 7
     run_job
     mv "$work/result.json" "$job/result.json"

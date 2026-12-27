@@ -60,6 +60,8 @@ describe('RepositoriesController', () => {
       createdAt: new Date('2026-09-09T08:00:00.000Z'),
       enabled: true,
       updatesEnabled: false,
+      codingProjectKey: null,
+      aiTimeLimitMinutes: 30,
       encryptedWebhookSecret: null,
       id: 'repository-1',
       issueRetentionDays: null,
@@ -141,6 +143,8 @@ describe('RepositoriesController', () => {
     const repository = {
       enabled: true,
       updatesEnabled: false,
+      codingProjectKey: null,
+      aiTimeLimitMinutes: 30,
       id: 'repository-1',
       lastSyncAt: null,
       name: 'ezrepo',

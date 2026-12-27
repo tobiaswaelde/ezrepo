@@ -83,6 +83,10 @@ export class RepositoryDto {
   enabled!: boolean;
   @ApiProperty({ description: 'Whether approved package updates may be applied by the external runner.' })
   updatesEnabled!: boolean;
+  @ApiPropertyOptional({ description: 'Name of the coding project that the external runner uses.', nullable: true })
+  codingProjectKey!: string | null;
+  @ApiProperty({ description: 'Maximum duration of an AI repair in minutes.', maximum: 240, minimum: 1 })
+  aiTimeLimitMinutes!: number;
   @ApiPropertyOptional({ format: 'date-time', nullable: true })
   lastSyncAt!: Date | null;
   @ApiPropertyOptional({ nullable: true })
@@ -118,6 +122,8 @@ export class RepositoryDto {
         issueRetentionDays: model.issueRetentionDays,
         pullRequestRetentionDays: model.pullRequestRetentionDays,
         updatesEnabled: model.updatesEnabled,
+        codingProjectKey: model.codingProjectKey,
+        aiTimeLimitMinutes: model.aiTimeLimitMinutes,
         workflowRunRetentionDays: model.workflowRunRetentionDays,
         providerAccountId: model.providerAccountId,
         members: (model.memberships ?? []).map((membership) => ({

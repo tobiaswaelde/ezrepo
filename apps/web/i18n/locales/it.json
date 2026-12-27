@@ -1222,7 +1222,7 @@
       "VERSION_MISMATCH": "Le versioni non corrispondono più.",
       "HEAD_CHANGED": "La pull request è cambiata.",
       "CHECKS_NOT_PASSED": "I controlli obbligatori non sono superati.",
-      "RULE_FAILED": "La regola di riparazione non è riuscita.",
+      "RULE_FAILED": "La riparazione non è riuscita.",
       "TIME_LIMIT": "Il limite di tempo è stato raggiunto.",
       "NOT_ALLOWED": "Il runner non consente questo repository.",
       "INTERNAL": "Il runner ha segnalato un errore interno."
@@ -1230,6 +1230,21 @@
     "settingsTitle": "Aggiornamenti dei pacchetti",
     "settingsDescription": "I gestori possono approvare aggiornamenti. Un runner separato crea la pull request, ezRepo resta in sola lettura.",
     "settingsLabel": "Consenti aggiornamenti per questo repository",
-    "settingsError": "Impossibile salvare l'impostazione."
+    "settingsError": "Impossibile salvare l'impostazione.",
+    "allowAiRepair": "Consenti riparazione con IA",
+    "aiRepairTitle": "Consentire una riparazione con IA?",
+    "aiRepairDescription": "Una sessione di programmazione riceve i controlli non riusciti e i file di questo commit e può modificare la pull request per un massimo di {minutes} minuti. È possibile un solo tentativo. In seguito confermi l'unione.",
+    "aiRepairBlockers": {
+      "ALREADY_ATTEMPTED": "Il tentativo con IA per questo aggiornamento è già stato utilizzato.",
+      "NO_PULL_REQUEST": "Una riparazione con IA richiede una pull request.",
+      "NO_CODING_PROJECT": "La riparazione con IA non è disponibile perché nelle impostazioni del repository non è collegato alcun progetto di programmazione."
+    },
+    "aiSettingsTitle": "Riparazione con IA",
+    "aiSettingsDescription": "Se le regole di riparazione non riescono, un gestore può consentire un tentativo nel progetto di programmazione collegato.",
+    "codingProject": "Progetto di programmazione",
+    "codingProjectHint": "Nome nella configurazione del runner",
+    "codingProjectInvalid": "Usa lettere, cifre, punti, trattini e trattini bassi.",
+    "aiTimeLimit": "Limite di tempo in minuti",
+    "saveSettings": "Salva impostazioni IA"
   }
 }

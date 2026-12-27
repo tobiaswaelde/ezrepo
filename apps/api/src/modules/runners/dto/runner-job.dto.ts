@@ -1,5 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional, IsUUID, Matches, Max, Min } from 'class-validator';
+import {
+  ArrayNotEmpty,
+  ArrayUnique,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsUUID,
+  Matches,
+  Max,
+  Min,
+} from 'class-validator';
 
 import {
   type Prisma,
@@ -12,10 +23,31 @@ const outcomes = ['SUCCEEDED', 'NO_CHANGE', 'FAILED'] as const;
 
 /** Relations required to describe a leased job. */
 export const runnerJobInclude = {
-  updateRequest: { include: { items: { orderBy: [{ packageName: 'asc' }, { manifest: 'asc' }, { id: 'asc' }] } } },
+  updateRequest: {
+    include: {
+      items: { orderBy: [{ packageName: 'asc' }, { manifest: 'asc' }, { id: 'asc' }] },
+      repository: { select: { aiTimeLimitMinutes: true, codingProjectKey: true } },
+    },
+  },
 } satisfies Prisma.UpdateJobInclude;
 
 type RunnerJobModel = Prisma.UpdateJobGetPayload<{ include: typeof runnerJobInclude }>;
+
+/** Selection of the jobs that a runner can perform. */
+export class RunnerJobClaimDto {
+  @ApiPropertyOptional({
+    default: ['APPLY', 'REPAIR', 'MERGE'],
+    description: 'AI repairs are leased only when they are requested.',
+    enum: UpdateJobKind,
+    isArray: true,
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayUnique()
+  @IsIn(Object.values(UpdateJobKind), { each: true })
+  kinds: UpdateJobKind[] = [UpdateJobKind.APPLY, UpdateJobKind.REPAIR, UpdateJobKind.MERGE];
+}
 
 /** Exact version change that the runner must apply. */
 export class RunnerJobItemDto implements Pick<
@@ -41,6 +73,8 @@ export class RunnerJobDto {
   @ApiPropertyOptional({ nullable: true, type: Number }) pullRequestNumber!: number | null;
   @ApiPropertyOptional({ nullable: true, type: String }) expectedHeadSha!: string | null;
   @ApiPropertyOptional({ nullable: true, type: String }) repairRule!: string | null;
+  @ApiPropertyOptional({ description: 'Name of the coding project for an AI repair.', nullable: true, type: String })
+  codingProjectKey!: string | null;
   @ApiPropertyOptional({ nullable: true, type: Number }) timeLimitSeconds!: number | null;
 
   /**
@@ -53,9 +87,11 @@ export class RunnerJobDto {
    * @returns The job without internal state.
    */
   static fromModel(model: RunnerJobModel, lease: { expiresAt: Date; id: string }): RunnerJobDto {
-    const { items, pullRequestNumber, repositoryId } = model.updateRequest;
+    const { items, pullRequestNumber, repository, repositoryId } = model.updateRequest;
+    const aiRepair = model.kind === UpdateJobKind.AI_REPAIR;
     return {
       branchName: `ezrepo/${model.updateRequestId}`,
+      codingProjectKey: aiRepair ? repository.codingProjectKey : null,
       expectedHeadSha: model.headSha || null,
       id: model.id,
       items: items.map((item) => ({
@@ -71,7 +107,7 @@ export class RunnerJobDto {
       pullRequestNumber: pullRequestNumber === null ? null : Number(pullRequestNumber),
       repairRule: model.repairRule || null,
       repositoryId,
-      timeLimitSeconds: null,
+      timeLimitSeconds: aiRepair ? repository.aiTimeLimitMinutes * 60 : null,
     };
   }
 }

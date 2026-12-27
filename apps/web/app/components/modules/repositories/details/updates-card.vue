@@ -20,6 +20,11 @@
     <p v-if="repository.updatesEnabled && status?.blocker" class="text-sm text-warning">
       {{ $t(`updateRequests.blockers.${status.blocker}`) }}
     </p>
+    <ModulesRepositoriesDetailsAiRepairForm
+      v-if="repository.updatesEnabled"
+      :repository="repository"
+      @updated="emit('updated', $event)"
+    />
   </UCard>
 </template>
 

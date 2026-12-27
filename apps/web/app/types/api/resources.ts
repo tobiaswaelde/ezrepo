@@ -200,6 +200,8 @@ export interface UpdateProviderAccount {
 
 /** Tracked repository and its retention settings. */
 export interface Repository {
+  aiTimeLimitMinutes: number;
+  codingProjectKey: string | null;
   enabled: boolean;
   id: string;
   issueRetentionDays: number | null;
@@ -593,6 +595,8 @@ export interface UpdateJob {
 
 /** Update request with its complete history. */
 export interface UpdateRequestDetail extends UpdateRequest {
+  aiRepairBlocker: 'ALREADY_ATTEMPTED' | 'NO_PULL_REQUEST' | 'NO_CODING_PROJECT' | null;
+  aiTimeLimitMinutes: number;
   canManage: boolean;
   decisions: UpdateDecision[];
   jobs: UpdateJob[];

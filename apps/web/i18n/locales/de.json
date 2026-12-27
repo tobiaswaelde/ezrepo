@@ -1226,7 +1226,7 @@
       "VERSION_MISMATCH": "Die Versionen passen nicht mehr.",
       "HEAD_CHANGED": "Der Pull Request hat sich geändert.",
       "CHECKS_NOT_PASSED": "Erforderliche Prüfungen sind nicht bestanden.",
-      "RULE_FAILED": "Die Reparaturregel ist fehlgeschlagen.",
+      "RULE_FAILED": "Die Reparatur ist fehlgeschlagen.",
       "TIME_LIMIT": "Das Zeitlimit wurde erreicht.",
       "NOT_ALLOWED": "Der Runner erlaubt dieses Repository nicht.",
       "INTERNAL": "Der Runner hat einen internen Fehler gemeldet."
@@ -1234,6 +1234,21 @@
     "settingsTitle": "Paket-Updates",
     "settingsDescription": "Manager dürfen Updates freigeben. Ein separater Runner erstellt den Pull Request, ezRepo selbst greift nur lesend zu.",
     "settingsLabel": "Updates für dieses Repository erlauben",
-    "settingsError": "Die Einstellung konnte nicht gespeichert werden."
+    "settingsError": "Die Einstellung konnte nicht gespeichert werden.",
+    "allowAiRepair": "KI-Reparatur erlauben",
+    "aiRepairTitle": "Eine KI-Reparatur erlauben?",
+    "aiRepairDescription": "Eine Coding-Sitzung erhält die fehlgeschlagenen Prüfungen und die Dateien dieses Commits und darf den Pull Request bis zu {minutes} Minuten lang ändern. Es ist nur ein Versuch möglich. Danach bestätigst du den Merge.",
+    "aiRepairBlockers": {
+      "ALREADY_ATTEMPTED": "Der KI-Versuch für dieses Update wurde bereits verwendet.",
+      "NO_PULL_REQUEST": "Eine KI-Reparatur benötigt einen Pull Request.",
+      "NO_CODING_PROJECT": "Eine KI-Reparatur ist nicht verfügbar, weil in den Repository-Einstellungen kein Coding-Projekt verknüpft ist."
+    },
+    "aiSettingsTitle": "KI-Reparatur",
+    "aiSettingsDescription": "Wenn die Reparaturregeln nicht helfen, können Manager einen Versuch im verknüpften Coding-Projekt erlauben.",
+    "codingProject": "Coding-Projekt",
+    "codingProjectHint": "Name in der Runner-Konfiguration",
+    "codingProjectInvalid": "Verwende Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
+    "aiTimeLimit": "Zeitlimit in Minuten",
+    "saveSettings": "KI-Einstellungen speichern"
   }
 }
