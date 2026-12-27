@@ -4,14 +4,14 @@ Each model and enum gets its own Prisma schema file, following the existing layo
 
 ## Changed models
 
-| Model                     | Change                                                                                                                              |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `NotificationChannel`     | Add `deliveryMode` (`IMMEDIATE`, `HOURLY`, `DAILY`; default `IMMEDIATE`) and `urgentSeverity` (default `HIGH`, nullable to disable) |
-| `NotificationDelivery`    | Add `dueAt`, `digestId` (shared by deliveries sent together), `packageUpdateId`, and `updateRequestId`                              |
-| `NotificationChannelType` | Add `TELEGRAM`                                                                                                                      |
-| `NotificationEventType`   | Add `PACKAGE_UPDATE_AVAILABLE`, `UPDATE_ACTION_REQUIRED`, and `UPDATE_COMPLETED`                                                    |
-| `Repository`              | Add `updatesEnabled` (default `false`) and `codingProjectKey` (nullable name resolved by the runner)                                |
-| `PullRequest`             | Add `headSha` (nullable), filled by the read-only provider synchronization                                                          |
+| Model                     | Change                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `NotificationChannel`     | Add `deliveryMode` (`IMMEDIATE`, `HOURLY`, `DAILY`; default `IMMEDIATE`) and `urgentSeverity` (default `HIGH`, nullable to disable)     |
+| `NotificationDelivery`    | Add `dueAt`, `digestId` (shared by deliveries sent together), `packageUpdateId`, and `updateRequestId`                                  |
+| `NotificationChannelType` | Add `TELEGRAM`                                                                                                                          |
+| `NotificationEventType`   | Add `PACKAGE_UPDATE_AVAILABLE`, `UPDATE_ACTION_REQUIRED`, and `UPDATE_COMPLETED`                                                        |
+| `Repository`              | Add `updatesEnabled` (default `false`) `codingProjectKey` (nullable name resolved by the runner), and `aiTimeLimitMinutes` (default 30) |
+| `PullRequest`             | Add `headSha` (nullable), filled by the read-only provider synchronization                                                              |
 
 ## New models
 
