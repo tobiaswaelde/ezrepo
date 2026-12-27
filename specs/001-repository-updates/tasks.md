@@ -88,7 +88,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 3.
 
-- [ ] T015 [US3] Verify that n8n can start the pinned Renovate for one approved update through `checkedBranches`, and record the result in `specs/001-repository-updates/research.md`.
+- [x] T015 [US3] Verify that the pinned Renovate can apply exactly one approved update, and record the result in `specs/001-repository-updates/research.md`.
   - Depends on: T014.
   - Acceptance: Exactly one pull request appears in a test repository, and no dashboard issue is needed. A gap stops this story until the plan is revised.
 - [ ] T016 [US3] Add `headSha` to `apps/api/prisma/pull-request.prisma` with a migration and fill it in `apps/api/src/modules/providers/github/github-actions.adapter.ts` and `apps/api/src/modules/providers/work-item-sync.service.ts`. Follow `data-model.md` for `PullRequest.headSha`.

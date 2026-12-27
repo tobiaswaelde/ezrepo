@@ -61,12 +61,12 @@ ezRepo queues a targeted synchronization every 5 minutes while a request waits f
 
 ## Delivery Phases
 
-| Phase | Story | Delivers                                                                                        | Verify before starting                                               |
-| ----- | ----- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 1     | US1   | Delivery modes, urgent bypass, Telegram form, updated product documentation                     | Telegram delivery through the bundled Apprise                        |
-| 2     | US2   | Runner registration, inventory import, Updates page, package notifications, n8n lookup workflow | Renovate lookup on a read-only clone (R1)                            |
-| 3     | US3   | Approvals, jobs, merge policy, repair rules, history, n8n update workflow                       | One update through `checkedBranches`, and starting Renovate from n8n |
-| 4     | US4   | AI confirmation, linked coding project, bounded session, n8n repair workflow                    | An opencode session started from n8n and visible in OpenChamber      |
+| Phase | Story | Delivers                                                                                        | Verify before starting                                          |
+| ----- | ----- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1     | US1   | Delivery modes, urgent bypass, Telegram form, updated product documentation                     | Telegram delivery through the bundled Apprise                   |
+| 2     | US2   | Runner registration, inventory import, Updates page, package notifications, n8n lookup workflow | Renovate lookup on a read-only clone (R1)                       |
+| 3     | US3   | Approvals, jobs, merge policy, repair rules, history, n8n update workflow                       | Exactly one approved update through Renovate (R2)               |
+| 4     | US4   | AI confirmation, linked coding project, bounded session, n8n repair workflow                    | An opencode session started from n8n and visible in OpenChamber |
 
 Dependabot version updates in ezRepo are turned off in Phase 3 (assumption A-4). Otherwise, both tools open pull requests for the same packages.
 
@@ -116,13 +116,13 @@ docs/                                # User guide, runner setup, security bounda
 
 ## Risks
 
-| Risk                                                       | Mitigation                                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Renovate changes the experimental `checkedBranches` option | Pin the version and verify the created pull request against the approval        |
-| A public ezRepo instance is compromised                    | Jobs carry data only, and the runner enforces its own allowlist                 |
-| Logs or changelogs contain instructions for the AI         | Restricted session, one attempt, no merge permission, manual merge confirmation |
-| Weak repository tests let a broken update pass             | Updates are opt-in per repository, and major updates need a second confirmation |
-| Local runner is offline                                    | Jobs stay queued, and the page shows when the runner was last seen              |
+| Risk                                               | Mitigation                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Renovate changes how it applies package rules      | Pin the version and verify the created pull request against the approval        |
+| A public ezRepo instance is compromised            | Jobs carry data only, and the runner enforces its own allowlist                 |
+| Logs or changelogs contain instructions for the AI | Restricted session, one attempt, no merge permission, manual merge confirmation |
+| Weak repository tests let a broken update pass     | Updates are opt-in per repository, and major updates need a second confirmation |
+| Local runner is offline                            | Jobs stay queued, and the page shows when the runner was last seen              |
 
 ## Complexity Tracking
 

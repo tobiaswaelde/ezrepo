@@ -12,10 +12,15 @@
 
 ## R2: Applying exactly one approved update
 
-- **Decision**: Pass the `branchName` from the report to Renovate's `checkedBranches` and set `dependencyDashboardApproval` so that nothing else is created.
-- **Rationale**: `checkedBranches` marks branches as if they were selected in the dependency dashboard. This avoids a second approval place.
-- **Risk**: The option is marked experimental in 42.99.0. The version can also change between lookup and apply. The runner therefore compares the created pull request with the approved versions and stops on a mismatch.
-- **Alternatives considered**: Dashboard checkboxes would need writes to an issue and split approvals between two places.
+- **Decision**: Generate a Renovate configuration for each request. In its `force` block, package rules disable every package and then enable only the approved items with `matchManagers`, `matchFileNames`, `matchPackageNames`, `matchCurrentVersion`, and an exact `allowedVersions`. All items share a group whose branch is `ezrepo/<request id>`.
+- **Rationale**: The approved versions are part of the configuration, so Renovate cannot pick a newer one. A bundle becomes one pull request instead of one per package. The branch name identifies the request, so a repeated run finds the existing pull request. No experimental option and no dashboard issue is involved.
+- **Verified on 2026-12-27**: Renovate 45.55.0 against a local Gitea 1.27.3 server.
+  - Two approved updates created one pull request with exactly these versions in the manifest and the lockfile, although a newer version of one package existed.
+  - Repository settings that disabled one package, grouped and automerged another, enabled the dashboard, and set a schedule did not change this result.
+  - A second request created its own pull request and left the first one untouched. This needs `pruneStaleBranches: false`.
+  - A repeated run changed nothing. A version that does not exist and an outdated current version created nothing.
+- **Replaced on 2026-12-27**: The first plan used `checkedBranches` with `dependencyDashboardApproval`. The trial with it also created exactly the selected branch, but it opened a "Dependency Dashboard" issue, rewrote the commit on a repeated run, and would open one pull request per package of a bundle.
+- **Still to verify**: The same run against GitHub. No test repository and no separate write token were available.
 
 ## R3: Connection between ezRepo and n8n
 
