@@ -1,7 +1,7 @@
 model PullRequestLabel {
-  pullRequestId String      @db.Uuid
-  pullRequest   PullRequest @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
-  labelId       String      @db.Uuid
+  pullRequestId String        @db.Uuid
+  pullRequest   PullRequest   @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
+  labelId       String        @db.Uuid
   label         WorkItemLabel @relation(fields: [labelId], references: [id], onDelete: Cascade)
 
   @@id([pullRequestId, labelId])

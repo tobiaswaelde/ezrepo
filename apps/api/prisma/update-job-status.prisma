@@ -1,0 +1,8 @@
+enum UpdateJobStatus {
+  AVAILABLE
+  LEASED
+  SUCCEEDED
+  NO_CHANGE
+  FAILED
+  CANCELLED
+}

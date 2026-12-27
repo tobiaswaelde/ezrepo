@@ -3,7 +3,7 @@ model WorkItemSyncCursor {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  kind             WorkItemSyncKind
+  kind                WorkItemSyncKind
   synchronizedThrough DateTime?
 
   repositoryId String     @db.Uuid

@@ -3,18 +3,18 @@ model ProviderAccount {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  providerType           ProviderType
-  displayName            String   @db.VarChar(255)
-  baseUrl                String?  @db.VarChar(2048)
-  encryptedAccessToken   String   @db.Text
-  enabled                Boolean  @default(true)
-  lastSyncAt             DateTime?
-  lastSyncError          String?  @db.Text
-  syncLeaseToken         String?  @db.VarChar(64)
-  syncLeaseExpiresAt     DateTime?
-  rateLimitResetAt       DateTime?
-  repositories           Repository[]
-  actors                 ProviderActor[]
+  providerType         ProviderType
+  displayName          String          @db.VarChar(255)
+  baseUrl              String?         @db.VarChar(2048)
+  encryptedAccessToken String          @db.Text
+  enabled              Boolean         @default(true)
+  lastSyncAt           DateTime?
+  lastSyncError        String?         @db.Text
+  syncLeaseToken       String?         @db.VarChar(64)
+  syncLeaseExpiresAt   DateTime?
+  rateLimitResetAt     DateTime?
+  repositories         Repository[]
+  actors               ProviderActor[]
 
   @@unique([providerType, displayName])
   @@map("provider_accounts")

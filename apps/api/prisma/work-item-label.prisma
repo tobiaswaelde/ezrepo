@@ -9,8 +9,8 @@ model WorkItemLabel {
   color           String? @db.VarChar(32)
   description     String? @db.Text
 
-  repositoryId String     @db.Uuid
-  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  repositoryId String             @db.Uuid
+  repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
   issues       IssueLabel[]
   pullRequests PullRequestLabel[]
 

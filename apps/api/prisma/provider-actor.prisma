@@ -9,11 +9,11 @@ model ProviderActor {
   avatarUrl       String? @db.VarChar(2048)
   url             String? @db.VarChar(2048)
 
-  providerAccountId String          @db.Uuid
-  providerAccount   ProviderAccount @relation(fields: [providerAccountId], references: [id], onDelete: Cascade)
-  authoredIssues     Issue[]         @relation("IssueAuthor")
-  authoredPullRequests PullRequest[] @relation("PullRequestAuthor")
-  issueAssignments   IssueAssignee[]
+  providerAccountId      String                @db.Uuid
+  providerAccount        ProviderAccount       @relation(fields: [providerAccountId], references: [id], onDelete: Cascade)
+  authoredIssues         Issue[]               @relation("IssueAuthor")
+  authoredPullRequests   PullRequest[]         @relation("PullRequestAuthor")
+  issueAssignments       IssueAssignee[]
   pullRequestAssignments PullRequestAssignee[]
 
   @@unique([providerAccountId, providerActorId])

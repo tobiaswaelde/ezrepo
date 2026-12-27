@@ -2,9 +2,9 @@ model NotificationDeliveryAttempt {
   id        String   @id @default(uuid()) @db.Uuid
   createdAt DateTime @default(now())
 
-  attempt       Int
-  deliveredAt   DateTime?
-  error         String? @db.Text
+  attempt     Int
+  deliveredAt DateTime?
+  error       String?   @db.Text
 
   notificationDeliveryId String               @db.Uuid
   notificationDelivery   NotificationDelivery @relation(fields: [notificationDeliveryId], references: [id], onDelete: Cascade)

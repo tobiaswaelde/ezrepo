@@ -1,0 +1,6 @@
+enum UpdateJobKind {
+  APPLY
+  REPAIR
+  AI_REPAIR
+  MERGE
+}

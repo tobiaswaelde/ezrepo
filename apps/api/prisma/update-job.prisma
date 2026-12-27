@@ -1,0 +1,26 @@
+model UpdateJob {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  kind           UpdateJobKind
+  /// Empty unless kind is REPAIR. Not nullable, because the unique constraint must apply to every kind.
+  repairRule     String              @default("") @db.VarChar(64)
+  /// Head commit the job starts from. Empty for APPLY.
+  headSha        String              @default("") @db.VarChar(64)
+  status         UpdateJobStatus     @default(AVAILABLE)
+  leaseId        String?             @db.Uuid
+  leaseExpiresAt DateTime?
+  attempt        Int                 @default(0)
+  errorCode      UpdateJobErrorCode?
+  resultHeadSha  String?             @db.VarChar(64)
+  startedAt      DateTime?
+  finishedAt     DateTime?
+
+  updateRequestId String        @db.Uuid
+  updateRequest   UpdateRequest @relation(fields: [updateRequestId], references: [id], onDelete: Cascade)
+
+  @@unique([updateRequestId, kind, repairRule, headSha])
+  @@index([status, createdAt])
+  @@map("update_jobs")
+}

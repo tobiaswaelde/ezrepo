@@ -25,6 +25,7 @@ model Repository {
   runnerAssignment         RunnerRepository?
   packageInventory         PackageInventory?
   packageUpdates           PackageUpdate[]
+  updateRequests           UpdateRequest[]
   syncRequest              RepositorySyncRequest?
   workItemSyncCursors      WorkItemSyncCursor[]
   workItemLabels           WorkItemLabel[]

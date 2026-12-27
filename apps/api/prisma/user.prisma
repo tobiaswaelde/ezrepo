@@ -19,6 +19,7 @@ model User {
   browserPushSubscriptions        BrowserPushSubscription[]
   requestedNotificationDeliveries NotificationDelivery[]         @relation("NotificationDeliveryRequester")
   oidcSessionExchanges            OidcSessionExchange[]
+  updateDecisions                 UpdateDecision[]
 
   @@unique([oidcIssuer, oidcSubject])
   @@map("users")

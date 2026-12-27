@@ -1,0 +1,25 @@
+model UpdateRequestItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  manager     String            @db.VarChar(64)
+  manifest    String            @db.VarChar(512)
+  packageName String            @db.VarChar(255)
+  fromVersion String            @db.VarChar(128)
+  toVersion   String            @db.VarChar(128)
+  updateType  PackageUpdateType
+
+  updateRequestId String         @db.Uuid
+  updateRequest   UpdateRequest  @relation(fields: [updateRequestId], references: [id], onDelete: Cascade)
+  packageUpdateId String?        @db.Uuid
+  packageUpdate   PackageUpdate? @relation("PackageUpdateRequests", fields: [packageUpdateId], references: [id], onDelete: SetNull)
+
+  /// Equals packageUpdateId while the request is active, so that the database permits only one active request per update.
+  activePackageUpdateId String?        @unique @db.Uuid
+  activePackageUpdate   PackageUpdate? @relation("ActivePackageUpdateRequest", fields: [activePackageUpdateId], references: [id], onDelete: SetNull)
+
+  @@unique([updateRequestId, packageUpdateId])
+  @@index([packageUpdateId])
+  @@map("update_request_items")
+}

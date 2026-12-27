@@ -1,0 +1,26 @@
+model UpdateRequest {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  state             UpdateRequestState  @default(QUEUED)
+  stateChangedAt    DateTime            @default(now())
+  updateType        PackageUpdateType
+  cancelReason      UpdateCancelReason?
+  pullRequestNumber String?             @db.VarChar(255)
+  headSha           String?             @db.VarChar(64)
+  aiAttempted       Boolean             @default(false)
+  failureUrl        String?             @db.VarChar(2048)
+  finishedAt        DateTime?
+
+  repositoryId String     @db.Uuid
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  items     UpdateRequestItem[]
+  decisions UpdateDecision[]
+  jobs      UpdateJob[]
+
+  @@index([repositoryId, state])
+  @@index([state, stateChangedAt])
+  @@map("update_requests")
+}

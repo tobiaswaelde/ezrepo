@@ -1,0 +1,6 @@
+enum UpdateDecisionKind {
+  APPLY
+  MERGE
+  AI_REPAIR
+  CANCEL
+}

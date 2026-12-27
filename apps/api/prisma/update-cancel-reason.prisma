@@ -1,0 +1,6 @@
+enum UpdateCancelReason {
+  USER
+  ACCESS_LOST
+  PULL_REQUEST_CLOSED
+  VERSION_MISMATCH
+}
