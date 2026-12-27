@@ -81,6 +81,7 @@
           :repository-id="repository.id"
           @updated="webhookConfiguration = $event"
         />
+        <ModulesRepositoriesDetailsUpdatesCard :repository="repository" @updated="handleRepositoryUpdated" />
         <div class="grid gap-6 lg:grid-cols-2">
           <ModulesRepositoriesDetailsWorkflowFiltersCard :repository-id="repository.id" />
           <ModulesRepositoriesDetailsMembersCard :repository-id="repository.id" />

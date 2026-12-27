@@ -209,6 +209,7 @@ export interface Repository {
   owner: string;
   providerAccountId: string;
   pullRequestRetentionDays: number | null;
+  updatesEnabled: boolean;
   url: string;
   workflowRunCount?: number;
   workflowRunRetentionDays: number | null;
@@ -502,6 +503,7 @@ export interface SecurityAlert {
 export type PackageUpdateType = 'MAJOR' | 'MINOR' | 'PATCH';
 
 export interface PackageUpdate {
+  activeRequestId: string | null;
   createdAt: ApiTimestamp;
   currentVersion: string;
   fixesSecurityAlert: boolean | null;
@@ -514,6 +516,98 @@ export interface PackageUpdate {
   repositoryName: string;
   repositoryOwner: string;
   updateType: PackageUpdateType;
+}
+
+export type UpdateRequestState =
+  | 'QUEUED'
+  | 'CHECKING'
+  | 'REPAIRING'
+  | 'NEEDS_HELP'
+  | 'AI_REPAIRING'
+  | 'AWAITING_MERGE'
+  | 'MERGING'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+/** Reason why updates of a repository cannot be approved. */
+export type UpdateBlocker = 'PROVIDER_NOT_SUPPORTED' | 'NOT_ENABLED' | 'NO_RUNNER' | 'NO_CHECKS';
+
+/** Exact version change covered by an approval. */
+export interface UpdateRequestItem {
+  fromVersion: string;
+  id: string;
+  manager: string;
+  manifest: string;
+  packageName: string;
+  toVersion: string;
+  updateType: PackageUpdateType;
+}
+
+/** Approved update or bundle with its progress. */
+export interface UpdateRequest {
+  cancelReason: 'USER' | 'ACCESS_LOST' | 'PULL_REQUEST_CLOSED' | 'VERSION_MISMATCH' | null;
+  createdAt: ApiTimestamp;
+  failureUrl: string | null;
+  finishedAt: ApiTimestamp | null;
+  headSha: string | null;
+  id: string;
+  items: UpdateRequestItem[];
+  pullRequestNumber: string | null;
+  repositoryId: string;
+  repositoryName: string;
+  repositoryOwner: string;
+  state: UpdateRequestState;
+  stateChangedAt: ApiTimestamp;
+  updateType: PackageUpdateType;
+}
+
+/** Decision made by a user about an update. */
+export interface UpdateDecision {
+  createdAt: ApiTimestamp;
+  headSha: string | null;
+  id: string;
+  kind: 'APPLY' | 'MERGE' | 'AI_REPAIR' | 'CANCEL';
+  username: string;
+}
+
+/** Step of an update that the runner performs. */
+export interface UpdateJob {
+  attempt: number;
+  createdAt: ApiTimestamp;
+  errorCode:
+    | 'VERSION_MISMATCH'
+    | 'HEAD_CHANGED'
+    | 'CHECKS_NOT_PASSED'
+    | 'RULE_FAILED'
+    | 'TIME_LIMIT'
+    | 'NOT_ALLOWED'
+    | 'INTERNAL'
+    | null;
+  finishedAt: ApiTimestamp | null;
+  id: string;
+  kind: 'APPLY' | 'REPAIR' | 'AI_REPAIR' | 'MERGE';
+  repairRule: string | null;
+  startedAt: ApiTimestamp | null;
+  status: 'AVAILABLE' | 'LEASED' | 'SUCCEEDED' | 'NO_CHANGE' | 'FAILED' | 'CANCELLED';
+}
+
+/** Update request with its complete history. */
+export interface UpdateRequestDetail extends UpdateRequest {
+  canManage: boolean;
+  decisions: UpdateDecision[];
+  jobs: UpdateJob[];
+  pullRequestUrl: string | null;
+  runnerLastSeenAt: ApiTimestamp | null;
+}
+
+/** Whether updates of one repository can be approved by the current user. */
+export interface UpdateRepositoryStatus {
+  blocker: UpdateBlocker | null;
+  canManage: boolean;
+  repositoryId: string;
+  repositoryName: string;
+  repositoryOwner: string;
+  runnerLastSeenAt: ApiTimestamp | null;
 }
 
 /** External runner that reports packages for its assigned repositories. */
@@ -732,7 +826,8 @@ export interface NotificationDelivery {
   repositoryOwner: string | null;
   requestedByUsername: string | null;
   status: NotificationDeliveryStatus;
-  subjectKind: 'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | 'PACKAGE_UPDATE' | 'UPDATE_REQUEST' | null;
+  subjectKind:
+    'WORKFLOW_RUN' | 'PULL_REQUEST' | 'ISSUE' | 'SECURITY_ALERT' | 'PACKAGE_UPDATE' | 'UPDATE_REQUEST' | null;
   subjectTitle: string | null;
   subjectUrl: string | null;
   updatedAt: ApiTimestamp;

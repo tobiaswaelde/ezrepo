@@ -1125,5 +1125,111 @@
     "revoke": "Unieważnij",
     "revokeConfirm": "Unieważnić runner „{name}”? Jego token przestanie działać, a jego repozytoria znów będą dostępne.",
     "revokeError": "Nie udało się unieważnić runnera."
+  },
+  "updateRequests": {
+    "title": "Aktualizacja",
+    "approve": "Zatwierdź",
+    "approveBundle": "Zatwierdź aktualizacje patch i minor",
+    "bundleTitle": "Zatwierdź aktualizacje patch i minor",
+    "bundleDescription": "Wszystkie wybrane aktualizacje trafią do jednego pull requesta. Zostanie on scalony, gdy wszystkie testy przejdą.",
+    "majorTitle": "Zatwierdź aktualizację major",
+    "majorDescription": "Aktualizacja otrzyma własny pull request. Po pomyślnych testach ponownie potwierdzisz scalenie.",
+    "singleTitle": "Zatwierdź aktualizację",
+    "singleDescription": "Aktualizacja otrzyma pull request. Zostanie on scalony, gdy wszystkie testy przejdą.",
+    "repository": "Repozytorium",
+    "selectAll": "Zaznacz wszystko",
+    "noBundle": "Brak aktualizacji patch lub minor dla tego repozytorium.",
+    "confirm": "Zatwierdź aktualizacje: {count}",
+    "approveError": "Nie udało się zatwierdzić aktualizacji. Być może już trwa lub nie jest już dostępna.",
+    "inProgress": "Zobacz postęp",
+    "unavailableTitle": "Zatwierdzanie nie wszędzie jest dostępne",
+    "blockers": {
+      "PROVIDER_NOT_SUPPORTED": "Aktualizacje są obsługiwane tylko w repozytoriach GitHub.",
+      "NOT_ENABLED": "Aktualizacje nie są włączone w ustawieniach repozytorium.",
+      "NO_RUNNER": "Nie przypisano runnera.",
+      "NO_CHECKS": "Nie znaleziono pull requesta z testami."
+    },
+    "listTitle": "Zatwierdzone aktualizacje",
+    "listDescription": "Postęp i wyniki ostatnich zatwierdzeń.",
+    "listError": "Nie udało się wczytać zatwierdzonych aktualizacji.",
+    "bundleName": "Aktualizacje pakietów: {count}",
+    "loadError": "Nie udało się wczytać tej aktualizacji lub nie masz do niej dostępu.",
+    "back": "Aktualizacje pakietów",
+    "state": "Status",
+    "states": {
+      "QUEUED": "Oczekuje na runnera",
+      "CHECKING": "Testy w toku",
+      "REPAIRING": "Naprawa w toku",
+      "NEEDS_HELP": "Wymaga pomocy",
+      "AI_REPAIRING": "Naprawa AI w toku",
+      "AWAITING_MERGE": "Oczekuje na potwierdzenie",
+      "MERGING": "Scalanie",
+      "COMPLETED": "Zakończona",
+      "CANCELLED": "Anulowana"
+    },
+    "descriptions": {
+      "QUEUED": "Runner pobierze zadanie przy następnym kontakcie.",
+      "CHECKING": "ezRepo czeka, aż wszystkie testy bieżącego commita przejdą.",
+      "REPAIRING": "Test nie przeszedł. Runner stosuje regułę naprawczą, a testy uruchomią się ponownie.",
+      "NEEDS_HELP": "Aktualizacji nie udało się zakończyć automatycznie. Popraw pull request nowym commitem lub anuluj aktualizację.",
+      "AI_REPAIRING": "Próba AI pracuje nad pull requestem.",
+      "AWAITING_MERGE": "Wszystkie testy przeszły. Potwierdź scalenie, aby zakończyć aktualizację.",
+      "MERGING": "Runner scala pull request. Następnie ezRepo czeka na kolejną synchronizację.",
+      "COMPLETED": "Pull request został scalony.",
+      "CANCELLED": "Żadne dalsze kroki nie zostaną wykonane."
+    },
+    "cancelReasons": {
+      "USER": "Anulowana przez użytkownika. Istniejący pull request pozostaje otwarty.",
+      "ACCESS_LOST": "Osoba zatwierdzająca nie zarządza już tym repozytorium.",
+      "PULL_REQUEST_CLOSED": "Pull request został zamknięty.",
+      "VERSION_MISMATCH": "Zatwierdzone wersje nie pasują już do repozytorium."
+    },
+    "runnerLastSeen": "Ostatni kontakt runnera: {date}",
+    "runnerNeverSeen": "Runner nie kontaktował się jeszcze z ezRepo.",
+    "pullRequest": "Otwórz pull request {number}",
+    "failedCheck": "Otwórz nieudany test",
+    "confirmMerge": "Potwierdź scalenie",
+    "confirmMergeTitle": "Scalić tę aktualizację?",
+    "confirmMergeDescription": "Runner scali dokładnie ten commit. Jeśli pull request się zmieni, pojawi się ponowne pytanie.",
+    "commit": "Commit",
+    "cancel": "Anuluj aktualizację",
+    "cancelConfirm": "Anulować tę aktualizację? Istniejący pull request pozostaje otwarty.",
+    "close": "Zamknij",
+    "actionError": "Akcja nie powiodła się. Aktualizacja mogła się w międzyczasie zmienić.",
+    "changes": "Zmiany",
+    "history": "Historia",
+    "decisions": {
+      "APPLY": "Zatwierdzono",
+      "MERGE": "Potwierdzono scalenie",
+      "AI_REPAIR": "Zatwierdzono naprawę AI",
+      "CANCEL": "Anulowano"
+    },
+    "jobs": {
+      "APPLY": "Utworzenie pull requesta",
+      "REPAIR": "Naprawa: {rule}",
+      "AI_REPAIR": "Naprawa AI",
+      "MERGE": "Scalenie pull requesta"
+    },
+    "jobStatus": {
+      "AVAILABLE": "Oczekuje",
+      "LEASED": "W toku",
+      "SUCCEEDED": "Gotowe",
+      "NO_CHANGE": "Bez zmian",
+      "FAILED": "Niepowodzenie",
+      "CANCELLED": "Anulowano"
+    },
+    "errors": {
+      "VERSION_MISMATCH": "Wersje już się nie zgadzają.",
+      "HEAD_CHANGED": "Pull request się zmienił.",
+      "CHECKS_NOT_PASSED": "Wymagane testy nie przeszły.",
+      "RULE_FAILED": "Reguła naprawcza nie powiodła się.",
+      "TIME_LIMIT": "Osiągnięto limit czasu.",
+      "NOT_ALLOWED": "Runner nie zezwala na to repozytorium.",
+      "INTERNAL": "Runner zgłosił błąd wewnętrzny."
+    },
+    "settingsTitle": "Aktualizacje pakietów",
+    "settingsDescription": "Menedżerowie mogą zatwierdzać aktualizacje. Osobny runner tworzy pull request, a samo ezRepo ma dostęp tylko do odczytu.",
+    "settingsLabel": "Zezwól na aktualizacje w tym repozytorium",
+    "settingsError": "Nie udało się zapisać ustawienia."
   }
 }

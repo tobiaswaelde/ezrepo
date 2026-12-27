@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const updates = [
   {
+    activeRequestId: null,
     createdAt: '2026-12-27T01:00:00.000Z',
     currentVersion: '7.1.0',
     fixesSecurityAlert: true,
@@ -16,6 +17,7 @@ const updates = [
     updateType: 'PATCH',
   },
   {
+    activeRequestId: null,
     createdAt: '2026-12-27T01:00:00.000Z',
     currentVersion: '5.4.0',
     fixesSecurityAlert: false,
@@ -66,6 +68,8 @@ async function mockUpdates(
     route.fulfill({ json: { items: [], meta: { ...meta, itemCount: 0 } } }),
   );
   await page.route('**/api/v1/version/latest', (route) => route.fulfill({ json: { latest: null } }));
+  await page.route('**/api/v1/update-requests/repositories', (route) => route.fulfill({ json: [] }));
+  await page.route(/\/api\/v1\/update-requests\?/, (route) => route.fulfill({ json: { items: [], meta } }));
   await page.route('**/api/v1/package-updates/overview', (route) => route.fulfill({ json: overview }));
   await page.route(/\/api\/v1\/package-updates(?:\?.*)?$/, (route) => {
     filters.push(new URL(route.request().url()).searchParams.get('where') ?? '');

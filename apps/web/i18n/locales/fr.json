@@ -1125,5 +1125,111 @@
     "revoke": "Révoquer",
     "revokeConfirm": "Révoquer le runner « {name} » ? Son jeton ne fonctionnera plus et ses dépôts redeviendront disponibles.",
     "revokeError": "Impossible de révoquer le runner."
+  },
+  "updateRequests": {
+    "title": "Mise à jour",
+    "approve": "Approuver",
+    "approveBundle": "Approuver les mises à jour patch et minor",
+    "bundleTitle": "Approuver les mises à jour patch et minor",
+    "bundleDescription": "Toutes les mises à jour sélectionnées sont réunies dans une seule pull request. Elle est fusionnée lorsque toutes les vérifications réussissent.",
+    "majorTitle": "Approuver la mise à jour major",
+    "majorDescription": "La mise à jour obtient sa propre pull request. Une fois les vérifications réussies, vous confirmez à nouveau la fusion.",
+    "singleTitle": "Approuver la mise à jour",
+    "singleDescription": "La mise à jour obtient une pull request. Elle est fusionnée lorsque toutes les vérifications réussissent.",
+    "repository": "Dépôt",
+    "selectAll": "Tout sélectionner",
+    "noBundle": "Aucune mise à jour patch ou minor n’est disponible pour ce dépôt.",
+    "confirm": "Approuver {count} mises à jour",
+    "approveError": "La mise à jour n’a pas pu être approuvée. Elle est peut-être déjà en cours ou n’est plus disponible.",
+    "inProgress": "Voir la progression",
+    "unavailableTitle": "L’approbation n’est pas disponible partout",
+    "blockers": {
+      "PROVIDER_NOT_SUPPORTED": "Les mises à jour sont prises en charge uniquement pour les dépôts GitHub.",
+      "NOT_ENABLED": "Les mises à jour ne sont pas activées dans les paramètres du dépôt.",
+      "NO_RUNNER": "Aucun runner n’est attribué.",
+      "NO_CHECKS": "Aucune pull request avec des vérifications n’a été trouvée."
+    },
+    "listTitle": "Mises à jour approuvées",
+    "listDescription": "Progression et résultats des dernières approbations.",
+    "listError": "Les mises à jour approuvées n’ont pas pu être chargées.",
+    "bundleName": "{count} mises à jour de paquets",
+    "loadError": "Cette mise à jour n’a pas pu être chargée ou vous n’y avez pas accès.",
+    "back": "Mises à jour de paquets",
+    "state": "État",
+    "states": {
+      "QUEUED": "En attente du runner",
+      "CHECKING": "Vérifications en cours",
+      "REPAIRING": "Réparation en cours",
+      "NEEDS_HELP": "Aide nécessaire",
+      "AI_REPAIRING": "Réparation par IA en cours",
+      "AWAITING_MERGE": "En attente de confirmation",
+      "MERGING": "Fusion en cours",
+      "COMPLETED": "Terminée",
+      "CANCELLED": "Annulée"
+    },
+    "descriptions": {
+      "QUEUED": "Le runner récupère la tâche lors de son prochain contact.",
+      "CHECKING": "ezRepo attend que toutes les vérifications du commit actuel réussissent.",
+      "REPAIRING": "Une vérification a échoué. Le runner applique une règle de réparation, puis les vérifications sont relancées.",
+      "NEEDS_HELP": "La mise à jour n’a pas pu être terminée automatiquement. Corrigez la pull request avec un commit ou annulez la mise à jour.",
+      "AI_REPAIRING": "Une tentative par IA travaille sur la pull request.",
+      "AWAITING_MERGE": "Toutes les vérifications ont réussi. Confirmez la fusion pour terminer la mise à jour.",
+      "MERGING": "Le runner fusionne la pull request. ezRepo attend ensuite la prochaine synchronisation.",
+      "COMPLETED": "La pull request a été fusionnée.",
+      "CANCELLED": "Aucune autre étape ne sera exécutée."
+    },
+    "cancelReasons": {
+      "USER": "Annulée par un utilisateur. Une pull request existante reste ouverte.",
+      "ACCESS_LOST": "L’utilisateur qui a approuvé ne gère plus ce dépôt.",
+      "PULL_REQUEST_CLOSED": "La pull request a été fermée.",
+      "VERSION_MISMATCH": "Les versions approuvées ne correspondent plus au dépôt."
+    },
+    "runnerLastSeen": "Dernier contact du runner : {date}",
+    "runnerNeverSeen": "Le runner n’a pas encore contacté ezRepo.",
+    "pullRequest": "Ouvrir la pull request {number}",
+    "failedCheck": "Ouvrir la vérification échouée",
+    "confirmMerge": "Confirmer la fusion",
+    "confirmMergeTitle": "Fusionner cette mise à jour ?",
+    "confirmMergeDescription": "Le runner fusionne exactement ce commit. Si la pull request change, votre confirmation est redemandée.",
+    "commit": "Commit",
+    "cancel": "Annuler la mise à jour",
+    "cancelConfirm": "Annuler cette mise à jour ? Une pull request existante reste ouverte.",
+    "close": "Fermer",
+    "actionError": "L’action a échoué. La mise à jour a peut-être changé entre-temps.",
+    "changes": "Modifications",
+    "history": "Historique",
+    "decisions": {
+      "APPLY": "Approuvée",
+      "MERGE": "Fusion confirmée",
+      "AI_REPAIR": "Réparation par IA approuvée",
+      "CANCEL": "Annulée"
+    },
+    "jobs": {
+      "APPLY": "Créer la pull request",
+      "REPAIR": "Réparation : {rule}",
+      "AI_REPAIR": "Réparation par IA",
+      "MERGE": "Fusionner la pull request"
+    },
+    "jobStatus": {
+      "AVAILABLE": "En attente",
+      "LEASED": "En cours",
+      "SUCCEEDED": "Terminé",
+      "NO_CHANGE": "Aucun changement",
+      "FAILED": "Échec",
+      "CANCELLED": "Annulé"
+    },
+    "errors": {
+      "VERSION_MISMATCH": "Les versions ne correspondent plus.",
+      "HEAD_CHANGED": "La pull request a changé.",
+      "CHECKS_NOT_PASSED": "Les vérifications requises n’ont pas réussi.",
+      "RULE_FAILED": "La règle de réparation a échoué.",
+      "TIME_LIMIT": "La limite de temps a été atteinte.",
+      "NOT_ALLOWED": "Le runner n’autorise pas ce dépôt.",
+      "INTERNAL": "Le runner a signalé une erreur interne."
+    },
+    "settingsTitle": "Mises à jour de paquets",
+    "settingsDescription": "Les gestionnaires peuvent approuver des mises à jour. Un runner distinct crée la pull request ; ezRepo reste en lecture seule.",
+    "settingsLabel": "Autoriser les mises à jour pour ce dépôt",
+    "settingsError": "Le paramètre n’a pas pu être enregistré."
   }
 }

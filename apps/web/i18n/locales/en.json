@@ -1120,5 +1120,111 @@
     "revoke": "Revoke",
     "revokeConfirm": "Revoke the runner ‘{name}’? Its token stops working and its repositories become available again.",
     "revokeError": "The runner could not be revoked."
+  },
+  "updateRequests": {
+    "title": "Update",
+    "approve": "Approve",
+    "approveBundle": "Approve patch and minor updates",
+    "bundleTitle": "Approve patch and minor updates",
+    "bundleDescription": "All selected updates go into one pull request. It is merged when all checks pass.",
+    "majorTitle": "Approve major update",
+    "majorDescription": "The update gets its own pull request. After the checks pass, you confirm the merge again.",
+    "singleTitle": "Approve update",
+    "singleDescription": "The update gets a pull request. It is merged when all checks pass.",
+    "repository": "Repository",
+    "selectAll": "Select all",
+    "noBundle": "No patch or minor updates are available for this repository.",
+    "confirm": "Approve {count} updates",
+    "approveError": "The update could not be approved. It may already be in progress or no longer be available.",
+    "inProgress": "View progress",
+    "unavailableTitle": "Approval is not available everywhere",
+    "blockers": {
+      "PROVIDER_NOT_SUPPORTED": "Updates are supported only for GitHub repositories.",
+      "NOT_ENABLED": "Updates are not turned on in the repository settings.",
+      "NO_RUNNER": "No runner is assigned.",
+      "NO_CHECKS": "No pull request with checks was found."
+    },
+    "listTitle": "Approved updates",
+    "listDescription": "Progress and results of the latest approvals.",
+    "listError": "The approved updates could not be loaded.",
+    "bundleName": "{count} package updates",
+    "loadError": "This update could not be loaded, or you do not have access to it.",
+    "back": "Package updates",
+    "state": "Status",
+    "states": {
+      "QUEUED": "Waiting for the runner",
+      "CHECKING": "Checks running",
+      "REPAIRING": "Repairing",
+      "NEEDS_HELP": "Needs help",
+      "AI_REPAIRING": "AI repair running",
+      "AWAITING_MERGE": "Waiting for confirmation",
+      "MERGING": "Merging",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Canceled"
+    },
+    "descriptions": {
+      "QUEUED": "The runner fetches the task on its next contact.",
+      "CHECKING": "ezRepo waits until all checks of the current commit pass.",
+      "REPAIRING": "A check failed. The runner applies a repair rule and the checks run again.",
+      "NEEDS_HELP": "The update could not be finished automatically. Fix the pull request and push a commit, or cancel the update.",
+      "AI_REPAIRING": "An AI attempt works on the pull request.",
+      "AWAITING_MERGE": "All checks passed. Confirm the merge to finish this update.",
+      "MERGING": "The runner merges the pull request. ezRepo then waits for the next synchronization.",
+      "COMPLETED": "The pull request was merged.",
+      "CANCELLED": "No further steps will run."
+    },
+    "cancelReasons": {
+      "USER": "Canceled by a user. An existing pull request stays open.",
+      "ACCESS_LOST": "The approving user no longer manages this repository.",
+      "PULL_REQUEST_CLOSED": "The pull request was closed.",
+      "VERSION_MISMATCH": "The approved versions no longer match the repository."
+    },
+    "runnerLastSeen": "Last runner contact: {date}",
+    "runnerNeverSeen": "The runner has not contacted ezRepo yet.",
+    "pullRequest": "Open pull request {number}",
+    "failedCheck": "Open failed check",
+    "confirmMerge": "Confirm merge",
+    "confirmMergeTitle": "Merge this update?",
+    "confirmMergeDescription": "The runner merges exactly this commit. If the pull request changes, you are asked again.",
+    "commit": "Commit",
+    "cancel": "Cancel update",
+    "cancelConfirm": "Cancel this update? An existing pull request stays open.",
+    "close": "Close",
+    "actionError": "The action failed. The update may have changed in the meantime.",
+    "changes": "Changes",
+    "history": "History",
+    "decisions": {
+      "APPLY": "Approved",
+      "MERGE": "Merge confirmed",
+      "AI_REPAIR": "AI repair approved",
+      "CANCEL": "Canceled"
+    },
+    "jobs": {
+      "APPLY": "Create pull request",
+      "REPAIR": "Repair: {rule}",
+      "AI_REPAIR": "AI repair",
+      "MERGE": "Merge pull request"
+    },
+    "jobStatus": {
+      "AVAILABLE": "Waiting",
+      "LEASED": "Running",
+      "SUCCEEDED": "Done",
+      "NO_CHANGE": "No change",
+      "FAILED": "Failed",
+      "CANCELLED": "Canceled"
+    },
+    "errors": {
+      "VERSION_MISMATCH": "The versions no longer match.",
+      "HEAD_CHANGED": "The pull request changed.",
+      "CHECKS_NOT_PASSED": "Required checks have not passed.",
+      "RULE_FAILED": "The repair rule failed.",
+      "TIME_LIMIT": "The time limit was reached.",
+      "NOT_ALLOWED": "The runner does not allow this repository.",
+      "INTERNAL": "The runner reported an internal error."
+    },
+    "settingsTitle": "Package updates",
+    "settingsDescription": "Managers may approve updates. A separate runner creates the pull request, and ezRepo itself stays read-only.",
+    "settingsLabel": "Allow updates for this repository",
+    "settingsError": "The setting could not be saved."
   }
 }

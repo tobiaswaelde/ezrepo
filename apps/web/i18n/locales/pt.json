@@ -1125,5 +1125,111 @@
     "revoke": "Revogar",
     "revokeConfirm": "Revogar o runner “{name}”? O token deixará de funcionar e os repositórios voltarão a ficar disponíveis.",
     "revokeError": "Não foi possível revogar o runner."
+  },
+  "updateRequests": {
+    "title": "Atualização",
+    "approve": "Aprovar",
+    "approveBundle": "Aprovar atualizações patch e minor",
+    "bundleTitle": "Aprovar atualizações patch e minor",
+    "bundleDescription": "Todas as atualizações selecionadas ficam em uma única pull request. O merge é feito quando todas as verificações passam.",
+    "majorTitle": "Aprovar atualização major",
+    "majorDescription": "A atualização recebe sua própria pull request. Depois que as verificações passarem, você confirma o merge novamente.",
+    "singleTitle": "Aprovar atualização",
+    "singleDescription": "A atualização recebe uma pull request. O merge é feito quando todas as verificações passam.",
+    "repository": "Repositório",
+    "selectAll": "Selecionar tudo",
+    "noBundle": "Não há atualizações patch ou minor para este repositório.",
+    "confirm": "Aprovar {count} atualizações",
+    "approveError": "Não foi possível aprovar a atualização. Talvez ela já esteja em andamento ou não esteja mais disponível.",
+    "inProgress": "Ver progresso",
+    "unavailableTitle": "A aprovação não está disponível em todos os repositórios",
+    "blockers": {
+      "PROVIDER_NOT_SUPPORTED": "As atualizações são compatíveis apenas com repositórios do GitHub.",
+      "NOT_ENABLED": "As atualizações não estão ativadas nas configurações do repositório.",
+      "NO_RUNNER": "Nenhum runner está atribuído.",
+      "NO_CHECKS": "Nenhuma pull request com verificações foi encontrada."
+    },
+    "listTitle": "Atualizações aprovadas",
+    "listDescription": "Progresso e resultados das últimas aprovações.",
+    "listError": "Não foi possível carregar as atualizações aprovadas.",
+    "bundleName": "{count} atualizações de pacotes",
+    "loadError": "Não foi possível carregar esta atualização ou você não tem acesso a ela.",
+    "back": "Atualizações de pacotes",
+    "state": "Status",
+    "states": {
+      "QUEUED": "Aguardando o runner",
+      "CHECKING": "Verificações em andamento",
+      "REPAIRING": "Reparando",
+      "NEEDS_HELP": "Precisa de ajuda",
+      "AI_REPAIRING": "Reparo com IA em andamento",
+      "AWAITING_MERGE": "Aguardando confirmação",
+      "MERGING": "Fazendo merge",
+      "COMPLETED": "Concluída",
+      "CANCELLED": "Cancelada"
+    },
+    "descriptions": {
+      "QUEUED": "O runner busca a tarefa no próximo contato.",
+      "CHECKING": "O ezRepo aguarda até que todas as verificações do commit atual passem.",
+      "REPAIRING": "Uma verificação falhou. O runner aplica uma regra de reparo e as verificações são executadas novamente.",
+      "NEEDS_HELP": "A atualização não pôde ser concluída automaticamente. Corrija a pull request com um commit ou cancele a atualização.",
+      "AI_REPAIRING": "Uma tentativa com IA trabalha na pull request.",
+      "AWAITING_MERGE": "Todas as verificações passaram. Confirme o merge para concluir a atualização.",
+      "MERGING": "O runner faz o merge da pull request. Depois, o ezRepo aguarda a próxima sincronização.",
+      "COMPLETED": "O merge da pull request foi feito.",
+      "CANCELLED": "Nenhuma outra etapa será executada."
+    },
+    "cancelReasons": {
+      "USER": "Cancelada por um usuário. Uma pull request existente continua aberta.",
+      "ACCESS_LOST": "O usuário que aprovou não gerencia mais este repositório.",
+      "PULL_REQUEST_CLOSED": "A pull request foi fechada.",
+      "VERSION_MISMATCH": "As versões aprovadas não correspondem mais ao repositório."
+    },
+    "runnerLastSeen": "Último contato do runner: {date}",
+    "runnerNeverSeen": "O runner ainda não entrou em contato com o ezRepo.",
+    "pullRequest": "Abrir pull request {number}",
+    "failedCheck": "Abrir verificação com falha",
+    "confirmMerge": "Confirmar merge",
+    "confirmMergeTitle": "Fazer merge desta atualização?",
+    "confirmMergeDescription": "O runner faz o merge exatamente deste commit. Se a pull request mudar, você será consultado novamente.",
+    "commit": "Commit",
+    "cancel": "Cancelar atualização",
+    "cancelConfirm": "Cancelar esta atualização? Uma pull request existente continua aberta.",
+    "close": "Fechar",
+    "actionError": "A ação falhou. A atualização pode ter mudado nesse meio tempo.",
+    "changes": "Alterações",
+    "history": "Histórico",
+    "decisions": {
+      "APPLY": "Aprovada",
+      "MERGE": "Merge confirmado",
+      "AI_REPAIR": "Reparo com IA aprovado",
+      "CANCEL": "Cancelada"
+    },
+    "jobs": {
+      "APPLY": "Criar pull request",
+      "REPAIR": "Reparo: {rule}",
+      "AI_REPAIR": "Reparo com IA",
+      "MERGE": "Fazer merge da pull request"
+    },
+    "jobStatus": {
+      "AVAILABLE": "Aguardando",
+      "LEASED": "Em andamento",
+      "SUCCEEDED": "Concluído",
+      "NO_CHANGE": "Sem alteração",
+      "FAILED": "Falhou",
+      "CANCELLED": "Cancelado"
+    },
+    "errors": {
+      "VERSION_MISMATCH": "As versões não correspondem mais.",
+      "HEAD_CHANGED": "A pull request mudou.",
+      "CHECKS_NOT_PASSED": "As verificações obrigatórias não passaram.",
+      "RULE_FAILED": "A regra de reparo falhou.",
+      "TIME_LIMIT": "O limite de tempo foi atingido.",
+      "NOT_ALLOWED": "O runner não permite este repositório.",
+      "INTERNAL": "O runner relatou um erro interno."
+    },
+    "settingsTitle": "Atualizações de pacotes",
+    "settingsDescription": "Gerentes podem aprovar atualizações. Um runner separado cria a pull request; o próprio ezRepo tem acesso somente de leitura.",
+    "settingsLabel": "Permitir atualizações neste repositório",
+    "settingsError": "Não foi possível salvar a configuração."
   }
 }

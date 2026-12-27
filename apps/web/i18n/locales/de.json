@@ -1129,5 +1129,111 @@
     "revoke": "Widerrufen",
     "revokeConfirm": "Runner „{name}“ widerrufen? Sein Token funktioniert dann nicht mehr und seine Repositories werden wieder frei.",
     "revokeError": "Der Runner konnte nicht widerrufen werden."
+  },
+  "updateRequests": {
+    "title": "Update",
+    "approve": "Freigeben",
+    "approveBundle": "Patch- und Minor-Updates freigeben",
+    "bundleTitle": "Patch- und Minor-Updates freigeben",
+    "bundleDescription": "Alle ausgewählten Updates kommen in einen Pull Request. Er wird zusammengeführt, sobald alle Prüfungen bestanden sind.",
+    "majorTitle": "Major-Update freigeben",
+    "majorDescription": "Das Update bekommt einen eigenen Pull Request. Nach bestandenen Prüfungen bestätigst du den Merge noch einmal.",
+    "singleTitle": "Update freigeben",
+    "singleDescription": "Das Update bekommt einen Pull Request. Er wird zusammengeführt, sobald alle Prüfungen bestanden sind.",
+    "repository": "Repository",
+    "selectAll": "Alle auswählen",
+    "noBundle": "Für dieses Repository gibt es keine Patch- oder Minor-Updates.",
+    "confirm": "{count} Updates freigeben",
+    "approveError": "Das Update konnte nicht freigegeben werden. Vielleicht läuft es schon oder ist nicht mehr verfügbar.",
+    "inProgress": "Fortschritt ansehen",
+    "unavailableTitle": "Freigaben sind nicht überall möglich",
+    "blockers": {
+      "PROVIDER_NOT_SUPPORTED": "Updates werden nur für GitHub-Repositories unterstützt.",
+      "NOT_ENABLED": "Updates sind in den Repository-Einstellungen nicht eingeschaltet.",
+      "NO_RUNNER": "Es ist kein Runner zugewiesen.",
+      "NO_CHECKS": "Es wurde kein Pull Request mit Prüfungen gefunden."
+    },
+    "listTitle": "Freigegebene Updates",
+    "listDescription": "Fortschritt und Ergebnisse der letzten Freigaben.",
+    "listError": "Die freigegebenen Updates konnten nicht geladen werden.",
+    "bundleName": "{count} Paket-Updates",
+    "loadError": "Dieses Update konnte nicht geladen werden, oder du hast keinen Zugriff darauf.",
+    "back": "Paket-Updates",
+    "state": "Status",
+    "states": {
+      "QUEUED": "Wartet auf den Runner",
+      "CHECKING": "Prüfungen laufen",
+      "REPAIRING": "Reparatur läuft",
+      "NEEDS_HELP": "Braucht Hilfe",
+      "AI_REPAIRING": "KI-Reparatur läuft",
+      "AWAITING_MERGE": "Wartet auf Bestätigung",
+      "MERGING": "Wird zusammengeführt",
+      "COMPLETED": "Abgeschlossen",
+      "CANCELLED": "Abgebrochen"
+    },
+    "descriptions": {
+      "QUEUED": "Der Runner holt die Aufgabe bei seinem nächsten Kontakt ab.",
+      "CHECKING": "ezRepo wartet, bis alle Prüfungen des aktuellen Commits bestanden sind.",
+      "REPAIRING": "Eine Prüfung ist fehlgeschlagen. Der Runner wendet eine Reparaturregel an, danach laufen die Prüfungen erneut.",
+      "NEEDS_HELP": "Das Update konnte nicht automatisch abgeschlossen werden. Korrigiere den Pull Request mit einem Commit oder brich das Update ab.",
+      "AI_REPAIRING": "Ein KI-Versuch arbeitet am Pull Request.",
+      "AWAITING_MERGE": "Alle Prüfungen sind bestanden. Bestätige den Merge, um das Update abzuschließen.",
+      "MERGING": "Der Runner führt den Pull Request zusammen. Danach wartet ezRepo auf die nächste Synchronisierung.",
+      "COMPLETED": "Der Pull Request wurde zusammengeführt.",
+      "CANCELLED": "Es werden keine weiteren Schritte ausgeführt."
+    },
+    "cancelReasons": {
+      "USER": "Von einem Benutzer abgebrochen. Ein vorhandener Pull Request bleibt offen.",
+      "ACCESS_LOST": "Der freigebende Benutzer verwaltet dieses Repository nicht mehr.",
+      "PULL_REQUEST_CLOSED": "Der Pull Request wurde geschlossen.",
+      "VERSION_MISMATCH": "Die freigegebenen Versionen passen nicht mehr zum Repository."
+    },
+    "runnerLastSeen": "Letzter Kontakt des Runners: {date}",
+    "runnerNeverSeen": "Der Runner hatte noch keinen Kontakt zu ezRepo.",
+    "pullRequest": "Pull Request {number} öffnen",
+    "failedCheck": "Fehlgeschlagene Prüfung öffnen",
+    "confirmMerge": "Merge bestätigen",
+    "confirmMergeTitle": "Dieses Update zusammenführen?",
+    "confirmMergeDescription": "Der Runner führt genau diesen Commit zusammen. Ändert sich der Pull Request, wirst du erneut gefragt.",
+    "commit": "Commit",
+    "cancel": "Update abbrechen",
+    "cancelConfirm": "Dieses Update abbrechen? Ein vorhandener Pull Request bleibt offen.",
+    "close": "Schließen",
+    "actionError": "Die Aktion ist fehlgeschlagen. Vielleicht hat sich das Update inzwischen geändert.",
+    "changes": "Änderungen",
+    "history": "Verlauf",
+    "decisions": {
+      "APPLY": "Freigegeben",
+      "MERGE": "Merge bestätigt",
+      "AI_REPAIR": "KI-Reparatur freigegeben",
+      "CANCEL": "Abgebrochen"
+    },
+    "jobs": {
+      "APPLY": "Pull Request erstellen",
+      "REPAIR": "Reparatur: {rule}",
+      "AI_REPAIR": "KI-Reparatur",
+      "MERGE": "Pull Request zusammenführen"
+    },
+    "jobStatus": {
+      "AVAILABLE": "Wartet",
+      "LEASED": "Läuft",
+      "SUCCEEDED": "Erledigt",
+      "NO_CHANGE": "Keine Änderung",
+      "FAILED": "Fehlgeschlagen",
+      "CANCELLED": "Abgebrochen"
+    },
+    "errors": {
+      "VERSION_MISMATCH": "Die Versionen passen nicht mehr.",
+      "HEAD_CHANGED": "Der Pull Request hat sich geändert.",
+      "CHECKS_NOT_PASSED": "Erforderliche Prüfungen sind nicht bestanden.",
+      "RULE_FAILED": "Die Reparaturregel ist fehlgeschlagen.",
+      "TIME_LIMIT": "Das Zeitlimit wurde erreicht.",
+      "NOT_ALLOWED": "Der Runner erlaubt dieses Repository nicht.",
+      "INTERNAL": "Der Runner hat einen internen Fehler gemeldet."
+    },
+    "settingsTitle": "Paket-Updates",
+    "settingsDescription": "Manager dürfen Updates freigeben. Ein separater Runner erstellt den Pull Request, ezRepo selbst greift nur lesend zu.",
+    "settingsLabel": "Updates für dieses Repository erlauben",
+    "settingsError": "Die Einstellung konnte nicht gespeichert werden."
   }
 }

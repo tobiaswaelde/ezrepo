@@ -187,6 +187,40 @@ test('updates repository-specific retention overrides', async ({ page }, testInf
   await expect(saveButton).toBeEnabled();
 });
 
+test('turns on package updates and names the remaining obstacle', async ({ page }, testInfo) => {
+  await mockViewerShell(page, 'SYSTEM_ADMIN');
+  await page.route('**/api/v1/repositories/repository-1', async (route) => {
+    if (route.request().method() === 'PATCH') expect(route.request().postDataJSON()).toEqual({ updatesEnabled: true });
+    await route.fulfill({ json: { ...repository, updatesEnabled: false } });
+  });
+  await page.route('**/api/v1/update-requests/repositories', (route) =>
+    route.fulfill({
+      json: [
+        {
+          blocker: 'NO_RUNNER',
+          canManage: true,
+          repositoryId: 'repository-1',
+          repositoryName: 'ezrepo',
+          repositoryOwner: 'tobiaswaelde',
+          runnerLastSeenAt: null,
+        },
+      ],
+    }),
+  );
+  await page.route(/\/api\/v1\/(?:workflow-runs|issues|pull-requests|security-alerts)\?.*$/, (route) =>
+    route.fulfill({ json: emptyPage }),
+  );
+  await page.goto('/repositories/repository-1');
+
+  const setting = page.getByRole('switch', { name: 'Allow updates for this repository' });
+  await expect(setting).not.toBeChecked();
+  await setting.click();
+
+  await expect(setting).toBeChecked();
+  await expect(page.getByText('No runner is assigned.')).toBeVisible();
+  await page.screenshot({ fullPage: true, path: testInfo.outputPath('repository-updates.png') });
+});
+
 test('shows the permission error without loading repository activity', async ({ page }) => {
   await mockViewerShell(page);
   let activityRequests = 0;

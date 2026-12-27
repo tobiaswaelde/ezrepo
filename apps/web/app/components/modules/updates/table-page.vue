@@ -25,6 +25,12 @@
         :loading="loading || overviewLoading"
         @click="refreshAll"
       />
+      <UButton
+        v-if="approvableRepositories.length > 0"
+        icon="i-lucide-list-checks"
+        :label="$t('updateRequests.approveBundle')"
+        @click="openApproval()"
+      />
       <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
       <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
       <QTableOptions
@@ -38,6 +44,7 @@
 
     <div class="space-y-4 p-4 sm:p-6">
       <ModulesUpdatesInventoryAlert v-if="overview" :inventories="overview.inventories" />
+      <ModulesUpdatesAvailabilityAlert :repositories="repositoryStatuses" />
       <UAlert
         v-if="tableError || overviewError"
         color="error"
@@ -50,6 +57,7 @@
         :metrics="summaryMetrics"
         :title="$t('packageUpdates.summary')"
       />
+      <ModulesUpdatesRequestList :error="requestsError" :requests="requests" />
       <UButton
         v-if="repositoryId"
         color="neutral"
@@ -106,6 +114,25 @@
       <template #createdAt-cell="{ row }">
         <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(row.original.createdAt) }}</span>
       </template>
+      <template #actions-cell="{ row }">
+        <UButton
+          v-if="row.original.activeRequestId"
+          color="neutral"
+          size="sm"
+          variant="soft"
+          :label="$t('updateRequests.inProgress')"
+          :to="`/updates/${row.original.activeRequestId}`"
+        />
+        <UButton
+          v-else-if="approvableIds.has(row.original.repositoryId)"
+          icon="i-lucide-check"
+          size="sm"
+          variant="soft"
+          :aria-label="`${$t('updateRequests.approve')} ${row.original.packageName} ${row.original.newVersion}`"
+          :label="$t('updateRequests.approve')"
+          @click="openApproval(row.original)"
+        />
+      </template>
     </UTable>
     <QTablePagination
       v-model:items-per-page="itemsPerPage"
@@ -115,6 +142,14 @@
       shortcuts
     />
   </LayoutPage>
+
+  <ModulesUpdatesApprovalDialog
+    v-model:open="approvalOpen"
+    :initial-repository-id="repositoryId"
+    :repositories="approvableRepositories"
+    :update="selectedUpdate"
+    @approved="showRequest"
+  />
 </template>
 
 <script setup lang="ts">
@@ -124,7 +159,12 @@ import { refDebounced } from '@vueuse/core';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useTable } from '~/composables/api/table';
 import { useDateTime } from '~/composables/use-date-time';
-import type { PackageUpdate, PackageUpdateOverview } from '~/types/api/resources';
+import type {
+  PackageUpdate,
+  PackageUpdateOverview,
+  UpdateRepositoryStatus,
+  UpdateRequest,
+} from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
 
 type UpdateRow = PackageUpdate & Record<string, unknown>;
@@ -139,6 +179,15 @@ const securityOnly = ref(false);
 const overview = ref<PackageUpdateOverview | null>(null);
 const overviewLoading = ref(true);
 const overviewError = ref(false);
+const repositoryStatuses = ref<UpdateRepositoryStatus[]>([]);
+const requests = ref<UpdateRequest[]>([]);
+const requestsError = ref(false);
+const approvalOpen = ref(false);
+const selectedUpdate = ref<PackageUpdate>();
+const approvableRepositories = computed(() =>
+  repositoryStatuses.value.filter(({ blocker, canManage }) => canManage && !blocker),
+);
+const approvableIds = computed(() => new Set(approvableRepositories.value.map((status) => status.repositoryId)));
 const canReadSecurity = computed(() => typeof overview.value?.security === 'number');
 const repositoryId = computed(() =>
   typeof route.query.repositoryId === 'string' ? route.query.repositoryId : undefined,
@@ -159,6 +208,7 @@ const columnDefinition = computed<UpdateColumn[]>(() => [
   { accessorKey: 'manifest', header: t('packageUpdates.columns.manifest'), id: 'manifest' },
   { accessorKey: 'manager', header: t('packageUpdates.columns.manager'), id: 'manager' },
   { accessorKey: 'createdAt', header: t('packageUpdates.columns.found'), id: 'createdAt' },
+  { enableHiding: false, header: t('repositories.columns.actions'), id: 'actions' },
 ]);
 const sortableFields = computed<SortingField[]>(() => [
   { label: t('packageUpdates.columns.package'), value: 'packageName' },
@@ -214,7 +264,7 @@ const {
   defaultItemsPerPage: 25,
   endpoint: 'package-updates',
   name: 'package-updates',
-  staticFields: ['id', 'repositoryOwner', 'fixesSecurityAlert'],
+  staticFields: ['id', 'repositoryId', 'repositoryOwner', 'fixesSecurityAlert', 'activeRequestId'],
   staticFilter,
 });
 const summaryMetrics = computed(() => [
@@ -252,13 +302,39 @@ async function loadOverview(): Promise<void> {
   }
 }
 
+/** Load the latest approvals and the repositories in which the user can approve updates. */
+async function loadRequests(): Promise<void> {
+  requestsError.value = false;
+  try {
+    const [recent, repositoriesResponse] = await Promise.all([
+      api.updateRequests.listRecent(repositoryId.value),
+      api.updateRequests.repositories(),
+    ]);
+    requests.value = recent.data.items;
+    repositoryStatuses.value = repositoriesResponse.data;
+  } catch {
+    requestsError.value = true;
+  }
+}
+
+/** Open the approval of one update, or of a bundle when no update is given. */
+function openApproval(update?: PackageUpdate): void {
+  selectedUpdate.value = update;
+  approvalOpen.value = true;
+}
+
+async function showRequest(request: UpdateRequest): Promise<void> {
+  await navigateTo(`/updates/${request.id}`);
+}
+
 async function refreshAll(): Promise<void> {
-  await Promise.all([refresh(), loadOverview()]);
+  await Promise.all([refresh(), loadOverview(), loadRequests()]);
 }
 
 onMounted(() => {
   void initialize();
   void loadOverview();
 });
+watch(repositoryId, () => void loadRequests(), { immediate: true });
 useHead({ title: computed(() => t('packageUpdates.title')) });
 </script>

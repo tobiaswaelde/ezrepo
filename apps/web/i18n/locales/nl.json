@@ -1125,5 +1125,111 @@
     "revoke": "Intrekken",
     "revokeConfirm": "Runner ‘{name}’ intrekken? Het token werkt dan niet meer en de repositories komen weer vrij.",
     "revokeError": "De runner kon niet worden ingetrokken."
+  },
+  "updateRequests": {
+    "title": "Update",
+    "approve": "Goedkeuren",
+    "approveBundle": "Patch- en minor-updates goedkeuren",
+    "bundleTitle": "Patch- en minor-updates goedkeuren",
+    "bundleDescription": "Alle geselecteerde updates komen in één pull request. Die wordt samengevoegd zodra alle controles slagen.",
+    "majorTitle": "Major-update goedkeuren",
+    "majorDescription": "De update krijgt een eigen pull request. Nadat de controles zijn geslaagd, bevestig je het samenvoegen nogmaals.",
+    "singleTitle": "Update goedkeuren",
+    "singleDescription": "De update krijgt een pull request. Die wordt samengevoegd zodra alle controles slagen.",
+    "repository": "Repository",
+    "selectAll": "Alles selecteren",
+    "noBundle": "Er zijn geen patch- of minor-updates voor deze repository.",
+    "confirm": "{count} updates goedkeuren",
+    "approveError": "De update kon niet worden goedgekeurd. Misschien loopt die al of is die niet meer beschikbaar.",
+    "inProgress": "Voortgang bekijken",
+    "unavailableTitle": "Goedkeuren is niet overal mogelijk",
+    "blockers": {
+      "PROVIDER_NOT_SUPPORTED": "Updates worden alleen ondersteund voor GitHub-repository's.",
+      "NOT_ENABLED": "Updates zijn niet ingeschakeld in de repository-instellingen.",
+      "NO_RUNNER": "Er is geen runner toegewezen.",
+      "NO_CHECKS": "Er is geen pull request met controles gevonden."
+    },
+    "listTitle": "Goedgekeurde updates",
+    "listDescription": "Voortgang en resultaten van de laatste goedkeuringen.",
+    "listError": "De goedgekeurde updates konden niet worden geladen.",
+    "bundleName": "{count} pakketupdates",
+    "loadError": "Deze update kon niet worden geladen, of je hebt er geen toegang toe.",
+    "back": "Pakketupdates",
+    "state": "Status",
+    "states": {
+      "QUEUED": "Wacht op de runner",
+      "CHECKING": "Controles lopen",
+      "REPAIRING": "Reparatie loopt",
+      "NEEDS_HELP": "Hulp nodig",
+      "AI_REPAIRING": "AI-reparatie loopt",
+      "AWAITING_MERGE": "Wacht op bevestiging",
+      "MERGING": "Wordt samengevoegd",
+      "COMPLETED": "Voltooid",
+      "CANCELLED": "Geannuleerd"
+    },
+    "descriptions": {
+      "QUEUED": "De runner haalt de taak op bij het volgende contact.",
+      "CHECKING": "ezRepo wacht tot alle controles van de huidige commit slagen.",
+      "REPAIRING": "Een controle is mislukt. De runner past een reparatieregel toe en de controles draaien opnieuw.",
+      "NEEDS_HELP": "De update kon niet automatisch worden voltooid. Herstel de pull request met een commit of annuleer de update.",
+      "AI_REPAIRING": "Een AI-poging werkt aan de pull request.",
+      "AWAITING_MERGE": "Alle controles zijn geslaagd. Bevestig het samenvoegen om de update te voltooien.",
+      "MERGING": "De runner voegt de pull request samen. Daarna wacht ezRepo op de volgende synchronisatie.",
+      "COMPLETED": "De pull request is samengevoegd.",
+      "CANCELLED": "Er worden geen verdere stappen uitgevoerd."
+    },
+    "cancelReasons": {
+      "USER": "Geannuleerd door een gebruiker. Een bestaande pull request blijft open.",
+      "ACCESS_LOST": "De goedkeurende gebruiker beheert deze repository niet meer.",
+      "PULL_REQUEST_CLOSED": "De pull request is gesloten.",
+      "VERSION_MISMATCH": "De goedgekeurde versies komen niet meer overeen met de repository."
+    },
+    "runnerLastSeen": "Laatste contact van de runner: {date}",
+    "runnerNeverSeen": "De runner heeft nog geen contact gehad met ezRepo.",
+    "pullRequest": "Pull request {number} openen",
+    "failedCheck": "Mislukte controle openen",
+    "confirmMerge": "Samenvoegen bevestigen",
+    "confirmMergeTitle": "Deze update samenvoegen?",
+    "confirmMergeDescription": "De runner voegt precies deze commit samen. Als de pull request verandert, wordt het je opnieuw gevraagd.",
+    "commit": "Commit",
+    "cancel": "Update annuleren",
+    "cancelConfirm": "Deze update annuleren? Een bestaande pull request blijft open.",
+    "close": "Sluiten",
+    "actionError": "De actie is mislukt. Misschien is de update intussen gewijzigd.",
+    "changes": "Wijzigingen",
+    "history": "Geschiedenis",
+    "decisions": {
+      "APPLY": "Goedgekeurd",
+      "MERGE": "Samenvoegen bevestigd",
+      "AI_REPAIR": "AI-reparatie goedgekeurd",
+      "CANCEL": "Geannuleerd"
+    },
+    "jobs": {
+      "APPLY": "Pull request maken",
+      "REPAIR": "Reparatie: {rule}",
+      "AI_REPAIR": "AI-reparatie",
+      "MERGE": "Pull request samenvoegen"
+    },
+    "jobStatus": {
+      "AVAILABLE": "Wacht",
+      "LEASED": "Loopt",
+      "SUCCEEDED": "Klaar",
+      "NO_CHANGE": "Geen wijziging",
+      "FAILED": "Mislukt",
+      "CANCELLED": "Geannuleerd"
+    },
+    "errors": {
+      "VERSION_MISMATCH": "De versies komen niet meer overeen.",
+      "HEAD_CHANGED": "De pull request is gewijzigd.",
+      "CHECKS_NOT_PASSED": "Vereiste controles zijn niet geslaagd.",
+      "RULE_FAILED": "De reparatieregel is mislukt.",
+      "TIME_LIMIT": "De tijdslimiet is bereikt.",
+      "NOT_ALLOWED": "De runner staat deze repository niet toe.",
+      "INTERNAL": "De runner meldde een interne fout."
+    },
+    "settingsTitle": "Pakketupdates",
+    "settingsDescription": "Beheerders van de repository mogen updates goedkeuren. Een aparte runner maakt de pull request, ezRepo zelf leest alleen.",
+    "settingsLabel": "Updates voor deze repository toestaan",
+    "settingsError": "De instelling kon niet worden opgeslagen."
   }
 }

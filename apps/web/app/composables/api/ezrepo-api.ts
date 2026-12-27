@@ -21,6 +21,7 @@ import type {
   NotificationDelivery,
   NotificationEventSubscription,
   NotificationRulePreview,
+  PackageUpdate,
   PackageUpdateOverview,
   PaginatedResource,
   ProviderAccount,
@@ -44,6 +45,9 @@ import type {
   UpdateApplicationSettings,
   UpdateNotificationChannel,
   UpdateProviderAccount,
+  UpdateRepositoryStatus,
+  UpdateRequest,
+  UpdateRequestDetail,
   User,
   WorkflowFilter,
   WorkflowRun,
@@ -207,7 +211,14 @@ export function useEzRepoApi() {
       update: (
         id: string,
         input: Partial<
-          Pick<Repository, 'enabled' | 'issueRetentionDays' | 'pullRequestRetentionDays' | 'workflowRunRetentionDays'>
+          Pick<
+            Repository,
+            | 'enabled'
+            | 'issueRetentionDays'
+            | 'pullRequestRetentionDays'
+            | 'updatesEnabled'
+            | 'workflowRunRetentionDays'
+          >
         >,
       ): Promise<AxiosResponse<void>> => api.patch(`${apiEndpoints.repositories}/${id}`, input),
       upsertMembership: (
@@ -225,7 +236,34 @@ export function useEzRepoApi() {
         api.patch(`${apiEndpoints.runners}/${id}`, input),
     },
     packageUpdates: {
+      listBundle: (repositoryId: string): Promise<AxiosResponse<PaginatedResource<PackageUpdate>>> =>
+        api.get(apiEndpoints.packageUpdates, {
+          params: {
+            page: 1,
+            perPage: 100,
+            where: JSON.stringify({ repositoryId, updateType: { in: ['MINOR', 'PATCH'] } }),
+          },
+        }),
       overview: (): Promise<AxiosResponse<PackageUpdateOverview>> => api.get(`${apiEndpoints.packageUpdates}/overview`),
+    },
+    updateRequests: {
+      approve: (packageUpdateIds: string[]): Promise<AxiosResponse<UpdateRequestDetail>> =>
+        api.post(apiEndpoints.updateRequests, { packageUpdateIds }),
+      cancel: (id: string): Promise<AxiosResponse<UpdateRequestDetail>> =>
+        api.post(`${apiEndpoints.updateRequests}/${id}/cancel`),
+      confirmMerge: (id: string, headSha: string): Promise<AxiosResponse<UpdateRequestDetail>> =>
+        api.post(`${apiEndpoints.updateRequests}/${id}/merge`, { headSha }),
+      get: (id: string): Promise<AxiosResponse<UpdateRequestDetail>> => api.get(`${apiEndpoints.updateRequests}/${id}`),
+      listRecent: (repositoryId?: string): Promise<AxiosResponse<PaginatedResource<UpdateRequest>>> =>
+        api.get(apiEndpoints.updateRequests, {
+          params: {
+            page: 1,
+            perPage: 5,
+            where: repositoryId ? JSON.stringify({ repositoryId }) : undefined,
+          },
+        }),
+      repositories: (): Promise<AxiosResponse<UpdateRepositoryStatus[]>> =>
+        api.get(`${apiEndpoints.updateRequests}/repositories`),
     },
     securityAlerts: {
       filterOptions: (): Promise<AxiosResponse<SecurityAlertFilterOptions>> =>
