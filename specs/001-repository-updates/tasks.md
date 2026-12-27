@@ -100,7 +100,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T018 [US3] Add approval, cancellation, merge confirmation, and history in `apps/api/src/modules/update-requests/` with opt-in from `apps/api/prisma/repository.prisma`. Follow `data-model.md` for `Repository.updatesEnabled`.
   - Depends on: T017. Requirements: FR-011, FR-012, FR-013, FR-016, FR-017.
   - Acceptance: Integration tests cover viewers, managers of other repositories, double approval, bundles, single major updates, missing checks, and lost access.
-- [ ] T019 [US3] Add claim, heartbeat, and result routes in `apps/api/src/modules/runners/runner-jobs.controller.ts` with durable leases. Follow `data-model.md` for `UpdateJob.leaseExpiresAt`.
+- [x] T019 [US3] Add claim, heartbeat, and result routes in `apps/api/src/modules/runners/runner-jobs.controller.ts` with durable leases. Follow `data-model.md` for `UpdateJob.leaseExpiresAt`.
   - Depends on: T008, T017. Requirements: FR-010, FR-017.
   - Acceptance: Two parallel claims never return the same job. Expired leases return. Repeated results change nothing. Unknown fields and free-form logs are rejected.
 - [ ] T020 [US3] Advance requests from synchronized checks in `apps/api/src/modules/update-requests/update-request-progress.service.ts`, including targeted synchronization in `apps/api/src/modules/providers/sync-queue.service.ts`.

@@ -1,0 +1,15 @@
+meta {
+  name: claim runner job
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{host}}/api/v1/runner/jobs/claim
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{runnerToken}}
+}

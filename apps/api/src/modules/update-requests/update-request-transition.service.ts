@@ -71,6 +71,28 @@ export class UpdateRequestTransitionService {
   }
 
   /**
+   * Find the next repair rule that this request has not used yet.
+   *
+   * @param transaction - Transaction that holds the lock of the request.
+   * @param request - Locked update request.
+   * @returns The name of the rule, or undefined when every configured rule ran.
+   */
+  async findRepairRule(
+    transaction: Prisma.TransactionClient,
+    request: Pick<UpdateRequest, 'id' | 'repositoryId'>,
+  ): Promise<string | undefined> {
+    const [assignment, jobs] = await Promise.all([
+      transaction.runnerRepository.findUnique({ where: { repositoryId: request.repositoryId } }),
+      transaction.updateJob.findMany({
+        select: { repairRule: true },
+        where: { kind: UpdateJobKind.REPAIR, updateRequestId: request.id },
+      }),
+    ]);
+    const used = new Set(jobs.map(({ repairRule }) => repairRule));
+    return assignment?.repairRules.find((rule) => !used.has(rule));
+  }
+
+  /**
    * Create a job, or make the same job available again after an unsuccessful attempt.
    *
    * @param transaction - Transaction that changes the request.

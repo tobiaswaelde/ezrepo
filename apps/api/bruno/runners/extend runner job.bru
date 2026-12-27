@@ -1,0 +1,21 @@
+meta {
+  name: extend runner job
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{host}}/api/v1/runner/jobs/{{jobId}}/heartbeat
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{runnerToken}}
+}
+
+body:json {
+  {
+    "leaseId": "{{leaseId}}"
+  }
+}
