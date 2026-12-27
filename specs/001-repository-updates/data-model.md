@@ -11,6 +11,7 @@ Each model and enum gets its own Prisma schema file, following the existing layo
 | `NotificationChannelType` | Add `TELEGRAM`                                                                                                                      |
 | `NotificationEventType`   | Add `PACKAGE_UPDATE_AVAILABLE`, `UPDATE_ACTION_REQUIRED`, and `UPDATE_COMPLETED`                                                    |
 | `Repository`              | Add `updatesEnabled` (default `false`) and `codingProjectKey` (nullable name resolved by the runner)                                |
+| `PullRequest`             | Add `headSha` (nullable), filled by the read-only provider synchronization                                                          |
 
 ## New models
 
@@ -22,8 +23,8 @@ Each model and enum gets its own Prisma schema file, following the existing layo
 | `UpdateRequestItem` | `updateRequestId`, `packageUpdateId`, `packageName`, `fromVersion`, `toVersion`                                                                   | Copied at approval and never changed                                               |
 | `UpdateDecision`    | `updateRequestId`, `kind` (`APPLY`, `MERGE`, `AI_REPAIR`, `CANCEL`), `userId`, `headSha`                                                          | Append-only                                                                        |
 | `UpdateJob`         | `updateRequestId`, `kind` (`APPLY`, `REPAIR`, `AI_REPAIR`, `MERGE`), `repairRule`, `status`, `leaseId`, `leaseExpiresAt`, `attempt`, `result`     | Unique by request, kind, repair rule, and head commit                              |
-| `Runner`            | `name`, `tokenHash`, `tokenPrefix`, `lastSeenAt`, `revokedAt`, `repairRules`                                                                      | Plaintext token shown once                                                         |
-| `RunnerRepository`  | `runnerId`, `repositoryId`                                                                                                                        | A runner sees only assigned repositories. Each repository has at most one runner   |
+| `Runner`            | `name`, `tokenHash`, `tokenPrefix`, `lastSeenAt`, `revokedAt`                                                                                     | Plaintext token shown once                                                         |
+| `RunnerRepository`  | `runnerId`, `repositoryId`, `repairRules` (ordered names)                                                                                         | A runner sees only assigned repositories. Each repository has at most one runner   |
 
 ## Update request states
 
@@ -45,7 +46,7 @@ Each model and enum gets its own Prisma schema file, following the existing layo
 | `MERGING`        | Provider sync shows the merge                                     | `COMPLETED`                |
 | Any active state | User cancels, pull request is closed, or versions no longer match | `CANCELLED`                |
 
-`COMPLETED` and `CANCELLED` are final. Missing or pending checks never count as passed.
+`COMPLETED` and `CANCELLED` are final. Missing or pending checks never count as passed. Checks are the workflow runs that ezRepo tracks for `headSha`. The runner also refuses a merge when the provider reports required checks as not passed.
 
 ## Authorization
 

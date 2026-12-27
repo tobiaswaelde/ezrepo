@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Assumptions A-1 to A-5 are proposed defaults that the maintainer has not confirmed.
+- The maintainer accepted assumptions A-1 to A-7 on 2026-12-27.

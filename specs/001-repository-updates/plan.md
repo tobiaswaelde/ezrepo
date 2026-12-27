@@ -68,7 +68,7 @@ ezRepo queues a targeted synchronization every 5 minutes while a request waits f
 | 3     | US3   | Approvals, jobs, merge policy, repair rules, history, n8n update workflow                       | One update through `checkedBranches`, and starting Renovate from n8n |
 | 4     | US4   | AI confirmation, linked coding project, bounded session, n8n repair workflow                    | An opencode session started from n8n and visible in OpenChamber      |
 
-Phase 3 needs a decision about Dependabot version updates in ezRepo first (assumption A-4). Otherwise, both tools open pull requests for the same packages.
+Dependabot version updates in ezRepo are turned off in Phase 3 (assumption A-4). Otherwise, both tools open pull requests for the same packages.
 
 ## Project Structure
 
@@ -83,7 +83,7 @@ specs/001-repository-updates/
 ├── quickstart.md
 ├── checklists/requirements.md
 ├── contracts/runner-api.md
-└── tasks.md                 # Created later by /speckit-tasks
+└── tasks.md                 # Ordered implementation tasks
 ```
 
 ### Source Code (repository root)

@@ -16,6 +16,7 @@ The runner starts every connection. All routes are below `/api/v1/runner` and ne
 {
   "capturedAt": "2026-12-27T01:00:00Z",
   "commitSha": "b5ab70aeb9274603c505be0f7f0f8813ca90a7ab",
+  "repairRules": ["regenerate-lockfile", "add-changeset"],
   "updates": [
     {
       "manager": "npm",
@@ -30,7 +31,7 @@ The runner starts every connection. All routes are below `/api/v1/runner` and ne
 }
 ```
 
-The runner reduces the Renovate report to these fields. An older `capturedAt` than the stored one is rejected with `409`.
+The runner reduces the Renovate report to these fields. `repairRules` lists the names of the rules configured for this repository in the order in which ezRepo requests them. An older `capturedAt` than the stored one is rejected with `409`.
 
 ## Job
 
@@ -51,12 +52,12 @@ The runner reduces the Renovate report to these fields. An older `capturedAt` th
 }
 ```
 
-| Kind        | Runner action                                           | Required fields                                            |
-| ----------- | ------------------------------------------------------- | ---------------------------------------------------------- |
-| `APPLY`     | Create or find the pull request for exactly these items | `items`                                                    |
-| `REPAIR`    | Run the named rule on the pull request branch           | `pullRequestNumber`, `expectedHeadSha`, `repairRule`       |
-| `AI_REPAIR` | Start one session in the linked project                 | `pullRequestNumber`, `expectedHeadSha`, `timeLimitSeconds` |
-| `MERGE`     | Merge only if the head commit still matches             | `pullRequestNumber`, `expectedHeadSha`                     |
+| Kind        | Runner action                                                                                      | Required fields                                            |
+| ----------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `APPLY`     | Create or find the pull request for exactly these items                                            | `items`                                                    |
+| `REPAIR`    | Run the named rule on the pull request branch                                                      | `pullRequestNumber`, `expectedHeadSha`, `repairRule`       |
+| `AI_REPAIR` | Start one session in the linked project                                                            | `pullRequestNumber`, `expectedHeadSha`, `timeLimitSeconds` |
+| `MERGE`     | Merge only if the head commit still matches and the provider reports all required checks as passed | `pullRequestNumber`, `expectedHeadSha`                     |
 
 ## Result
 
@@ -70,7 +71,7 @@ The runner reduces the Renovate report to these fields. An older `capturedAt` th
 }
 ```
 
-`outcome` is `SUCCEEDED`, `NO_CHANGE`, or `FAILED`. Allowed error codes are `VERSION_MISMATCH`, `HEAD_CHANGED`, `RULE_FAILED`, `TIME_LIMIT`, `NOT_ALLOWED`, and `INTERNAL`. Free-form logs are not accepted, so that credentials cannot end up in ezRepo.
+`outcome` is `SUCCEEDED`, `NO_CHANGE`, or `FAILED`. Allowed error codes are `VERSION_MISMATCH`, `HEAD_CHANGED`, `CHECKS_NOT_PASSED`, `RULE_FAILED`, `TIME_LIMIT`, `NOT_ALLOWED`, and `INTERNAL`. Free-form logs are not accepted, so that credentials cannot end up in ezRepo.
 
 ## Rules
 

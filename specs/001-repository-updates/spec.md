@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, awaiting maintainer review
+**Status**: Accepted for task generation on 2026-12-27
 
 **Input**: User description: "ezRepo is an overview of repositories from GitHub, GitLab, and Forgejo. It tracks workflow runs, issues, pull requests, and security vulnerabilities, all read-only, and sends notifications for new entries, for example once per hour, including when a package has a new version. Later, package updates run after confirmation, preferably in ezRepo itself. Each repository's own workflows test them. n8n starts a task in a linked opencode/openchamber project. The process avoids AI and falls back to it only when an automatic update has problems, after another confirmation. Long-term goal: keep repositories up to date."
 
@@ -102,7 +102,7 @@ For an update that needs help, the user can allow one AI repair attempt in the c
 
 **Digest and channels**
 
-- **FR-001**: Users MUST be able to choose immediate, hourly, or daily delivery per notification channel. Existing channels MUST stay immediate.
+- **FR-001**: Users MUST be able to choose immediate, hourly, or daily delivery per notification channel. Hourly digests are sent at the full hour and daily digests at 08:00 server time. Existing channels MUST stay immediate.
 - **FR-002**: A digest MUST group events by repository, contain each event once, and be skipped when empty.
 - **FR-003**: Critical and high security alerts MUST bypass the digest. The user MUST be able to change this severity threshold per channel.
 - **FR-004**: Telegram MUST be available as a guided channel type.
@@ -154,7 +154,7 @@ For an update that needs help, the user can allow one AI repair attempt in the c
 
 ## Assumptions
 
-The maintainer confirmed A-6 and A-7 on 2026-12-27. The others are proposed defaults and can change before tasks are generated.
+The maintainer accepted these assumptions on 2026-12-27.
 
 - **A-1 Update engine**: Renovate finds versions and creates pull requests instead of a custom implementation.
 - **A-2 Merge policy**: FR-014 describes the intended policy.
