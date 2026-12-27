@@ -516,6 +516,28 @@ export interface PackageUpdate {
   updateType: PackageUpdateType;
 }
 
+/** External runner that reports packages for its assigned repositories. */
+export interface Runner {
+  createdAt: ApiTimestamp;
+  id: string;
+  lastSeenAt: ApiTimestamp | null;
+  name: string;
+  repositories: Array<{ id: string; name: string; owner: string; repairRules: string[] }>;
+  revokedAt: ApiTimestamp | null;
+  tokenPrefix: string;
+}
+
+/** One-time creation response that contains the runner token. */
+export interface CreatedRunner extends Runner {
+  token: string;
+}
+
+/** Editable runner settings. */
+export interface RunnerInput {
+  name: string;
+  repositoryIds: string[];
+}
+
 export interface PackageInventoryStatus {
   capturedAt: ApiTimestamp;
   outdated: boolean;

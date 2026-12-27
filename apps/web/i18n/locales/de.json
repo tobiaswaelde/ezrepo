@@ -417,7 +417,8 @@
       "authentication": "Authentifizierung",
       "general": "Allgemein",
       "mcp": "MCP-Zugriff",
-      "system": "System"
+      "system": "System",
+      "runners": "Update-Runner"
     },
     "username": "Benutzername",
     "usernameConflict": "Dieser Benutzername wird bereits verwendet.",
@@ -1094,5 +1095,37 @@
       "MINOR": "Minor",
       "PATCH": "Patch"
     }
+  },
+  "runners": {
+    "title": "Update-Runner",
+    "description": "Runner melden die Pakete der zugewiesenen Repositories. Jeder nutzt ein eigenes Token und erhält nie Zugangsdaten der Anbieter.",
+    "create": "Runner hinzufügen",
+    "createTitle": "Runner hinzufügen",
+    "createDescription": "Wähle einen Namen und die Repositories, auf die dieser Runner zugreifen darf.",
+    "editTitle": "Runner bearbeiten",
+    "edit": "Bearbeiten",
+    "save": "Speichern",
+    "saveError": "Der Runner konnte nicht gespeichert werden. Eventuell nutzt ein anderer Runner bereits eines dieser Repositories.",
+    "name": "Name",
+    "namePlaceholder": "z. B. n8n",
+    "repositories": "Repositories",
+    "repositoriesHelp": "Jedes Repository kann nur zu einem Runner gehören.",
+    "noRepositories": "Keine Repositories zugewiesen",
+    "secretTitle": "Runner hinzugefügt",
+    "secretDescription": "Kopiere dieses Token jetzt. Es wird nicht noch einmal angezeigt.",
+    "token": "Runner-Token",
+    "copy": "Token kopieren",
+    "done": "Fertig",
+    "empty": "Es sind keine Runner vorhanden.",
+    "loadError": "Die Runner konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "active": "Aktiv",
+    "revoked": "Widerrufen",
+    "lastSeen": "Letzter Kontakt {date}",
+    "neverSeen": "Noch kein Kontakt",
+    "createdAt": "Hinzugefügt {date}",
+    "revoke": "Widerrufen",
+    "revokeConfirm": "Runner „{name}“ widerrufen? Sein Token funktioniert dann nicht mehr und seine Repositories werden wieder frei.",
+    "revokeError": "Der Runner konnte nicht widerrufen werden."
   }
 }

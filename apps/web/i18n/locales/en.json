@@ -411,7 +411,8 @@
       "authentication": "Authentication",
       "general": "General",
       "mcp": "MCP access",
-      "system": "System"
+      "system": "System",
+      "runners": "Update runners"
     },
     "username": "Username",
     "usernameConflict": "This username is already in use.",
@@ -1085,5 +1086,37 @@
       "MINOR": "Minor",
       "PATCH": "Patch"
     }
+  },
+  "runners": {
+    "title": "Update runners",
+    "description": "Runners report the packages of assigned repositories. Each one uses its own token and never receives provider credentials.",
+    "create": "Add runner",
+    "createTitle": "Add runner",
+    "createDescription": "Choose a name and the repositories this runner may access.",
+    "editTitle": "Edit runner",
+    "edit": "Edit",
+    "save": "Save",
+    "saveError": "The runner could not be saved. Another runner may already use one of these repositories.",
+    "name": "Name",
+    "namePlaceholder": "e.g. n8n",
+    "repositories": "Repositories",
+    "repositoriesHelp": "Each repository can belong to one runner.",
+    "noRepositories": "No repositories assigned",
+    "secretTitle": "Runner added",
+    "secretDescription": "Copy this token now. It will not be shown again.",
+    "token": "Runner token",
+    "copy": "Copy token",
+    "done": "Done",
+    "empty": "No runners exist.",
+    "loadError": "Runners could not be loaded.",
+    "retry": "Retry",
+    "active": "Active",
+    "revoked": "Revoked",
+    "lastSeen": "Last contact {date}",
+    "neverSeen": "No contact yet",
+    "createdAt": "Added {date}",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke the runner ‘{name}’? Its token stops working and its repositories become available again.",
+    "revokeError": "The runner could not be revoked."
   }
 }

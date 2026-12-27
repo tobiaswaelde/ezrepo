@@ -422,7 +422,8 @@
       "authentication": "Authentification",
       "general": "Général",
       "mcp": "Accès MCP",
-      "system": "Système"
+      "system": "Système",
+      "runners": "Runners de mise à jour"
     },
     "username": "Nom d’utilisateur",
     "usernameConflict": "Ce nom d’utilisateur est déjà utilisé.",
@@ -1090,5 +1091,37 @@
       "MINOR": "Mineure",
       "PATCH": "Correctif"
     }
+  },
+  "runners": {
+    "title": "Runners de mise à jour",
+    "description": "Les runners signalent les paquets des dépôts attribués. Chacun utilise son propre jeton et ne reçoit jamais les identifiants des fournisseurs.",
+    "create": "Ajouter un runner",
+    "createTitle": "Ajouter un runner",
+    "createDescription": "Choisissez un nom et les dépôts auxquels ce runner peut accéder.",
+    "editTitle": "Modifier le runner",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "saveError": "Impossible d'enregistrer le runner. Un autre runner utilise peut-être déjà l'un de ces dépôts.",
+    "name": "Nom",
+    "namePlaceholder": "p. ex. n8n",
+    "repositories": "Dépôts",
+    "repositoriesHelp": "Chaque dépôt ne peut appartenir qu'à un seul runner.",
+    "noRepositories": "Aucun dépôt attribué",
+    "secretTitle": "Runner ajouté",
+    "secretDescription": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
+    "token": "Jeton du runner",
+    "copy": "Copier le jeton",
+    "done": "Terminé",
+    "empty": "Il n'y a aucun runner.",
+    "loadError": "Impossible de charger les runners.",
+    "retry": "Réessayer",
+    "active": "Actif",
+    "revoked": "Révoqué",
+    "lastSeen": "Dernier contact {date}",
+    "neverSeen": "Aucun contact pour le moment",
+    "createdAt": "Ajouté {date}",
+    "revoke": "Révoquer",
+    "revokeConfirm": "Révoquer le runner « {name} » ? Son jeton ne fonctionnera plus et ses dépôts redeviendront disponibles.",
+    "revokeError": "Impossible de révoquer le runner."
   }
 }

@@ -73,7 +73,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T012 [P] [US2] Add the Updates page in `apps/web/app/pages/updates/index.vue` with components in `apps/web/app/components/modules/updates/` and an entry in `apps/web/app/composables/app/navigation-items.ts`.
   - Depends on: T010. Requirements: FR-005, FR-007, FR-008.
   - Acceptance: A new `apps/web/tests/e2e/updates.spec.ts` covers list, filters, empty state, outdated data, and a user without access.
-- [ ] T013 [P] [US2] Add runner administration in `apps/web/app/pages/admin/settings/runners.vue`, including one-time token display, repository assignment, last contact, and revocation.
+- [x] T013 [P] [US2] Add runner administration in `apps/web/app/pages/admin/settings/runners.vue`, including one-time token display, repository assignment, last contact, and revocation.
   - Depends on: T008. Requirements: FR-009.
   - Acceptance: Only system administrators can open the page. A browser test covers creation and revocation.
 - [ ] T014 [US2] Add the scheduled lookup workflow in `integrations/n8n/lookup.json`, the Renovate configuration in `integrations/n8n/renovate-lookup.json`, and the setup guide in `docs/guide/package-updates.md`.

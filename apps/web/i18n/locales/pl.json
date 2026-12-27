@@ -422,7 +422,8 @@
       "authentication": "Uwierzytelnianie",
       "general": "Ogólne",
       "mcp": "Dostęp MCP",
-      "system": "System"
+      "system": "System",
+      "runners": "Runnery aktualizacji"
     },
     "username": "Nazwa użytkownika",
     "usernameConflict": "Ta nazwa użytkownika jest już używana.",
@@ -1090,5 +1091,37 @@
       "MINOR": "Mniejsza",
       "PATCH": "Poprawka"
     }
+  },
+  "runners": {
+    "title": "Runnery aktualizacji",
+    "description": "Runnery zgłaszają pakiety przypisanych repozytoriów. Każdy używa własnego tokenu i nigdy nie otrzymuje danych logowania dostawców.",
+    "create": "Dodaj runner",
+    "createTitle": "Dodaj runner",
+    "createDescription": "Wybierz nazwę i repozytoria, do których ten runner ma dostęp.",
+    "editTitle": "Edytuj runner",
+    "edit": "Edytuj",
+    "save": "Zapisz",
+    "saveError": "Nie udało się zapisać runnera. Inny runner może już używać jednego z tych repozytoriów.",
+    "name": "Nazwa",
+    "namePlaceholder": "np. n8n",
+    "repositories": "Repozytoria",
+    "repositoriesHelp": "Każde repozytorium może należeć do jednego runnera.",
+    "noRepositories": "Brak przypisanych repozytoriów",
+    "secretTitle": "Dodano runner",
+    "secretDescription": "Skopiuj ten token teraz. Nie zostanie ponownie wyświetlony.",
+    "token": "Token runnera",
+    "copy": "Kopiuj token",
+    "done": "Gotowe",
+    "empty": "Brak runnerów.",
+    "loadError": "Nie udało się wczytać runnerów.",
+    "retry": "Spróbuj ponownie",
+    "active": "Aktywny",
+    "revoked": "Unieważniony",
+    "lastSeen": "Ostatni kontakt {date}",
+    "neverSeen": "Brak kontaktu",
+    "createdAt": "Dodano {date}",
+    "revoke": "Unieważnij",
+    "revokeConfirm": "Unieważnić runner „{name}”? Jego token przestanie działać, a jego repozytoria znów będą dostępne.",
+    "revokeError": "Nie udało się unieważnić runnera."
   }
 }

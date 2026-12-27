@@ -6,6 +6,7 @@ import type {
   ApplicationSettings,
   BrowserPushStatus,
   CreatedMcpAccessToken,
+  CreatedRunner,
   CreateMcpAccessToken,
   CreateNotificationChannel,
   CreateProviderAccount,
@@ -34,6 +35,8 @@ import type {
   RepositoryMembership,
   RepositorySyncJobSummary,
   RepositoryWebhookConfiguration,
+  Runner,
+  RunnerInput,
   SecurityAlert,
   SecurityAlertFilterOptions,
   SecurityAlertSummary,
@@ -213,6 +216,13 @@ export function useEzRepoApi() {
         input: Pick<RepositoryMembership, 'role'>,
       ): Promise<AxiosResponse<RepositoryMembership>> =>
         api.put(`${apiEndpoints.repositories}/${id}/memberships/${userId}`, input),
+    },
+    runners: {
+      create: (input: RunnerInput): Promise<AxiosResponse<CreatedRunner>> => api.post(apiEndpoints.runners, input),
+      list: (): Promise<AxiosResponse<Runner[]>> => api.get(apiEndpoints.runners),
+      revoke: (id: string): Promise<AxiosResponse<void>> => api.delete(`${apiEndpoints.runners}/${id}`),
+      update: (id: string, input: RunnerInput): Promise<AxiosResponse<Runner>> =>
+        api.patch(`${apiEndpoints.runners}/${id}`, input),
     },
     packageUpdates: {
       overview: (): Promise<AxiosResponse<PackageUpdateOverview>> => api.get(`${apiEndpoints.packageUpdates}/overview`),

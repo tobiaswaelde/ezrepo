@@ -49,6 +49,11 @@ const navigation = computed<NavigationMenuItem[][]>(() => [
             to: '/admin/settings/authentication',
           },
           {
+            icon: 'i-lucide-server-cog',
+            label: t('settings.tabs.runners'),
+            to: '/admin/settings/runners',
+          },
+          {
             icon: 'i-lucide-settings-2',
             label: t('settings.tabs.system'),
             to: '/admin/settings/system',

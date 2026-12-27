@@ -422,7 +422,8 @@
       "authentication": "Autenticación",
       "general": "General",
       "mcp": "Acceso MCP",
-      "system": "Sistema"
+      "system": "Sistema",
+      "runners": "Runners de actualización"
     },
     "username": "Nombre de usuario",
     "usernameConflict": "Este nombre de usuario ya está en uso.",
@@ -1090,5 +1091,37 @@
       "MINOR": "Menor",
       "PATCH": "Parche"
     }
+  },
+  "runners": {
+    "title": "Runners de actualización",
+    "description": "Los runners informan de los paquetes de los repositorios asignados. Cada uno usa su propio token y nunca recibe credenciales de proveedores.",
+    "create": "Añadir runner",
+    "createTitle": "Añadir runner",
+    "createDescription": "Elige un nombre y los repositorios a los que puede acceder este runner.",
+    "editTitle": "Editar runner",
+    "edit": "Editar",
+    "save": "Guardar",
+    "saveError": "No se pudo guardar el runner. Es posible que otro runner ya use uno de estos repositorios.",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej., n8n",
+    "repositories": "Repositorios",
+    "repositoriesHelp": "Cada repositorio puede pertenecer a un solo runner.",
+    "noRepositories": "Sin repositorios asignados",
+    "secretTitle": "Runner añadido",
+    "secretDescription": "Copia este token ahora. No se volverá a mostrar.",
+    "token": "Token del runner",
+    "copy": "Copiar token",
+    "done": "Listo",
+    "empty": "No hay runners.",
+    "loadError": "No se pudieron cargar los runners.",
+    "retry": "Reintentar",
+    "active": "Activo",
+    "revoked": "Revocado",
+    "lastSeen": "Último contacto {date}",
+    "neverSeen": "Aún sin contacto",
+    "createdAt": "Añadido {date}",
+    "revoke": "Revocar",
+    "revokeConfirm": "¿Revocar el runner «{name}»? Su token dejará de funcionar y sus repositorios volverán a estar disponibles.",
+    "revokeError": "No se pudo revocar el runner."
   }
 }

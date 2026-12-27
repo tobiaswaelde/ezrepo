@@ -53,6 +53,7 @@ export const apiEndpoints = {
   },
   repositories: '/repositories',
   repositorySyncJobs: '/jobs/repository-sync',
+  runners: '/runners',
   settings: { base: '/settings' },
   users: '/users',
   version: '/version/latest',

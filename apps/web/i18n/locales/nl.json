@@ -422,7 +422,8 @@
       "authentication": "Authenticatie",
       "general": "Algemeen",
       "mcp": "MCP-toegang",
-      "system": "Systeem"
+      "system": "Systeem",
+      "runners": "Update-runners"
     },
     "username": "Gebruikersnaam",
     "usernameConflict": "Deze gebruikersnaam is al in gebruik.",
@@ -1090,5 +1091,37 @@
       "MINOR": "Minor",
       "PATCH": "Patch"
     }
+  },
+  "runners": {
+    "title": "Update-runners",
+    "description": "Runners melden de pakketten van toegewezen repositories. Elke runner gebruikt een eigen token en ontvangt nooit inloggegevens van providers.",
+    "create": "Runner toevoegen",
+    "createTitle": "Runner toevoegen",
+    "createDescription": "Kies een naam en de repositories waartoe deze runner toegang heeft.",
+    "editTitle": "Runner bewerken",
+    "edit": "Bewerken",
+    "save": "Opslaan",
+    "saveError": "De runner kon niet worden opgeslagen. Mogelijk gebruikt een andere runner al een van deze repositories.",
+    "name": "Naam",
+    "namePlaceholder": "bijv. n8n",
+    "repositories": "Repositories",
+    "repositoriesHelp": "Elke repository kan bij één runner horen.",
+    "noRepositories": "Geen repositories toegewezen",
+    "secretTitle": "Runner toegevoegd",
+    "secretDescription": "Kopieer dit token nu. Het wordt niet opnieuw getoond.",
+    "token": "Runnertoken",
+    "copy": "Token kopiëren",
+    "done": "Klaar",
+    "empty": "Er zijn geen runners.",
+    "loadError": "De runners konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "active": "Actief",
+    "revoked": "Ingetrokken",
+    "lastSeen": "Laatste contact {date}",
+    "neverSeen": "Nog geen contact",
+    "createdAt": "Toegevoegd {date}",
+    "revoke": "Intrekken",
+    "revokeConfirm": "Runner ‘{name}’ intrekken? Het token werkt dan niet meer en de repositories komen weer vrij.",
+    "revokeError": "De runner kon niet worden ingetrokken."
   }
 }
