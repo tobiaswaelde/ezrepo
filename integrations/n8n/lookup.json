@@ -1,0 +1,250 @@
+{
+  "name": "ezRepo package lookup",
+  "nodes": [
+    {
+      "id": "schedule",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "url",
+              "name": "ezRepoUrl",
+              "type": "string",
+              "value": "https://ezrepo.example.com"
+            },
+            {
+              "id": "repositories",
+              "name": "repositories",
+              "type": "array",
+              "value": "[\"owner/repository\"]"
+            },
+            {
+              "id": "script",
+              "name": "lookupScript",
+              "type": "string",
+              "value": "/opt/ezrepo-runner/lookup.sh"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "list",
+      "name": "List assigned repositories",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0],
+      "parameters": {
+        "url": "={{ $json.ezRepoUrl }}/api/v1/runner/repositories",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "select",
+      "name": "Select allowed repositories",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0],
+      "parameters": {
+        "jsCode": "// Continue only with repositories that are on the allowlist of this workflow.\nconst allowed = new Set($('Settings').first().json.repositories);\nconst selected = $input\n  .all()\n  .map(({ json }) => ({ id: json.id, repository: `${json.owner}/${json.name}` }))\n  .filter(({ repository }) => allowed.has(repository) && /^[\\w.-]+(?:\\/[\\w.-]+)+$/.test(repository));\nif (selected.length === 0) throw new Error('No assigned repository is on the allowlist.');\nreturn selected.map((json) => ({ json }));\n"
+      }
+    },
+    {
+      "id": "lookup",
+      "name": "Look up updates",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [880, 0],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ $('Settings').first().json.lookupScript }} '{{ $json.repository }}'"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "build",
+      "name": "Build inventories",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 0],
+      "parameters": {
+        "jsCode": "// Reduce each Renovate report to the fields of the ezRepo runner API.\nconst updateTypes = new Set(['major', 'minor', 'patch']);\nconst repositories = $('Select allowed repositories').all();\n\nreturn $input.all().map(({ json: result }, index) => {\n  const { id, repository } = repositories[index].json;\n  try {\n    if (result.error || result.code !== 0) throw new Error(result.stderr || result.error?.message || result.error || 'Lookup failed.');\n    const { capturedAt, commitSha, report } = JSON.parse(result.stdout);\n    const packageFiles = report.repositories?.local?.packageFiles;\n    if (!packageFiles) throw new Error('The report contains no package files.');\n\n    const updates = new Map();\n    for (const [manager, files] of Object.entries(packageFiles))\n      for (const { deps, packageFile } of files)\n        for (const dependency of deps)\n          for (const update of dependency.updates ?? []) {\n            const entry = {\n              currentVersion: dependency.currentVersion ?? dependency.currentValue,\n              engineBranch: update.branchName,\n              manager,\n              manifest: packageFile,\n              newVersion: update.newVersion,\n              packageName: dependency.packageName ?? dependency.depName,\n              updateType: update.updateType,\n            };\n            if (!updateTypes.has(entry.updateType) || Object.values(entry).some((value) => !value)) continue;\n            const key = JSON.stringify([manager, packageFile, entry.packageName, entry.currentVersion, entry.newVersion]);\n            if (!updates.has(key)) updates.set(key, entry);\n          }\n    const inventory = { capturedAt, commitSha, repairRules: [], updates: [...updates.values()] };\n    return { json: { id, inventory, repository, succeeded: true } };\n  } catch (error) {\n    return { json: { error: String(error.message).slice(-1000), id, repository, succeeded: false } };\n  }\n});\n"
+      }
+    },
+    {
+      "id": "check",
+      "name": "Lookup succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1320, 0],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "succeeded",
+              "leftValue": "={{ $json.succeeded }}",
+              "rightValue": "",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "send",
+      "name": "Send inventory",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, -100],
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Settings').first().json.ezRepoUrl }}/api/v1/runner/repositories/{{ $json.id }}/inventory",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.inventory) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "fail",
+      "name": "Report failed lookup",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [1540, 100],
+      "parameters": {
+        "errorMessage": "=Lookup of {{ $json.repository }} failed: {{ $json.error }}"
+      }
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settings",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "List assigned repositories",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "List assigned repositories": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Select allowed repositories",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Select allowed repositories": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Look up updates",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Look up updates": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build inventories",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build inventories": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Lookup succeeded?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Lookup succeeded?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send inventory",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Report failed lookup",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

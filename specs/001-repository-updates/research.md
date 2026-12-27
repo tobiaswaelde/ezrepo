@@ -7,7 +7,8 @@
 - **Alternatives considered**: A custom scanner per package manager would duplicate registry, versioning, and lockfile logic. Dependabot does not cover Forgejo and offers no report for other tools.
 - **Verified on 2026-12-27**: Renovate 45.55.0 on Node.js 26.15.1 with `integrations/n8n/renovate-lookup.json` against a checkout of commit 9f644ec. The run took 36 seconds and reported 118 updates (58 minor, 35 patch, 25 major). Every update had all contract fields. The same package can appear several times in one manifest, so the reduction removes duplicates. The fixture `integrations/n8n/fixtures/renovate-report.json` is an extract of this report.
 - **Revised on 2026-12-27**: The lookup runs on a shallow clone with Renovate's `local` platform. Renovate therefore needs no account on the provider, and a private repository needs only read access for the clone. Without a GitHub token, Renovate skips most GitHub Actions with `github-token-required`. A token without any scopes in `GITHUB_COM_TOKEN` is meant for these public lookups.
-- **Still to verify**: The lookup of GitHub Actions with such a token. No separate read-only token was available for the verification.
+- **Verified on 2026-12-27**: `integrations/n8n/lookup.json` ran in n8n 2.50.20 against a local ezRepo and a checkout of ezRepo's `main` branch. It filled the Updates page with 110 updates. A repository missing from the host's allowlist failed the execution without sending data. Docker was not available there, so `lookup.sh` ran with a stand-in that started the same Renovate version directly.
+- **Still to verify**: `lookup.sh` with the Renovate container image, and the lookup of GitHub Actions with such a token. No separate read-only token was available for the verification.
 
 ## R2: Applying exactly one approved update
 

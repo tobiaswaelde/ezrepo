@@ -76,7 +76,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T013 [P] [US2] Add runner administration in `apps/web/app/pages/admin/settings/runners.vue`, including one-time token display, repository assignment, last contact, and revocation.
   - Depends on: T008. Requirements: FR-009.
   - Acceptance: Only system administrators can open the page. A browser test covers creation and revocation.
-- [ ] T014 [US2] Add the scheduled lookup workflow in `integrations/n8n/lookup.json`, the Renovate configuration in `integrations/n8n/renovate-lookup.json`, and the setup guide in `docs/guide/package-updates.md`.
+- [x] T014 [US2] Add the scheduled lookup workflow in `integrations/n8n/lookup.json`, the Renovate configuration in `integrations/n8n/renovate-lookup.json`, and the setup guide in `docs/guide/package-updates.md`.
   - Depends on: T009, T011, T013. Requirements: FR-006, FR-010.
   - Acceptance: The workflow contains no credentials or private hosts. A run against ezRepo fills the Updates page. The provider token used is read-only.
 

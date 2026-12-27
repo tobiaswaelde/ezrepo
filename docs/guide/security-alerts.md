@@ -20,3 +20,5 @@ An unavailable kind produces a warning without failing workflow, issue, or pull-
 The first successful synchronization for each repository and alert kind establishes a silent baseline. Later opened,
 resolved, dismissed, and reopened transitions can trigger notification channels subscribed to the matching alert
 event. Existing GitHub OAuth accounts must be reauthorized for the `security_events` scope; see [OAuth setup](../provider-oauth).
+
+[Package updates](./package-updates) shows which available versions fix an open dependency alert.

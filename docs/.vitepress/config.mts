@@ -19,6 +19,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Repository synchronization jobs', link: '/guide/jobs' },
       { text: 'Issues and pull requests', link: '/guide/issues-pull-requests' },
       { text: 'Security alerts', link: '/guide/security-alerts' },
+      { text: 'Package updates', link: '/guide/package-updates' },
       { text: 'Repositories and notifications', link: '/guide/repositories-notifications' },
       { text: 'Administration and settings', link: '/guide/administration' },
     ],
