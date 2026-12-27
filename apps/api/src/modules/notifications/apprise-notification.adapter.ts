@@ -10,8 +10,9 @@ import type { NotificationChannel } from '../../generated/prisma/client.js';
 import { CredentialEncryptionService } from '../../security/credential-encryption.service.js';
 import {
   formatNotificationMessage,
+  formatNotificationTitle,
   type NotificationChannelAdapter,
-  type NotificationPayload,
+  type NotificationContent,
 } from './notification-channel-adapter.js';
 
 const execFileAsync = promisify(execFile);
@@ -27,14 +28,14 @@ export class AppriseNotificationAdapter implements NotificationChannelAdapter {
   constructor(private readonly credentials: CredentialEncryptionService) {}
 
   /**
-   * Send one workflow status message through Apprise.
+   * Send one event or digest message through Apprise.
    *
    * @param channel - Persisted notification destination and required transport configuration.
    * @param payload - Notification content shared across delivery transports.
    * @returns A promise that resolves when the operation completes.
    * @throws Error - Apprise notification delivery failed.
    */
-  async send(channel: NotificationChannel, payload: NotificationPayload): Promise<void> {
+  async send(channel: NotificationChannel, payload: NotificationContent): Promise<void> {
     if (!channel.encryptedUrl) throw new Error('Apprise notification delivery failed.');
 
     const directory = await mkdtemp(join(tmpdir(), 'ezrepo-apprise-'));
@@ -47,11 +48,11 @@ export class AppriseNotificationAdapter implements NotificationChannelAdapter {
           '--config',
           configurationPath,
           '--title',
-          `${payload.eventType}: ${payload.subject}`,
+          formatNotificationTitle(payload),
           '--body',
           formatNotificationMessage(payload),
           '--notification-type',
-          payload.eventType.endsWith('FAILED') ? 'failure' : 'success',
+          'events' in payload ? 'info' : payload.eventType.endsWith('FAILED') ? 'failure' : 'success',
         ],
         { timeout: 30_000 },
       );

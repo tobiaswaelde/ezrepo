@@ -44,9 +44,9 @@ describe('NotificationDeliveryService', () => {
             },
           },
         ]),
-        update: jest.fn().mockResolvedValue(undefined),
+        updateMany: jest.fn().mockResolvedValue(undefined),
       },
-      notificationDeliveryAttempt: { create: jest.fn().mockResolvedValue(undefined) },
+      notificationDeliveryAttempt: { createMany: jest.fn().mockResolvedValue(undefined) },
     };
     const apprise = { send: jest.fn().mockRejectedValue(new Error('Apprise notification delivery failed.')) };
     const service = new NotificationDeliveryService(
@@ -58,17 +58,19 @@ describe('NotificationDeliveryService', () => {
 
     await service.deliverPending(['delivery-a']);
 
-    expect(prisma.notificationDeliveryAttempt.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        attempt: 1,
-        error: 'Apprise notification delivery failed.',
-        notificationChannelId: 'channel-a',
-        notificationDeliveryId: 'delivery-a',
-      }),
+    expect(prisma.notificationDeliveryAttempt.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          attempt: 1,
+          error: 'Apprise notification delivery failed.',
+          notificationChannelId: 'channel-a',
+          notificationDeliveryId: 'delivery-a',
+        }),
+      ],
     });
-    expect(prisma.notificationDelivery.update).toHaveBeenCalledWith({
+    expect(prisma.notificationDelivery.updateMany).toHaveBeenCalledWith({
       data: expect.objectContaining({ status: NotificationDeliveryStatus.PENDING }),
-      where: { id: 'delivery-a' },
+      where: { id: { in: ['delivery-a'] } },
     });
   });
 
@@ -116,9 +118,9 @@ describe('NotificationDeliveryService', () => {
             },
           },
         ]),
-        update: jest.fn().mockResolvedValue(undefined),
+        updateMany: jest.fn().mockResolvedValue(undefined),
       },
-      notificationDeliveryAttempt: { create: jest.fn().mockResolvedValue(undefined) },
+      notificationDeliveryAttempt: { createMany: jest.fn().mockResolvedValue(undefined) },
     };
     const browserPush = {
       sendToUser: jest
@@ -141,16 +143,18 @@ describe('NotificationDeliveryService', () => {
       expect.any(Object),
       new Set(['subscription-success']),
     );
-    expect(prisma.notificationDeliveryAttempt.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        attempt: 2,
-        browserPushSubscriptionId: 'subscription-retry',
-        deliveredAt: expect.any(Date),
-      }),
+    expect(prisma.notificationDeliveryAttempt.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          attempt: 2,
+          browserPushSubscriptionId: 'subscription-retry',
+          deliveredAt: expect.any(Date),
+        }),
+      ],
     });
-    expect(prisma.notificationDelivery.update).toHaveBeenCalledWith({
+    expect(prisma.notificationDelivery.updateMany).toHaveBeenCalledWith({
       data: expect.objectContaining({ status: NotificationDeliveryStatus.DELIVERED }),
-      where: { id: 'delivery-push' },
+      where: { id: { in: ['delivery-push'] } },
     });
   });
 
@@ -182,9 +186,9 @@ describe('NotificationDeliveryService', () => {
             workflowRun: null,
           },
         ]),
-        update: jest.fn().mockResolvedValue(undefined),
+        updateMany: jest.fn().mockResolvedValue(undefined),
       },
-      notificationDeliveryAttempt: { create: jest.fn().mockResolvedValue(undefined) },
+      notificationDeliveryAttempt: { createMany: jest.fn().mockResolvedValue(undefined) },
     };
     const apprise = { send: jest.fn().mockResolvedValue(undefined) };
     const service = new NotificationDeliveryService(

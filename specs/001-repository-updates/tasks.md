@@ -37,7 +37,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T003 [US1] Set `dueAt` when deliveries are created in `apps/api/src/modules/notifications/notifications.service.ts`, including the urgent bypass for security alerts.
   - Depends on: T002. Requirements: FR-001, FR-003.
   - Acceptance: Tests cover all modes, the hour boundary, the daily time, each severity, and a disabled threshold.
-- [ ] T004 [US1] Group due deliveries per channel in `apps/api/src/modules/notifications/notification-delivery.service.ts` and render digests in `apps/api/src/modules/notifications/notification-channel-adapter.ts` for Apprise and browser push.
+- [x] T004 [US1] Group due deliveries per channel in `apps/api/src/modules/notifications/notification-delivery.service.ts` and render digests in `apps/api/src/modules/notifications/notification-channel-adapter.ts` for Apprise and browser push.
   - Depends on: T003. Requirements: FR-002.
   - Acceptance: Five events create one message grouped by repository. A retry does not send an event twice after a successful delivery. Long digests are shortened with a link to ezRepo. Empty digests are not sent.
 - [ ] T005 [P] [US1] Add the Telegram channel type in `apps/api/prisma/notification-channel-type.prisma`, `apps/api/src/modules/notifications/notification-channel-url.service.ts`, and `apps/web/app/components/modules/notifications/channel-dialog.vue`. Follow `data-model.md` for `NotificationChannelType`.
