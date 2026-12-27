@@ -62,6 +62,19 @@ export default tseslint.config(
       },
     },
   },
+  {
+    files: ['integrations/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        AbortSignal: 'readonly',
+        Buffer: 'readonly',
+        URL: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
   prettierConfig,
   {
     plugins: {
