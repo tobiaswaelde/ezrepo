@@ -118,4 +118,23 @@ describe('package update announcement integration', () => {
       { deduplicationKey: `package-update:${repositoryId}:npm:nuxt:5.0.0` },
     ]);
   });
+
+  it('does not start a second run while one is still active', async () => {
+    let finish!: () => void;
+    const run = jest.fn().mockReturnValueOnce(new Promise<void>((resolve) => (finish = resolve)));
+    const scheduled = new PackageUpdateAnnouncementService(
+      prisma,
+      { run } as unknown as JobRunnerService,
+      notifications,
+    );
+
+    const first = scheduled.scheduleAnnouncements();
+    await scheduled.scheduleAnnouncements();
+    expect(run).toHaveBeenCalledTimes(1);
+
+    finish();
+    await first;
+    await scheduled.scheduleAnnouncements();
+    expect(run).toHaveBeenCalledTimes(2);
+  });
 });

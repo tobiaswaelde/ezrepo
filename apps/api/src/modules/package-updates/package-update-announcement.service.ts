@@ -10,11 +10,13 @@ const batchSize = 500;
 /** Announces new package versions through the subscribed notification channels. */
 @Injectable()
 export class PackageUpdateAnnouncementService {
+  private running = false;
+
   /**
    * Initialize PackageUpdateAnnouncementService with its required dependencies.
    *
    * @param prisma - Database client used for persisted application state.
-   * @param jobs - Runner that prevents overlapping background jobs and disables them in tests.
+   * @param jobs - Runner that skips background jobs while scheduling is disabled.
    * @param notifications - Service queuing idempotent notification deliveries.
    */
   constructor(
@@ -24,13 +26,19 @@ export class PackageUpdateAnnouncementService {
   ) {}
 
   /**
-   * Announce updates found since the previous run.
+   * Announce updates found since the previous run, unless a slow run is still sending messages.
    *
    * @returns A promise that resolves when the operation completes.
    */
   @Interval(60_000)
   async scheduleAnnouncements(): Promise<void> {
-    await this.jobs.run('package-update-announcement', () => this.announce());
+    if (this.running) return;
+    this.running = true;
+    try {
+      await this.jobs.run('package-update-announcement', () => this.announce());
+    } finally {
+      this.running = false;
+    }
   }
 
   /**
