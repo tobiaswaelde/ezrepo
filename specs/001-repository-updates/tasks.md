@@ -40,7 +40,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T004 [US1] Group due deliveries per channel in `apps/api/src/modules/notifications/notification-delivery.service.ts` and render digests in `apps/api/src/modules/notifications/notification-channel-adapter.ts` for Apprise and browser push.
   - Depends on: T003. Requirements: FR-002.
   - Acceptance: Five events create one message grouped by repository. A retry does not send an event twice after a successful delivery. Long digests are shortened with a link to ezRepo. Empty digests are not sent.
-- [ ] T005 [P] [US1] Add the Telegram channel type in `apps/api/prisma/notification-channel-type.prisma`, `apps/api/src/modules/notifications/notification-channel-url.service.ts`, and `apps/web/app/components/modules/notifications/channel-dialog.vue`. Follow `data-model.md` for `NotificationChannelType`.
+- [x] T005 [P] [US1] Add the Telegram channel type in `apps/api/prisma/notification-channel-type.prisma`, `apps/api/src/modules/notifications/notification-channel-url.service.ts`, and `apps/web/app/components/modules/notifications/channel-dialog.vue`. Follow `data-model.md` for `NotificationChannelType`.
   - Depends on: T002. Requirements: FR-004.
   - Acceptance: Bot token and chat ID are validated, encrypted, and never returned. A test message arrives in a real chat, or the missing check is reported.
 - [ ] T006 [US1] Add delivery mode and urgent threshold to `apps/web/app/components/modules/notifications/channel-dialog.vue`, show digests in `apps/web/app/pages/notifications/history.vue`, and document them in `docs/notifications.md`.

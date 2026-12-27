@@ -205,6 +205,7 @@ const channelTypes: NotificationChannelType[] = [
   'GOTIFY',
   'NTFY',
   'DISCORD',
+  'TELEGRAM',
   'CUSTOM_APPRISE',
   'BROWSER_PUSH',
 ];

@@ -111,6 +111,23 @@
             <UInput v-model="form.webhookUrl" autocomplete="off" class="w-full" type="url" />
           </UFormField>
 
+          <div v-else-if="form.type === 'TELEGRAM'" class="grid gap-4 sm:grid-cols-2">
+            <UFormField
+              :help="$t('notifications.fields.botTokenHelp')"
+              :label="$t('notifications.fields.botToken')"
+              required
+            >
+              <UInput v-model="form.token" autocomplete="off" class="w-full" type="password" />
+            </UFormField>
+            <UFormField
+              :help="$t('notifications.fields.chatIdHelp')"
+              :label="$t('notifications.fields.chatId')"
+              required
+            >
+              <UInput v-model="form.chatId" autocomplete="off" class="w-full" placeholder="-1001234567890" />
+            </UFormField>
+          </div>
+
           <UFormField
             v-else-if="form.type === 'CUSTOM_APPRISE'"
             :label="$t('notifications.fields.appriseUrl')"
@@ -270,6 +287,7 @@ const eventStates = reactive(
 const form = reactive({
   appriseUrl: '',
   browserRecipientUserIds: [] as string[],
+  chatId: '',
   enabled: true,
   from: '',
   name: '',
@@ -292,13 +310,13 @@ const repositoryOptions = computed(() =>
 );
 const userOptions = computed(() => props.users.map((user) => ({ label: `@${user.username}`, value: user.id })));
 const typeOptions = computed(() =>
-  (['EMAIL', 'GOTIFY', 'NTFY', 'DISCORD', 'BROWSER_PUSH', 'CUSTOM_APPRISE'] as NotificationChannelType[]).map(
-    (value) => ({
-      disabled: value === 'BROWSER_PUSH' && !props.browserPushAvailable,
-      label: t(`notifications.channelTypes.${value}`),
-      value,
-    }),
-  ),
+  (
+    ['EMAIL', 'GOTIFY', 'NTFY', 'DISCORD', 'TELEGRAM', 'BROWSER_PUSH', 'CUSTOM_APPRISE'] as NotificationChannelType[]
+  ).map((value) => ({
+    disabled: value === 'BROWSER_PUSH' && !props.browserPushAvailable,
+    label: t(`notifications.channelTypes.${value}`),
+    value,
+  })),
 );
 const securityOptions = computed(() =>
   (['NONE', 'STARTTLS', 'TLS'] as const).map((value) => ({ label: t(`notifications.security.${value}`), value })),
@@ -323,6 +341,7 @@ watch(open, (isOpen) => {
   Object.assign(form, {
     appriseUrl: '',
     browserRecipientUserIds: props.channel?.browserRecipients.map(({ id }) => id) ?? [],
+    chatId: '',
     enabled: props.channel?.enabled ?? true,
     from: '',
     name: props.channel?.name ?? '',
@@ -420,6 +439,7 @@ function configuration(): NotificationChannelConfiguration | undefined {
     };
   }
   if (form.type === 'DISCORD') return { webhookUrl: form.webhookUrl.trim() };
+  if (form.type === 'TELEGRAM') return { botToken: form.token.trim(), chatId: form.chatId.trim() };
   if (form.type === 'CUSTOM_APPRISE') return { url: form.appriseUrl.trim() };
   return undefined;
 }

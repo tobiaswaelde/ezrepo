@@ -61,6 +61,11 @@ export interface DiscordNotificationConfigurationInput {
   webhookUrl: string;
 }
 
+export interface TelegramNotificationConfigurationInput {
+  botToken: string;
+  chatId: string;
+}
+
 export interface CustomAppriseNotificationConfigurationInput {
   url: string;
 }
@@ -70,6 +75,7 @@ export type NotificationConfigurationInput =
   | GotifyNotificationConfigurationInput
   | NtfyNotificationConfigurationInput
   | DiscordNotificationConfigurationInput
+  | TelegramNotificationConfigurationInput
   | CustomAppriseNotificationConfigurationInput;
 
 /** One global event subscription with optional repository and workflow filters. */

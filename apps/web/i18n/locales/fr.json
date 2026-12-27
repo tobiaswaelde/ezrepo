@@ -636,7 +636,8 @@
       "DISCORD": "Discord",
       "EMAIL": "Email",
       "GOTIFY": "Gotify",
-      "NTFY": "ntfy"
+      "NTFY": "ntfy",
+      "TELEGRAM": "Telegram"
     },
     "channels": {
       "add": "Add channel",
@@ -709,7 +710,11 @@
       "username": "Username",
       "webhookUrl": "Webhook URL",
       "workflowPattern": "Workflow pattern",
-      "workflowPatterns": "Workflow patterns"
+      "workflowPatterns": "Workflow patterns",
+      "botToken": "Jeton du bot",
+      "botTokenHelp": "Créez un bot avec {'@'}BotFather dans Telegram pour obtenir un jeton.",
+      "chatId": "ID du chat",
+      "chatIdHelp": "ID numérique d’un chat avec le bot ou {'@'}nom d’un canal public."
     },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",

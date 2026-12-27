@@ -525,7 +525,8 @@ export interface SecurityAlertFilterOptions {
 }
 
 /** Supported guided or native notification destination. */
-export type NotificationChannelType = 'EMAIL' | 'GOTIFY' | 'NTFY' | 'DISCORD' | 'CUSTOM_APPRISE' | 'BROWSER_PUSH';
+export type NotificationChannelType =
+  'EMAIL' | 'GOTIFY' | 'NTFY' | 'DISCORD' | 'TELEGRAM' | 'CUSTOM_APPRISE' | 'BROWSER_PUSH';
 
 /** Whether a channel sends events immediately or collects them in a digest. */
 export type NotificationDeliveryMode = 'IMMEDIATE' | 'HOURLY' | 'DAILY';
@@ -554,6 +555,7 @@ export type NotificationChannelConfiguration =
       username?: string;
     }
   | { webhookUrl: string }
+  | { botToken: string; chatId: string }
   | { url: string };
 
 export type NotificationEventType =

@@ -8,6 +8,7 @@ import type {
   GotifyNotificationConfigurationInput,
   NotificationConfigurationInput,
   NtfyNotificationConfigurationInput,
+  TelegramNotificationConfigurationInput,
 } from './dto/notification-channel.dto.js';
 
 interface PreparedNotificationUrl {
@@ -47,6 +48,8 @@ export class NotificationChannelUrlService {
         return this.prepareNtfy(configuration as NtfyNotificationConfigurationInput);
       case NotificationChannelType.DISCORD:
         return this.prepareDiscord(configuration as DiscordNotificationConfigurationInput);
+      case NotificationChannelType.TELEGRAM:
+        return this.prepareTelegram(configuration as TelegramNotificationConfigurationInput);
       case NotificationChannelType.CUSTOM_APPRISE:
         return this.prepareCustom(configuration as CustomAppriseNotificationConfigurationInput);
       default:
@@ -139,6 +142,23 @@ export class NotificationChannelUrlService {
     const match = webhook.pathname.match(/\/api\/webhooks\/([^/]+)\/([^/]+)/);
     if (!match) throw new BadRequestException('Provide a Discord webhook URL.');
     return { scheme: 'discord', value: `discord://${encodeURIComponent(match[1]!)}/${encodeURIComponent(match[2]!)}` };
+  }
+
+  /**
+   * Validate a Telegram bot token and chat and encode their Apprise destination.
+   *
+   * @param input - Bot token issued by BotFather and a numeric chat ID or public channel name.
+   * @returns The encoded Telegram Apprise URL and scheme.
+   * @throws BadRequestException - Provide a valid Telegram bot token. Provide a numeric chat ID or a public channel name.
+   */
+  private prepareTelegram(input: TelegramNotificationConfigurationInput): PreparedNotificationUrl {
+    const botToken = this.requiredString(input.botToken, 'Telegram bot token');
+    if (!/^\d{6,20}:[A-Za-z0-9_-]{30,64}$/.test(botToken))
+      throw new BadRequestException('Provide a valid Telegram bot token.');
+    const chatId = this.requiredString(input.chatId, 'Telegram chat ID');
+    if (!/^(?:-?\d{1,20}|@[A-Za-z]\w{4,31})$/.test(chatId))
+      throw new BadRequestException('Provide a numeric chat ID or a public channel name.');
+    return { scheme: 'tgram', value: `tgram://${botToken}/${encodeURIComponent(chatId)}` };
   }
 
   /**
