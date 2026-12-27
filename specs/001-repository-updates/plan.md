@@ -64,7 +64,7 @@ ezRepo queues a targeted synchronization every 5 minutes while a request waits f
 | Phase | Story | Delivers                                                                                        | Verify before starting                                               |
 | ----- | ----- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | 1     | US1   | Delivery modes, urgent bypass, Telegram form, updated product documentation                     | Telegram delivery through the bundled Apprise                        |
-| 2     | US2   | Runner registration, inventory import, Updates page, package notifications, n8n lookup workflow | Renovate lookup on GitHub with a read-only token                     |
+| 2     | US2   | Runner registration, inventory import, Updates page, package notifications, n8n lookup workflow | Renovate lookup on a read-only clone (R1)                            |
 | 3     | US3   | Approvals, jobs, merge policy, repair rules, history, n8n update workflow                       | One update through `checkedBranches`, and starting Renovate from n8n |
 | 4     | US4   | AI confirmation, linked coding project, bounded session, n8n repair workflow                    | An opencode session started from n8n and visible in OpenChamber      |
 

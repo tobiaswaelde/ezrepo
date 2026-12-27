@@ -1,0 +1,7 @@
+{
+  "extends": ["config:recommended"],
+  "platform": "local",
+  "dryRun": "lookup",
+  "onboarding": false,
+  "requireConfig": "optional"
+}

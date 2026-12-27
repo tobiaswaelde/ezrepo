@@ -5,7 +5,9 @@
 - **Decision**: Run Renovate in lookup mode outside ezRepo and import a reduced form of its JSON report.
 - **Rationale**: Renovate covers many package managers and supports GitHub, GitLab, Forgejo, and Gitea. A local trial with Renovate 42.99.0 against ezRepo's `main` branch (`--platform=local --dry-run=lookup --report-type=file`) produced a report with `packageFiles[].deps[].updates[]`. Each update contained `newVersion`, `updateType`, and `branchName`. The run took under one minute and found updates for npm, GitHub Actions, Dockerfile, and Docker Compose dependencies.
 - **Alternatives considered**: A custom scanner per package manager would duplicate registry, versioning, and lockfile logic. Dependabot does not cover Forgejo and offers no report for other tools.
-- **Still to verify**: The same run against GitHub with a read-only token, and with the current Renovate 45, which needs Node.js 24.22.3 or newer in the 24 line, or 26.13.1 or newer.
+- **Verified on 2026-12-27**: Renovate 45.55.0 on Node.js 26.15.1 with `integrations/n8n/renovate-lookup.json` against a checkout of commit 9f644ec. The run took 36 seconds and reported 118 updates (58 minor, 35 patch, 25 major). Every update had all contract fields. The same package can appear several times in one manifest, so the reduction removes duplicates. The fixture `integrations/n8n/fixtures/renovate-report.json` is an extract of this report.
+- **Revised on 2026-12-27**: The lookup runs on a shallow clone with Renovate's `local` platform. Renovate therefore needs no account on the provider, and a private repository needs only read access for the clone. Without a GitHub token, Renovate skips most GitHub Actions with `github-token-required`. A token without any scopes in `GITHUB_COM_TOKEN` is meant for these public lookups.
+- **Still to verify**: The lookup of GitHub Actions with such a token. No separate read-only token was available for the verification.
 
 ## R2: Applying exactly one approved update
 

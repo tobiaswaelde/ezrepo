@@ -1,0 +1,224 @@
+{
+  "problems": [],
+  "repositories": {
+    "local": {
+      "problems": [],
+      "packageFiles": {
+        "docker-compose": [
+          {
+            "packageFile": "compose.yml",
+            "deps": [
+              {
+                "depName": "postgres",
+                "packageName": "postgres",
+                "currentValue": "17-alpine",
+                "currentVersion": "17",
+                "updates": [
+                  {
+                    "newVersion": "19",
+                    "updateType": "major",
+                    "branchName": "renovate/postgres-19.x"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "github-actions": [
+          {
+            "packageFile": ".github/workflows/test.yml",
+            "deps": [
+              {
+                "depName": "actions/checkout",
+                "packageName": "actions/checkout",
+                "currentValue": "v7",
+                "skipReason": "github-token-required",
+                "updates": []
+              },
+              {
+                "depName": "pnpm",
+                "packageName": "pnpm",
+                "currentValue": "11.28.9",
+                "currentVersion": "11.28.9",
+                "updates": [
+                  {
+                    "newVersion": "11.29.1",
+                    "updateType": "minor",
+                    "branchName": "renovate/pnpm-11.x"
+                  },
+                  {
+                    "newVersion": "12.31.0",
+                    "updateType": "major",
+                    "branchName": "renovate/pnpm-12.x"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "npm": [
+          {
+            "packageFile": "apps/api/package.json",
+            "deps": [
+              {
+                "depName": "@nestjs/common",
+                "packageName": "@nestjs/common",
+                "currentValue": "^12.3.2",
+                "currentVersion": "12.3.2",
+                "updates": [
+                  {
+                    "newVersion": "12.7.6",
+                    "updateType": "minor",
+                    "branchName": "renovate/nest-monorepo"
+                  }
+                ]
+              },
+              {
+                "depName": "dotenv",
+                "packageName": "dotenv",
+                "currentValue": "^18.0.9",
+                "currentVersion": "18.0.9",
+                "updates": [
+                  {
+                    "newVersion": "18.0.10",
+                    "updateType": "patch",
+                    "branchName": "renovate/dotenv-18.x-lockfile"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "packageFile": "apps/web/package.json",
+            "deps": [
+              {
+                "depName": "nuxt",
+                "packageName": "nuxt",
+                "currentValue": "^4.6.3",
+                "currentVersion": "4.6.3",
+                "updates": [
+                  {
+                    "newVersion": "4.7.1",
+                    "updateType": "minor",
+                    "branchName": "renovate/nuxtjs-monorepo"
+                  }
+                ]
+              },
+              {
+                "depName": "vitest",
+                "packageName": "vitest",
+                "currentValue": "^5.0.5",
+                "currentVersion": "5.0.5",
+                "updates": [
+                  {
+                    "newVersion": "5.1.2",
+                    "updateType": "minor",
+                    "branchName": "renovate/vitest-monorepo"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "packageFile": "package.json",
+            "deps": [
+              {
+                "depName": "pnpm",
+                "packageName": "pnpm",
+                "currentValue": "11.28.9",
+                "currentVersion": "11.28.9",
+                "updates": [
+                  {
+                    "newVersion": "11.29.1",
+                    "updateType": "minor",
+                    "branchName": "renovate/pnpm-11.x"
+                  },
+                  {
+                    "newVersion": "12.31.0",
+                    "updateType": "major",
+                    "branchName": "renovate/pnpm-12.x"
+                  }
+                ]
+              },
+              {
+                "depName": "pnpm",
+                "packageName": "pnpm",
+                "currentValue": "11.28.9",
+                "currentVersion": "11.28.9",
+                "updates": [
+                  {
+                    "newVersion": "11.29.1",
+                    "updateType": "minor",
+                    "branchName": "renovate/pnpm-11.x"
+                  },
+                  {
+                    "newVersion": "12.31.0",
+                    "updateType": "major",
+                    "branchName": "renovate/pnpm-12.x"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "packageFile": "pnpm-workspace.yaml",
+            "deps": [
+              {
+                "depName": "fast-uri@>=3.0.0 <3.1.8",
+                "packageName": "fast-uri",
+                "currentValue": "3.1.9",
+                "currentVersion": "3.1.9",
+                "updates": [
+                  {
+                    "newVersion": "4.2.4",
+                    "updateType": "major",
+                    "branchName": "renovate/fast-uri-=3.0.0-3.1.8-4.x"
+                  }
+                ]
+              },
+              {
+                "depName": "vue-i18n@>=11.0.0 <11.4.17",
+                "packageName": "vue-i18n",
+                "currentValue": "11.4.17",
+                "currentVersion": "11.4.17",
+                "updates": [
+                  {
+                    "newVersion": "11.6.0",
+                    "updateType": "minor",
+                    "branchName": "renovate/vue-i18n-=11.0.0-11.4.17-11.x"
+                  }
+                ]
+              },
+              {
+                "depName": "fast-uri@>=3.0.0 <3.1.9",
+                "packageName": "fast-uri",
+                "currentValue": "3.1.9",
+                "currentVersion": "3.1.9",
+                "updates": [
+                  {
+                    "newVersion": "4.2.4",
+                    "updateType": "major",
+                    "branchName": "renovate/fast-uri-=3.0.0-3.1.9-4.x"
+                  }
+                ]
+              },
+              {
+                "depName": "fast-uri@>=3.1.3 <3.1.9",
+                "packageName": "fast-uri",
+                "currentValue": "3.1.9",
+                "currentVersion": "3.1.9",
+                "updates": [
+                  {
+                    "newVersion": "4.2.4",
+                    "updateType": "major",
+                    "branchName": "renovate/fast-uri-=3.1.3-3.1.9-4.x"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

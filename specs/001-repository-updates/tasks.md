@@ -55,13 +55,13 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 2.
 
-- [ ] T007 [US2] Verify a Renovate lookup against GitHub with a read-only token and the version to be pinned, record the result in `specs/001-repository-updates/research.md`, and store a reduced report as fixture in `integrations/n8n/fixtures/renovate-report.json`.
+- [x] T007 [US2] Verify a Renovate lookup on a read-only clone with the version to be pinned, record the result in `specs/001-repository-updates/research.md`, and store a reduced report as fixture in `integrations/n8n/fixtures/renovate-report.json`.
   - Depends on: T001.
   - Acceptance: The fixture has all contract fields and contains no credentials. A gap stops this story until the plan is revised.
 - [ ] T008 [US2] Add runner models in `apps/api/prisma/runner.prisma` and `apps/api/prisma/runner-repository.prisma` with a migration, and administration and token authentication in `apps/api/src/modules/runners/`. Follow `data-model.md` for `Runner.tokenHash`, `Runner.tokenPrefix`, `Runner.revokedAt`, `RunnerRepository.repositoryId`, and `RunnerRepository.repairRules`.
   - Depends on: T001. Requirements: FR-009, FR-010.
   - Acceptance: The token is shown once and accepted only below `/api/v1/runner`. Revoked tokens fail. `GET /repositories` returns only assigned repositories.
-- [ ] T009 [US2] Add inventory models in `apps/api/prisma/package-inventory.prisma` and `apps/api/prisma/package-update.prisma` with a migration, and the import in `apps/api/src/modules/package-updates/`. Follow `data-model.md` for `PackageInventory.baselineEstablished`, `PackageUpdate.updateType`, and `PackageUpdate.state`.
+- [ ] T009 [US2] Add inventory models in `apps/api/prisma/package-inventory.prisma` and `apps/api/prisma/package-update.prisma` with a migration, and the import in `apps/api/src/modules/package-updates/`. Follow `data-model.md` for `PackageInventory.capturedAt`, `PackageUpdate.announcedAt`, `PackageUpdate.updateType`, and `PackageUpdate.state`.
   - Depends on: T007, T008. Requirements: FR-005.
   - Acceptance: Repeated imports change nothing. Older imports get `409`. Missing updates become `GONE`. 1,000 updates import within 10 seconds.
 - [ ] T010 [US2] Add the permission-aware update list with filters, security match, and outdated marker in `apps/api/src/modules/package-updates/package-updates-query.service.ts` and `apps/api/src/casl/casl-ability.factory.ts`.
