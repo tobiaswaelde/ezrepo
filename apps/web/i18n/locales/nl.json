@@ -1055,5 +1055,40 @@
     "action": "Actie",
     "global": "Globaal",
     "toggle": "Sneltoetsen tonen of verbergen"
+  },
+  "packageUpdates": {
+    "title": "Pakketupdates",
+    "description": "Nieuwe versies van de pakketten in je repositories. Beveiligingsupdates staan bovenaan.",
+    "search": "Pakketten zoeken",
+    "loadError": "De pakketupdates konden niet worden geladen.",
+    "summary": "Beschikbare updates",
+    "available": "Beschikbaar",
+    "major": "Major",
+    "security": "Beveiligingsupdates",
+    "securityOnly": "Alleen beveiligingsupdates",
+    "securityBadge": "Beveiliging",
+    "securityHint": "Deze update verhelpt een openstaande kwetsbaarheid.",
+    "repositories": "Gecontroleerde repositories",
+    "empty": "Geen overeenkomende pakketupdates.",
+    "noInventoryTitle": "Nog geen pakketgegevens",
+    "noInventoryDescription": "Er heeft nog geen runner pakketten voor je repositories gemeld.",
+    "outdatedTitle": "Verouderde gegevens",
+    "outdatedDescription": "De laatste controle is meer dan 48 uur oud: {repositories}.",
+    "clearRepository": "Alle repositories tonen",
+    "columns": {
+      "currentVersion": "Huidige versie",
+      "manager": "Pakketbeheerder",
+      "manifest": "Bestand",
+      "newVersion": "Nieuwe versie",
+      "package": "Pakket",
+      "repository": "Repository",
+      "found": "Gevonden",
+      "updateType": "Type"
+    },
+    "types": {
+      "MAJOR": "Major",
+      "MINOR": "Minor",
+      "PATCH": "Patch"
+    }
   }
 }

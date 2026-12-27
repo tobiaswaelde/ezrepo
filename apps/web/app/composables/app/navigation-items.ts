@@ -95,6 +95,12 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
     label: t('layout.pullRequests'),
     to: '/pull-requests',
   }));
+  const packageUpdates = computed<AppNavigationItem>(() => ({
+    active: isActive('/updates'),
+    icon: 'i-lucide-package-open',
+    label: t('packageUpdates.title'),
+    to: '/updates',
+  }));
   const alerts = computed<AppNavigationItem[]>(() => {
     if (!['MANAGER', 'SYSTEM_ADMIN'].includes(auth.user?.role ?? '')) return [];
     return [
@@ -175,6 +181,7 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
       },
       toMenuItem(issues.value),
       toMenuItem(pullRequests.value),
+      toMenuItem(packageUpdates.value),
       ...(alerts.value.length > 0
         ? [
             {
@@ -214,6 +221,7 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
     ...workflowRuns.value,
     issues.value,
     pullRequests.value,
+    packageUpdates.value,
     ...alerts.value,
     repositories.value,
     jobs.value,

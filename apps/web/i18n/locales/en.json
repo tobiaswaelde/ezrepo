@@ -1050,5 +1050,40 @@
     "action": "Action",
     "global": "Global",
     "toggle": "Toggle keyboard shortcuts"
+  },
+  "packageUpdates": {
+    "title": "Package updates",
+    "description": "New versions of the packages your repositories use. Security updates are listed first.",
+    "search": "Search packages",
+    "loadError": "The package updates could not be loaded.",
+    "summary": "Available updates",
+    "available": "Available",
+    "major": "Major",
+    "security": "Security updates",
+    "securityOnly": "Security updates only",
+    "securityBadge": "Security",
+    "securityHint": "This update fixes an open vulnerability.",
+    "repositories": "Repositories checked",
+    "empty": "No package updates match.",
+    "noInventoryTitle": "No package data yet",
+    "noInventoryDescription": "A runner has not reported packages for any of your repositories.",
+    "outdatedTitle": "Outdated data",
+    "outdatedDescription": "The last check is more than 48 hours old: {repositories}.",
+    "clearRepository": "Show all repositories",
+    "columns": {
+      "currentVersion": "Current version",
+      "manager": "Package manager",
+      "manifest": "File",
+      "newVersion": "New version",
+      "package": "Package",
+      "repository": "Repository",
+      "found": "Found",
+      "updateType": "Type"
+    },
+    "types": {
+      "MAJOR": "Major",
+      "MINOR": "Minor",
+      "PATCH": "Patch"
+    }
   }
 }

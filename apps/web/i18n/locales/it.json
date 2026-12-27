@@ -1055,5 +1055,40 @@
     "action": "Azione",
     "global": "Globale",
     "toggle": "Mostra o nascondi le scorciatoie"
+  },
+  "packageUpdates": {
+    "title": "Aggiornamenti pacchetti",
+    "description": "Nuove versioni dei pacchetti dei tuoi repository. Gli aggiornamenti di sicurezza sono elencati per primi.",
+    "search": "Cerca pacchetti",
+    "loadError": "Impossibile caricare gli aggiornamenti dei pacchetti.",
+    "summary": "Aggiornamenti disponibili",
+    "available": "Disponibili",
+    "major": "Maggiori",
+    "security": "Aggiornamenti di sicurezza",
+    "securityOnly": "Solo aggiornamenti di sicurezza",
+    "securityBadge": "Sicurezza",
+    "securityHint": "Questo aggiornamento corregge una vulnerabilità aperta.",
+    "repositories": "Repository controllati",
+    "empty": "Nessun aggiornamento corrispondente.",
+    "noInventoryTitle": "Ancora nessun dato sui pacchetti",
+    "noInventoryDescription": "Nessun runner ha segnalato pacchetti per i tuoi repository.",
+    "outdatedTitle": "Dati obsoleti",
+    "outdatedDescription": "L'ultimo controllo risale a più di 48 ore fa: {repositories}.",
+    "clearRepository": "Mostra tutti i repository",
+    "columns": {
+      "currentVersion": "Versione attuale",
+      "manager": "Gestore pacchetti",
+      "manifest": "File",
+      "newVersion": "Nuova versione",
+      "package": "Pacchetto",
+      "repository": "Repository",
+      "found": "Rilevato",
+      "updateType": "Tipo"
+    },
+    "types": {
+      "MAJOR": "Maggiore",
+      "MINOR": "Minore",
+      "PATCH": "Patch"
+    }
   }
 }

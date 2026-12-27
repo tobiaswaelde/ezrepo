@@ -499,6 +499,39 @@ export interface SecurityAlert {
   vulnerableRange: string | null;
 }
 
+export type PackageUpdateType = 'MAJOR' | 'MINOR' | 'PATCH';
+
+export interface PackageUpdate {
+  createdAt: ApiTimestamp;
+  currentVersion: string;
+  fixesSecurityAlert: boolean | null;
+  id: string;
+  manager: string;
+  manifest: string;
+  newVersion: string;
+  packageName: string;
+  repositoryId: string;
+  repositoryName: string;
+  repositoryOwner: string;
+  updateType: PackageUpdateType;
+}
+
+export interface PackageInventoryStatus {
+  capturedAt: ApiTimestamp;
+  outdated: boolean;
+  repositoryId: string;
+  repositoryName: string;
+  repositoryOwner: string;
+}
+
+export interface PackageUpdateOverview {
+  available: number;
+  inventories: PackageInventoryStatus[];
+  major: number;
+  managers: string[];
+  security: number | null;
+}
+
 export interface SecurityAlertSummary {
   open: Record<SecurityAlertKind, number>;
   severity: Record<SecurityAlertSeverity, number>;

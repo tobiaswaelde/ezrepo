@@ -1055,5 +1055,40 @@
     "action": "Ação",
     "global": "Global",
     "toggle": "Mostrar ou ocultar atalhos"
+  },
+  "packageUpdates": {
+    "title": "Atualizações de pacotes",
+    "description": "Novas versões dos pacotes dos seus repositórios. As atualizações de segurança aparecem primeiro.",
+    "search": "Pesquisar pacotes",
+    "loadError": "Não foi possível carregar as atualizações de pacotes.",
+    "summary": "Atualizações disponíveis",
+    "available": "Disponíveis",
+    "major": "Principais",
+    "security": "Atualizações de segurança",
+    "securityOnly": "Apenas atualizações de segurança",
+    "securityBadge": "Segurança",
+    "securityHint": "Esta atualização corrige uma vulnerabilidade aberta.",
+    "repositories": "Repositórios verificados",
+    "empty": "Nenhuma atualização de pacote correspondente.",
+    "noInventoryTitle": "Ainda não há dados de pacotes",
+    "noInventoryDescription": "Nenhum runner comunicou pacotes para os seus repositórios.",
+    "outdatedTitle": "Dados desatualizados",
+    "outdatedDescription": "A última verificação tem mais de 48 horas: {repositories}.",
+    "clearRepository": "Mostrar todos os repositórios",
+    "columns": {
+      "currentVersion": "Versão atual",
+      "manager": "Gestor de pacotes",
+      "manifest": "Ficheiro",
+      "newVersion": "Nova versão",
+      "package": "Pacote",
+      "repository": "Repositório",
+      "found": "Detetado",
+      "updateType": "Tipo"
+    },
+    "types": {
+      "MAJOR": "Principal",
+      "MINOR": "Secundária",
+      "PATCH": "Correção"
+    }
   }
 }

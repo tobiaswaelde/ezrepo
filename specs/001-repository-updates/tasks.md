@@ -70,7 +70,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T011 [P] [US2] Emit `PACKAGE_UPDATE_AVAILABLE` from `apps/api/src/modules/package-updates/` through `apps/api/src/modules/notifications/notifications.service.ts`. Follow `data-model.md` for `NotificationEventType` and `NotificationDelivery.packageUpdateId`.
   - Depends on: T009. Requirements: FR-006.
   - Acceptance: The first import is silent. Each version is announced once per repository and package, even when it appears in several manifests.
-- [ ] T012 [P] [US2] Add the Updates page in `apps/web/app/pages/updates/index.vue` with components in `apps/web/app/components/modules/updates/` and an entry in `apps/web/app/composables/app/navigation-items.ts`.
+- [x] T012 [P] [US2] Add the Updates page in `apps/web/app/pages/updates/index.vue` with components in `apps/web/app/components/modules/updates/` and an entry in `apps/web/app/composables/app/navigation-items.ts`.
   - Depends on: T010. Requirements: FR-005, FR-007, FR-008.
   - Acceptance: A new `apps/web/tests/e2e/updates.spec.ts` covers list, filters, empty state, outdated data, and a user without access.
 - [ ] T013 [P] [US2] Add runner administration in `apps/web/app/pages/admin/settings/runners.vue`, including one-time token display, repository assignment, last contact, and revocation.

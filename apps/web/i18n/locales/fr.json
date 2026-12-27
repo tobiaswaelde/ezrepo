@@ -1055,5 +1055,40 @@
     "action": "Action",
     "global": "Global",
     "toggle": "Afficher ou masquer les raccourcis"
+  },
+  "packageUpdates": {
+    "title": "Mises à jour de paquets",
+    "description": "Nouvelles versions des paquets de vos dépôts. Les mises à jour de sécurité apparaissent en premier.",
+    "search": "Rechercher des paquets",
+    "loadError": "Impossible de charger les mises à jour de paquets.",
+    "summary": "Mises à jour disponibles",
+    "available": "Disponibles",
+    "major": "Majeures",
+    "security": "Mises à jour de sécurité",
+    "securityOnly": "Mises à jour de sécurité uniquement",
+    "securityBadge": "Sécurité",
+    "securityHint": "Cette mise à jour corrige une vulnérabilité ouverte.",
+    "repositories": "Dépôts vérifiés",
+    "empty": "Aucune mise à jour de paquet correspondante.",
+    "noInventoryTitle": "Pas encore de données de paquets",
+    "noInventoryDescription": "Aucun runner n'a signalé de paquets pour vos dépôts.",
+    "outdatedTitle": "Données obsolètes",
+    "outdatedDescription": "La dernière vérification date de plus de 48 heures : {repositories}.",
+    "clearRepository": "Afficher tous les dépôts",
+    "columns": {
+      "currentVersion": "Version actuelle",
+      "manager": "Gestionnaire de paquets",
+      "manifest": "Fichier",
+      "newVersion": "Nouvelle version",
+      "package": "Paquet",
+      "repository": "Dépôt",
+      "found": "Détecté",
+      "updateType": "Type"
+    },
+    "types": {
+      "MAJOR": "Majeure",
+      "MINOR": "Mineure",
+      "PATCH": "Correctif"
+    }
   }
 }

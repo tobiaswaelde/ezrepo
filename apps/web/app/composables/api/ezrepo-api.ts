@@ -20,6 +20,7 @@ import type {
   NotificationDelivery,
   NotificationEventSubscription,
   NotificationRulePreview,
+  PackageUpdateOverview,
   PaginatedResource,
   ProviderAccount,
   ProviderAuthenticationOptions,
@@ -212,6 +213,9 @@ export function useEzRepoApi() {
         input: Pick<RepositoryMembership, 'role'>,
       ): Promise<AxiosResponse<RepositoryMembership>> =>
         api.put(`${apiEndpoints.repositories}/${id}/memberships/${userId}`, input),
+    },
+    packageUpdates: {
+      overview: (): Promise<AxiosResponse<PackageUpdateOverview>> => api.get(`${apiEndpoints.packageUpdates}/overview`),
     },
     securityAlerts: {
       filterOptions: (): Promise<AxiosResponse<SecurityAlertFilterOptions>> =>

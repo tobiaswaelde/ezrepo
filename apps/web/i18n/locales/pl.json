@@ -1055,5 +1055,40 @@
     "action": "Działanie",
     "global": "Globalny",
     "toggle": "Pokaż lub ukryj skróty klawiszowe"
+  },
+  "packageUpdates": {
+    "title": "Aktualizacje pakietów",
+    "description": "Nowe wersje pakietów w Twoich repozytoriach. Aktualizacje zabezpieczeń są na początku listy.",
+    "search": "Szukaj pakietów",
+    "loadError": "Nie udało się wczytać aktualizacji pakietów.",
+    "summary": "Dostępne aktualizacje",
+    "available": "Dostępne",
+    "major": "Główne",
+    "security": "Aktualizacje zabezpieczeń",
+    "securityOnly": "Tylko aktualizacje zabezpieczeń",
+    "securityBadge": "Zabezpieczenia",
+    "securityHint": "Ta aktualizacja usuwa otwartą lukę w zabezpieczeniach.",
+    "repositories": "Sprawdzone repozytoria",
+    "empty": "Brak pasujących aktualizacji pakietów.",
+    "noInventoryTitle": "Brak danych o pakietach",
+    "noInventoryDescription": "Żaden runner nie zgłosił jeszcze pakietów dla Twoich repozytoriów.",
+    "outdatedTitle": "Nieaktualne dane",
+    "outdatedDescription": "Ostatnie sprawdzenie odbyło się ponad 48 godzin temu: {repositories}.",
+    "clearRepository": "Pokaż wszystkie repozytoria",
+    "columns": {
+      "currentVersion": "Obecna wersja",
+      "manager": "Menedżer pakietów",
+      "manifest": "Plik",
+      "newVersion": "Nowa wersja",
+      "package": "Pakiet",
+      "repository": "Repozytorium",
+      "found": "Wykryto",
+      "updateType": "Typ"
+    },
+    "types": {
+      "MAJOR": "Główna",
+      "MINOR": "Mniejsza",
+      "PATCH": "Poprawka"
+    }
   }
 }

@@ -1059,5 +1059,40 @@
     "action": "Aktion",
     "global": "Global",
     "toggle": "Tastenkürzel ein-/ausblenden"
+  },
+  "packageUpdates": {
+    "title": "Paket-Updates",
+    "description": "Neue Versionen der Pakete in deinen Repositories. Sicherheitsupdates stehen zuerst.",
+    "search": "Pakete suchen",
+    "loadError": "Die Paket-Updates konnten nicht geladen werden.",
+    "summary": "Verfügbare Updates",
+    "available": "Verfügbar",
+    "major": "Major",
+    "security": "Sicherheitsupdates",
+    "securityOnly": "Nur Sicherheitsupdates",
+    "securityBadge": "Sicherheit",
+    "securityHint": "Dieses Update behebt eine offene Schwachstelle.",
+    "repositories": "Geprüfte Repositories",
+    "empty": "Keine passenden Paket-Updates.",
+    "noInventoryTitle": "Noch keine Paketdaten",
+    "noInventoryDescription": "Bisher hat kein Runner Pakete für deine Repositories gemeldet.",
+    "outdatedTitle": "Veraltete Daten",
+    "outdatedDescription": "Die letzte Prüfung ist über 48 Stunden alt: {repositories}.",
+    "clearRepository": "Alle Repositories anzeigen",
+    "columns": {
+      "currentVersion": "Aktuelle Version",
+      "manager": "Paketmanager",
+      "manifest": "Datei",
+      "newVersion": "Neue Version",
+      "package": "Paket",
+      "repository": "Repository",
+      "found": "Gefunden",
+      "updateType": "Art"
+    },
+    "types": {
+      "MAJOR": "Major",
+      "MINOR": "Minor",
+      "PATCH": "Patch"
+    }
   }
 }
