@@ -11,7 +11,7 @@ import { finalUpdateRequestStates, nextUpdateRequestState, type UpdateRequestEve
 
 type TransitionData = Pick<
   Prisma.UpdateRequestUncheckedUpdateInput,
-  'cancelReason' | 'failureUrl' | 'headSha' | 'pullRequestNumber'
+  'aiAttempted' | 'cancelReason' | 'failureUrl' | 'headSha' | 'pullRequestNumber'
 >;
 
 const openJobStatuses: UpdateJobStatus[] = [UpdateJobStatus.AVAILABLE, UpdateJobStatus.LEASED];
@@ -66,6 +66,7 @@ export class UpdateRequestTransitionService {
     });
     if (state === UpdateRequestState.REPAIRING && repairRule)
       await this.createJob(transaction, changed, UpdateJobKind.REPAIR, repairRule);
+    if (state === UpdateRequestState.AI_REPAIRING) await this.createJob(transaction, changed, UpdateJobKind.AI_REPAIR);
     if (state === UpdateRequestState.MERGING) await this.createJob(transaction, changed, UpdateJobKind.MERGE);
     return changed;
   }

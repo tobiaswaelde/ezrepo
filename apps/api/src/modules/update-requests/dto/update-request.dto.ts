@@ -17,6 +17,11 @@ const updateBlockers = ['PROVIDER_NOT_SUPPORTED', 'NOT_ENABLED', 'NO_RUNNER', 'N
 /** Reason why updates of a repository cannot be approved. */
 export type UpdateBlocker = (typeof updateBlockers)[number];
 
+const aiRepairBlockers = ['ALREADY_ATTEMPTED', 'NO_PULL_REQUEST', 'NO_CODING_PROJECT'] as const;
+
+/** Reason why no AI attempt can be allowed for a request that needs help. */
+export type AiRepairBlocker = (typeof aiRepairBlockers)[number];
+
 /** Relations required to describe a request in a list. */
 export const updateRequestInclude = {
   items: { orderBy: [{ packageName: 'asc' }, { manifest: 'asc' }, { id: 'asc' }] },
@@ -29,7 +34,13 @@ export const updateRequestDetailInclude = {
   decisions: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
   jobs: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
   repository: {
-    select: { name: true, owner: true, runnerAssignment: { select: { runner: { select: { lastSeenAt: true } } } } },
+    select: {
+      aiTimeLimitMinutes: true,
+      codingProjectKey: true,
+      name: true,
+      owner: true,
+      runnerAssignment: { select: { runner: { select: { lastSeenAt: true } } } },
+    },
   },
 } satisfies Prisma.UpdateRequestInclude;
 
@@ -50,8 +61,8 @@ export class CreateUpdateRequestDto {
   packageUpdateIds!: string[];
 }
 
-/** Confirmation of a merge for exactly the commit that the user has seen. */
-export class ConfirmUpdateMergeDto {
+/** Confirmation of a merge or an AI repair for exactly the commit that the user has seen. */
+export class ConfirmUpdateCommitDto {
   @ApiProperty({ example: '9f2c0b7f4c1d4e6a8b0c2d4e6f8a0b1c2d3e4f50' })
   @Matches(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/)
   headSha!: string;
@@ -144,8 +155,15 @@ export class UpdateRequestDto {
 
 /** Update request with its complete history. */
 export class UpdateRequestDetailDto extends UpdateRequestDto {
-  @ApiProperty({ description: 'Whether the caller may cancel the request and confirm its merge.' })
+  @ApiProperty({ description: 'Whether the caller may cancel the request, confirm its merge, and allow an AI repair.' })
   canManage!: boolean;
+  @ApiPropertyOptional({
+    description: 'Null when an AI repair can be allowed.',
+    enum: aiRepairBlockers,
+    nullable: true,
+  })
+  aiRepairBlocker!: AiRepairBlocker | null;
+  @ApiProperty({ description: 'Maximum duration of an AI repair in minutes.' }) aiTimeLimitMinutes!: number;
   @ApiPropertyOptional({ format: 'uri', nullable: true, type: String }) pullRequestUrl!: string | null;
   @ApiPropertyOptional({ format: 'date-time', nullable: true, type: String }) runnerLastSeenAt!: Date | null;
   @ApiProperty({ type: [UpdateDecisionDto] }) decisions!: UpdateDecisionDto[];
@@ -160,11 +178,12 @@ export class UpdateRequestDetailDto extends UpdateRequestDto {
    */
   static fromDetailModel(
     model: UpdateRequestDetailModel,
-    context: { canManage: boolean; pullRequestUrl: string | null },
+    context: { aiRepairBlocker: AiRepairBlocker | null; canManage: boolean; pullRequestUrl: string | null },
   ): UpdateRequestDetailDto {
     return {
       ...UpdateRequestDto.fromModel(model),
       ...context,
+      aiTimeLimitMinutes: model.repository.aiTimeLimitMinutes,
       decisions: model.decisions.map((decision) => ({
         createdAt: decision.createdAt,
         headSha: decision.headSha,

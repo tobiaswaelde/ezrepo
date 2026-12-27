@@ -211,6 +211,48 @@ describe('update requests integration', () => {
     expect((await send('manager', `/${body.id}/cancel`, {})).status).toBe(409);
   });
 
+  it('allows one AI repair for the displayed commit of a request that needs help', async () => {
+    const { body } = await approve('manager', await fixture.createPackageUpdate(first.id, 'alpha'));
+    const path = `/${body.id}/ai-repair`;
+    const countJobs = () => prisma.updateJob.count({ where: { kind: 'AI_REPAIR' } });
+    expect((await send('manager', path, { headSha })).status).toBe(409);
+    await prisma.updateRequest.update({
+      data: { headSha, pullRequestNumber: '7', state: 'NEEDS_HELP' },
+      where: { id: body.id },
+    });
+
+    expect((await send('manager', path, { headSha })).status).toBe(409);
+    expect((await send('manager', `/${body.id}`)).body.aiRepairBlocker).toBe('NO_CODING_PROJECT');
+    await prisma.repository.update({ data: { codingProjectKey: 'first' }, where: { id: first.id } });
+    expect((await send('manager', path, { headSha: 'c'.repeat(40) })).status).toBe(409);
+    expect((await send('viewer', path, { headSha })).status).toBe(403);
+    expect((await send('otherManager', path, { headSha })).status).toBe(404);
+    expect(await countJobs()).toBe(0);
+    expect(await prisma.updateDecision.count({ where: { kind: 'AI_REPAIR' } })).toBe(0);
+
+    const confirmations = await Promise.all([send('manager', path, { headSha }), send('manager', path, { headSha })]);
+    expect(confirmations.map(({ status }) => status).sort()).toEqual([200, 409]);
+    expect((await send('manager', `/${body.id}`)).body).toMatchObject({
+      aiRepairBlocker: 'ALREADY_ATTEMPTED',
+      aiTimeLimitMinutes: 30,
+      decisions: [{ kind: 'APPLY' }, { headSha, kind: 'AI_REPAIR', username: 'manager' }],
+      state: 'AI_REPAIRING',
+    });
+
+    await prisma.updateRequest.update({ data: { state: 'NEEDS_HELP' }, where: { id: body.id } });
+    expect((await send('manager', path, { headSha })).status).toBe(409);
+    expect(await countJobs()).toBe(1);
+  });
+
+  it('offers no AI repair without a pull request', async () => {
+    const { body } = await approve('manager', await fixture.createPackageUpdate(first.id, 'alpha'));
+    await prisma.repository.update({ data: { codingProjectKey: 'first' }, where: { id: first.id } });
+    await prisma.updateRequest.update({ data: { state: 'NEEDS_HELP' }, where: { id: body.id } });
+
+    expect((await send('manager', `/${body.id}`)).body.aiRepairBlocker).toBe('NO_PULL_REQUEST');
+    expect((await send('manager', `/${body.id}/ai-repair`, { headSha })).status).toBe(409);
+  });
+
   it('cancels steps that have not started when the approver loses access', async () => {
     const waiting = await approve('manager', await fixture.createPackageUpdate(first.id, 'alpha'));
     const running = await approve('manager', await fixture.createPackageUpdate(first.id, 'beta'));

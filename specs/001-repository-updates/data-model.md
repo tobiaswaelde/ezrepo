@@ -43,7 +43,7 @@ Each model and enum gets its own Prisma schema file, following the existing layo
 | `NEEDS_HELP`     | A user pushes a new head commit                                   | `CHECKING`                 |
 | `NEEDS_HELP`     | All checks of `headSha` pass after a rerun                        | As from `CHECKING`         |
 | `AI_REPAIRING`   | Runner reports a new head commit                                  | `CHECKING`                 |
-| `AI_REPAIRING`   | Failure or time limit                                             | `NEEDS_HELP`               |
+| `AI_REPAIRING`   | Failure, time limit, or a lease that is no longer extended        | `NEEDS_HELP`               |
 | `AWAITING_MERGE` | User confirms the current `headSha`                               | `MERGING`                  |
 | `AWAITING_MERGE` | The head commit changes                                           | `CHECKING`                 |
 | `MERGING`        | Provider sync shows the merge                                     | `COMPLETED`                |

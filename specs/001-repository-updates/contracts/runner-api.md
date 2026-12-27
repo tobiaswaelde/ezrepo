@@ -2,13 +2,13 @@
 
 The runner starts every connection. All routes are below `/api/v1/runner` and need `Authorization: Bearer <runner token>`. The token is accepted by no other route.
 
-| Route                              | Purpose                                                                                                   | Result                     |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `GET /repositories`                | List assigned repositories with provider type, base URL, owner, and name; phase 4 adds `codingProjectKey` | `200`                      |
-| `PUT /repositories/{id}/inventory` | Replace the package inventory of one repository                                                           | `204`                      |
-| `POST /jobs/claim`                 | Lease the oldest available job                                                                            | `200` with a job, or `204` |
-| `POST /jobs/{id}/heartbeat`        | Extend the lease                                                                                          | `204`                      |
-| `POST /jobs/{id}/result`           | Finish the job                                                                                            | `204`                      |
+| Route                              | Purpose                                                                  | Result                     |
+| ---------------------------------- | ------------------------------------------------------------------------ | -------------------------- |
+| `GET /repositories`                | List assigned repositories with provider type, base URL, owner, and name | `200`                      |
+| `PUT /repositories/{id}/inventory` | Replace the package inventory of one repository                          | `204`                      |
+| `POST /jobs/claim`                 | Lease the oldest available job of the requested `kinds`                  | `200` with a job, or `204` |
+| `POST /jobs/{id}/heartbeat`        | Extend the lease                                                         | `204`                      |
+| `POST /jobs/{id}/result`           | Finish the job                                                           | `204`                      |
 
 ## Inventory
 
@@ -55,16 +55,17 @@ The runner reduces the Renovate report to these fields. `repairRules` lists the 
   "pullRequestNumber": null,
   "expectedHeadSha": null,
   "repairRule": null,
+  "codingProjectKey": null,
   "timeLimitSeconds": null
 }
 ```
 
-| Kind        | Runner action                                                                                      | Required fields                                            |
-| ----------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `APPLY`     | Create or find the pull request of `branchName` with exactly these items                           | `branchName`, `items`                                      |
-| `REPAIR`    | Run the named rule on the pull request branch                                                      | `pullRequestNumber`, `expectedHeadSha`, `repairRule`       |
-| `AI_REPAIR` | Start one session in the linked project                                                            | `pullRequestNumber`, `expectedHeadSha`, `timeLimitSeconds` |
-| `MERGE`     | Merge only if the head commit still matches and the provider reports all required checks as passed | `pullRequestNumber`, `expectedHeadSha`                     |
+| Kind        | Runner action                                                                                      | Required fields                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `APPLY`     | Create or find the pull request of `branchName` with exactly these items                           | `branchName`, `items`                                                          |
+| `REPAIR`    | Run the named rule on the pull request branch                                                      | `pullRequestNumber`, `expectedHeadSha`, `repairRule`                           |
+| `AI_REPAIR` | Start one session in the linked project                                                            | `pullRequestNumber`, `expectedHeadSha`, `codingProjectKey`, `timeLimitSeconds` |
+| `MERGE`     | Merge only if the head commit still matches and the provider reports all required checks as passed | `pullRequestNumber`, `expectedHeadSha`                                         |
 
 ## Result
 
@@ -82,7 +83,8 @@ The runner reduces the Renovate report to these fields. `repairRules` lists the 
 
 ## Rules
 
-- A lease lasts 10 minutes and is extended by heartbeats. An expired job becomes available again.
+- A lease lasts 10 minutes and is extended by heartbeats. An expired job becomes available again. Only an expired `AI_REPAIR` ends as failed, because one attempt is allowed.
+- `kinds` is optional and defaults to `APPLY`, `REPAIR`, and `MERGE`. A runner without a coding project therefore never receives an `AI_REPAIR`.
 - A wrong or expired `leaseId` and a cancelled job get `409`. A job of another runner gets `404`. Repeating the same result gets `204` without effect.
 - Before every action, the runner checks the repository against its own allowlist and answers `NOT_ALLOWED` on a mismatch.
 - Jobs never contain commands, URLs to call, or credentials.

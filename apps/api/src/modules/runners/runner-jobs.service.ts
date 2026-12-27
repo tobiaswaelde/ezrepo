@@ -36,10 +36,13 @@ export class RunnerJobsService {
   /**
    * Lease the oldest available job of the assigned repositories.
    *
+   * An AI repair is never leased twice, because only one attempt is allowed.
+   *
    * @param runnerId - Local identifier of the authenticated runner.
+   * @param kinds - Kinds of jobs that the caller can perform.
    * @returns The leased job, or null when no job is available.
    */
-  async claim(runnerId: string): Promise<RunnerJobDto | null> {
+  async claim(runnerId: string, kinds: readonly UpdateJobKind[]): Promise<RunnerJobDto | null> {
     const assignments = await this.prisma.runnerRepository.findMany({
       select: { repositoryId: true },
       where: { runnerId },
@@ -61,11 +64,12 @@ export class RunnerJobsService {
         JOIN "repositories" AS "repository" ON "repository"."id" = "request"."repositoryId"
         JOIN "runner_repositories" AS "assignment" ON "assignment"."repositoryId" = "repository"."id"
         WHERE "assignment"."runnerId" = ${runnerId}::uuid
+          AND "job"."kind"::text IN (${Prisma.join([...kinds])})
           AND "repository"."enabled"
           AND "repository"."updatesEnabled"
           AND (
             "job"."status" = 'AVAILABLE'
-            OR ("job"."status" = 'LEASED' AND "job"."leaseExpiresAt" <= ${now})
+            OR ("job"."status" = 'LEASED' AND "job"."leaseExpiresAt" <= ${now} AND "job"."kind" <> 'AI_REPAIR')
           )
         ORDER BY "job"."createdAt", "job"."id"
         LIMIT 1

@@ -106,6 +106,7 @@ describe('runner jobs integration', () => {
 
     expect(await claim()).toEqual({
       branchName: `ezrepo/${id}`,
+      codingProjectKey: null,
       expectedHeadSha: null,
       id: expect.any(String) as string,
       items: [
@@ -238,6 +239,51 @@ describe('runner jobs integration', () => {
     );
     expect(await finish(await claim(), result)).toBe(204);
     expect((await prisma.updateRequest.findUniqueOrThrow({ where: { id } })).state).toBe(state);
+  });
+
+  /** Create a request whose AI repair is available. */
+  async function createAiRepair(): Promise<string> {
+    await prisma.repository.updateMany({ data: { aiTimeLimitMinutes: 20, codingProjectKey: 'first' } });
+    return createRequest(
+      'alpha',
+      { aiAttempted: true, headSha: oldHead, pullRequestNumber: '7', state: 'AI_REPAIRING' },
+      { headSha: oldHead, kind: 'AI_REPAIR' },
+    );
+  }
+
+  it('leases an AI repair once and only on request', async () => {
+    await createAiRepair();
+    expect((await send('/claim')).status).toBe(204);
+    expect((await send('/claim', { kinds: ['UNKNOWN'] })).status).toBe(400);
+
+    const response = await send('/claim', { kinds: ['AI_REPAIR'] });
+    expect(await response.json()).toMatchObject({
+      codingProjectKey: 'first',
+      expectedHeadSha: oldHead,
+      kind: 'AI_REPAIR',
+      pullRequestNumber: 7,
+      timeLimitSeconds: 1200,
+    });
+
+    await prisma.updateJob.updateMany({ data: { leaseExpiresAt: new Date(0) } });
+    expect((await send('/claim', { kinds: ['AI_REPAIR'] })).status).toBe(204);
+  });
+
+  it.each([
+    [{ headSha: newHead, outcome: 'SUCCEEDED' }, 'CHECKING'],
+    [{ errorCode: 'HEAD_CHANGED', outcome: 'FAILED' }, 'CHECKING'],
+    [{ errorCode: 'TIME_LIMIT', outcome: 'FAILED' }, 'NEEDS_HELP'],
+    [{ outcome: 'NO_CHANGE' }, 'NEEDS_HELP'],
+  ])('moves an AI_REPAIR result %j to %s', async (result, state) => {
+    const id = await createAiRepair();
+    const job = (await (await send('/claim', { kinds: ['AI_REPAIR'] })).json()) as RunnerJobDto;
+
+    expect(await finish(job, result)).toBe(204);
+    expect(await prisma.updateRequest.findUniqueOrThrow({ include: { jobs: true }, where: { id } })).toMatchObject({
+      aiAttempted: true,
+      jobs: [{ kind: 'AI_REPAIR' }],
+      state,
+    });
   });
 
   it('serves only assigned repositories that permit updates and have a valid approval', async () => {

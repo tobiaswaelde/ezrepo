@@ -131,7 +131,7 @@ No shared code blocks all stories. US1 can start after T001. The runner foundati
 - [x] T025 [US4] Verify that n8n can start, observe, and interrupt an opencode session, check its visibility in OpenChamber, and record the result in `specs/001-repository-updates/research.md`.
   - Depends on: T015.
   - Acceptance: The endpoints of the installed version are documented without private hosts. A gap stops this story until the plan is revised.
-- [ ] T026 [US4] Add the AI confirmation, attempt limit, and time limit in `apps/api/src/modules/update-requests/` and the project link in `apps/api/prisma/repository.prisma`. Follow `data-model.md` for `Repository.codingProjectKey` and `UpdateRequest.aiAttempted`.
+- [x] T026 [US4] Add the AI confirmation, attempt limit, and time limit in `apps/api/src/modules/update-requests/` and the project link in `apps/api/prisma/repository.prisma`. Follow `data-model.md` for `Repository.codingProjectKey` and `UpdateRequest.aiAttempted`.
   - Depends on: T020. Requirements: FR-019, FR-020.
   - Acceptance: No `AI_REPAIR` job exists without a decision. A second attempt is rejected. A changed update always waits for a merge confirmation.
 - [ ] T027 [P] [US4] Add the AI confirmation and result to `apps/web/app/pages/updates/[id].vue` and the project link to `apps/web/app/components/modules/repositories/details/`.
