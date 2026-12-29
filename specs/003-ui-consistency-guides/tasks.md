@@ -119,7 +119,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T024 [US3] Add the actions of the search contract in `apps/web/app/composables/app/command-palette.ts`, and open dialogs through a query parameter in the pages for repositories, provider accounts, and notification channels.
   - Depends on: T023. Requirements: FR-014, FR-015.
   - Acceptance: Tests run every action, check its access rule, and open each dialog by address. The parameter disappears when the dialog closes. Actions for guides follow in T033 and T034.
-- [ ] T025 [P] [US3] Show only profile picture and full name in the button of `apps/web/app/components/layout/user-menu.vue`.
+- [x] T025 [P] [US3] Show only profile picture and full name in the button of `apps/web/app/components/layout/user-menu.vue`.
   - Depends on: T001. Requirements: FR-016.
   - Acceptance: Tests cover a full name, only a first name, no name, a long name, no picture, and the collapsed sidebar.
 

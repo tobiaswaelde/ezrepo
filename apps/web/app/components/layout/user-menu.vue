@@ -10,9 +10,10 @@
       class="gap-2"
       color="neutral"
       variant="ghost"
-      :aria-label="getUserIdentityLabel(auth.user)"
+      :aria-label="name"
       :disabled="signingOut"
       :loading="signingOut"
+      :title="name"
     >
       <CommonUserAvatar
         size="2xs"
@@ -22,7 +23,7 @@
         :user-id="auth.user.id"
         :username="auth.user.username"
       />
-      <span class="hidden max-w-64 truncate text-sm sm:inline">{{ getUserIdentityLabel(auth.user) }}</span>
+      <span class="hidden max-w-64 truncate text-sm sm:inline">{{ name }}</span>
     </UButton>
   </UDropdownMenu>
 </template>
@@ -36,9 +37,10 @@ import { useSignOut } from '~/composables/app/sign-out';
 import { useThemes } from '~/composables/app/themes';
 import { useAuthStore } from '~/store/auth';
 import { globalShortcuts } from '~/util/shortcuts';
-import { getUserIdentityLabel } from '~/utils/user-identity';
+import { getUserDisplayName } from '~/utils/user-identity';
 
 const auth = useAuthStore();
+const name = computed(() => (auth.user ? getUserDisplayName(auth.user) : ''));
 const { signingOut, signOut } = useSignOut();
 const menuTrigger = useTemplateRef('menuTrigger');
 const shortcutsRequested = ref(false);
