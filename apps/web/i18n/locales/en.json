@@ -195,7 +195,8 @@
       "runAfter": "Scheduled",
       "scopes": "Scopes",
       "startedAt": "Started",
-      "status": "Status"
+      "status": "Status",
+      "phase": "Phase"
     },
     "description": "Synchronize workflows, issues, pull requests, and security alerts from configured providers.",
     "empty": "No enabled repository synchronization jobs are available.",
@@ -686,7 +687,13 @@
     "notAvailable": "—",
     "search": "Search workflow runs",
     "searchPlaceholder": "Search workflows or repositories",
-    "title": "Workflow runs"
+    "title": "Workflow runs",
+    "trigger": "Trigger",
+    "branch": "Branch",
+    "changeRequestState": "Pull request state",
+    "changeRequestStates": {
+      "UNKNOWN": "Unknown"
+    }
   },
   "notifications": {
     "attempts": "{count} attempts",
@@ -1069,7 +1076,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Tool"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1159,12 +1167,17 @@
       "package": "Package",
       "repository": "Repository",
       "found": "Found",
-      "updateType": "Type"
+      "updateType": "Type",
+      "state": "State"
     },
     "types": {
       "MAJOR": "Major",
       "MINOR": "Minor",
       "PATCH": "Patch"
+    },
+    "states": {
+      "AVAILABLE": "Available",
+      "GONE": "No longer available"
     }
   },
   "runners": {
@@ -1426,5 +1439,18 @@
     "administratorDescription": "ezRepo was updated, but its database was not. Data cannot be loaded until the pending update is applied.",
     "retry": "Check again",
     "documentation": "How to fix this"
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Without author",
+      "channel": "Without channel",
+      "event": "Without event",
+      "job": "Without job",
+      "milestone": "Without milestone",
+      "repository": "Without repository",
+      "user": "Without user"
+    },
+    "notInInbox": "Not in the inbox",
+    "approvalStatus": "Approval status"
   }
 }

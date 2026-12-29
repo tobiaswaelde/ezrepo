@@ -31,18 +31,10 @@
         icon="i-lucide-refresh-cw"
         variant="soft"
         :aria-label="$t('dashboard.refresh')"
-        :loading="loading || summaryLoading"
+        :loading="loading || refreshing || summaryLoading"
         @click="refreshAll"
       />
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
     </template>
 
     <div class="p-4 sm:p-6">
@@ -63,50 +55,39 @@
         :title="$t('workItems.summary')"
       />
     </div>
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1 overflow-x-auto"
-      :columns="columns"
-      :data="items"
-      :empty="$t(tableError ? 'pageErrors.unavailable' : 'workItems.empty')"
-      :loading="loading"
-      :ui="{ th: 'first:pl-6 whitespace-nowrap bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-6 align-top' }"
-    >
-      <template #number-cell="{ row }">
-        <span class="font-mono text-xs">#{{ row.original.number }}</span>
+    <CommonDataTable flexible-column="title" :empty="$t('workItems.empty')" :label="pageTitle" :table="table">
+      <template #number-cell="{ item }">
+        <span class="font-mono text-xs">#{{ item.number }}</span>
       </template>
-      <template #title-cell="{ row }">
-        <NuxtLink class="font-medium hover:underline" :to="`/${endpoint}/${row.original.id}`">
-          {{ row.original.title }}
+      <template #title-cell="{ item }">
+        <NuxtLink class="font-medium hover:underline" :to="`/${endpoint}/${item.id}`">
+          {{ item.title }}
         </NuxtLink>
       </template>
-      <template #repositoryName-cell="{ row }">
-        {{ row.original.repositoryOwner }}/{{ row.original.repositoryName }}
+      <template #repositoryName-cell="{ item }">{{ item.repositoryOwner }}/{{ item.repositoryName }}</template>
+      <template #providerType-cell="{ item }">
+        <EnumsProviderTypeBadge variant="subtle" :value="item.providerType" />
       </template>
-      <template #providerType-cell="{ row }">
-        <EnumsProviderTypeBadge variant="subtle" :value="row.original.providerType" />
+      <template #state-cell="{ item }">
+        <UBadge color="neutral" variant="subtle">{{ $t(`workItems.states.${item.state}`) }}</UBadge>
       </template>
-      <template #state-cell="{ row }">
-        <UBadge color="neutral" variant="subtle">{{ $t(`workItems.states.${row.original.state}`) }}</UBadge>
+      <template #author-cell="{ item }">{{ item.author?.username ?? '—' }}</template>
+      <template #labels-cell="{ item }"><ModulesWorkItemsLabels :labels="item.labels" /></template>
+      <template #providerUpdatedAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(item.providerUpdatedAt) }}</span>
       </template>
-      <template #author-cell="{ row }">{{ row.original.author?.username ?? '—' }}</template>
-      <template #labels-cell="{ row }"><ModulesWorkItemsLabels :labels="row.original.labels" /></template>
-      <template #providerUpdatedAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(row.original.providerUpdatedAt) }}</span>
-      </template>
-      <template #workflowStatus-cell="{ row }">
+      <template #workflowStatus-cell="{ item }">
         <UBadge
-          v-if="'workflowStatus' in row.original"
+          v-if="'workflowStatus' in item"
           variant="subtle"
-          :color="row.original.workflowStatus === 'FAILED' ? 'error' : 'neutral'"
+          :color="item.workflowStatus === 'FAILED' ? 'error' : 'neutral'"
         >
-          {{ $t(`workItems.workflowStatuses.${row.original.workflowStatus}`) }}
+          {{ $t(`workItems.workflowStatuses.${item.workflowStatus}`) }}
         </UBadge>
       </template>
-      <template #workflowApprovalRequired-cell="{ row }">
+      <template #workflowApprovalRequired-cell="{ item }">
         <UBadge
-          v-if="'workflowApprovalRequired' in row.original && row.original.workflowApprovalRequired"
+          v-if="'workflowApprovalRequired' in item && item.workflowApprovalRequired"
           color="warning"
           variant="subtle"
         >
@@ -114,7 +95,7 @@
         </UBadge>
         <span v-else>—</span>
       </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end">
           <UButton
             color="neutral"
@@ -123,18 +104,11 @@
             target="_blank"
             variant="ghost"
             :aria-label="$t('dashboard.openProvider')"
-            :to="row.original.url"
+            :to="item.url"
           />
         </div>
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
   </LayoutPage>
 </template>
 
@@ -142,9 +116,10 @@
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { refDebounced } from '@vueuse/core';
 import { defineProps } from 'vue';
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import { useTable } from '~/composables/api/table';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useTableGroups } from '~/composables/app/table-groups';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import {
@@ -171,6 +146,7 @@ const route = useRoute();
 const router = useRouter();
 const api = useEzRepoApi();
 const { formatDateTime } = useDateTime();
+const { commonFields, enumField } = useTableGroups();
 const { getLabel: getProviderTypeLabel } = useProviderType();
 const search = ref('');
 const debouncedSearch = refDebounced(search, 250);
@@ -280,30 +256,29 @@ const staticFilter = computed(() => {
     constraints.push({ providerUpdatedAt: { lte: new Date(`${updatedTo.value}T23:59:59.999Z`).toISOString() } });
   return constraints.length > 0 ? { AND: constraints } : undefined;
 });
-const table = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  enumField('state', t('workItems.columns.state'), 'workItems.states'),
+  { empty: t('tableGroups.without.author'), label: t('workItems.columns.author'), value: 'authorId' },
+  ...commonFields.value,
+  ...(props.kind === 'issue'
+    ? [{ empty: t('tableGroups.without.milestone'), label: t('workItems.milestone'), value: 'milestone' }]
+    : [
+        enumField('workflowStatus', t('pullRequests.workflowStatus'), 'workItems.workflowStatuses'),
+        { label: t('pullRequests.draft'), value: 'draft' },
+        { label: t('pullRequests.targetBranch'), value: 'targetBranch' },
+      ]),
+  enumField('workItemState', t('tableGroups.approvalStatus'), 'inbox.states', t('tableGroups.notInInbox')),
+]);
+const table = useDataTable<WorkItemRow>({
   columnDefinition,
   defaultItemsPerPage: 25,
   endpoint,
+  groupFields,
   name: endpoint,
   staticFields: ['id', 'repositoryOwner', 'url'],
   staticFilter,
 });
-const {
-  columnOrder,
-  columnPinning,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering,
-  initialize,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  refresh,
-  sorting,
-  totalItems,
-} = table;
+const { error: tableError, filtering, initialize, loading, page, refresh, refreshing } = table;
 if (initialDashboardPreset) {
   filtering.value = initialDashboardPreset.filtering;
   page.value = 1;
@@ -369,7 +344,6 @@ function clearDashboardPreset(): void {
   search.value = '';
   updatedFrom.value = '';
   updatedTo.value = '';
-  page.value = 1;
   removeDashboardPresetQuery();
 }
 

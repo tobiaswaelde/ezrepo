@@ -72,6 +72,41 @@ export async function mockTable(
   return mock;
 }
 
+/** Connect the page to live updates and return an action that ends a synchronization. */
+export async function mockLiveUpdates(page: Page): Promise<() => Promise<void>> {
+  let send: ((activity: object | null) => void) | undefined;
+  const connected = new Promise<void>((resolve) =>
+    page.routeWebSocket(/\/socket\.io\//, (route) => {
+      const session = { maxPayload: 1_000_000, pingInterval: 25_000, pingTimeout: 20_000, sid: 'status', upgrades: [] };
+      route.send(`0${JSON.stringify(session)}`);
+      route.onMessage((message) => {
+        const packet = message.toString();
+        if (packet === '2') route.send('3');
+        if (!packet.startsWith('40/status,')) return;
+        route.send('40/status,{"sid":"status-client"}');
+        send = (activity) => {
+          const snapshot = { activity, runningWorkflowCount: 0, updatedAt: '2026-09-09T08:00:00.000Z' };
+          route.send(`42/status,${JSON.stringify(['system-status', snapshot])}`);
+        };
+        resolve();
+      });
+    }),
+  );
+  return async () => {
+    await connected;
+    send?.({
+      kind: 'PROVIDER_SYNC',
+      phase: 'FETCHING_WORKFLOWS',
+      repositoriesCompleted: 1,
+      repositoriesTotal: 4,
+      workflowRunsCompleted: null,
+      workflowRunsTotal: null,
+    });
+    await expect(page.getByText('1/4').or(page.getByRole('progressbar')).first()).toBeAttached();
+    send?.(null);
+  };
+}
+
 /** Choose fields in the grouping menu. */
 export async function groupBy(page: Page, ...labels: string[]): Promise<void> {
   await page.getByRole('button', { name: 'Group by', exact: true }).click();

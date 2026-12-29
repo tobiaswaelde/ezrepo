@@ -195,7 +195,8 @@
       "startedAt": "Gestartet",
       "repository": "Repository",
       "scopes": "Bereiche",
-      "status": "Status"
+      "status": "Status",
+      "phase": "Phase"
     },
     "description": "Synchronisiert Workflows, Issues, Pull Requests und Sicherheitswarnungen von den konfigurierten Anbietern.",
     "empty": "Es sind keine aktivierten Repository-Synchronisierungsjobs verfügbar.",
@@ -686,7 +687,13 @@
     "notAvailable": "—",
     "search": "Workflow-Ausführungen durchsuchen",
     "searchPlaceholder": "Workflows oder Repositories durchsuchen",
-    "title": "Workflow-Ausführungen"
+    "title": "Workflow-Ausführungen",
+    "trigger": "Auslöser",
+    "branch": "Branch",
+    "changeRequestState": "Status des Pull Requests",
+    "changeRequestStates": {
+      "UNKNOWN": "Unbekannt"
+    }
   },
   "notifications": {
     "attempts": "{count} Versuche",
@@ -1069,7 +1076,8 @@
       "severity": "Schweregrad",
       "state": "Status",
       "title": "Warnung",
-      "updated": "Aktualisiert"
+      "updated": "Aktualisiert",
+      "tool": "Werkzeug"
     },
     "dependencies": "Abhängigkeiten",
     "description": "Prüfe normalisierte Sicherheitsfunde der Anbieter, ohne Secret-Werte offenzulegen.",
@@ -1159,12 +1167,17 @@
       "package": "Paket",
       "repository": "Repository",
       "found": "Gefunden",
-      "updateType": "Art"
+      "updateType": "Art",
+      "state": "Status"
     },
     "types": {
       "MAJOR": "Major",
       "MINOR": "Minor",
       "PATCH": "Patch"
+    },
+    "states": {
+      "AVAILABLE": "Verfügbar",
+      "GONE": "Nicht mehr verfügbar"
     }
   },
   "runners": {
@@ -1426,5 +1439,18 @@
     "administratorDescription": "ezRepo wurde aktualisiert, die Datenbank aber nicht. Daten können erst geladen werden, wenn das ausstehende Update ausgeführt wurde.",
     "retry": "Erneut prüfen",
     "documentation": "So behebst du das"
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Ohne Autor",
+      "channel": "Ohne Kanal",
+      "event": "Ohne Ereignis",
+      "job": "Ohne Job",
+      "milestone": "Ohne Meilenstein",
+      "repository": "Ohne Repository",
+      "user": "Ohne Benutzer"
+    },
+    "notInInbox": "Nicht im Posteingang",
+    "approvalStatus": "Freigabestatus"
   }
 }

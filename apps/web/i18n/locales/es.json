@@ -195,7 +195,8 @@
       "runAfter": "Programado",
       "scopes": "Ámbitos",
       "startedAt": "Iniciado",
-      "status": "Estado"
+      "status": "Estado",
+      "phase": "Fase"
     },
     "description": "Sincroniza flujos de trabajo, incidencias y solicitudes de incorporación desde los proveedores configurados.",
     "empty": "No hay trabajos de sincronización de repositorios habilitados.",
@@ -686,7 +687,13 @@
     },
     "notAvailable": "—",
     "search": "Buscar ejecuciones de flujo",
-    "searchPlaceholder": "Buscar flujos o repositorios"
+    "searchPlaceholder": "Buscar flujos o repositorios",
+    "trigger": "Desencadenante",
+    "branch": "Rama",
+    "changeRequestState": "Estado de la pull request",
+    "changeRequestStates": {
+      "UNKNOWN": "Desconocido"
+    }
   },
   "notifications": {
     "attempts": "{count} intentos",
@@ -1069,7 +1076,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Herramienta"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1159,12 +1167,17 @@
       "package": "Paquete",
       "repository": "Repositorio",
       "found": "Detectado",
-      "updateType": "Tipo"
+      "updateType": "Tipo",
+      "state": "Estado"
     },
     "types": {
       "MAJOR": "Mayor",
       "MINOR": "Menor",
       "PATCH": "Parche"
+    },
+    "states": {
+      "AVAILABLE": "Disponible",
+      "GONE": "Ya no disponible"
     }
   },
   "runners": {
@@ -1426,5 +1439,18 @@
     "administratorDescription": "ezRepo se actualizó, pero su base de datos no. No se pueden cargar datos hasta que se aplique la actualización pendiente.",
     "retry": "Comprobar de nuevo",
     "documentation": "Cómo solucionarlo"
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Sin autor",
+      "channel": "Sin canal",
+      "event": "Sin evento",
+      "job": "Sin trabajo",
+      "milestone": "Sin hito",
+      "repository": "Sin repositorio",
+      "user": "Sin usuario"
+    },
+    "notInInbox": "No está en la bandeja de entrada",
+    "approvalStatus": "Estado de aprobación"
   }
 }

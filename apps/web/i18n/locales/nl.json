@@ -195,7 +195,8 @@
       "runAfter": "Gepland",
       "scopes": "Onderdelen",
       "startedAt": "Gestart",
-      "status": "Status"
+      "status": "Status",
+      "phase": "Fase"
     },
     "description": "Synchroniseert workflows, issues en pull requests van geconfigureerde providers.",
     "empty": "Er zijn geen ingeschakelde repository-synchronisatietaken beschikbaar.",
@@ -686,7 +687,13 @@
     },
     "notAvailable": "—",
     "search": "Workflowuitvoeringen zoeken",
-    "searchPlaceholder": "Workflows of repositories zoeken"
+    "searchPlaceholder": "Workflows of repositories zoeken",
+    "trigger": "Trigger",
+    "branch": "Branch",
+    "changeRequestState": "Status van pull request",
+    "changeRequestStates": {
+      "UNKNOWN": "Onbekend"
+    }
   },
   "notifications": {
     "attempts": "{count} pogingen",
@@ -1069,7 +1076,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Tool"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1159,12 +1167,17 @@
       "package": "Pakket",
       "repository": "Repository",
       "found": "Gevonden",
-      "updateType": "Type"
+      "updateType": "Type",
+      "state": "Status"
     },
     "types": {
       "MAJOR": "Major",
       "MINOR": "Minor",
       "PATCH": "Patch"
+    },
+    "states": {
+      "AVAILABLE": "Beschikbaar",
+      "GONE": "Niet meer beschikbaar"
     }
   },
   "runners": {
@@ -1426,5 +1439,18 @@
     "administratorDescription": "ezRepo is bijgewerkt, maar de database niet. Gegevens kunnen pas worden geladen als de openstaande update is uitgevoerd.",
     "retry": "Opnieuw controleren",
     "documentation": "Zo los je dit op"
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Zonder auteur",
+      "channel": "Zonder kanaal",
+      "event": "Zonder gebeurtenis",
+      "job": "Zonder taak",
+      "milestone": "Zonder mijlpaal",
+      "repository": "Zonder repository",
+      "user": "Zonder gebruiker"
+    },
+    "notInInbox": "Niet in de inbox",
+    "approvalStatus": "Goedkeuringsstatus"
   }
 }

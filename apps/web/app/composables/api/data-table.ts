@@ -108,8 +108,10 @@ export function useDataTable<TItem extends Record<string, unknown> & { id: strin
   });
   const columns = computed(() => toQueryKitColumns(options.columnDefinition.value));
   // Filters often depend on the whole route. Only a changed filter may load the table again.
-  const staticFilterText = computed(() => JSON.stringify(options.staticFilter?.value ?? {}));
-  const staticFilter = computed(() => JSON.parse(staticFilterText.value) as Record<string, unknown>);
+  const staticFilterText = computed(() => JSON.stringify(options.staticFilter?.value ?? null));
+  const staticFilter = computed(
+    () => (JSON.parse(staticFilterText.value) ?? undefined) as Record<string, unknown> | undefined,
+  );
   const savedMode = useLocalStorage<TableLoadingMode>(`table:${options.name}:loading-mode`, 'pagination');
   const table = useGroupedTable<TItem, TableColumn<TItem>>({
     api: client,
@@ -132,6 +134,8 @@ export function useDataTable<TItem extends Record<string, unknown> & { id: strin
     table,
   });
 
+  let initialized = false;
+
   const grouped = computed(() => grouping.value.length > 0);
   const items = computed<TItem[]>(() => leafBranches(root, grouping.value.length).flatMap((branch) => branch.items));
   // Failures to load further rows appear at the end of the table, next to the rows that stay visible.
@@ -144,13 +148,15 @@ export function useDataTable<TItem extends Record<string, unknown> & { id: strin
   const page = computed({
     get: () => (grouped.value ? 1 : table.getItemPage().page),
     set: (value: number) => {
-      if (!grouped.value) void table.loadItemsPage([], value);
+      if (!initialized) routePage.value = value;
+      else if (!grouped.value && value !== page.value) void table.loadItemsPage([], value);
     },
   });
   const totalItems = computed(() => (grouped.value ? 0 : table.getItemPage().totalItems));
   const routePage = local ? ref(1) : useRouteQuery('page', 1, { transform: Number });
 
   async function initialize(): Promise<void> {
+    initialized = true;
     const requestedPage = routePage.value;
     await table.initialize();
     if (requestedPage > 1 && !grouped.value) await table.loadItemsPage([], requestedPage);

@@ -195,7 +195,8 @@
       "runAfter": "Planifié",
       "scopes": "Périmètres",
       "startedAt": "Démarré",
-      "status": "État"
+      "status": "État",
+      "phase": "Phase"
     },
     "description": "Synchronise les workflows, tickets et demandes de fusion depuis les fournisseurs configurés.",
     "empty": "Aucune tâche de synchronisation de dépôt activée n’est disponible.",
@@ -686,7 +687,13 @@
     },
     "notAvailable": "—",
     "search": "Rechercher des exécutions",
-    "searchPlaceholder": "Rechercher des workflows ou des dépôts"
+    "searchPlaceholder": "Rechercher des workflows ou des dépôts",
+    "trigger": "Déclencheur",
+    "branch": "Branche",
+    "changeRequestState": "État de la pull request",
+    "changeRequestStates": {
+      "UNKNOWN": "Inconnu"
+    }
   },
   "notifications": {
     "attempts": "{count} tentatives",
@@ -1069,7 +1076,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Outil"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1159,12 +1167,17 @@
       "package": "Paquet",
       "repository": "Dépôt",
       "found": "Détecté",
-      "updateType": "Type"
+      "updateType": "Type",
+      "state": "État"
     },
     "types": {
       "MAJOR": "Majeure",
       "MINOR": "Mineure",
       "PATCH": "Correctif"
+    },
+    "states": {
+      "AVAILABLE": "Disponible",
+      "GONE": "Plus disponible"
     }
   },
   "runners": {
@@ -1426,5 +1439,18 @@
     "administratorDescription": "ezRepo a été mis à jour, mais pas sa base de données. Aucune donnée ne peut être chargée tant que la mise à jour en attente n’est pas appliquée.",
     "retry": "Vérifier à nouveau",
     "documentation": "Comment résoudre le problème"
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Sans auteur",
+      "channel": "Sans canal",
+      "event": "Sans événement",
+      "job": "Sans tâche",
+      "milestone": "Sans jalon",
+      "repository": "Sans dépôt",
+      "user": "Sans utilisateur"
+    },
+    "notInInbox": "Pas dans la boîte de réception",
+    "approvalStatus": "État d’approbation"
   }
 }

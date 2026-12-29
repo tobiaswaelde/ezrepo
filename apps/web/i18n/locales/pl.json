@@ -195,7 +195,8 @@
       "runAfter": "Zaplanowano",
       "scopes": "Zakresy",
       "startedAt": "Uruchomiono",
-      "status": "Status"
+      "status": "Status",
+      "phase": "Faza"
     },
     "description": "Synchronizuje workflow, zgłoszenia i pull requesty ze skonfigurowanych dostawców.",
     "empty": "Brak dostępnych aktywnych zadań synchronizacji repozytoriów.",
@@ -686,7 +687,13 @@
     },
     "notAvailable": "—",
     "search": "Szukaj wykonań workflow",
-    "searchPlaceholder": "Szukaj przepływów lub repozytoriów"
+    "searchPlaceholder": "Szukaj przepływów lub repozytoriów",
+    "trigger": "Wyzwalacz",
+    "branch": "Gałąź",
+    "changeRequestState": "Status pull requesta",
+    "changeRequestStates": {
+      "UNKNOWN": "Nieznany"
+    }
   },
   "notifications": {
     "attempts": "{count} prób",
@@ -1069,7 +1076,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Narzędzie"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1159,12 +1167,17 @@
       "package": "Pakiet",
       "repository": "Repozytorium",
       "found": "Wykryto",
-      "updateType": "Typ"
+      "updateType": "Typ",
+      "state": "Status"
     },
     "types": {
       "MAJOR": "Główna",
       "MINOR": "Mniejsza",
       "PATCH": "Poprawka"
+    },
+    "states": {
+      "AVAILABLE": "Dostępna",
+      "GONE": "Już niedostępna"
     }
   },
   "runners": {
@@ -1426,5 +1439,18 @@
     "administratorDescription": "ezRepo zostało zaktualizowane, ale jego baza danych nie. Danych nie można wczytać, dopóki oczekująca aktualizacja nie zostanie zastosowana.",
     "retry": "Sprawdź ponownie",
     "documentation": "Jak to naprawić"
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Bez autora",
+      "channel": "Bez kanału",
+      "event": "Bez zdarzenia",
+      "job": "Bez zadania",
+      "milestone": "Bez kamienia milowego",
+      "repository": "Bez repozytorium",
+      "user": "Bez użytkownika"
+    },
+    "notInInbox": "Nie ma w skrzynce odbiorczej",
+    "approvalStatus": "Status zatwierdzenia"
   }
 }

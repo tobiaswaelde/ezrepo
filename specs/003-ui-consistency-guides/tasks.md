@@ -80,7 +80,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T014 [P] [US2] Add `group-by` to `apps/api/src/modules/notifications/`, `apps/api/src/modules/auth/users.controller.ts`, and `apps/api/src/modules/providers/provider-accounts.controller.ts`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Tests for every field check the total and the access rules of the lists. No response contains addresses or credentials of a channel or account.
-- [ ] T015 [P] [US2] Use the common table for issues and pull requests in `apps/web/app/components/modules/work-items/table-page.vue`.
+- [x] T015 [P] [US2] Use the common table for issues and pull requests in `apps/web/app/components/modules/work-items/table-page.vue`.
   - Depends on: T011, T012. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Summary cards, filters in the address, labels, and links to details work with and without grouping. Browser tests group by status, repository, author, and provider.
 - [ ] T016 [P] [US2] Use the common table for workflow runs and runs that need attention in `apps/web/app/components/modules/workflow-runs/table-page.vue`.
