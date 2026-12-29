@@ -95,7 +95,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T019 [US2] Add the resource `workflow-runs/awaiting-approval` with list and `group-by` in `apps/api/src/modules/workflow-runs/`, and use the common table in `apps/web/app/pages/workflows/awaiting-approval.vue`.
   - Depends on: T011, T012. Requirements: FR-008, FR-009, FR-010, FR-012.
   - Acceptance: The page shows the same entries as before for two users. Search, sorting, and paging run in the API. The dashboard is unchanged.
-- [ ] T020 [US2] Change repository jobs to a Query Kit resource with `group-by` in `apps/api/src/modules/providers/repository-sync-jobs.service.ts`, and use the common table in `apps/web/app/pages/jobs.vue`.
+- [x] T020 [US2] Change repository jobs to a Query Kit resource with `group-by` in `apps/api/src/modules/providers/repository-sync-jobs.service.ts`, and use the common table in `apps/web/app/pages/jobs.vue`.
   - Depends on: T011. Requirements: FR-008, FR-009, FR-010, FR-012.
   - Acceptance: Repositories without a job have their own group. The refresh every 5 seconds keeps scroll position, open groups, and loaded rows. Existing access rules and actions stay.
 - [ ] T021 [P] [US2] Add the adapter for loaded rows in `apps/web/app/components/common/data-table/local-table.ts`, and use it in `apps/web/app/components/modules/repositories/details/{members-card,workflow-filters-card}.vue` and `apps/web/app/components/modules/repositories/repository-selection-table.vue`.
