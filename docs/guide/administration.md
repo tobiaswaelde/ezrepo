@@ -24,7 +24,7 @@ A provider account connects ezRepo to GitHub, GitLab, Forgejo, or Gitea with rea
    at the provider.
 
 Use only the documented [read scopes](../provider-oauth#read-scopes). ezRepo stores the credentials encrypted and never
-shows them again.
+shows them again. One token is enough for [all repositories](./tokens) of an owner.
 
 Disable an account to pause its synchronization. Deleting an account also deletes its repositories and their data in
 ezRepo, but nothing at the provider.

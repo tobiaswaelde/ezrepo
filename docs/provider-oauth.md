@@ -36,19 +36,19 @@ explicit base URL when its OAuth client is configured.
 
 ## Read scopes
 
-Use these scopes when registering the application:
+Use these scopes when registering the application, or for a personal access token. One token is enough for
+[all repositories](./guide/tokens) of an account:
 
 - GitHub: `repo security_events`. Existing OAuth accounts must be reauthorized before ezRepo can read security alerts.
 - GitLab: `read_api read_user`.
+- Forgejo: `read:repository` for OAuth. A personal access token also needs `read:user` and `read:issue`.
+- Gitea: a personal access token with `read:repository`, `read:user`, and `read:issue`, and the base URL of the instance.
+  ezRepo does not currently offer a shared Gitea OAuth client because every self-hosted instance needs its own
+  application registration.
 
-Fine-grained GitHub personal access tokens need read access to Dependabot alerts, code scanning alerts, and secret
-scanning alerts. GitLab security alert access additionally depends on the instance license and the token owner's
-project role; unavailable alert types are shown without failing other repository synchronization scopes.
-
-- Forgejo: `read:repository`.
-- Gitea: configure a personal access token with read access in the Gitea provider-account form, including the
-  instance base URL. ezRepo does not currently offer a shared Gitea OAuth client because every self-hosted
-  instance needs its own application registration.
+Fine-grained GitHub personal access tokens need read access to actions, issues, and pull requests, and for security
+alerts also to Dependabot alerts, code scanning alerts, and secret scanning alerts. GitLab security alert access
+additionally depends on the instance license and the token owner's project role; unavailable alert types are shown without failing other repository synchronization scopes.
 
 ezRepo's adapters expose only validation, discovery, workflow synchronization, and webhook verification. They do
 not create, update, dispatch, rerun, cancel, or delete provider resources. OAuth client secrets stay in the API

@@ -130,6 +130,8 @@ You need a self-hosted n8n instance and a Linux host with Bash and Docker that n
 host and runner as for [package updates](./package-updates#set-up-the-runner). The files are in
 [`integrations/n8n`](https://github.com/tobiaswaelde/ezrepo/tree/main/integrations/n8n).
 
+To create each token only once for all repositories and workflows, see [Tokens for all repositories](./tokens).
+
 ### 1. Create the token for ezRepo
 
 As a system administrator, open **Settings** > **Runners**. Add a runner with the repositories, or use an existing one.
@@ -349,7 +351,8 @@ output of **Perform task** in n8n contains the details.
 
 ## Keep the runner secure
 
-- Use a separate token for ezRepo and for GitHub for each purpose, with only the listed permissions.
+- Use a separate token for ezRepo and for GitHub for each purpose, with only the listed permissions. Fewer tokens are
+  easier to maintain, but each one can do more. See [Tokens for all repositories](./tokens).
 - The token for GitHub exists only on the host. It is never sent to ezRepo or n8n.
 - A user who can start `work-item.sh` with SSH can perform the allowed tasks in all repositories in `work-items.json`.
   This includes merges if `MERGE` is allowed. Protect the SSH key in n8n.

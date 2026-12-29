@@ -33,6 +33,7 @@ run. In a new installation, the [setup guide](../guide/help#set-up-the-first-rep
 Open **Provider accounts** and select **Add provider**. Choose the provider, enter a name, and paste a personal access
 token with [read access](../provider-oauth#read-scopes). For GitLab or Forgejo on your own server and always for Gitea,
 also enter the base URL. **Verify and add provider** checks the token before ezRepo stores it encrypted.
+One token is enough for [all your repositories](../guide/tokens).
 
 With a registered [OAuth application](../provider-oauth), you can select **Connect provider** instead of using a token.
 

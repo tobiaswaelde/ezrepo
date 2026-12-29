@@ -47,6 +47,8 @@ The first result of a repository is a silent baseline. Notifications start with 
 You need a self-hosted n8n instance and a Linux host with Bash, Git, and Docker that n8n can reach with SSH. The files are
 in [`integrations/n8n`](https://github.com/tobiaswaelde/ezrepo/tree/main/integrations/n8n).
 
+To create each token only once for all repositories and workflows, see [Tokens for all repositories](./tokens).
+
 ### 1. Register the runner
 
 As a system administrator, open **Settings** > **Runners** and select **Add runner**. Enter a name and assign the
@@ -64,7 +66,7 @@ owner/repository https://github.com/owner/repository.git
 ```
 
 For a private repository, give the runner's user read-only access, for example with a read-only deploy key and an SSH
-clone URL. Do not write a token into the clone URL.
+clone URL, or with [one token for all repositories](./tokens#clone-token). Do not write a token into the clone URL.
 
 Without a GitHub token, Renovate skips most GitHub Actions. To include them, create a fine-grained personal access token
 that has only the default read access to public repositories. Save it as `/opt/ezrepo-runner/github-token`, readable only

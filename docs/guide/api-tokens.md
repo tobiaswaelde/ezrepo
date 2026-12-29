@@ -40,8 +40,10 @@ its token under **Settings** > **Runners**, where the following permissions are 
 | **Report packages and apply approved updates** | [Package updates](./package-updates)                                 |
 | **Set status labels**                          | [Show the status as a label](./automation#set-up-the-label-workflow) |
 | **Merge approved pull requests**               | [Merge after your approval](./automation#set-up-the-merge-workflow)  |
+| **Work on approved issues with an agent**      | [Agent plans](./automation#set-up-the-agent-workflow)                |
 
-The token works only for the repositories that are assigned to the runner. It depends on the account that created it and
+One token can have several of these permissions, so [one token is enough for all workflows](./tokens#runner-token). It
+works only for the repositories that are assigned to the runner. It depends on the account that created it and
 stops working when this account is deleted or loses the administrator role.
 
 ## Use a token

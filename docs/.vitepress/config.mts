@@ -37,6 +37,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Authentication', link: '/authentication' },
       { text: 'Notifications', link: '/notifications' },
       { text: 'Automation', link: '/guide/automation' },
+      { text: 'Tokens for all repositories', link: '/guide/tokens' },
     ],
   },
   {
