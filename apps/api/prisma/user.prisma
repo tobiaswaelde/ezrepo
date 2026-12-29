@@ -12,6 +12,8 @@ model User {
   oidcIssuer                      String?                        @db.VarChar(2048)
   oidcSubject                     String?                        @db.VarChar(512)
   role                            UserRole                       @default(VIEWER)
+  /// Whether guides start by themselves on the first visit of a page.
+  guidesAutoStart                 Boolean                        @default(true)
   avatar                          UserAvatar?
   mcpAccessTokens                 McpAccessToken[]
   apiTokens                       ApiToken[]
@@ -22,6 +24,7 @@ model User {
   oidcSessionExchanges            OidcSessionExchange[]
   updateDecisions                 UpdateDecision[]
   workItemDecisions               WorkItemDecision[]
+  guideStates                     UserGuideState[]
 
   @@unique([oidcIssuer, oidcSubject])
   @@map("users")

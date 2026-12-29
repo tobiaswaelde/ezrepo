@@ -51,23 +51,23 @@ Access: `SYSTEM_ADMIN`. Starts by itself after sign-in if no enabled repository 
 
 At most 5 steps each. Access is the rule of the page.
 
-| Key                                                                                          | Route                                      | Needs an entry |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------- |
-| `dashboard` (includes navigation, search, and help)                                          | `/`                                        | No             |
-| `inbox`                                                                                      | `/inbox`                                   | No             |
-| `workflow-runs`                                                                              | `/workflow-runs`                           | No             |
-| `awaiting-approval`                                                                          | `/workflows/awaiting-approval`             | No             |
-| `needs-attention`                                                                            | `/workflow-runs/needs-attention`           | No             |
-| `repositories`                                                                               | `/repositories`                            | No             |
-| `repository-details`                                                                         | `/repositories/:id`                        | Yes            |
-| `jobs`                                                                                       | `/jobs`                                    | No             |
-| `issues`, `pull-requests`                                                                    | `/issues`, `/pull-requests`                | No             |
-| `package-updates`                                                                            | `/updates`                                 | No             |
-| `update-request`                                                                             | `/updates/:id`                             | Yes            |
-| `alerts-dependencies`, `alerts-code`, `alerts-secrets`                                       | `/alerts/*`                                | No             |
-| `notifications`, `notification-history`                                                      | `/notifications`, `/notifications/history` | No             |
-| `providers`, `users`                                                                         | `/admin/providers`, `/admin/users`         | No             |
-| `settings`, `settings-mcp`, `settings-authentication`, `settings-runners`, `settings-system` | `/admin/settings/*`                        | No             |
+| Key                                                                                                                 | Route                                      | Needs an entry |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------- |
+| `dashboard` (includes navigation, search, and help)                                                                 | `/`                                        | No             |
+| `inbox`                                                                                                             | `/inbox`                                   | No             |
+| `workflow-runs`                                                                                                     | `/workflow-runs`                           | No             |
+| `awaiting-approval`                                                                                                 | `/workflows/awaiting-approval`             | No             |
+| `needs-attention`                                                                                                   | `/workflow-runs/needs-attention`           | No             |
+| `repositories`                                                                                                      | `/repositories`                            | No             |
+| `repository-details`                                                                                                | `/repositories/:id`                        | Yes            |
+| `jobs`                                                                                                              | `/jobs`                                    | No             |
+| `issues`, `pull-requests`                                                                                           | `/issues`, `/pull-requests`                | No             |
+| `package-updates`                                                                                                   | `/updates`                                 | No             |
+| `update-request`                                                                                                    | `/updates/:id`                             | Yes            |
+| `alerts-dependencies`, `alerts-code`, `alerts-secrets`                                                              | `/alerts/*`                                | No             |
+| `notifications`, `notification-history`                                                                             | `/notifications`, `/notifications/history` | No             |
+| `providers`, `users`                                                                                                | `/admin/providers`, `/admin/users`         | No             |
+| `settings`, `settings-api-tokens`, `settings-mcp`, `settings-authentication`, `settings-runners`, `settings-system` | `/admin/settings/*`                        | No             |
 
 ## Presentation
 
