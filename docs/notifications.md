@@ -8,10 +8,11 @@ description: Configure channels, event subscriptions, delivery history, and opti
 The **Notifications** area contains two pages:
 
 - **Channels** configures global destinations: Email, Gotify, ntfy, Discord, Telegram, browser push, or a
-  custom Apprise URL.
+  custom Apprise URL. Select **Add channel** to create one.
 - **Delivery history** shows event and test deliveries, the digest that contains an event, retry state, and safe channel/device attempt details.
 
 System administrators manage channels and see the delivery history. Other users see a channel's name, type, and events.
+Every user can turn on [browser push](#browser-push) for the own devices.
 
 ## Event subscriptions
 
@@ -92,7 +93,7 @@ WEB_PUSH_VAPID_SUBJECT=mailto:admin@example.com
 Generate the VAPID key pair with `npx web-push generate-vapid-keys`. The subject must be a `mailto:` or `https:`
 URI. If the variables are omitted, browser push is shown as unavailable.
 
-Each user explicitly enables push per browser with **Enable on this device**. Subscription endpoints and keys are
+Each user explicitly enables push per browser with **Enable on this device** on the **Notifications** page. Subscription endpoints and keys are
 encrypted and deduplicated by a non-secret fingerprint. A browser-push channel belongs to its creator and sends to
 all browsers that creator has enabled. Expired subscriptions reported with HTTP 404 or 410 are removed.
 

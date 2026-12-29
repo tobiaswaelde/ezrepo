@@ -143,26 +143,12 @@ test('uses the shared page shell without introductory banners', async ({ page })
     .getByRole('region', { name: 'Workflow runs' });
   await expect(workflowRunNavigation.locator('[data-slot="linkTrailingBadge"]')).toHaveCount(0);
   await expect(page.getByLabel('Collapse sidebar')).toBeVisible();
-  await page.screenshot({
-    path: resolve(process.cwd(), '../../docs/public/screenshots/dashboard.png'),
-    fullPage: true,
-  });
   await page.getByRole('button', { name: 'Open changelog' }).click();
   await expect(page.getByRole('dialog', { name: 'Changelog' })).toBeVisible();
 
-  for (const [path, name] of [
-    ['/workflow-runs', 'workflow-runs'],
-    ['/repositories', 'repositories'],
-    ['/notifications', 'notifications'],
-    ['/admin/providers', 'provider-accounts'],
-    ['/admin/settings', 'settings'],
-  ]) {
+  for (const path of ['/workflow-runs', '/repositories', '/notifications', '/admin/providers', '/admin/settings']) {
     await page.goto(path);
     await expect(page.locator('[data-page-shell]')).toBeVisible();
-    await page.screenshot({
-      path: resolve(process.cwd(), `../../docs/public/screenshots/${name}.png`),
-      fullPage: true,
-    });
   }
 });
 

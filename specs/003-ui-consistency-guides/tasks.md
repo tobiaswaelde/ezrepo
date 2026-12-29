@@ -131,7 +131,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 4.
 
-- [ ] T026 [US4] Revise the documentation in `docs/` and `docs/.vitepress/config.mts` with the structure of the link contract. Compare every page with the current interface, add `docs/guide/settings.md` and `docs/guide/tables-search.md`, describe the first repository with a webhook in `docs/getting-started/index.md`, and replace outdated screenshots.
+- [x] T026 [US4] Revise the documentation in `docs/` and `docs/.vitepress/config.mts` with the structure of the link contract. Compare every page with the current interface, add `docs/guide/settings.md` and `docs/guide/tables-search.md`, describe the first repository with a webhook in `docs/getting-started/index.md`, and replace outdated screenshots.
   - Depends on: T008, T022, T024, T025. Requirements: FR-018.
   - Acceptance: Every entry in the navigation and every settings area has a section. Existing addresses stay valid. `pnpm docs:check` and `pnpm test:docs:e2e` pass. Screenshots contain only invented data.
 - [ ] T027 [US4] Add the typed links in `apps/web/app/util/docs-links.ts` and check pages and sections in `scripts/check-docs.ts`.

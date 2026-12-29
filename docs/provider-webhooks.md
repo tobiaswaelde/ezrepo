@@ -9,7 +9,7 @@ ezRepo can receive signed webhooks to synchronize a tracked repository sooner th
 never creates, updates, deletes, or tests webhooks through provider APIs. An administrator configures every repository
 webhook manually in GitHub, GitLab, Forgejo, or Gitea.
 
-Open **Repositories**, select a tracked repository, and use its **Repository webhook** card. The card shows the
+Open **Repositories**, select the name of a repository, and go to its **Repository webhook** card. The card shows the
 repository-specific callback URL, generates or accepts a signing secret, and reports the last accepted delivery. ezRepo
 never sends that configuration to the provider.
 

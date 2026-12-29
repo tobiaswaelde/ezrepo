@@ -1,50 +1,52 @@
 ---
 title: Issues and pull requests
-description: Browse read-only work items synchronized from tracked repositories.
+description: Browse the issues and pull requests of your repositories with their labels, people, and workflow status.
 ---
 
 # Issues and pull requests
 
-ezRepo synchronizes issues and pull or merge requests only for enabled tracked repositories. Repository memberships
-apply to lists, details, filter choices, and summary counts. Provider data remains read-only: use the external link to
-comment, assign, label, close, approve, or merge at the provider. To decide on new entries in ezRepo, use the
+**Issues** and **Pull requests** collect the entries of all your repositories. To decide on new entries, use the
 [inbox](./inbox).
+
+![Pull requests grouped by repository](/screenshots/pull-requests.png)
+
+## Access
+
+Every user sees the entries of the assigned repositories. ezRepo only reads them. To comment, assign, label, close, or
+merge, open the entry at the provider.
+
+## Find an entry
+
+Search by title or number, such as `264` or `#264`. Filter by labels and the date of the last change next to the search,
+and by state, repository, provider, author, and assignee in the filters of the table. If you select several labels, an
+entry must have all of them. Group the list, for example by repository, author, or milestone, as described in
+[Group entries](./tables-search#group-entries).
+
+Select an entry to read its description, labels, and people. The first synchronization reads all open entries and those
+that were closed in the last 90 days.
 
 ## Issues
 
-The **Issues** page combines visible repositories and summarizes open, recently updated, assigned, and stale issues.
-Search by title or number, or filter by provider, repository, lifecycle, author, assignee, milestone, and labels.
-Selecting multiple labels requires every selected label to be present.
-
-Select a row to open the ezRepo detail view. It shows synchronized provider metadata and sanitized Markdown while
-keeping the provider link available for any change. Return to the list without losing the distinction between the
-current filters and provider-owned state. Initial synchronization includes every open issue and closed issues updated
-within the preceding 90 days.
-
-If an expected issue is absent, confirm that its repository is enabled and assigned to you, clear filters, and review
-the repository's job. Comments, reactions, attachments, and code diffs are intentionally not synchronized. The
-[inbox](./inbox) reads the comments of a single entry when you open it.
+The numbers above the list show open issues, issues changed in the last 7 days, open issues with an assignee, and issues
+without a change for 30 days.
 
 ## Pull requests and merge requests
 
-The **Pull requests** page summarizes open changes, drafts, failed workflows, and workflow approvals. It offers the same
-repository, provider, lifecycle, people, milestone, label, and updated-time filters as the issue list. GitLab labels and
-links use the provider term **Merge request**.
+The numbers above the list show open pull requests, drafts, failed workflows, and runs that wait for approval. For GitLab,
+ezRepo uses the term merge request.
 
-Open a row to inspect its source and target branches, draft state, labels, assignees, sanitized description, provider
-lifecycle, and aggregate workflow status. **Workflow approval required** refers only to an approval-gated provider
-workflow; it does not represent code-review approval, merge approval, or merge conflicts.
-
-The aggregate workflow status uses the newest run for each linked workflow. Failed results take precedence over
-running, pending, cancelled, successful, and unknown results. The provider URL remains the source of truth.
+An entry also shows its branches and its workflow status. The status combines the newest run of each workflow: a failure
+comes first, then running and waiting runs, and success only when nothing else is left. **Workflow approval required**
+refers to a run that waits at the provider, not to a code review.
 
 ## Synchronization
 
-Signed provider webhooks enqueue repository-specific issue, pull-request, or workflow synchronization after a
-15-second coalescing window. A 30-minute reconciliation poll covers missed events. Synchronization uses paginated,
-idempotent reads, provider rate-limit headers, and independent cursors with a small overlap to avoid timestamp gaps.
+A [webhook](../provider-webhooks) starts the synchronization shortly after a change. Without one, ezRepo looks for changes
+every 30 minutes by default. Descriptions are shown as formatted text without scripts or unsafe markup.
 
-Descriptions are stored as provider Markdown and rendered with embedded HTML disabled and unsafe markup removed.
-Provider events may take at least the coalescing window to appear. A system administrator can monitor or retry the
-read-only operation from [Repository synchronization jobs](./jobs); refreshing the browser does not start a provider
-write or bypass the synchronization queue.
+## Problems
+
+- **An entry is missing**: Clear the filters. Then check that the repository is enabled and that you are a member.
+- **An entry is outdated**: Check the [job](./jobs) of the repository.
+- **Comments, attachments, and code changes are missing**: ezRepo does not store them. The [inbox](./inbox) reads the
+  comments of an entry when you open it.

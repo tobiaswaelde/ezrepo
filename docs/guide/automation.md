@@ -19,7 +19,8 @@ n8n opens every connection. **ezRepo needs no access to your network**, so you d
 ezRepo also never receives the token for your provider. The runner does not receive commands from ezRepo, only data such
 as the number of an issue, the name of a label, or the approved commit.
 
-Every automation is off by default. A system administrator turns it on for each repository.
+Every automation is off by default. A system administrator turns it on for each repository, in the section **Automation** on
+the page of the repository.
 
 ## Status labels
 
@@ -106,7 +107,7 @@ names without the prefix `ezrepo-`, add their prefix here first.
 
 ### 4. Turn on the labels
 
-1. In ezRepo, open the details of the repository and turn on **Show the status as a label**.
+1. In ezRepo, open the page of the repository and turn on **Show the status as a label**.
 2. Approve an issue in the inbox. GitHub shows `ezrepo-approved` after about a minute.
 
 Only changes from now on set a label. Existing entries receive one with their next change.
@@ -132,7 +133,7 @@ Use the same host as for the labels. The workflow has its own tokens and its own
    ```
 
 4. Import `merge.json` into n8n, and set it up like [the label workflow](#_3-import-the-workflow) with the new token.
-5. In ezRepo, open the details of the repository and turn on **Merge approved pull requests**.
+5. In ezRepo, open the page of the repository and turn on **Merge approved pull requests**.
 
 Only approvals from now on lead to a merge. Pull requests that you approved earlier stay open. To merge one of them,
 withdraw its approval and approve it again.

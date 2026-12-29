@@ -1,5 +1,3 @@
-import { resolve } from 'node:path';
-
 import { expect, test, type Page } from '@playwright/test';
 
 import { group, mockTable, scrollToEnd, type TableRow } from './tables.fixture';
@@ -126,8 +124,6 @@ test('shows available jobs, progress, start actions, and root navigation section
   await expect.poll(() => runAllCount).toBe(1);
   await page.getByRole('row').filter({ hasText: 'team/idle-repository' }).getByRole('button', { name: 'Run' }).click();
   await expect.poll(() => runRepositoryCount).toBe(1);
-
-  await page.screenshot({ path: resolve(process.cwd(), '../../docs/public/screenshots/jobs.png'), fullPage: true });
 
   await page.setViewportSize({ height: 844, width: 390 });
   await expect

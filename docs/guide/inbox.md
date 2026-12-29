@@ -8,6 +8,13 @@ description: Read new issues and pull requests and approve or reject them on a c
 The **Inbox** collects the issues and pull requests of your repositories that wait for a decision. Read an entry in full,
 then approve or reject it. The number in the navigation shows how many entries wait.
 
+![Inbox with an open entry](/screenshots/inbox.png)
+
+## Access
+
+Every user can read the inbox of the assigned repositories. System administrators can decide in all repositories, and
+repository managers in those in which they have the repository role **Manager**.
+
 ## Read and decide
 
 On wide screens, the list is on the left and the selected entry is beside it. On a phone, an entry opens as its own page
@@ -20,9 +27,8 @@ with the actions at the lower edge. The back button returns you to the same posi
 - ezRepo reads comments from the provider when you open an entry. This works for GitHub. For other providers, use the link
   to the provider.
 
-Repository managers and administrators can decide. Other members can read the inbox. You can reject several entries at
-once, but you approve each entry on its own, so that you see its content. After an approval or rejection, select **Undo** to
-take it back.
+You can reject several entries at once, but you approve each entry on its own, so that you see its content. After an
+approval or rejection, select **Undo** to take it back.
 
 ## Status
 
@@ -68,3 +74,10 @@ Subscribe a [notification channel](../notifications) to these events:
 - **Status of an issue or pull request changed automatically** for other changes, such as a merged pull request
 
 Your own decisions send no message. Digests also show how many entries are new, completed, and waiting for a decision.
+
+## Problems
+
+- **The buttons to decide are missing**: You can read the repository, but you are not one of its managers.
+- **An approved entry is new again**: Its content changed, see [When an approval expires](#when-an-approval-expires).
+- **An entry failed**: It shows the reason. See [If a merge fails](./automation#if-a-merge-fails).
+- **Comments are missing**: ezRepo reads comments only from GitHub. Open the entry at the provider.

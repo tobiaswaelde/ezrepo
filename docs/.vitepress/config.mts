@@ -5,49 +5,47 @@ const site = 'https://tobiaswaelde.github.io/ezrepo/';
 
 const sidebar: DefaultTheme.SidebarItem[] = [
   {
-    text: 'Getting started',
+    text: 'Get started',
     items: [
-      { text: 'Overview', link: '/getting-started/' },
+      { text: 'Before you begin', link: '/getting-started/' },
+      { text: 'Deployment', link: '/deployment' },
       { text: 'Sign in and navigation', link: '/guide/sign-in-navigation' },
     ],
   },
   {
-    text: 'User guide',
+    text: 'Use ezRepo',
     items: [
+      { text: 'Tables and search', link: '/guide/tables-search' },
+      { text: 'Dashboard', link: '/guide/dashboard' },
       { text: 'Inbox', link: '/guide/inbox' },
-      { text: 'Automation', link: '/guide/automation' },
-      { text: 'Workflow dashboard', link: '/guide/dashboard' },
-      { text: 'Workflow queues', link: '/guide/workflow-queues' },
-      { text: 'Repository synchronization jobs', link: '/guide/jobs' },
+      { text: 'Workflow runs', link: '/guide/workflow-queues' },
       { text: 'Issues and pull requests', link: '/guide/issues-pull-requests' },
-      { text: 'Security alerts', link: '/guide/security-alerts' },
       { text: 'Package updates', link: '/guide/package-updates' },
+      { text: 'Security alerts', link: '/guide/security-alerts' },
       { text: 'Repositories and notifications', link: '/guide/repositories-notifications' },
-      { text: 'Administration and settings', link: '/guide/administration' },
+      { text: 'Jobs', link: '/guide/jobs' },
+      { text: 'Settings', link: '/guide/settings' },
       { text: 'API tokens', link: '/guide/api-tokens' },
     ],
   },
   {
-    text: 'Operations',
+    text: 'Administer ezRepo',
     items: [
-      { text: 'Deployment', link: '/deployment' },
+      { text: 'Accounts, users, and runners', link: '/guide/administration' },
+      { text: 'Tracked repositories', link: '/repositories' },
       { text: 'Authentication', link: '/authentication' },
-      { text: 'MCP access', link: '/mcp' },
       { text: 'Notifications', link: '/notifications' },
-    ],
-  },
-  {
-    text: 'Providers',
-    items: [
-      { text: 'OAuth setup', link: '/provider-oauth' },
-      { text: 'Manual webhooks', link: '/provider-webhooks' },
+      { text: 'Automation', link: '/guide/automation' },
     ],
   },
   {
     text: 'Reference',
     items: [
-      { text: 'Tracked repositories', link: '/repositories' },
+      { text: 'Repository webhooks', link: '/provider-webhooks' },
+      { text: 'Provider OAuth', link: '/provider-oauth' },
+      { text: 'MCP access', link: '/mcp' },
       { text: 'Interface localization', link: '/localization' },
+      { text: 'Troubleshooting', link: '/troubleshooting' },
     ],
   },
 ];
@@ -79,10 +77,10 @@ export default defineConfig({
   themeConfig: {
     siteTitle: 'ezRepo',
     nav: [
-      { text: 'User guide', link: '/getting-started/' },
-      { text: 'Operations', link: '/deployment' },
-      { text: 'Providers', link: '/provider-oauth' },
-      { text: 'Reference', link: '/repositories' },
+      { text: 'Get started', link: '/getting-started/' },
+      { text: 'Use', link: '/guide/tables-search' },
+      { text: 'Administer', link: '/guide/administration' },
+      { text: 'Reference', link: '/provider-webhooks' },
       { text: 'GitHub', link: repository },
     ],
     sidebar,

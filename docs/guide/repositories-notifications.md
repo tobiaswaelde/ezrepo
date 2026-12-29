@@ -1,51 +1,60 @@
 ---
 title: Repositories and notifications
-description: Review tracked repositories and configure notifications.
+description: Read the state of your repositories, change their settings, and receive messages.
 ---
 
 # Repositories and notifications
 
-![Repositories](/screenshots/repositories.png)
+This page describes the pages **Repositories** and **Notifications** in the group **Operations**.
+
+## Access
+
+Every user sees the assigned repositories and the names of the notification channels. Only system administrators can add
+or change repositories and channels and open the delivery history.
 
 ## Browse tracked repositories
 
-The repository table contains only repositories visible to the signed-in user. Search, filter by enabled state, sort the
-table, or choose visible columns to compare owner, member count, retained workflow runs, retention, and last successful
-synchronization. Open the external action to visit the provider without changing anything through ezRepo.
+![Repositories](/screenshots/repositories.png)
 
-Open a repository row to inspect its state, retention override, and last synchronization. Viewers and managers see the
-read-only summary for assigned repositories. System administrators can also enable or disable tracking, refresh
-provider-owned metadata, queue an immediate workflow read, and save a repository-specific retention period. Leaving the
-retention field empty restores the global default.
+The table shows the state, members, number of stored runs, retention, last synchronization, and webhook of each
+repository. Filter, sort, or group it as described in [Tables and search](./tables-search).
+
+Select the name of a repository to open its page. It shows how current the data is, and the latest workflow runs, issues,
+pull requests, and alerts.
 
 ## Configure repositories
 
-System administrators add repositories in two steps: select an enabled provider account, then search and select one or
-more repositories returned by that provider's read-only repository list. Already tracked repositories cannot be added
-again. A provider account must pass credential verification before its repositories can be selected; tokens remain
-encrypted on the server and are never displayed again.
+System administrators can:
 
-Repository details also contain workflow filters and memberships for system administrators. **Allow** and **Deny** glob
-patterns decide which provider workflows are synchronized, with deny rules taking precedence. Memberships grant a user
-Viewer or Manager access to that repository. The global application role and the repository membership must both permit
-an operation; membership never grants provider-side write access.
+- add repositories with **Add repository**, see [Add the first repository](../getting-started/#add-the-first-repository)
+- pause a repository in the table. It keeps its data but is no longer synchronized
+- change the settings on the page of the repository:
 
-Disabling a repository stops it from participating in synchronization without deleting its retained data. If the table
-is empty, check provider configuration, repository enablement, and the current user's memberships.
+| Section                | Purpose                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Retention              | Keep data for a different time than the [system settings](./settings#system-settings) define                           |
+| **Repository webhook** | Receive changes immediately, see [Configure a repository webhook](../provider-webhooks#configure-a-repository-webhook) |
+| **Updates**            | Allow approved updates and an AI repair, see [Prepare the repository](./package-updates#prepare-the-repository)        |
+| **Automation**         | Set labels and merge approved pull requests, see [Automation](./automation)                                            |
+| **Workflow filters**   | Choose the workflows that ezRepo reads, see [Workflow filters](../repositories#workflow-filters)                       |
+| **Members**            | Give users access, see [Members and profile pictures](../repositories#members-and-profile-pictures)                    |
+
+**Refresh provider data** reads the name and address of the repository again. **Fetch workflow runs** starts a
+synchronization.
 
 ## Review notifications
 
-Open **Notifications** to review global channels and delivery history.
+**Channels** lists where ezRepo sends messages, which events each channel receives, and whether it is turned on.
+**Delivery history** shows each message with its state and attempts. See
+[Notification management](../notifications) for the setup.
 
-- **Channels** show the friendly name, safe URL scheme metadata, subscribed events, and whether delivery is enabled.
-- **Delivery history** shows the final status and number of persisted attempts without exposing credentials. Only system
-  administrators can open it.
+![Notification channels](/screenshots/notifications.png)
 
-![Notification history](/screenshots/notifications.png)
+To receive messages in this browser, select **Enable on this device**. See
+[Browser push](../notifications#browser-push).
 
-Notification configuration requires system-administrator access. Destination settings are write-only, encrypted at rest,
-and never returned to the browser after saving. See [Notification configuration](../notifications) for events, channel
-types, and browser push.
+## Problems
 
-A channel marked **Requires reconfiguration** keeps its subscriptions and history but cannot deliver until an
-administrator supplies a replacement destination and enables it.
+- **A repository is missing**: Ask a system administrator to add you as a member.
+- **Repository data is stale**: The last successful synchronization is too old. Check its [job](./jobs).
+- **Requires reconfiguration**: The channel cannot deliver until an administrator enters its destination again.

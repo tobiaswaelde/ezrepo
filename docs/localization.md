@@ -6,8 +6,8 @@ description: Supported interface languages, fallback behavior, and the process f
 # Interface localization
 
 ezRepo ships its web interface in English (`en`), German (`de`), Spanish (`es`), French (`fr`), Italian (`it`),
-Dutch (`nl`), Polish (`pl`), and Portuguese (`pt`). The language menu in the application header is available to every
-signed-in user. Choosing a language saves the preference in the `ezrepo-locale` browser cookie and applies it on
+Dutch (`nl`), Polish (`pl`), and Portuguese (`pt`). Every signed-in user can change the language in the user menu or in the
+search. Choosing a language saves the preference in the `ezrepo-locale` browser cookie and applies it on
 future visits.
 
 English is the deterministic default and fallback. When a browser preference or saved cookie does not identify a

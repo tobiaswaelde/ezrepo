@@ -1,24 +1,45 @@
 ---
 title: Security alerts
-description: Review read-only dependency, code scanning, and secret scanning alerts.
+description: Review findings for dependencies, code, and secrets in the repositories that you manage.
 ---
 
 # Security alerts
 
-Managers and system administrators can open **Alerts** to review normalized Dependency, Code Scanning, and Secret
-Scanning findings for repositories they manage. Lists, counters, filters, details, repository activity, and dashboard
-metrics use the same repository permissions. Viewers cannot access alert data.
+**Alerts** collects the security findings that your providers report. The three lists are **Dependencies**, **Code
+scanning**, and **Secrets**.
 
-ezRepo stores only allowlisted metadata such as severity, state, scanner, package, rule, safe file location, and the
-provider URL. Secret values, raw provider responses, credentials, and token fragments are never retained. Use **Open
-in provider** for remediation; ezRepo does not dismiss, resolve, or otherwise modify provider alerts.
+![Dependency alerts](/screenshots/alerts.png)
 
-GitHub supports all three alert kinds through its security APIs. GitLab maps Dependency Scanning, SAST, and Secret
-Detection vulnerabilities into the same views. Forgejo and Gitea currently report these alert kinds as unsupported.
-An unavailable kind produces a warning without failing workflow, issue, or pull-request synchronization.
+## Access
 
-The first successful synchronization for each repository and alert kind establishes a silent baseline. Later opened,
-resolved, dismissed, and reopened transitions can trigger notification channels subscribed to the matching alert
-event. Existing GitHub OAuth accounts must be reauthorized for the `security_events` scope; see [OAuth setup](../provider-oauth).
+System administrators see the alerts of all repositories. Repository managers see those of the repositories in which they
+have the repository role **Manager**. Viewers have no access.
 
-[Package updates](./package-updates) shows which available versions fix an open dependency alert.
+## Review alerts
+
+Filter by state, severity, repository, or provider, or [group the list](./tables-search#group-entries), for example by
+severity or package. Select an alert to read the affected package or file and the version that fixes it. Select **Open in
+provider** to fix or dismiss the alert. ezRepo cannot change it.
+
+[Package updates](./package-updates) shows which available versions fix an open alert.
+
+## Supported providers
+
+| Provider       | Alerts                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------- |
+| GitHub         | Dependencies, code scanning, and secrets                                                |
+| GitLab         | Dependency scanning, SAST, and secret detection, depending on the license of the server |
+| Forgejo, Gitea | Not supported                                                                           |
+
+ezRepo stores only safe details such as the severity, the rule, and the file. It never stores the value of a found secret.
+
+## Notifications
+
+The first synchronization of a repository sends no messages. Afterward, [notification channels](../notifications) can
+report alerts that are opened or resolved.
+
+## Problems
+
+- **Unavailable data**: At least one repository does not provide this kind of alert. All other data stays available.
+- **No alerts of an older GitHub account**: Accounts that were connected with OAuth before this feature need a new sign-in
+  with the scope `security_events`. See [Read scopes](../provider-oauth#read-scopes).

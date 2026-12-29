@@ -8,6 +8,11 @@ description: Give other programs restricted access to ezRepo, such as a script o
 An API token lets another program use the ezRepo API with your account, but only with the permissions that you select. A
 token never has more rights than you, and it can never make a decision such as approving an entry of the inbox.
 
+## Access
+
+Every user can create and revoke own tokens under **Settings** > **API tokens**. System administrators also see and revoke
+the tokens of other users. Clients that use the Model Context Protocol need an [MCP token](../mcp) instead.
+
 ## Create a token
 
 1. Open **Settings** > **API tokens** and select **Create token**.
@@ -52,5 +57,12 @@ the permission. Never write a token into a URL, a tracked file, or a log.
 
 ## Revoke a token
 
-Select **Revoke** next to the token under **Settings** > **API tokens**. It stops working immediately. System
-administrators can revoke the tokens of all users. Revoking a runner revokes its tokens too.
+Select **Revoke** next to the token under **Settings** > **API tokens**. It stops working immediately.
+Revoking a runner revokes its tokens too.
+
+## Problems
+
+- **A program gets the status `401`**: The token expired or was revoked, or the address is not open for API tokens.
+- **A program gets the status `403`**: The token lacks the permission. Create a new token, because permissions cannot be
+  changed later.
+- **A repository is missing**: The token is limited to other repositories, or you lost access to it.

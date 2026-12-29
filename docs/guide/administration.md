@@ -1,66 +1,89 @@
 ---
-title: Administration and settings
-description: Manage provider accounts, users, personal profile data, MCP access, and system defaults.
+title: Administration
+description: Manage provider accounts, users, repository access, MCP tokens, and runners.
 ---
 
-# Administration and settings
+# Administration
 
-![Provider accounts](/screenshots/provider-accounts.png)
+This page describes the group **Administration** in the sidebar. The [settings](./settings) have their own page.
+
+## Access
+
+Only system administrators can open **Provider accounts**, **Users**, and the system areas of the settings.
 
 ## Provider accounts
 
-System administrators use **Provider accounts** to create, enable, disable, or delete read-only connections. To add an
-account, choose GitHub, GitLab, Forgejo, or Gitea, provide a recognizable name, and select an available OAuth flow or
-paste a personal access token. Self-hosted services require the correct base URL; Gitea always requires one.
+A provider account connects ezRepo to GitHub, GitLab, Forgejo, or Gitea with read access.
 
-**Verify and add provider** validates personal-token credentials before storing them. **Connect provider** redirects to
-the provider-controlled OAuth consent screen and returns to ezRepo afterward. Credentials are encrypted at rest and are
-never shown in tables, errors, or logs. Use only the documented [read scopes](../provider-oauth#read-scopes).
+![Provider accounts](/screenshots/provider-accounts.png)
 
-Disabling an account pauses its participation without removing configuration. Deleting one can also remove dependent
-tracked data, so confirm that the account is no longer required. See [Provider OAuth setup](../provider-oauth) and
-[Repository webhook setup](../provider-webhooks) for provider-side configuration.
+1. Select **Add provider**, choose the provider, and enter a name.
+2. Enter the base URL for a server of your own. Gitea always needs one.
+3. Paste a personal access token and select **Verify and add provider**. If an
+   [OAuth application](../provider-oauth) is registered, you can select **Connect provider** instead and confirm the access
+   at the provider.
 
-Repository webhook secrets and callback status are managed per tracked repository from the repository details dialog.
-There is no provider-account-level webhook configuration.
+Use only the documented [read scopes](../provider-oauth#read-scopes). ezRepo stores the credentials encrypted and never
+shows them again.
+
+Disable an account to pause its synchronization. Deleting an account also deletes its repositories and their data in
+ezRepo, but nothing at the provider.
+
+Webhooks belong to a repository, not to an account. See [Repository webhook setup](../provider-webhooks).
 
 ## Users, roles, and repository access
 
-Use **Users** to review account names, roles, and timestamps, or to remove an account. Assign **Viewer**, **Manager**, or
-**System Administrator** according to the access model in [Getting started](../getting-started/). Repository access for
-non-administrators is granted separately from the repository details dialog; a global Manager needs a Manager membership
-before managing that repository's notification configuration.
+**Users** lists all accounts with their role and sign-in method. The [three roles](../getting-started/#before-you-begin)
+apply to the whole installation. Viewers and repository managers also need access to each repository:
 
-User rows also provide administrator access to that user's MCP tokens. Removing a user revokes application access but
-does not change accounts or permissions at any provider.
+1. Open **Repositories** and select the name of the repository.
+2. Under **Members**, select the user and the repository role **Viewer** or **Manager**.
 
-## Personal and system settings
+A user can manage a repository only with the role **Repository manager** and the repository role **Manager**.
 
-Every user can open **Settings** from the user menu to update personal details, upload or import a profile picture,
-change the password, create MCP access tokens, and select language or appearance. Usernames must be unique; changing one
-requires the current password. A password change signs out other sessions.
+Deleting a user ends the access to ezRepo. It does not change any account at a provider.
 
-![Personal settings](/screenshots/settings.png)
+### Add users
 
-System administrators additionally set the global workflow-run retention period and default date/time format. A
-repository-specific retention value overrides the global value. The preview shows the chosen timestamp format before it
-is saved.
+With [single sign-on](../authentication#openid-connect-single-sign-on), an account is created at the first sign-in, and
+the groups of the identity provider decide its role. This is the recommended way.
 
-**Status labels** sets the label names that a runner uses to show the [status of issues and pull requests](./inbox#status).
-A new name applies from the next status change of an entry, which also removes the label with the previous name.
+The **Users** page cannot create local accounts yet. A system administrator can use the API. Sign in to get a token for
+your session, and then create the account with the role `VIEWER`, `MANAGER`, or `SYSTEM_ADMIN` and a password with at least
+12 characters. This example reads the passwords without storing them in the history of the shell and needs
+[jq](https://jqlang.org):
+
+```bash
+API=https://ezrepo.example.com/api/v1
+read -rsp 'Your password: ' ADMIN_PASSWORD; printf '\n'
+read -rsp 'Password of the new user: ' USER_PASSWORD; printf '\n'
+export ADMIN_PASSWORD USER_PASSWORD
+
+TOKEN=$(jq -n '{username: "ADMIN_USERNAME", password: env.ADMIN_PASSWORD}' \
+  | curl -sf "$API/auth/signin" -H 'Content-Type: application/json' -d @- | jq -r .accessToken)
+jq -n '{username: "NEW_USERNAME", password: env.USER_PASSWORD, role: "VIEWER"}' \
+  | curl -sf "$API/users" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d @-
+
+unset ADMIN_PASSWORD USER_PASSWORD TOKEN
+```
 
 ## MCP access
 
-MCP access tokens are shown only once at creation. Copy each token directly into a secret manager, give it a descriptive
-name and optional expiration, and revoke it when it is no longer needed. MCP tools inherit the owning user's current
-repository permissions and remain read-only. See [MCP access](../mcp) for client configuration and tool behavior.
+Users create their own tokens for MCP clients. To see or revoke the tokens of a user, select **Manage MCP tokens** in the
+row of the user. You cannot see the secret of a token or create one for another user. See [MCP access](../mcp).
 
 ## Runners
 
-System administrators register the runners that work on repositories under **Settings** > **Runners**. See
-[Package updates](./package-updates) and [Automation](./automation) for the setup, and [API tokens](./api-tokens) for
-restricted access of other programs.
+Register the programs that work on your repositories under **Settings** > **Runners**. See
+[Package updates](./package-updates#set-up-the-runner) and [Automation](./automation) for the setup, and
+[API tokens](./api-tokens#tokens-for-a-runner) for their permissions.
 
-If an administration page fails to load, retry after checking API status. Persistent provider or synchronization errors
-should be investigated in [Repository synchronization jobs](./jobs). Deployment, backup, restore, and rollback procedures
-remain in [Deployment](../deployment).
+## Personal and system settings {#personal-and-system-settings}
+
+See [Settings](./settings) for your profile, the retention periods, and the format of dates.
+
+## Problems
+
+- **The credentials could not be verified**: Check the token, its scopes, and the base URL.
+- **The synchronization fails**: Open [Jobs](./jobs#problems) and read the reason.
+- **Backup, restore, and rollback**: See [Deployment](../deployment).

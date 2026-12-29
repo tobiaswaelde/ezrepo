@@ -6,7 +6,19 @@ description: See new versions of the packages your repositories use and set up t
 # Package updates
 
 **Package updates** lists newer versions of the packages in your repositories, with the current version, the new version,
-the type of update, and the file that declares the package. You see the repositories you are a member of.
+the type of update, and the file that declares the package.
+
+![Package updates](/screenshots/package-updates.png)
+
+## Access
+
+Every user sees the updates of the assigned repositories. System administrators and users with the repository role
+**Manager** can approve updates. System administrators set up the runner.
+
+## Review updates
+
+Filter by type, repository, or package manager, or [group the list](./tables-search#group-entries), for example by
+package.
 
 - Updates that fix an open vulnerability are marked and listed first. Only users who can read the
   [security alerts](./security-alerts) of a repository see this information.
@@ -96,7 +108,7 @@ allowlist which repositories it changes.
 ### Prepare the repository
 
 The repository needs at least one GitHub Actions workflow that runs for pull requests. Without successful checks, the
-runner never merges. In ezRepo, a system administrator turns on **Allow updates for this repository**.
+runner never merges. In ezRepo, a system administrator turns on **Allow updates for this repository** on the page of the repository.
 
 Turn off version updates of other tools such as Dependabot, or both create pull requests for the same packages.
 
@@ -222,6 +234,14 @@ runner removes it after a week when the next AI repair starts.
 
 You can cancel a request in ezRepo at any time before the merge. An existing pull request stays open, because only the
 runner can write to the repository and canceled requests have no more jobs. Close it on GitHub.
+
+## Problems
+
+- **No package data yet**: No runner has reported packages for your repositories. Check that the workflow in n8n is active
+  and that the repository is assigned to the runner.
+- **Outdated data**: The last check is more than 48 hours old. Check the executions of the workflow in n8n.
+- **Approval is not available everywhere**: The message names the reason, such as a missing runner, missing checks, or a
+  provider other than GitHub. See [Prepare the repository](#prepare-the-repository).
 
 ## Keep the runner secure
 

@@ -1,37 +1,45 @@
 ---
 title: Repository synchronization jobs
-description: Monitor and manually start ezRepo repository synchronization jobs.
+description: Follow the synchronization of your repositories and start it again after a failure.
 ---
 
 # Repository synchronization jobs
 
-Open **Jobs** in the **Operations** section to inspect synchronization work for every enabled repository you can access.
-The summary shows running, waiting, failed, and idle jobs. The table identifies the repository, provider, synchronized
-domains, current phase, item progress, attempt, and most recent safe error message.
+**Jobs** shows how ezRepo reads the data of every enabled repository.
 
 ![Repository synchronization jobs](/screenshots/jobs.png)
 
+## Access
+
+Every user sees the jobs of the assigned repositories. Only system administrators can start them.
+
 ## Read job state
 
-- **Idle** means no synchronization is queued or running for the repository.
-- **Pending** means the durable request is waiting for its scheduled time or an available worker.
-- **Running** shows the active phase and item progress when the provider reports a measurable total.
-- **Failed** retains a safe error summary and attempt count until the repository is queued again.
-- **Warning** means other scopes completed while one or more security-alert kinds were unavailable.
+| State       | Meaning                                                       |
+| ----------- | ------------------------------------------------------------- |
+| **Idle**    | Nothing is planned                                            |
+| **Pending** | The job waits for its time or for a free worker               |
+| **Running** | ezRepo reads data. The table shows the phase and the progress |
+| **Failed**  | The last attempt failed. The table shows the reason           |
+| **Warning** | Everything was read except for some kinds of security alerts  |
 
-The scopes column identifies whether the job reads workflows, issues, pull requests, security alerts, or a combination.
-A waiting time can reflect webhook coalescing, retry backoff, or provider rate-limit instructions; repeatedly refreshing
-the page does not move the scheduled time forward.
+**Scopes** names what the job reads: workflows, issues, pull requests, or alerts. A job can wait because ezRepo combines
+several webhook deliveries, pauses after a failure, or follows the rate limit of the provider. Reloading the page does not
+make it start earlier.
 
 ## Start or retry synchronization
 
-A system administrator can start every currently idle or failed job with **Run all**, or use **Run** or **Retry** on one
-repository row. Jobs that are already pending or running are not queued again. The initiating button remains in its
-loading state until the request completes; then follow the row as it moves through pending, running, and idle or failed.
+Select **Run all** to start all jobs that do not run or wait. Select **Run** or **Retry** in a row to start one job. A job
+only reads from the provider and never changes anything there.
 
-Manual jobs use the same durable, read-only provider synchronization queue as scheduled reconciliation and verified
-webhooks. They retrieve provider data but cannot modify repositories, workflows, issues, or pull requests.
+A successful job returns to **Idle**. ezRepo keeps no history of successful jobs. A failed job stays visible until the next
+attempt.
 
-Successful jobs return to **Idle** and are not retained as execution history. Failed jobs remain visible until a later
-webhook, reconciliation cycle, or manual retry queues them again. If a retry continues to fail, verify the provider
-account, read scopes, base URL, and rate-limit state in [Administration and settings](./administration) before retrying.
+## Problems
+
+| Message                                    | What to do                                                                                |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| The provider rejected the credentials      | Connect the [provider account](./administration#provider-accounts) again with a new token |
+| Required read permissions are missing      | Compare the token with the [read scopes](../provider-oauth#read-scopes)                   |
+| The provider could not be reached          | Check the base URL and the network of the server                                          |
+| The rate limit of the provider was reached | Wait. ezRepo continues on its own                                                         |

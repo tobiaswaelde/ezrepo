@@ -5,7 +5,7 @@ description: Configure, deploy, and operate the read-only repository work dashbo
 
 hero:
   name: ezRepo
-  text: Read-only workflow visibility
+  text: Read-only repository visibility
   tagline: Track workflows, issues, and pull requests without modifying provider resources.
   image:
     src: /logo.svg
@@ -24,7 +24,7 @@ features:
   - title: Multiple providers
     details: Connect GitHub, GitLab, Forgejo, and Gitea through OAuth or personal access tokens.
   - title: Actionable notifications
-    details: Route workflow events through encrypted Apprise notification channels.
-  - title: User guide
-    details: Follow the complete day-to-day workflow guide from sign-in through administration.
+    details: Send events about workflows, issues, pull requests, alerts, and updates by email, chat, or browser.
+  - title: Decide in one place
+    details: Approve or reject issues, pull requests, and package updates in the inbox, also on a phone.
 ---

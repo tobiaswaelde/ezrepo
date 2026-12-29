@@ -17,7 +17,7 @@ installations keep their current users during upgrades and do not show setup aga
 ## OpenID Connect single sign-on
 
 ezRepo supports one optional OpenID Connect provider in addition to local sign-in. A system administrator configures
-it under **Settings → Authentication**. This login is separate from GitHub, GitLab, Forgejo, and Gitea provider OAuth:
+it under **Settings** > **Authentication**. This login is separate from GitHub, GitLab, Forgejo, and Gitea provider OAuth:
 OIDC identifies an ezRepo user, while provider OAuth only grants read access to provider resources.
 
 Set the exact externally reachable API callback URL before configuring the provider:
@@ -78,7 +78,7 @@ only once. Provider errors are reduced to stable error codes before they reach t
 
 ## Change your password
 
-While signed in, open **Settings → General → Change password**. Enter the current password, the new password, and its
+While signed in, open **Settings** > **General** and go to **Change password**. Enter the current password, the new password, and its
 confirmation. ezRepo keeps the current browser signed in with a replacement access token and invalidates tokens held
 by every other signed-in session.
 

@@ -1,44 +1,62 @@
 ---
 title: Sign in and navigation
-description: Sign in to ezRepo, use the sidebar, and find pages with global search.
+description: Sign in to ezRepo and find your way with the sidebar, the user menu, and the status bar.
 ---
 
 # Sign in and navigation
 
+This page explains how to sign in and which controls every page of ezRepo shares.
+
+## Access
+
+Every user with an account can sign in. Pages and entries that you may not use do not appear in the navigation, in the
+search, or in tables.
+
 ## Sign in
 
-After an administrator has completed the one-time setup, open **Sign in**, enter your username and password, and select
-**Sign in**. The initial administrator instead uses **First-run setup** once to create the first account. Passwords must
-contain at least 12 characters.
-
-If the credentials are rejected, verify the username before retrying. A forgotten password must be reset by an operator
-with access to the deployment; see [Authentication](../authentication). Signing out removes the browser session without
-changing any provider credentials.
+Enter your username and password and select **Sign in**. If your installation uses
+[single sign-on](../authentication#openid-connect-single-sign-on), you can select the button of your identity provider
+instead. In a new installation, **First-run setup** appears once and creates the first system administrator.
 
 ![ezRepo sign-in page](/screenshots/sign-in.png)
 
 ## Navigate the application
 
-The sidebar groups pages into **Overview**, **Operations**, and, for system administrators, **Administration**. The
-**Workflow runs** group expands to **All runs**, **Awaiting approval**, and **Needs attention**. Attention badges show the
-current number of matching runs. Collapsing the sidebar keeps the same destinations available as labeled icons.
+The sidebar has three groups:
 
-Use the search control in the app bar to find navigation destinations, repositories, provider accounts, and workflow
-runs. Enter at least two characters, choose a result with the pointer or keyboard, and press **Escape** to close the
-dialog. Search results are permission-scoped, so a repository that is not assigned to you is not returned.
+| Group              | Pages                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| **Overview**       | Dashboard, inbox, workflow runs, issues, pull requests, package updates, and alerts (managers and system administrators) |
+| **Operations**     | Repositories, jobs, and notifications                                                                                    |
+| **Administration** | Provider accounts, users, and settings, for system administrators                                                        |
 
-The global status bar reports API availability and active synchronization work. Select the running counter to open the
-[repository synchronization jobs](./jobs) page. If the API is unavailable, data pages may retain their shell while
-showing load errors; retry after the service has recovered.
+Numbers in the sidebar count entries that wait for you, such as failed workflows or open decisions. **Collapse sidebar**
+reduces the sidebar to icons.
 
-## Personal settings and version information
+The search at the top opens every page and finds repositories, issues, pull requests, and workflow runs. See
+[Search and actions](./tables-search#search-and-actions).
 
-Open the user menu to change your name, username, profile picture, password, language, or appearance. Changing the
-username requires the current password. Changing the password invalidates other signed-in sessions. Profile pictures
-accept JPEG, PNG, or WebP images up to 2 MB; non-square images can be cropped before upload.
+## Use the user menu
 
-The footer links to the source repository and this handbook. Select the displayed version to read the built-in changelog.
-When a newer GitHub Release exists, ezRepo marks it as an available update; your deployment administrator performs the
-upgrade described in [Deployment](../deployment).
+The user menu at the top right shows your picture and name. It opens your [settings](./settings), changes the language and
+the color mode, lists the keyboard shortcuts, and signs you out. Signing out does not change any provider account.
 
-![Notification history](/screenshots/notifications.png)
+## Read the status bar
+
+The bar at the bottom shows the connection to ezRepo and the current synchronization. **Live** means that changes appear
+on their own. Select the number of running jobs to open [Jobs](./jobs).
+
+## Version and documentation {#personal-settings-and-version-information}
+
+The end of the sidebar links to this documentation and to the source code. Select the version to read the changelog. When
+a newer release exists, a mark appears next to the version. An administrator installs it as described in
+[Upgrading](../deployment#upgrading).
+
+## Problems
+
+- **The credentials are rejected**: Check the username. There is no reset by email. An operator can
+  [reset the password of a local account](../authentication#reset-a-forgotten-password).
+- **Database update missing**: An administrator must finish the update, see
+  [Database update missing](../deployment#database-update-missing).
+- **Offline** in the status bar: Pages keep their content, but new data does not arrive. See
+  [Troubleshooting](../troubleshooting).
