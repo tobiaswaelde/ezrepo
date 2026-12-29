@@ -86,3 +86,44 @@ test('fits a narrow phone', async ({ page }, testInfo) => {
   await page.screenshot({ path: testInfo.outputPath('inbox-list-360.png') });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+for (const [locale, label] of [
+  ['en', 'Needs decision'],
+  ['de', 'Zu entscheiden'],
+] as const)
+  for (const width of [360, 768, 1440])
+    test(`shows the views with large counts in ${locale} at ${width} pixels`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ height: 780, width });
+      await page.context().addCookies([{ name: 'ezrepo-locale', url: 'http://127.0.0.1:3000', value: locale }]);
+      await mockInbox(page, createItems());
+      await page.route('**/api/v1/work-items/summary', (route) =>
+        route.fulfill({ json: { finished: 1234, inProgress: 27, needsDecision: 128 } }),
+      );
+      await page.goto('/inbox');
+      const tabs = page.getByRole('tab');
+      await expect(tabs).toHaveText([/128/, /27/, /1234/]);
+      await expect(tabs.first()).toContainText(label);
+      for (const tab of await tabs.all()) {
+        await tab.click();
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        const tabBox = (await tab.boundingBox())!;
+        for (const text of await tab.locator('span span span').all()) {
+          const box = (await text.boundingBox())!;
+          expect(box.x).toBeGreaterThanOrEqual(tabBox.x);
+          expect(box.x + box.width).toBeLessThanOrEqual(tabBox.x + tabBox.width);
+          expect(await text.evaluate((element) => element.scrollWidth <= element.offsetWidth)).toBe(true);
+        }
+      }
+      const list = (await page.getByRole('tablist').boundingBox())!;
+      const pane = (await page.getByRole('tablist').locator('xpath=../..').boundingBox())!;
+      expect(Math.round(list.x - pane.x)).toBe(Math.round(pane.x + pane.width - list.x - list.width));
+      await tabs.nth(1).focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(tabs.first()).toBeFocused();
+      await expect(page.locator('[data-inbox-list]').getByRole('link')).toHaveCount(3);
+      await page.screenshot({
+        animations: 'disabled',
+        path: testInfo.outputPath(`inbox-views-${locale}-${width}.png`),
+      });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
