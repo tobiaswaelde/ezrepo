@@ -13,13 +13,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
-import {
-  ApiErrorResponses,
-  ApiPaginatedResponse,
-  ApiResourceQuery,
-  QueryTransformPipe,
-  ResourceQuery,
-} from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -37,6 +31,7 @@ import {
 
 import { ENV } from '../../config/env.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ListQueryPipe } from '../../query/list-query.pipe.js';
 import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
@@ -51,6 +46,23 @@ import {
 } from './dto/resource.dto.js';
 import { RepositoriesQueryService } from './repositories-query.service.js';
 import { RepositoryConfigurationService } from './repository-configuration.service.js';
+
+/** Fields that callers may filter and sort by. */
+const repositoryFields = [
+  'createdAt',
+  'enabled',
+  'issueRetentionDays',
+  'lastSyncAt',
+  'name',
+  'owner',
+  'providerAccount.providerType',
+  'providerAccountId',
+  'pullRequestRetentionDays',
+  'updatedAt',
+  'updatesEnabled',
+  'url',
+  'workflowRunRetentionDays',
+];
 
 export class UpdateRepositoryDto {
   @IsOptional() @IsBoolean() enabled?: boolean;
@@ -133,7 +145,10 @@ export class RepositoriesController {
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'Tracked repositories.', model: RepositoryDto })
   @ApiErrorResponses({ badRequestDescription: 'Invalid repository query.' })
-  async query(@Req() request: { user: AuthenticatedUser }, @Query(new QueryTransformPipe()) query: RepositoryQueryDto) {
+  async query(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new ListQueryPipe(repositoryFields)) query: RepositoryQueryDto,
+  ) {
     const ability = await this.repositories.getReadAbility(request.user);
     return ResourceQuery.query({
       ability,

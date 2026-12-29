@@ -898,6 +898,8 @@ export interface HealthResponse {
   api: 'ok';
   database: 'error' | 'ok';
   providers: ProviderAccountHealth[];
+  /** Whether the database has every migration of the running release. */
+  schema: 'ok' | 'outdated' | 'unknown';
   status: 'degraded' | 'ok';
 }
 

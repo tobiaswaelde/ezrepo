@@ -80,7 +80,9 @@
       </span>
     </div>
   </div>
-  <p v-else class="py-16 text-center text-sm text-muted">{{ $t('dashboard.noTrendData') }}</p>
+  <p v-else class="py-16 text-center text-sm text-muted">
+    {{ $t(failed ? 'pageErrors.unavailable' : 'dashboard.noTrendData') }}
+  </p>
 </template>
 
 <script setup lang="ts">
@@ -89,6 +91,8 @@ import type { WorkflowRunTrendBucket } from '~/types/api/resources';
 
 const props = defineProps<{
   buckets: WorkflowRunTrendBucket[];
+  /** Whether the data could not be loaded. */
+  failed: boolean;
   loading: boolean;
 }>();
 

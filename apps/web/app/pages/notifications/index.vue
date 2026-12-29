@@ -58,21 +58,13 @@
       />
     </div>
 
-    <UAlert
-      v-if="tableError"
-      class="m-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('notifications.loadError')"
-    />
     <UTable
       sticky
       v-model:column-pinning="columnPinning"
       class="min-h-0 flex-1"
       :columns="columns"
       :data="items"
-      :empty="$t('notifications.channels.empty')"
+      :empty="$t(tableError ? 'pageErrors.unavailable' : 'notifications.channels.empty')"
       :loading="loading"
       :ui="{
         th: 'first:pl-8 bg-neutral-100 data-[pinned=right]:bg-neutral-100 dark:bg-neutral-950/20 dark:data-[pinned=right]:bg-neutral-950',
@@ -185,6 +177,7 @@ import { FilterFieldType, type FilterField, type SortingField } from '@querry-ki
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useTable } from '~/composables/api/table';
 import { useBrowserPush } from '~/composables/app/browser-push';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
@@ -324,18 +317,29 @@ async function testChannel(channel: NotificationChannel): Promise<void> {
   });
 }
 
-onMounted(async () => {
-  const requests: Promise<unknown>[] = [channelTable.initialize(), push.refresh()];
-  if (auth.user?.role === 'SYSTEM_ADMIN') {
-    requests.push(
-      api.notificationChannels.manageableRepositories().then(({ data }) => {
-        manageableRepositories.value = data;
-      }),
-      api.users.list().then(({ data }) => {
-        users.value = data.items.map(({ id, username }) => ({ id, username }));
-      }),
-    );
+/** Load the recipients and repositories that administrators can select for a channel. */
+async function loadChannelOptions(): Promise<void> {
+  if (auth.user?.role !== 'SYSTEM_ADMIN') return;
+  try {
+    const [repositories, accounts] = await Promise.all([
+      api.notificationChannels.manageableRepositories(),
+      api.users.list(),
+    ]);
+    manageableRepositories.value = repositories.data;
+    users.value = accounts.data.items.map(({ id, username }) => ({ id, username }));
+    channelOptionsError.value = false;
+  } catch {
+    channelOptionsError.value = true;
   }
-  await Promise.all(requests);
+}
+
+const channelOptionsError = ref(false);
+usePageErrors([
+  { failed: () => Boolean(tableError.value), label: () => t('notifications.title'), retry: channelTable.refresh },
+  { failed: push.loadError, label: () => t('notifications.push.title'), retry: push.refresh },
+  { failed: channelOptionsError, label: () => t('pageErrors.parts.channelOptions'), retry: loadChannelOptions },
+]);
+onMounted(async () => {
+  await Promise.all([channelTable.initialize(), push.refresh(), loadChannelOptions()]);
 });
 </script>

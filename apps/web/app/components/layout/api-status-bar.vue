@@ -45,16 +45,19 @@
 
 <script setup lang="ts">
 import { useSystemStatus } from '~/composables/api/system-status';
+import { isDatabaseOutdated } from '~/composables/app/database-schema';
 
 const { t } = useI18n();
 const { connection, progress, snapshot } = useSystemStatus();
 
 const connectionIndicatorClass = computed(() => ({
-  'bg-success': connection.value === 'CONNECTED',
-  'bg-warning': connection.value === 'CONNECTING',
-  'bg-error': connection.value === 'DISCONNECTED',
+  'bg-success': !isDatabaseOutdated.value && connection.value === 'CONNECTED',
+  'bg-warning': !isDatabaseOutdated.value && connection.value === 'CONNECTING',
+  'bg-error': isDatabaseOutdated.value || connection.value === 'DISCONNECTED',
 }));
-const connectionLabel = computed(() => t(`systemStatus.connection.${connection.value}`));
+const connectionLabel = computed(() =>
+  t(isDatabaseOutdated.value ? 'databaseUpdate.title' : `systemStatus.connection.${connection.value}`),
+);
 const activityLabel = computed(() =>
   snapshot.value.activity
     ? t(`systemStatus.activity.${snapshot.value.activity.phase}`)

@@ -23,21 +23,13 @@
       </UButton>
     </template>
 
-    <UAlert
-      v-if="tableError"
-      class="m-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('repositories.loadError')"
-    />
     <UTable
       sticky
       v-model:column-pinning="columnPinning"
       class="min-h-0 flex-1"
       :columns="columns"
       :data="items"
-      :empty="$t('repositories.empty')"
+      :empty="$t(tableError ? 'pageErrors.unavailable' : 'repositories.empty')"
       :loading="loading"
       :ui="{
         th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20',
@@ -154,6 +146,7 @@
       :webhook-configuration="selectedRepositoryWebhookConfiguration"
       :webhook-configuration-error="webhookConfigurationsError"
       :webhook-configuration-loading="webhookConfigurationsLoading"
+      @reload-webhook="loadWebhookConfigurations"
       @updated="handleRepositoryUpdated"
       @webhook-updated="handleWebhookUpdated"
     />
@@ -166,6 +159,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useTable } from '~/composables/api/table';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
@@ -320,6 +314,15 @@ defineShortcuts({
     if (isAdmin.value) openAddDialog();
   },
 });
+
+usePageErrors([
+  { failed: () => Boolean(tableError.value), label: () => t('repositories.title'), retry: repositoryTable.refresh },
+  {
+    failed: webhookConfigurationsError,
+    label: () => t('pageErrors.parts.webhooks'),
+    retry: loadWebhookConfigurations,
+  },
+]);
 
 /** Refresh the list from its first page after the dialog adds a repository. */
 async function handleRepositoryCreated(): Promise<void> {

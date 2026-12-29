@@ -1,24 +1,5 @@
 <template>
   <div class="space-y-6">
-    <UAlert
-      v-if="settingsStore.error"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('settings.loadError')"
-    >
-      <template #actions>
-        <UButton
-          color="error"
-          size="xs"
-          variant="soft"
-          :label="$t('settings.retry')"
-          :loading="settingsStore.loading"
-          @click="loadSettings"
-        />
-      </template>
-    </UAlert>
-
     <UCard :ui="{ body: 'space-y-6' }">
       <template #header>
         <div>
@@ -140,6 +121,7 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui';
 import { computed, onMounted, reactive, ref } from 'vue';
+import { usePageErrors } from '~/composables/app/page-errors';
 
 import { useUnsavedChangesGuard } from '~/composables/use-unsaved-changes-guard';
 import { useSettingsStore } from '~/store/settings';
@@ -186,5 +168,6 @@ async function saveSettings(event: FormSubmitEvent<ApplicationSettings>): Promis
   }
 }
 
+usePageErrors([{ failed: () => settingsStore.error, label: () => t('settings.general'), retry: loadSettings }]);
 onMounted(() => void loadSettings());
 </script>

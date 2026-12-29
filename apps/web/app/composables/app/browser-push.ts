@@ -8,6 +8,7 @@ export function useBrowserPush() {
   const available = ref(false);
   const currentDeviceEnabled = ref(false);
   const error = ref(false);
+  const loadError = ref(false);
   const loading = ref(false);
   const publicKey = ref<string | null>(null);
   const subscriptionCount = ref(0);
@@ -23,7 +24,7 @@ export function useBrowserPush() {
 
   /** Refresh server availability and the current browser's local subscription state. */
   async function refresh(): Promise<void> {
-    error.value = false;
+    loadError.value = false;
     try {
       const { data } = await api.browserPush.status();
       available.value = data.available;
@@ -33,7 +34,7 @@ export function useBrowserPush() {
         currentDeviceEnabled.value = Boolean(await (await registration()).pushManager.getSubscription());
       else currentDeviceEnabled.value = false;
     } catch {
-      error.value = true;
+      loadError.value = true;
     }
   }
 
@@ -81,7 +82,18 @@ export function useBrowserPush() {
     }
   }
 
-  return { available, currentDeviceEnabled, disable, enable, error, loading, refresh, subscriptionCount, supported };
+  return {
+    available,
+    currentDeviceEnabled,
+    disable,
+    enable,
+    error,
+    loadError,
+    loading,
+    refresh,
+    subscriptionCount,
+    supported,
+  };
 }
 
 function decodeBase64Url(value: string): Uint8Array<ArrayBuffer> {

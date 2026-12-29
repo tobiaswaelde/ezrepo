@@ -39,7 +39,6 @@
     "count": "{count} workflows wachten op goedkeuring",
     "description": "Bekijk workflows die handmatige goedkeuring nodig hebben voordat ze verdergaan.",
     "empty": "Er wachten momenteel geen workflows op goedkeuring.",
-    "loadError": "Workflows die op goedkeuring wachten konden niet worden geladen.",
     "openReview": "Pull request openen",
     "providerApprovalDescription": "ezRepo houdt providerverbindingen alleen-lezen. Gebruik de provideractie om de workflow goed te keuren of open de pull request voor meer context.",
     "providerApprovalTitle": "Goedkeuring blijft bij de provider",
@@ -88,7 +87,6 @@
     "last90Days": "Afgelopen 90 dagen",
     "latestRuns": "Laatste uitvoeringen",
     "loadError": "De dashboardgegevens konden niet worden geladen. Probeer het binnenkort opnieuw.",
-    "loadErrorTitle": "Sommige dashboardgegevens zijn niet beschikbaar",
     "medianDuration": "Mediane duur",
     "needsAttention": "Vereist aandacht",
     "needsAttentionDescription": "Workflows waarvan de laatste voltooide uitvoering mislukte.",
@@ -98,7 +96,6 @@
     "noStatusData": "Er zijn geen voltooide uitvoeringen voor de statusverdeling.",
     "noTrendData": "Er zijn geen voltooide uitvoeringen beschikbaar voor deze periode.",
     "openProvider": "Openen in provider",
-    "partialLoadError": "Beschikbare onderdelen blijven zichtbaar. Vernieuw om ontbrekende gegevens opnieuw te laden.",
     "period": "Dashboardperiode",
     "refresh": "Vernieuwen",
     "repositoryHealth": "Repositorygezondheid",
@@ -160,7 +157,6 @@
     "description": "Beschrijving",
     "empty": "Geen overeenkomende werkitems.",
     "labels": "Labels",
-    "loadError": "Werkitems konden niet worden geladen.",
     "milestone": "Mijlpaal",
     "noDescription": "Geen beschrijving opgegeven.",
     "openProvider": "Openen bij provider",
@@ -208,7 +204,6 @@
       "rateLimit": "The provider rate limit was reached. Synchronization will resume automatically.",
       "unknown": "Repository synchronization failed."
     },
-    "loadError": "De synchronisatietaken konden niet worden geladen.",
     "phases": {
       "SYNCING_ALERTS": "Synchronizing security alerts",
       "FETCHING_WORKFLOWS": "Workflows ophalen",
@@ -300,7 +295,6 @@
     "namePlaceholder": "bijv. VS Code op laptop",
     "neverExpires": "Verloopt nooit",
     "neverUsed": "Nooit gebruikt",
-    "retry": "Opnieuw proberen",
     "revoke": "Intrekken",
     "revokeConfirm": "MCP-token ‘{name}’ intrekken? Dit kan niet ongedaan worden gemaakt.",
     "secretDescription": "Kopieer dit token nu. Het wordt niet opnieuw getoond.",
@@ -316,7 +310,6 @@
   "needsAttention": {
     "description": "Bekijk relevante workflowcontexten waarvan de laatste voltooide run is mislukt. Gesloten en succesvol samengevoegde wijzigingen worden automatisch verwijderd.",
     "empty": "Momenteel hebben geen workflows aandacht nodig.",
-    "loadError": "Workflows die aandacht nodig hebben konden niet worden geladen.",
     "title": "Aandacht vereist"
   },
   "settings": {
@@ -366,7 +359,6 @@
     "generalDescription": "Deze instellingen gelden voor alle gebruikers en repositories zonder eigen afwijking.",
     "issueRetention": "Bewaartermijn gesloten issues",
     "issueRetentionHelp": "Gesloten issues worden na dit aantal dagen verwijderd, tenzij de repository een eigen termijn heeft.",
-    "loadError": "De globale instellingen konden niet worden geladen.",
     "lastName": "Achternaam",
     "oidcManagedDescription": "Naam, gebruikersnaam, rol en wachtwoord worden door de identiteitsprovider beheerd. Je lokale profielfoto blijft bewerkbaar.",
     "oidcManagedTitle": "Identiteit beheerd via single sign-on",
@@ -393,7 +385,6 @@
       "httpWarning": "HTTP kan codes, referenties en claims blootstellen. Alleen gebruiken in een geïsoleerd netwerk.",
       "issuer": "Issuer-URL",
       "issuerHelp": "De waarde moet exact overeenkomen met het discovery-document.",
-      "loadError": "OIDC-instellingen konden niet worden geladen.",
       "managerGroups": "Beheerdersgroepen, één per regel",
       "observedGroups": "Groepen gezien bij geslaagde aanmeldingen",
       "providerName": "Weergavenaam provider",
@@ -418,7 +409,6 @@
     "pullRequestRetentionHelp": "Gesloten of samengevoegde pull requests worden na dit aantal dagen verwijderd, tenzij de repository een eigen termijn heeft.",
     "retention": "Bewaartermijn van workflow-runs",
     "retentionHelp": "Voltooide workflow-runs worden na dit aantal dagen verwijderd, tenzij een repository een eigen termijn heeft.",
-    "retry": "Opnieuw proberen",
     "save": "Instellingen opslaan",
     "saveError": "De globale instellingen konden niet worden opgeslagen.",
     "saved": "Globale instellingen opgeslagen.",
@@ -473,7 +463,6 @@
     "empty": "Er zijn geen provideraccounts geconfigureerd.",
     "enabled": "Ingeschakeld",
     "enable": "Inschakelen",
-    "loadError": "De provideraccounts konden niet worden geladen.",
     "filterPlaceholder": "Provideraccounts filteren",
     "name": "Naam",
     "namePlaceholder": "bijv. Productie GitHub",
@@ -598,7 +587,6 @@
     "delete": "Verwijderen",
     "description": "Beheer van systeemgebruikers.",
     "empty": "Er zijn geen systeemgebruikers geconfigureerd.",
-    "loadError": "Systeemgebruikers konden niet worden geladen.",
     "title": "Gebruikers",
     "deleteError": "De gebruiker kon niet worden verwijderd.",
     "deleteRunnerTokens": "{username} verwijderen? Deze runnertokens werken dan niet meer: {tokens}"
@@ -633,9 +621,7 @@
       "provider": "Provider",
       "repository": "Repository"
     },
-    "loadError": "Workflowuitvoeringen konden niet worden geladen.",
     "notAvailable": "—",
-    "repositoryFilterLoadError": "Repositoryfilteropties konden niet worden geladen.",
     "search": "Workflowuitvoeringen zoeken",
     "searchPlaceholder": "Workflows of repositories zoeken"
   },
@@ -803,7 +789,6 @@
     "description": "Globale meldingskanalen en bezorggeschiedenis.",
     "disabled": "Uitgeschakeld",
     "enabled": "Ingeschakeld",
-    "loadError": "De meldingsgegevens konden niet worden geladen.",
     "preview": {
       "action": "Preview matching runs",
       "ERROR": {
@@ -879,7 +864,6 @@
     "empty": "Er worden geen repositories gevolgd.",
     "enabled": "Ingeschakeld",
     "enable": "Inschakelen",
-    "loadError": "Repositories konden niet worden geladen.",
     "neverSynced": "Nooit",
     "next": "Volgende",
     "noAvailableRepositories": "Er zijn geen repositories van deze provider beschikbaar om toe te voegen.",
@@ -916,7 +900,6 @@
         "GITLAB": "Maak voor dit project een webhook met Pipeline events en plak hieronder het exacte signing-token."
       },
       "lastDelivery": "Laatst geaccepteerde levering",
-      "loadError": "De webhookconfiguratie kon niet worden geladen.",
       "neverDelivered": "Nooit",
       "notConfigured": "Niet geconfigureerd",
       "providerSetup": "Providerinstelling",
@@ -948,7 +931,6 @@
       "workflowRuns": "Workflow runs"
     },
     "activityEmpty": "No {resource} found for this repository.",
-    "activityLoadError": "{resource} could not be loaded.",
     "settings": "Repository settings",
     "syncStatus": {
       "activeJob": "Active synchronization: {scopes}",
@@ -983,7 +965,6 @@
     "filterPlaceholder": "bijv. build-*",
     "generalDescription": "Configureer bewaartermijn en toegang voor deze gevolgde repository.",
     "issueRetention": "Bewaartermijn gesloten issues (dagen)",
-    "loadError": "Repository-instellingen konden niet worden geladen.",
     "memberPlaceholder": "Selecteer een gebruiker",
     "members": "Leden",
     "membersDescription": "Geef gebruikers alleen-lezen- of repositorybeheertoegang.",
@@ -1035,7 +1016,6 @@
       "DEPENDENCY": "Dependency alerts",
       "SECRET": "Secret scanning alerts"
     },
-    "loadError": "Security alerts could not be loaded.",
     "open": "Open alerts",
     "openSummary": "Open security alerts",
     "search": "Search alerts",
@@ -1140,8 +1120,6 @@
     "repositoriesHelp": "Elke repository kan bij één runner horen.",
     "noRepositories": "Geen repositories toegewezen",
     "empty": "Er zijn geen runners.",
-    "loadError": "De runners konden niet worden geladen.",
-    "retry": "Opnieuw proberen",
     "active": "Actief",
     "revoked": "Ingetrokken",
     "lastSeen": "Laatste contact {date}",
@@ -1177,9 +1155,7 @@
     },
     "listTitle": "Goedgekeurde updates",
     "listDescription": "Voortgang en resultaten van de laatste goedkeuringen.",
-    "listError": "De goedgekeurde updates konden niet worden geladen.",
     "bundleName": "{count} pakketupdates",
-    "loadError": "Deze update kon niet worden geladen, of je hebt er geen toegang toe.",
     "back": "Pakketupdates",
     "state": "Status",
     "states": {
@@ -1307,7 +1283,6 @@
     },
     "emptyFiltered": "Geen items voldoen aan deze filters.",
     "clearFilters": "Filters wissen",
-    "loadError": "De inbox kon niet worden geladen.",
     "retry": "Opnieuw proberen",
     "loadMore": "Meer laden",
     "select": "{title} selecteren",
@@ -1341,7 +1316,6 @@
     },
     "details": {
       "select": "Selecteer een item om het te lezen.",
-      "loadError": "Dit item kon niet worden geladen.",
       "by": "door {name}",
       "deletedUser": "Verwijderde gebruiker",
       "assignees": "Toegewezen aan",
@@ -1365,6 +1339,26 @@
     },
     "undo": "Ongedaan maken",
     "undoError": "Dit kan niet meer ongedaan worden gemaakt."
+  },
+  "pageErrors": {
+    "title": "Kon niet worden geladen: {parts}",
+    "retry": "Opnieuw proberen",
+    "unavailable": "Niet beschikbaar",
+    "parts": {
+      "filterOptions": "Filteropties",
+      "repositoryFilter": "Repositoryfilter",
+      "summary": "Overzicht",
+      "webhooks": "Webhookstatus",
+      "channelOptions": "Ontvangers en repositories",
+      "entry": "Geselecteerd item"
+    }
+  },
+  "databaseUpdate": {
+    "title": "Database-update ontbreekt",
+    "description": "ezRepo kan geen gegevens laden totdat de database is bijgewerkt. Neem contact op met een beheerder.",
+    "administratorDescription": "ezRepo is bijgewerkt, maar de database niet. Gegevens kunnen pas worden geladen als de openstaande update is uitgevoerd.",
+    "retry": "Opnieuw controleren",
+    "documentation": "Zo los je dit op"
   },
   "apiTokens": {
     "title": "API-tokens",
@@ -1405,8 +1399,6 @@
     "done": "Klaar",
     "empty": "Je hebt geen API-tokens.",
     "othersTitle": "Tokens van andere gebruikers",
-    "loadError": "API-tokens konden niet worden geladen.",
-    "retry": "Opnieuw proberen",
     "status": {
       "ACTIVE": "Actief",
       "EXPIRED": "Verlopen",

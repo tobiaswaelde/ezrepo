@@ -1,6 +1,9 @@
+import { globSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
+
+import { expectNoHorizontalOverflow, mockWorkspace } from './workspace.fixture';
 
 const emptyPage = {
   items: [],
@@ -261,5 +264,90 @@ test('queues workflow retrieval from the repository details dialog', async ({ pa
   await expect(syncButton).toBeVisible();
   await syncButton.click();
   await expect.poll(() => syncRequested).toBe(true);
-  await expect(page.getByText('Workflow runs were queued for retrieval.')).toBeVisible();
+  await expect(page.getByText('Workflow runs were queued for retrieval.', { exact: true })).toBeVisible();
+});
+
+/** Address of every page file, and whether it reports failed requests in the common message. */
+const routes: Record<string, { path: string; reportsErrors: boolean }> = {
+  'admin/providers.vue': { path: '/admin/providers', reportsErrors: true },
+  'admin/settings.vue': { path: '/admin/settings', reportsErrors: false },
+  'admin/settings/authentication.vue': { path: '/admin/settings/authentication', reportsErrors: true },
+  'admin/settings/index.vue': { path: '/admin/settings', reportsErrors: false },
+  'admin/settings/mcp.vue': { path: '/admin/settings/mcp', reportsErrors: true },
+  'admin/settings/runners.vue': { path: '/admin/settings/runners', reportsErrors: true },
+  'admin/settings/system.vue': { path: '/admin/settings/system', reportsErrors: true },
+  'admin/users.vue': { path: '/admin/users', reportsErrors: true },
+  'alerts/[id].vue': { path: '/alerts/alert-1', reportsErrors: true },
+  'alerts/code.vue': { path: '/alerts/code', reportsErrors: true },
+  'alerts/dependencies.vue': { path: '/alerts/dependencies', reportsErrors: true },
+  'alerts/secrets.vue': { path: '/alerts/secrets', reportsErrors: true },
+  'auth/oidc/callback.vue': { path: '/auth/oidc/callback', reportsErrors: false },
+  'auth/setup.vue': { path: '/auth/setup', reportsErrors: false },
+  'auth/signin.vue': { path: '/auth/signin', reportsErrors: false },
+  'inbox/[[id]].vue': { path: '/inbox/item-1', reportsErrors: true },
+  'index.vue': { path: '/', reportsErrors: true },
+  'issues/[id].vue': { path: '/issues/issue-1', reportsErrors: true },
+  'issues/index.vue': { path: '/issues', reportsErrors: true },
+  'jobs.vue': { path: '/jobs', reportsErrors: true },
+  'notifications.vue': { path: '/notifications', reportsErrors: true },
+  'notifications/history.vue': { path: '/notifications/history', reportsErrors: true },
+  'notifications/index.vue': { path: '/notifications', reportsErrors: true },
+  'notifications/rules.vue': { path: '/notifications/rules', reportsErrors: true },
+  'pull-requests/[id].vue': { path: '/pull-requests/pull-request-1', reportsErrors: true },
+  'pull-requests/index.vue': { path: '/pull-requests', reportsErrors: true },
+  'repositories/[id].vue': { path: '/repositories/repository-1', reportsErrors: true },
+  'repositories/index.vue': { path: '/repositories', reportsErrors: true },
+  'updates/[id].vue': { path: '/updates/request-1', reportsErrors: true },
+  'updates/index.vue': { path: '/updates', reportsErrors: true },
+  'workflow-runs-needs-attention.vue': { path: '/workflow-runs/needs-attention', reportsErrors: true },
+  'workflow-runs.vue': { path: '/workflow-runs', reportsErrors: true },
+  'workflows/awaiting-approval.vue': { path: '/workflows/awaiting-approval', reportsErrors: true },
+};
+
+const pageWidths = [1920, 1440, 1169, 768, 390, 360];
+
+test('covers the layout of every page', () => {
+  expect(globSync('**/*.vue', { cwd: resolve(process.cwd(), 'app/pages') }).sort()).toEqual(Object.keys(routes).sort());
+});
+
+for (const { path, reportsErrors } of new Map(Object.values(routes).map((route) => [route.path, route])).values()) {
+  for (const failing of [false, true]) {
+    test(`fits every width ${failing ? 'with failed requests' : 'with data'} on ${path}`, async ({ page }) => {
+      await mockWorkspace(page, {
+        fail: () => failing,
+        failSettings: true,
+        initialized: path !== '/auth/setup',
+        signedIn: !path.startsWith('/auth/'),
+      });
+      await page.goto(path);
+      await expect(page.locator('main, form').first()).toBeVisible();
+      await expect(page.locator('[data-page-error]')).toHaveCount(failing && reportsErrors ? 1 : 0);
+
+      if (failing) {
+        // Failed data must not look like missing data.
+        await expect(page.locator('main, form').first()).not.toContainText(
+          /\bNo (?:\w+[ -])*(?:are|exist|is|match|yet)\b/,
+        );
+      }
+
+      for (const width of pageWidths) {
+        await page.setViewportSize({ height: 900, width });
+        await expectNoHorizontalOverflow(page);
+        expect(await page.locator('[data-page-error]').count()).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+}
+
+test('keeps equal space above and below the notice on workflows that await approval', async ({ page }) => {
+  await mockWorkspace(page);
+  await page.goto('/workflows/awaiting-approval');
+
+  const area = await page.locator('[data-page-alerts]').boundingBox();
+  const notice = await page.locator('[data-provider-approval-notice]').boundingBox();
+  const above = notice!.y - area!.y;
+  const below = area!.y + area!.height - (notice!.y + notice!.height);
+  expect(above).toBeGreaterThan(0);
+  // The area ends with a border of one pixel.
+  expect(Math.abs(below - above)).toBeLessThanOrEqual(1);
 });

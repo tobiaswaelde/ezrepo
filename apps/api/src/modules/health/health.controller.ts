@@ -2,8 +2,10 @@ import { Controller, Get, Version, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { HealthService, type HealthResponse } from './health.service.js';
+import { AllowOutdatedSchema } from './schema-state.guard.js';
 
 @ApiTags('health')
+@AllowOutdatedSchema()
 @Controller('health')
 export class HealthController {
   /**
@@ -14,7 +16,7 @@ export class HealthController {
   constructor(private readonly healthService: HealthService) {}
 
   /**
-   * Return database reachability and the last persisted provider synchronization state.
+   * Return database reachability, the state of the database schema, and the last persisted provider synchronization state.
    *
    * @returns Database health and safe persisted provider synchronization summaries.
    */
@@ -37,6 +39,7 @@ export class HealthController {
             syncStatus: 'healthy',
           },
         ],
+        schema: 'ok',
         status: 'ok',
       },
     },

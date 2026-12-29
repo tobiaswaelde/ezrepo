@@ -8,6 +8,7 @@ import { ApiTokensModule } from './modules/api-tokens/api-tokens.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { SchemaStateGuard } from './modules/health/schema-state.guard.js';
 import { IssuesModule } from './modules/issues/issues.module.js';
 import { McpModule } from './modules/mcp/mcp.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
@@ -53,6 +54,9 @@ import { PrismaModule } from './prisma/prisma.module.js';
     WorkItemsModule,
     WorkflowRunsModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: SchemaStateGuard },
+  ],
 })
 export class AppModule {}

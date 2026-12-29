@@ -23,36 +23,30 @@
       </UButton>
     </template>
 
-    <UAlert
-      v-if="oauthStatus === 'connected'"
-      class="mx-4 mt-4"
-      color="success"
-      :title="$t('providers.oauthConnected')"
-    />
-    <UAlert
-      v-else-if="oauthStatus === 'failed'"
-      class="mx-4 mt-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('providers.oauthError')"
-    />
+    <template #alerts>
+      <UAlert
+        v-if="oauthStatus === 'connected'"
+        color="success"
+        icon="i-lucide-circle-check"
+        variant="subtle"
+        :title="$t('providers.oauthConnected')"
+      />
+      <UAlert
+        v-else-if="oauthStatus === 'failed'"
+        color="error"
+        icon="i-lucide-circle-alert"
+        variant="subtle"
+        :title="$t('providers.oauthError')"
+      />
+    </template>
 
-    <UAlert
-      v-if="tableError"
-      class="m-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('providers.loadError')"
-    />
     <UTable
       sticky
       v-model:column-pinning="columnPinning"
       class="min-h-0 flex-1"
       :columns="columns"
       :data="items"
-      :empty="$t('providers.empty')"
+      :empty="$t(tableError ? 'pageErrors.unavailable' : 'providers.empty')"
       :loading="loading"
       :ui="{
         th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20',
@@ -125,6 +119,7 @@ import { useRoute } from 'vue-router';
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useTable } from '~/composables/api/table';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
@@ -245,5 +240,8 @@ async function toggle(provider: ProviderAccount): Promise<void> {
   });
 }
 
+usePageErrors([
+  { failed: () => Boolean(tableError.value), label: () => t('providers.title'), retry: providerTable.refresh },
+]);
 onMounted(() => void providerTable.initialize());
 </script>

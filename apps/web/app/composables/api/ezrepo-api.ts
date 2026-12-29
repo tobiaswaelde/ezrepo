@@ -68,6 +68,8 @@ import { useApi } from './api';
 /** Provide typed methods for ezRepo's non-Query-Kit API endpoints. */
 export function useEzRepoApi() {
   const api = useApi();
+  // The health endpoint has no version in its address.
+  const unversionedApiUrl = api.defaults.baseURL?.replace(/\/v\d+\/?$/, '');
 
   return {
     dashboard: {
@@ -82,7 +84,7 @@ export function useEzRepoApi() {
       getTrend: (query: WorkflowRunTrendQuery): Promise<AxiosResponse<WorkflowRunTrendBucket[]>> =>
         api.get(apiEndpoints.dashboard.trend, { params: query }),
     },
-    health: (): Promise<AxiosResponse<HealthResponse>> => api.get(apiEndpoints.health),
+    health: (): Promise<AxiosResponse<HealthResponse>> => api.get(apiEndpoints.health, { baseURL: unversionedApiUrl }),
     issues: {
       filterOptions: (): Promise<AxiosResponse<WorkItemFilterOptions>> =>
         api.get(`${apiEndpoints.issues}/filter-options`),

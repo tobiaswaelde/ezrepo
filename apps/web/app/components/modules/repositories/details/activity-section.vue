@@ -19,14 +19,7 @@
     <div v-if="loading" class="space-y-3 p-4">
       <USkeleton v-for="index in 3" :key="index" class="h-12 w-full" />
     </div>
-    <UAlert
-      v-else-if="loadError"
-      class="m-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('repositoryDetails.activityLoadError', { resource: title })"
-    />
+    <p v-else-if="loadError" class="p-6 text-center text-sm text-muted">{{ $t('pageErrors.unavailable') }}</p>
     <p v-else-if="items.length === 0" class="p-6 text-center text-sm text-muted">
       {{ $t('repositoryDetails.activityEmpty', { resource: title.toLocaleLowerCase() }) }}
     </p>
@@ -63,6 +56,7 @@ import { ref, watch } from 'vue';
 
 import { defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 
 type ActivityKind = 'issues' | 'pullRequests' | 'workflowRuns' | 'securityAlerts';
@@ -159,6 +153,7 @@ async function load(repositoryId: string): Promise<void> {
   }
 }
 
+usePageErrors([{ failed: loadError, label: title, retry: () => load(props.repositoryId) }]);
 watch(
   () => props.repositoryId,
   (repositoryId) => void load(repositoryId),

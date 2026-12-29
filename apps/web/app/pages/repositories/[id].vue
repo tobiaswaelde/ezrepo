@@ -43,13 +43,6 @@
         <USkeleton v-for="index in 3" :key="index" class="h-72 w-full" />
       </div>
     </div>
-    <UAlert
-      v-else-if="loadError"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t(forbidden ? 'repositoryDetails.unauthorized' : 'repositoryDetails.loadError')"
-    />
     <div v-else-if="repository" class="space-y-6">
       <ModulesRepositoriesDetailsGeneralCard
         :editable="isAdmin"
@@ -96,6 +89,7 @@ import axios from 'axios';
 import { computed, ref, watch } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useAuthStore } from '~/store/auth';
 import type { Repository, RepositoryDetail, RepositoryWebhookConfiguration } from '~/types/api/resources';
 
@@ -195,5 +189,18 @@ async function syncRepository(): Promise<void> {
   }
 }
 
+usePageErrors([
+  {
+    failed: loadError,
+    label: repositoryName,
+    message: () => (forbidden.value ? t('repositoryDetails.unauthorized') : undefined),
+    retry: () => load(repositoryId.value),
+  },
+  {
+    failed: webhookConfigurationError,
+    label: () => t('repositories.webhook.title'),
+    retry: () => loadWebhookConfiguration(repositoryId.value),
+  },
+]);
 watch(repositoryId, (id) => void load(id), { immediate: true });
 </script>

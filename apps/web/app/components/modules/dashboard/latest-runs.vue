@@ -44,7 +44,9 @@
         </tbody>
       </table>
     </div>
-    <p v-else class="py-12 text-center text-sm text-muted">{{ $t('dashboard.noRuns') }}</p>
+    <p v-else class="py-12 text-center text-sm text-muted">
+      {{ $t(failed ? 'pageErrors.unavailable' : 'dashboard.noRuns') }}
+    </p>
   </UCard>
 </template>
 
@@ -57,6 +59,8 @@ const { locale, t } = useI18n();
 const { formatDateTime } = useDateTime();
 
 defineProps<{
+  /** Whether the data could not be loaded. */
+  failed: boolean;
   loading: boolean;
   runs: DashboardWorkflowRun[];
 }>();

@@ -17,24 +17,7 @@
       variant="subtle"
       :title="$t('apiTokens.revokeError')"
     />
-    <UAlert
-      v-if="loadError"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('apiTokens.loadError')"
-    >
-      <template #actions>
-        <UButton
-          color="error"
-          size="xs"
-          variant="soft"
-          :label="$t('apiTokens.retry')"
-          :loading="loading"
-          @click="load"
-        />
-      </template>
-    </UAlert>
+    <p v-if="loadError" class="text-sm text-muted">{{ $t('pageErrors.unavailable') }}</p>
     <div v-else-if="loading && tokens.length === 0" class="space-y-3">
       <USkeleton v-for="index in 2" :key="index" class="h-16 w-full" />
     </div>
@@ -65,6 +48,7 @@
 
 <script setup lang="ts">
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useAuthStore } from '~/store/auth';
 import type { ApiToken } from '~/types/api/resources';
 
@@ -108,5 +92,6 @@ async function revoke(token: ApiToken): Promise<void> {
   }
 }
 
+usePageErrors([{ failed: loadError, label: () => t('apiTokens.title'), retry: load }]);
 onMounted(() => void load());
 </script>

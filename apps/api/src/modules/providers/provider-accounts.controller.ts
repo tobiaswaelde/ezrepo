@@ -1,14 +1,9 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
-import {
-  ApiErrorResponses,
-  ApiPaginatedResponse,
-  ApiResourceQuery,
-  QueryTransformPipe,
-  ResourceQuery,
-} from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
 import { IsBoolean, IsEnum, IsOptional, IsString, IsUrl, MaxLength, MinLength } from 'class-validator';
 import type { ProviderAccount } from '../../generated/prisma/client.js';
+import { ListQueryPipe } from '../../query/list-query.pipe.js';
 
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
@@ -19,6 +14,17 @@ import { ProviderRepositoryDto } from './dto/provider-repository.dto.js';
 import { ProviderAccountsQueryService } from './provider-accounts-query.service.js';
 import { ProviderAccountsService } from './provider-accounts.service.js';
 import { ProviderOAuthService } from './provider-oauth.service.js';
+
+/** Fields that callers may filter and sort by. */
+const providerAccountFields = [
+  'baseUrl',
+  'createdAt',
+  'displayName',
+  'enabled',
+  'lastSyncAt',
+  'providerType',
+  'updatedAt',
+];
 
 class CreateProviderAccountDto {
   @IsEnum(['GITHUB', 'GITLAB', 'FORGEJO', 'GITEA']) providerType!: 'GITHUB' | 'GITLAB' | 'FORGEJO' | 'GITEA';
@@ -68,7 +74,7 @@ export class ProviderAccountsController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid provider-account query.' })
   async query(
     @Req() req: { user: AuthenticatedUser },
-    @Query(new QueryTransformPipe()) query: ProviderAccountQueryDto,
+    @Query(new ListQueryPipe(providerAccountFields)) query: ProviderAccountQueryDto,
   ) {
     const ability = this.accountQueries.getReadAbility(req.user);
     return ResourceQuery.query({

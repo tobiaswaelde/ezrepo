@@ -8,7 +8,6 @@
     ]"
     :description="$t('workflowRuns.description')"
     :empty="$t('workflowRuns.empty')"
-    :load-error="$t('workflowRuns.loadError')"
     :title="$t('workflowRuns.title')"
   />
 </template>

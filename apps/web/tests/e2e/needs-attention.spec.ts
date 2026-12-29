@@ -162,7 +162,7 @@ test('browses, searches, sorts, filters, refreshes, and paginates the complete n
 
   failRequest = true;
   await page.getByRole('button', { name: 'Refresh' }).click();
-  await expect(page.getByText('Workflow runs that need attention could not be loaded.')).toBeVisible();
+  await expect(page.getByText('Could not load: Needs attention')).toBeVisible();
 
   failRequest = false;
   await page.getByRole('button', { name: 'Refresh' }).click();

@@ -7,15 +7,9 @@
     :ui="{ body: 'max-h-[min(75vh,48rem)] overflow-y-auto', content: 'sm:max-w-5xl' }"
   >
     <template #body>
-      <UAlert
-        v-if="loadError"
-        color="error"
-        icon="i-lucide-circle-alert"
-        variant="subtle"
-        :title="$t('repositoryDetails.loadError')"
-      />
+      <LayoutPageErrors class="mb-4" :scope="errorScope" />
 
-      <div v-else-if="loading" class="space-y-4">
+      <div v-if="loading" class="space-y-4">
         <USkeleton class="h-36 w-full" />
         <div v-if="isAdmin" class="grid gap-4 lg:grid-cols-2">
           <USkeleton class="h-72 w-full" />
@@ -80,6 +74,7 @@ import { computed, ref, watch } from 'vue';
 
 import { defineEmits, defineModel, defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { providePageErrorScope, usePageErrors } from '~/composables/app/page-errors';
 import { useAuthStore } from '~/store/auth';
 import type { Repository, RepositoryWebhookConfiguration } from '~/types/api/resources';
 
@@ -92,6 +87,7 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{
   updated: [repository: Repository];
+  reloadWebhook: [];
   webhookUpdated: [configuration: RepositoryWebhookConfiguration];
 }>();
 
@@ -107,6 +103,23 @@ const toast = useToast();
 const isAdmin = computed(() => auth.user?.role === 'SYSTEM_ADMIN');
 const dialogTitle = computed(() =>
   repository.value ? `${repository.value.owner}/${repository.value.name}` : t('repositoryDetails.title'),
+);
+
+const errorScope = providePageErrorScope();
+usePageErrors(
+  [
+    {
+      failed: loadError,
+      label: dialogTitle,
+      retry: () => (props.repositoryId ? load(props.repositoryId) : undefined),
+    },
+    {
+      failed: () => props.webhookConfigurationError,
+      label: () => t('repositories.webhook.title'),
+      retry: () => emit('reloadWebhook'),
+    },
+  ],
+  errorScope,
 );
 
 watch(

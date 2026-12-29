@@ -1,10 +1,11 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiPaginatedResponse, ApiResourceQuery, QueryTransformPipe, ResourceQuery } from '@querry-kit/nest';
+import { ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
 import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import {
@@ -18,6 +19,9 @@ import { NotificationDeliveryDto } from './dto/notification-delivery.dto.js';
 import { NotificationChannelQueryDto } from './dto/notification-query.dto.js';
 import { NotificationChannelsQueryService } from './notification-query.service.js';
 import { NotificationsService } from './notifications.service.js';
+
+/** Fields that callers may filter and sort by. */
+const channelFields = ['createdAt', 'deliveryMode', 'enabled', 'name', 'type', 'updatedAt'];
 
 interface AuthenticatedRequest {
   user: AuthenticatedUser;
@@ -82,7 +86,7 @@ export class NotificationsController {
   @ApiPaginatedResponse({ description: 'Visible notification channels.', model: NotificationChannelDto })
   async query(
     @Req() request: AuthenticatedRequest,
-    @Query(new QueryTransformPipe()) query: NotificationChannelQueryDto,
+    @Query(new ListQueryPipe(channelFields)) query: NotificationChannelQueryDto,
   ) {
     const ability = await this.channelQueries.getReadAbility(request.user);
     return ResourceQuery.query({

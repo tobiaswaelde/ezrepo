@@ -7,6 +7,7 @@ describe('HealthController', () => {
       api: 'ok',
       database: 'ok',
       providers: [],
+      schema: 'ok',
       status: 'ok',
     } as const;
     const healthService = { getHealth: jest.fn().mockResolvedValue(health) } as unknown as HealthService;

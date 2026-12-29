@@ -2,10 +2,12 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { Authenticated } from '../auth/authenticated.decorator.js';
+import { AllowOutdatedSchema } from '../health/schema-state.guard.js';
 import { VersionService } from './version.service.js';
 
 /** Exposes read-only release metadata to authenticated ezRepo users. */
 @ApiTags('version')
+@AllowOutdatedSchema()
 @Authenticated()
 @Controller('version')
 export class VersionController {

@@ -17,17 +17,7 @@
       variant="subtle"
       :title="$t('runners.revokeError')"
     />
-    <UAlert
-      v-if="loadError"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('runners.loadError')"
-    >
-      <template #actions>
-        <UButton color="error" size="xs" variant="soft" :label="$t('runners.retry')" :loading="loading" @click="load" />
-      </template>
-    </UAlert>
+    <p v-if="loadError" class="text-sm text-muted">{{ $t('pageErrors.unavailable') }}</p>
     <div v-else-if="loading && runners.length === 0" class="space-y-3">
       <USkeleton v-for="index in 2" :key="index" class="h-16 w-full" />
     </div>
@@ -96,6 +86,7 @@
 
 <script setup lang="ts">
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import type { Runner } from '~/types/api/resources';
 
@@ -153,5 +144,6 @@ async function revoke(runner: Runner): Promise<void> {
   }
 }
 
+usePageErrors([{ failed: loadError, label: () => t('runners.title'), retry: load }]);
 onMounted(() => void load());
 </script>

@@ -39,7 +39,6 @@
     "count": "Przepływy oczekujące na zatwierdzenie: {count}",
     "description": "Sprawdź przepływy pracy, które wymagają ręcznego zatwierdzenia, aby kontynuować.",
     "empty": "Żaden przepływ pracy nie oczekuje obecnie na zatwierdzenie.",
-    "loadError": "Nie udało się wczytać przepływów oczekujących na zatwierdzenie.",
     "openReview": "Otwórz pull request",
     "providerApprovalDescription": "Połączenia ezRepo z dostawcami są tylko do odczytu. Zatwierdź przepływ u dostawcy lub otwórz pull request, aby zobaczyć więcej informacji.",
     "providerApprovalTitle": "Zatwierdzanie odbywa się u dostawcy",
@@ -88,7 +87,6 @@
     "last90Days": "Ostatnie 90 dni",
     "latestRuns": "Ostatnie uruchomienia",
     "loadError": "Nie można było wczytać danych panelu. Spróbuj ponownie za chwilę.",
-    "loadErrorTitle": "Część danych panelu jest niedostępna",
     "medianDuration": "Mediana czasu trwania",
     "needsAttention": "Wymaga uwagi",
     "needsAttentionDescription": "Przepływy, których ostatnie ukończone uruchomienie nie powiodło się.",
@@ -98,7 +96,6 @@
     "noStatusData": "Brak ukończonych uruchomień dla rozkładu stanów.",
     "noTrendData": "Brak ukończonych uruchomień dla tego okresu.",
     "openProvider": "Otwórz u dostawcy",
-    "partialLoadError": "Dostępne sekcje pozostają widoczne. Odśwież, aby ponowić pobieranie brakujących danych.",
     "period": "Okres panelu",
     "refresh": "Odśwież",
     "repositoryHealth": "Kondycja repozytoriów",
@@ -160,7 +157,6 @@
     "description": "Opis",
     "empty": "Brak pasujących elementów.",
     "labels": "Etykiety",
-    "loadError": "Nie udało się załadować elementów.",
     "milestone": "Kamień milowy",
     "noDescription": "Nie podano opisu.",
     "openProvider": "Otwórz u dostawcy",
@@ -208,7 +204,6 @@
       "rateLimit": "The provider rate limit was reached. Synchronization will resume automatically.",
       "unknown": "Repository synchronization failed."
     },
-    "loadError": "Nie udało się wczytać zadań synchronizacji.",
     "phases": {
       "SYNCING_ALERTS": "Synchronizing security alerts",
       "FETCHING_WORKFLOWS": "Pobieranie workflow",
@@ -300,7 +295,6 @@
     "namePlaceholder": "np. VS Code na laptopie",
     "neverExpires": "Nigdy nie wygasa",
     "neverUsed": "Nigdy nie użyto",
-    "retry": "Spróbuj ponownie",
     "revoke": "Unieważnij",
     "revokeConfirm": "Unieważnić token MCP „{name}”? Tej operacji nie można cofnąć.",
     "secretDescription": "Skopiuj token teraz. Nie zostanie pokazany ponownie.",
@@ -316,7 +310,6 @@
   "needsAttention": {
     "description": "Przeglądaj istotne konteksty, których ostatnie zakończone wykonanie nie powiodło się. Zamknięte i pomyślnie scalone zmiany są usuwane automatycznie.",
     "empty": "Żaden przepływ pracy nie wymaga obecnie uwagi.",
-    "loadError": "Nie można było wczytać przepływów wymagających uwagi.",
     "title": "Wymaga uwagi"
   },
   "settings": {
@@ -366,7 +359,6 @@
     "generalDescription": "Te ustawienia dotyczą wszystkich użytkowników i repozytoriów bez własnego nadpisania.",
     "issueRetention": "Przechowywanie zamkniętych zgłoszeń",
     "issueRetentionHelp": "Zamknięte zgłoszenia są usuwane po tej liczbie dni, chyba że repozytorium ma własny okres.",
-    "loadError": "Nie udało się wczytać ustawień globalnych.",
     "lastName": "Nazwisko",
     "oidcManagedDescription": "Imię, nazwa użytkownika, rola i hasło są zarządzane przez dostawcę tożsamości. Lokalne zdjęcie profilowe pozostaje edytowalne.",
     "oidcManagedTitle": "Tożsamość zarządzana przez logowanie jednokrotne",
@@ -393,7 +385,6 @@
       "httpWarning": "HTTP może ujawnić kody, poświadczenia i claims. Używaj tylko w odizolowanej sieci.",
       "issuer": "URL wystawcy",
       "issuerHelp": "Wartość musi dokładnie odpowiadać dokumentowi wykrywania.",
-      "loadError": "Nie udało się wczytać ustawień OIDC.",
       "managerGroups": "Grupy zarządzających, po jednej w wierszu",
       "observedGroups": "Grupy zaobserwowane podczas udanych logowań",
       "providerName": "Wyświetlana nazwa dostawcy",
@@ -418,7 +409,6 @@
     "pullRequestRetentionHelp": "Zamknięte lub scalone pull requesty są usuwane po tej liczbie dni, chyba że repozytorium ma własny okres.",
     "retention": "Przechowywanie uruchomień workflow",
     "retentionHelp": "Ukończone uruchomienia są usuwane po tej liczbie dni, chyba że repozytorium ma własny okres.",
-    "retry": "Spróbuj ponownie",
     "save": "Zapisz ustawienia",
     "saveError": "Nie udało się zapisać ustawień globalnych.",
     "saved": "Zapisano ustawienia globalne.",
@@ -473,7 +463,6 @@
     "empty": "Nie skonfigurowano kont dostawców.",
     "enabled": "Włączone",
     "enable": "Włącz",
-    "loadError": "Nie można było wczytać kont dostawców.",
     "filterPlaceholder": "Filtruj konta dostawców",
     "name": "Nazwa",
     "namePlaceholder": "np. Produkcyjny GitHub",
@@ -598,7 +587,6 @@
     "delete": "Usuń",
     "description": "Administracja użytkownikami systemu.",
     "empty": "Nie skonfigurowano użytkowników systemowych.",
-    "loadError": "Nie można było wczytać użytkowników systemowych.",
     "title": "Użytkownicy",
     "deleteError": "Nie udało się usunąć użytkownika.",
     "deleteRunnerTokens": "Usunąć użytkownika {username}? Te tokeny runnerów przestaną działać: {tokens}"
@@ -633,9 +621,7 @@
       "provider": "Dostawca",
       "repository": "Repozytorium"
     },
-    "loadError": "Nie można było wczytać wykonań workflow.",
     "notAvailable": "—",
-    "repositoryFilterLoadError": "Nie udało się załadować opcji filtra repozytoriów.",
     "search": "Szukaj wykonań workflow",
     "searchPlaceholder": "Szukaj przepływów lub repozytoriów"
   },
@@ -803,7 +789,6 @@
     "description": "Globalne kanały powiadomień i historia dostarczania.",
     "disabled": "Wyłączone",
     "enabled": "Włączone",
-    "loadError": "Nie udało się wczytać danych powiadomień.",
     "preview": {
       "action": "Preview matching runs",
       "ERROR": {
@@ -879,7 +864,6 @@
     "empty": "Nie są śledzone żadne repozytoria.",
     "enabled": "Włączone",
     "enable": "Włącz",
-    "loadError": "Nie można było wczytać repozytoriów.",
     "neverSynced": "Nigdy",
     "next": "Dalej",
     "noAvailableRepositories": "Brak repozytoriów tego dostawcy dostępnych do dodania.",
@@ -916,7 +900,6 @@
         "GITLAB": "Utwórz dla tego projektu webhook z Pipeline events i wklej poniżej dokładny token podpisujący."
       },
       "lastDelivery": "Ostatnia zaakceptowana dostawa",
-      "loadError": "Nie udało się wczytać konfiguracji webhooka.",
       "neverDelivered": "Nigdy",
       "notConfigured": "Nieskonfigurowano",
       "providerSetup": "Konfiguracja dostawcy",
@@ -948,7 +931,6 @@
       "workflowRuns": "Workflow runs"
     },
     "activityEmpty": "No {resource} found for this repository.",
-    "activityLoadError": "{resource} could not be loaded.",
     "settings": "Repository settings",
     "syncStatus": {
       "activeJob": "Active synchronization: {scopes}",
@@ -983,7 +965,6 @@
     "filterPlaceholder": "np. build-*",
     "generalDescription": "Skonfiguruj przechowywanie i dostęp do tego śledzonego repozytorium.",
     "issueRetention": "Przechowywanie zamkniętych zgłoszeń (dni)",
-    "loadError": "Nie udało się wczytać ustawień repozytorium.",
     "memberPlaceholder": "Wybierz użytkownika",
     "members": "Członkowie",
     "membersDescription": "Nadaj użytkownikom dostęp tylko do odczytu lub zarządzania repozytorium.",
@@ -1035,7 +1016,6 @@
       "DEPENDENCY": "Dependency alerts",
       "SECRET": "Secret scanning alerts"
     },
-    "loadError": "Security alerts could not be loaded.",
     "open": "Open alerts",
     "openSummary": "Open security alerts",
     "search": "Search alerts",
@@ -1140,8 +1120,6 @@
     "repositoriesHelp": "Każde repozytorium może należeć do jednego runnera.",
     "noRepositories": "Brak przypisanych repozytoriów",
     "empty": "Brak runnerów.",
-    "loadError": "Nie udało się wczytać runnerów.",
-    "retry": "Spróbuj ponownie",
     "active": "Aktywny",
     "revoked": "Unieważniony",
     "lastSeen": "Ostatni kontakt {date}",
@@ -1177,9 +1155,7 @@
     },
     "listTitle": "Zatwierdzone aktualizacje",
     "listDescription": "Postęp i wyniki ostatnich zatwierdzeń.",
-    "listError": "Nie udało się wczytać zatwierdzonych aktualizacji.",
     "bundleName": "Aktualizacje pakietów: {count}",
-    "loadError": "Nie udało się wczytać tej aktualizacji lub nie masz do niej dostępu.",
     "back": "Aktualizacje pakietów",
     "state": "Status",
     "states": {
@@ -1307,7 +1283,6 @@
     },
     "emptyFiltered": "Żadne wpisy nie pasują do tych filtrów.",
     "clearFilters": "Wyczyść filtry",
-    "loadError": "Nie udało się wczytać skrzynki.",
     "retry": "Spróbuj ponownie",
     "loadMore": "Wczytaj więcej",
     "select": "Zaznacz {title}",
@@ -1341,7 +1316,6 @@
     },
     "details": {
       "select": "Wybierz wpis, aby go przeczytać.",
-      "loadError": "Nie udało się wczytać tego wpisu.",
       "by": "autor: {name}",
       "deletedUser": "Usunięty użytkownik",
       "assignees": "Przypisano do",
@@ -1365,6 +1339,26 @@
     },
     "undo": "Cofnij",
     "undoError": "Nie można już tego cofnąć."
+  },
+  "pageErrors": {
+    "title": "Nie udało się wczytać: {parts}",
+    "retry": "Spróbuj ponownie",
+    "unavailable": "Niedostępne",
+    "parts": {
+      "filterOptions": "Opcje filtrowania",
+      "repositoryFilter": "Filtr repozytoriów",
+      "summary": "Podsumowanie",
+      "webhooks": "Stan webhooka",
+      "channelOptions": "Odbiorcy i repozytoria",
+      "entry": "Wybrany wpis"
+    }
+  },
+  "databaseUpdate": {
+    "title": "Brak aktualizacji bazy danych",
+    "description": "ezRepo nie może wczytać danych, dopóki baza danych nie zostanie zaktualizowana. Skontaktuj się z administratorem.",
+    "administratorDescription": "ezRepo zostało zaktualizowane, ale jego baza danych nie. Danych nie można wczytać, dopóki oczekująca aktualizacja nie zostanie zastosowana.",
+    "retry": "Sprawdź ponownie",
+    "documentation": "Jak to naprawić"
   },
   "apiTokens": {
     "title": "Tokeny API",
@@ -1405,8 +1399,6 @@
     "done": "Gotowe",
     "empty": "Nie masz tokenów API.",
     "othersTitle": "Tokeny innych użytkowników",
-    "loadError": "Nie udało się wczytać tokenów API.",
-    "retry": "Spróbuj ponownie",
     "status": {
       "ACTIVE": "Aktywny",
       "EXPIRED": "Wygasł",

@@ -63,21 +63,13 @@
         :title="$t('workItems.summary')"
       />
     </div>
-    <UAlert
-      v-if="tableError || summaryError"
-      class="mx-4 mb-4 sm:mx-6"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('workItems.loadError')"
-    />
     <UTable
       sticky
       v-model:column-pinning="columnPinning"
       class="min-h-0 flex-1 overflow-x-auto"
       :columns="columns"
       :data="items"
-      :empty="$t('workItems.empty')"
+      :empty="$t(tableError ? 'pageErrors.unavailable' : 'workItems.empty')"
       :loading="loading"
       :ui="{ th: 'first:pl-6 whitespace-nowrap bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-6 align-top' }"
     >
@@ -152,6 +144,7 @@ import { refDebounced } from '@vueuse/core';
 import { defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useTable } from '~/composables/api/table';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import {
@@ -192,6 +185,8 @@ const repositories = ref<Array<{ label: string; value: string }>>([]);
 const summary = ref<IssueSummary | PullRequestSummary | null>(null);
 const summaryLoading = ref(true);
 const summaryError = ref(false);
+const filterOptionsError = ref(false);
+const repositoryFilterError = ref(false);
 const endpoint: 'issues' | 'pull-requests' = props.kind === 'issue' ? 'issues' : 'pull-requests';
 const pageTitle = computed(() => t(props.kind === 'issue' ? 'issues.title' : 'pullRequests.title'));
 const pageDescription = computed(() => t(props.kind === 'issue' ? 'issues.description' : 'pullRequests.description'));
@@ -313,6 +308,13 @@ if (initialDashboardPreset) {
   filtering.value = initialDashboardPreset.filtering;
   page.value = 1;
 }
+usePageErrors([
+  { failed: () => Boolean(tableError.value), label: pageTitle, retry: refresh },
+  { failed: summaryError, label: () => t('pageErrors.parts.summary'), retry: loadSupportingData },
+  { failed: filterOptionsError, label: () => t('pageErrors.parts.filterOptions'), retry: loadSupportingData },
+  { failed: repositoryFilterError, label: () => t('pageErrors.parts.repositoryFilter'), retry: loadSupportingData },
+]);
+
 const activeDashboardPresetLabel = computed(() => {
   if (activeDashboardPreset.value === 'open') return t(props.kind === 'issue' ? 'issues.open' : 'pullRequests.open');
   if (activeDashboardPreset.value === 'stale') return t('issues.stale');
@@ -341,7 +343,6 @@ const summaryMetrics = computed(() =>
 
 async function loadSupportingData(): Promise<void> {
   summaryLoading.value = true;
-  summaryError.value = false;
   const [optionsResult, repositoriesResult, summaryResult] = await Promise.allSettled([
     props.kind === 'issue' ? api.issues.filterOptions() : api.pullRequests.filterOptions(),
     loadWorkflowRunRepositoryFilterOptions((page) => api.repositories.list(page).then((response) => response.data)),
@@ -350,9 +351,9 @@ async function loadSupportingData(): Promise<void> {
   if (optionsResult.status === 'fulfilled') filterOptions.value = optionsResult.value.data;
   if (repositoriesResult.status === 'fulfilled') repositories.value = repositoriesResult.value;
   if (summaryResult.status === 'fulfilled') summary.value = summaryResult.value.data;
-  summaryError.value = [optionsResult, repositoriesResult, summaryResult].some(
-    (result) => result.status === 'rejected',
-  );
+  filterOptionsError.value = optionsResult.status === 'rejected';
+  repositoryFilterError.value = repositoriesResult.status === 'rejected';
+  summaryError.value = summaryResult.status === 'rejected';
   summaryLoading.value = false;
 }
 async function refreshAll(): Promise<void> {

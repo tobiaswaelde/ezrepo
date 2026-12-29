@@ -26,14 +26,7 @@
 
     <div ref="scroller" class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
       <div class="mx-auto max-w-4xl space-y-5">
-        <UAlert
-          v-if="loadError"
-          color="error"
-          icon="i-lucide-circle-alert"
-          variant="subtle"
-          :actions="[{ color: 'neutral', label: $t('inbox.retry'), onClick: () => emit('reload') }]"
-          :title="$t('inbox.details.loadError')"
-        />
+        <p v-if="loadError" class="py-12 text-center text-sm text-muted">{{ $t('pageErrors.unavailable') }}</p>
         <template v-else-if="item">
           <UAlert
             v-if="outdated"
@@ -133,7 +126,7 @@ const props = defineProps<{
   loading: boolean;
   outdated: boolean;
 }>();
-const emit = defineEmits<{ decide: [kind: AvailableWorkItemDecision]; reload: [] }>();
+const emit = defineEmits<{ decide: [kind: AvailableWorkItemDecision] }>();
 
 const scroller = useTemplateRef<HTMLElement>('scroller');
 const header = useTemplateRef<{ focus: () => void }>('header');

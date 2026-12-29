@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
@@ -44,12 +45,13 @@ export const useAuthStore = defineStore('auth', () => {
     return response.data.returnTo;
   }
 
-  /** Refresh the current user and clear an expired or invalid local session. */
+  /** Refresh the current user and clear an expired session. Other failures keep the token for the next visit. */
   async function refresh(): Promise<void> {
     try {
       user.value = (await useApi().get<AuthenticatedUser>('/auth/me')).data;
-    } catch {
-      clearSession();
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 401) clearSession();
+      else user.value = null;
     }
   }
 

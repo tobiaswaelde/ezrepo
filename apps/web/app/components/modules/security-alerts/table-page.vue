@@ -46,7 +46,7 @@
       />
     </template>
 
-    <div class="space-y-4 p-4 sm:p-6">
+    <template #alerts>
       <UAlert
         v-if="unavailableCount > 0"
         color="warning"
@@ -55,6 +55,9 @@
         :description="$t('securityAlerts.unavailableDescription', { count: unavailableCount })"
         :title="$t('securityAlerts.unavailable')"
       />
+    </template>
+
+    <div class="space-y-4 p-4 sm:p-6">
       <ModulesWorkItemsSummaryCards
         :loading="supportingLoading"
         :metrics="summaryMetrics"
@@ -62,21 +65,13 @@
       />
     </div>
 
-    <UAlert
-      v-if="tableError || supportingError"
-      class="mx-4 mb-4 sm:mx-6"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('securityAlerts.loadError')"
-    />
     <UTable
       sticky
       v-model:column-pinning="columnPinning"
       class="min-h-0 flex-1 overflow-x-auto"
       :columns="columns"
       :data="items"
-      :empty="$t('securityAlerts.empty')"
+      :empty="$t(tableError ? 'pageErrors.unavailable' : 'securityAlerts.empty')"
       :loading="loading"
       :ui="{ th: 'first:pl-6 whitespace-nowrap bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-6 align-top' }"
     >
@@ -133,6 +128,7 @@ import { refDebounced } from '@vueuse/core';
 import { defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useTable } from '~/composables/api/table';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import type {
@@ -173,7 +169,8 @@ const filterOptions = ref<SecurityAlertFilterOptions>({
   secretTypes: [],
 });
 const supportingLoading = ref(true);
-const supportingError = ref(false);
+const summaryError = ref(false);
+const filterOptionsError = ref(false);
 const pageTitle = computed(() => t(`securityAlerts.kindTitles.${props.kind}`));
 const kindIcon = computed(
   () =>
@@ -356,6 +353,11 @@ const summaryMetrics = computed(() => [
     value: String(summary.value?.unavailableRepositories ?? '—'),
   },
 ]);
+usePageErrors([
+  { failed: () => Boolean(tableError.value), label: () => t('securityAlerts.title'), retry: refresh },
+  { failed: summaryError, label: () => t('pageErrors.parts.summary'), retry: loadSupportingData },
+  { failed: filterOptionsError, label: () => t('pageErrors.parts.filterOptions'), retry: loadSupportingData },
+]);
 async function loadSupportingData(): Promise<void> {
   supportingLoading.value = true;
   const [summaryResult, optionsResult] = await Promise.allSettled([
@@ -364,7 +366,8 @@ async function loadSupportingData(): Promise<void> {
   ]);
   if (summaryResult.status === 'fulfilled') summary.value = summaryResult.value.data;
   if (optionsResult.status === 'fulfilled') filterOptions.value = optionsResult.value.data;
-  supportingError.value = summaryResult.status === 'rejected' || optionsResult.status === 'rejected';
+  summaryError.value = summaryResult.status === 'rejected';
+  filterOptionsError.value = optionsResult.status === 'rejected';
   supportingLoading.value = false;
 }
 async function refreshAll(): Promise<void> {

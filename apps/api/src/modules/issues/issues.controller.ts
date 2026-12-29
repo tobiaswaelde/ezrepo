@@ -1,14 +1,9 @@
 import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import {
-  ApiErrorResponses,
-  ApiPaginatedResponse,
-  ApiResourceQuery,
-  QueryTransformPipe,
-  ResourceQuery,
-} from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ListQueryPipe } from '../../query/list-query.pipe.js';
 import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
@@ -21,6 +16,28 @@ import {
 } from '../work-items/dto.js';
 import { IssueQueryDto } from './dto/issue-query.dto.js';
 import { IssuesQueryService } from './issues-query.service.js';
+
+/** Fields that callers may filter and sort by. */
+const issueFields = [
+  'assignees.actor.username',
+  'author.username',
+  'closedAt',
+  'createdAt',
+  'labels.label.name',
+  'labels.label.normalizedName',
+  'milestone',
+  'number',
+  'providerCreatedAt',
+  'providerUpdatedAt',
+  'repository.name',
+  'repository.owner',
+  'repository.providerAccount.providerType',
+  'repositoryId',
+  'state',
+  'title',
+  'updatedAt',
+  'url',
+];
 
 /** Provides permission-aware issue overview, detail, summary, and filter data. */
 @ApiTags('issues')
@@ -51,7 +68,10 @@ export class IssuesController {
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'Visible provider issues.', model: IssueDto })
   @ApiErrorResponses({ badRequestDescription: 'Invalid issue query.' })
-  async query(@Req() request: { user: AuthenticatedUser }, @Query(new QueryTransformPipe()) query: IssueQueryDto) {
+  async query(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new ListQueryPipe(issueFields)) query: IssueQueryDto,
+  ) {
     const ability = await this.issues.getReadAbility(request.user);
     return ResourceQuery.query({
       ability,

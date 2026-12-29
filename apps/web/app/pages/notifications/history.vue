@@ -11,21 +11,13 @@
         shortcuts
       />
     </div>
-    <UAlert
-      v-if="tableError"
-      class="m-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('notifications.loadError')"
-    />
     <UTable
       sticky
       v-model:column-pinning="columnPinning"
       class="min-h-0 flex-1"
       :columns="columns"
       :data="items"
-      :empty="$t('notifications.historyView.empty')"
+      :empty="$t(tableError ? 'pageErrors.unavailable' : 'notifications.historyView.empty')"
       :loading="loading"
       :ui="{ th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-8' }"
     >
@@ -107,6 +99,7 @@
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { computed, onMounted, ref } from 'vue';
 import { useTable } from '~/composables/api/table';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import type { NotificationDelivery, NotificationDeliveryStatus } from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
@@ -207,5 +200,12 @@ function openDetails(delivery: NotificationDelivery): void {
   selectedDelivery.value = delivery;
   detailsOpen.value = true;
 }
+usePageErrors([
+  {
+    failed: () => Boolean(tableError.value),
+    label: () => t('notifications.tabs.history'),
+    retry: deliveryTable.refresh,
+  },
+]);
 onMounted(() => void deliveryTable.initialize());
 </script>

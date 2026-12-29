@@ -1,13 +1,29 @@
 import { Controller, Get, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiPaginatedResponse, ApiResourceQuery, QueryTransformPipe, ResourceQuery } from '@querry-kit/nest';
+import { ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
+import { ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { NotificationDeliveryDto } from './dto/notification-delivery.dto.js';
 import { NotificationDeliveryQueryDto } from './dto/notification-query.dto.js';
 import { NotificationDeliveriesQueryService } from './notification-query.service.js';
 import { notificationDeliveryHistoryInclude, NotificationsService } from './notifications.service.js';
+
+/** Fields that callers may filter and sort by. */
+const deliveryFields = [
+  'createdAt',
+  'dueAt',
+  'eventType',
+  'kind',
+  'nextAttemptAt',
+  'notificationChannelId',
+  'repository.name',
+  'repository.owner',
+  'repositoryId',
+  'status',
+  'updatedAt',
+];
 
 interface AuthenticatedRequest {
   user: AuthenticatedUser;
@@ -41,7 +57,7 @@ export class NotificationDeliveriesController {
   @ApiPaginatedResponse({ description: 'Authorized notification delivery history.', model: NotificationDeliveryDto })
   async query(
     @Req() request: AuthenticatedRequest,
-    @Query(new QueryTransformPipe()) query: NotificationDeliveryQueryDto,
+    @Query(new ListQueryPipe(deliveryFields)) query: NotificationDeliveryQueryDto,
   ) {
     const ability = await this.deliveryQueries.getReadAbility(request.user);
     return ResourceQuery.query({

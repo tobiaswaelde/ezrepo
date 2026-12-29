@@ -161,21 +161,17 @@ describe('routes for API tokens', () => {
     }
   });
 
-  it('returns only selected repositories and refuses custom conditions', async () => {
+  it('returns only selected repositories and filters by documented fields only', async () => {
     const token = await issue(['repositories:read', 'work-items:read', 'packages:read'], [first]);
     const page = (await (await call('GET /repositories', token)).json()) as { items: Array<{ id: string }> };
     expect(page.items.map(({ id }) => id)).toEqual([first]);
     expect((await call('GET /repositories/:id', token, first)).status).toBe(200);
     expect((await call('GET /repositories/:id', token, second)).status).toBe(404);
 
-    for (const query of [
-      '?where=%7B%22owner%22%3A%22a%22%7D',
-      '?where[owner]=a',
-      '?where.owner=a',
-      '?orderBy=%5B%7B%22owner%22%3A%22asc%22%7D%5D',
-      '?%77here=%7B%7D',
-    ])
-      expect([query, (await call('GET /repositories', token, '', query)).status]).toEqual([query, 400]);
+    const filter = (where: object): string => `?where=${encodeURIComponent(JSON.stringify(where))}`;
+    const filtered = await call('GET /repositories', token, '', filter({ name: 'second' }));
+    expect(((await filtered.json()) as { items: object[] }).items).toEqual([]);
+    expect((await call('GET /repositories', token, '', filter({ unsupported: 'a' }))).status).toBe(400);
   });
 
   it('offers no decisions for a work item, although the owner is an administrator', async () => {

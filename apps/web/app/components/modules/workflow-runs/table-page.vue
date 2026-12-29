@@ -28,15 +28,7 @@
       />
     </template>
 
-    <UAlert
-      v-if="tableError"
-      class="m-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="loadError"
-    />
-    <div v-if="activeDashboardPreset" class="mx-4 mb-4">
+    <div v-if="activeDashboardPreset" class="p-4 sm:px-6">
       <UButton
         color="primary"
         icon="i-tabler-filter"
@@ -53,7 +45,7 @@
       class="min-h-0 flex-1 overflow-x-auto"
       :columns="columns"
       :data="items"
-      :empty="empty"
+      :empty="tableError ? $t('pageErrors.unavailable') : empty"
       :loading="loading"
       :ui="{
         th: 'first:pl-6 whitespace-nowrap bg-neutral-100 data-[pinned=right]:bg-neutral-100 dark:bg-neutral-950/20 dark:data-[pinned=right]:bg-neutral-950',
@@ -127,6 +119,7 @@ import { defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useSystemStatusState } from '~/composables/api/system-status';
 import { useTable } from '~/composables/api/table';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import { providerTypes, type WorkflowRun, type WorkflowRunStatus } from '~/types/api/resources';
@@ -157,7 +150,6 @@ const props = defineProps<{
   detailedTimestamps?: boolean;
   empty: string;
   endpoint: 'workflow-runs' | 'workflow-runs/needs-attention';
-  loadError: string;
   name: string;
   searchable?: boolean;
   title: string;
@@ -168,7 +160,6 @@ const route = useRoute();
 const router = useRouter();
 const { formatDateTime } = useDateTime();
 const api = useEzRepoApi();
-const toast = useToast();
 const { snapshot: systemStatus } = useSystemStatusState();
 const { getLabel: getProviderTypeLabel } = useProviderType();
 const search = ref('');
@@ -292,6 +283,15 @@ const columnPinning = computed({
     workflowRunTable.columnPinning.value = value;
   },
 });
+const repositoryFilterError = ref(false);
+usePageErrors([
+  { failed: () => Boolean(tableError.value), label: () => props.title, retry: refresh },
+  {
+    failed: repositoryFilterError,
+    label: () => t('pageErrors.parts.repositoryFilter'),
+    retry: loadRepositoryFilterOptions,
+  },
+]);
 let observedProviderSync = false;
 let refreshAfterSyncTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -333,9 +333,10 @@ async function loadRepositoryFilterOptions(): Promise<void> {
       const response = await api.repositories.list(repositoryPage);
       return response.data;
     });
+    repositoryFilterError.value = false;
   } catch {
     repositoryFilterOptions.value = [];
-    toast.add({ color: 'error', title: t('workflowRuns.repositoryFilterLoadError') });
+    repositoryFilterError.value = true;
   } finally {
     repositoryFilterLoading.value = false;
   }

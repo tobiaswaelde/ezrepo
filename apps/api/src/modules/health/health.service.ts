@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { ProviderType } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { type SchemaState, SchemaStateService } from './schema-state.service.js';
 
 /** Last known synchronization state for one configured provider account. */
 export interface ProviderAccountHealth {
@@ -18,6 +19,7 @@ export interface HealthResponse {
   api: 'ok';
   database: 'error' | 'ok';
   providers: ProviderAccountHealth[];
+  schema: SchemaState;
   status: 'degraded' | 'ok';
 }
 
@@ -28,8 +30,12 @@ export class HealthService {
    * Initialize HealthService with its required dependencies.
    *
    * @param prisma - Database client used for persisted application state.
+   * @param schema - Service comparing bundled and applied migrations.
    */
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly schema: SchemaStateService,
+  ) {}
 
   /**
    * Collect the current database health and last persisted provider synchronization state.
@@ -39,6 +45,9 @@ export class HealthService {
   async getHealth(): Promise<HealthResponse> {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
+      const schema = await this.schema.getState();
+      // Provider accounts can need columns that the database does not have yet.
+      if (schema === 'outdated') return { api: 'ok', database: 'ok', providers: [], schema, status: 'degraded' };
       const providers = await this.prisma.providerAccount.findMany({
         select: {
           displayName: true,
@@ -56,6 +65,7 @@ export class HealthService {
         api: 'ok',
         database: 'ok',
         providers: providerHealth,
+        schema,
         status: providerHealth.some((provider) => provider.syncStatus === 'failed') ? 'degraded' : 'ok',
       };
     } catch {
@@ -63,6 +73,7 @@ export class HealthService {
         api: 'ok',
         database: 'error',
         providers: [],
+        schema: 'unknown',
         status: 'degraded',
       };
     }
