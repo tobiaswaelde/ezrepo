@@ -28,6 +28,7 @@ model WorkItem {
 
   decisions              WorkItemDecision[]
   notificationDeliveries NotificationDelivery[]
+  tasks                  WorkItemTask[]
   transitions            WorkItemTransition[]
 
   @@index([repositoryId, state, stateChangedAt])

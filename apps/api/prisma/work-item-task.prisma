@@ -1,0 +1,30 @@
+/// Step for an issue or pull request that one runner reserves, performs, and reports.
+model WorkItemTask {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  kind           WorkItemTaskKind
+  /// Decision that caused the task, or transition for LABEL. It prevents a second task for the same cause.
+  key            String                 @db.Uuid
+  /// Data for the runner that depends on the kind. It never contains commands or credentials.
+  payload        Json
+  status         WorkItemTaskStatus     @default(AVAILABLE)
+  leaseId        String?                @db.Uuid
+  leaseExpiresAt DateTime?
+  attempt        Int                    @default(0)
+  errorCode      WorkItemTaskErrorCode?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+
+  workItemId String            @db.Uuid
+  workItem   WorkItem          @relation(fields: [workItemId], references: [id], onDelete: Cascade)
+  /// Null for LABEL.
+  decisionId String?           @db.Uuid
+  decision   WorkItemDecision? @relation(fields: [decisionId], references: [id], onDelete: Cascade)
+
+  @@unique([workItemId, kind, key])
+  @@index([status, createdAt])
+  @@index([decisionId])
+  @@map("work_item_tasks")
+}

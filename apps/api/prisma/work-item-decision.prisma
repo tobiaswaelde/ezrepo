@@ -15,6 +15,7 @@ model WorkItemDecision {
   workItem   WorkItem            @relation(fields: [workItemId], references: [id], onDelete: Cascade)
   userId     String?             @db.Uuid
   user       User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tasks      WorkItemTask[]
   transition WorkItemTransition?
 
   @@index([workItemId, createdAt])

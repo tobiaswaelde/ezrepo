@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import {
@@ -15,8 +13,7 @@ import { UpdateRequestTransitionService } from '../update-requests/update-reques
 import { UpdateRequestsService } from '../update-requests/update-requests.service.js';
 import { RunnerJobDto, runnerJobInclude, type RunnerJobResultDto } from './dto/runner-job.dto.js';
 import { type RunnerAccess, whereRunnerRepository } from './runner-access.js';
-
-const leaseDurationMs = 10 * 60_000;
+import { assertLease, leaseExpiry, leaseNext } from './runner-lease.js';
 
 /** Leases update jobs to external runners and applies their results. */
 @Injectable()
@@ -51,14 +48,12 @@ export class RunnerJobsService {
     await this.requests.cancelWithoutAccess(assignments.map(({ repositoryId }) => repositoryId));
 
     const now = new Date();
-    const lease = { expiresAt: new Date(now.getTime() + leaseDurationMs), id: randomUUID() };
     // Locking the request as well keeps a cancellation from passing a merge that starts at the same time.
-    const claimed = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-      UPDATE "update_jobs"
-      SET
-        "status" = 'LEASED', "leaseId" = ${lease.id}::uuid, "leaseExpiresAt" = ${lease.expiresAt},
-        "attempt" = "attempt" + 1, "startedAt" = ${now}, "updatedAt" = ${now}
-      WHERE "id" = (
+    const claimed = await leaseNext(
+      this.prisma,
+      'update_jobs',
+      now,
+      Prisma.sql`
         SELECT "job"."id"
         FROM "update_jobs" AS "job"
         JOIN "update_requests" AS "request" ON "request"."id" = "job"."updateRequestId"
@@ -76,14 +71,12 @@ export class RunnerJobsService {
         ORDER BY "job"."createdAt", "job"."id"
         LIMIT 1
         FOR UPDATE OF "job", "request" SKIP LOCKED
-      )
-      RETURNING "id"
-    `);
-    const [job] = claimed;
-    if (!job) return null;
+      `,
+    );
+    if (!claimed) return null;
     return RunnerJobDto.fromModel(
-      await this.prisma.updateJob.findUniqueOrThrow({ include: runnerJobInclude, where: { id: job.id } }),
-      lease,
+      await this.prisma.updateJob.findUniqueOrThrow({ include: runnerJobInclude, where: { id: claimed.id } }),
+      claimed.lease,
     );
   }
 
@@ -99,7 +92,7 @@ export class RunnerJobsService {
   async heartbeat(runner: RunnerAccess, id: string, leaseId: string): Promise<void> {
     const now = new Date();
     const extended = await this.prisma.updateJob.updateMany({
-      data: { leaseExpiresAt: new Date(now.getTime() + leaseDurationMs) },
+      data: { leaseExpiresAt: leaseExpiry(now) },
       where: {
         id,
         leaseExpiresAt: { gt: now },
@@ -132,11 +125,8 @@ export class RunnerJobsService {
       const job = request && (await transaction.updateJob.findUnique({ where: { id } }));
       if (!job) throw new NotFoundException('Job not found.');
 
-      if (job.leaseId !== result.leaseId || job.status === UpdateJobStatus.CANCELLED)
-        throw new ConflictException('The lease is not valid.');
-      if (job.status !== UpdateJobStatus.LEASED) return;
       const now = new Date();
-      if (!job.leaseExpiresAt || job.leaseExpiresAt <= now) throw new ConflictException('The lease is not valid.');
+      if (!assertLease(job, result.leaseId, now)) return;
       this.assertResult(job, result);
 
       await transaction.updateJob.update({

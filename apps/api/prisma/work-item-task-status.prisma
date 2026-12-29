@@ -1,0 +1,7 @@
+enum WorkItemTaskStatus {
+  AVAILABLE
+  LEASED
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}

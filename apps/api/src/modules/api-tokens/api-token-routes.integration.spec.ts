@@ -14,6 +14,7 @@ import { type ApiTokenPermission, apiTokenPermissions } from './api-token-permis
 import { ApiTokenService } from './api-token.service.js';
 
 const runnerPermissions = apiTokenPermissions.filter((permission) => permission.startsWith('runner:'));
+const taskPermissions: ApiTokenPermission[] = ['runner:labels', 'runner:merge', 'runner:agent'];
 
 /** Every route that accepts API tokens, with the permissions of which one is sufficient. */
 const openRoutes: Record<string, readonly ApiTokenPermission[]> = {
@@ -45,6 +46,9 @@ const openRoutes: Record<string, readonly ApiTokenPermission[]> = {
   'POST /runner/jobs/claim': ['runner:packages'],
   'POST /runner/jobs/:id/heartbeat': ['runner:packages'],
   'POST /runner/jobs/:id/result': ['runner:packages'],
+  'POST /runner/work-item-tasks/claim': taskPermissions,
+  'POST /runner/work-item-tasks/:id/heartbeat': taskPermissions,
+  'POST /runner/work-item-tasks/:id/result': taskPermissions,
   'PUT /runner/repositories/:id/inventory': ['runner:packages'],
 };
 

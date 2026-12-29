@@ -1,6 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { type Prisma, type WorkItem, WorkItemState, type WorkItemStateReason } from '../../generated/prisma/client.js';
+import {
+  type Prisma,
+  type WorkItem,
+  WorkItemState,
+  type WorkItemStateReason,
+  WorkItemTaskKind,
+  WorkItemTaskStatus,
+} from '../../generated/prisma/client.js';
 import { nextWorkItemState, type WorkItemEvent } from './work-item-state.js';
 
 /** Cause of a status change, and fields that change with it. */
@@ -31,7 +38,7 @@ export class WorkItemTransitionService {
   }
 
   /**
-   * Move a locked item to the status that follows an event.
+   * Move a locked item to the status that follows an event, and cancel the work that belongs to the previous status.
    *
    * @param transaction - Transaction that holds the lock of the item.
    * @param item - Locked work item.
@@ -49,6 +56,15 @@ export class WorkItemTransitionService {
     if (!state) return null;
 
     const now = new Date();
+    // Labels only mirror a status. A runner learns about other cancelled tasks with its next request.
+    await transaction.workItemTask.updateMany({
+      data: { finishedAt: now, leaseExpiresAt: null, status: WorkItemTaskStatus.CANCELLED },
+      where: {
+        kind: { not: WorkItemTaskKind.LABEL },
+        status: { in: [WorkItemTaskStatus.AVAILABLE, WorkItemTaskStatus.LEASED] },
+        workItemId: item.id,
+      },
+    });
     await transaction.workItemTransition.create({
       data: {
         decisionId: change.decisionId,

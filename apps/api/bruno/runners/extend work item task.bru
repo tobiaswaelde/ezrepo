@@ -1,0 +1,21 @@
+meta {
+  name: extend work item task
+  type: http
+  seq: 24
+}
+
+post {
+  url: {{host}}/api/v1/runner/work-item-tasks/{{taskId}}/heartbeat
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{runnerToken}}
+}
+
+body:json {
+  {
+    "leaseId": "{{leaseId}}"
+  }
+}
