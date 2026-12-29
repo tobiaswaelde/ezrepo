@@ -15,11 +15,11 @@
     />
     <UButton
       data-sidebar-footer-item
-      to="https://tobiaswaelde.github.io/ezrepo/"
       target="_blank"
       color="neutral"
       variant="ghost"
       icon="i-tabler-book-2"
+      :to="documentationUrl"
       :aria-label="t('sidebar.docs')"
       :title="t('sidebar.docs')"
       :square="collapsed"
@@ -44,6 +44,7 @@
 import { defineProps, onMounted } from 'vue';
 
 import { useVersionCheck } from '~/composables/app/version-check';
+import { documentationUrl } from '~/util/documentation';
 
 defineProps<{
   collapsed: boolean;

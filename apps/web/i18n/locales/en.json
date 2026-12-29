@@ -60,7 +60,12 @@
     "open": "Open search",
     "searchPlaceholder": "Enter a name, title, or #number",
     "title": "Search",
-    "groupFailed": "{group} could not be loaded."
+    "groupFailed": "{group} could not be loaded.",
+    "addChannel": "Add notification channel",
+    "addChannelDescription": "Send messages by email, chat, or browser.",
+    "changeTheme": "Change color mode",
+    "changeLanguage": "Change language",
+    "showShortcuts": "Show keyboard shortcuts"
   },
   "common": {
     "save": "Save",

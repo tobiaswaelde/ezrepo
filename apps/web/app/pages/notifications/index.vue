@@ -146,6 +146,7 @@ import { useDataTable, type DataTableGroupField } from '~/composables/api/data-t
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useBrowserPush } from '~/composables/app/browser-push';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { addDialogName, useQueryDialog } from '~/composables/app/query-dialog';
 import { useTableGroups } from '~/composables/app/table-groups';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
@@ -164,7 +165,12 @@ const push = useBrowserPush();
 const { formatDateTime } = useDateTime();
 const { enumField } = useTableGroups();
 const { isPending, run: runPendingAction } = usePendingActions();
-const dialogOpen = ref(false);
+const dialogOpen = useQueryDialog(addDialogName, {
+  allowed: () => auth.user?.role === 'SYSTEM_ADMIN',
+  onOpen: () => {
+    selectedChannel.value = null;
+  },
+});
 const selectedChannel = ref<NotificationChannel | null>(null);
 const manageableRepositories = ref<Array<{ id: string; name: string; owner: string }>>([]);
 const users = ref<Array<{ id: string; username: string }>>([]);

@@ -132,6 +132,7 @@ import { FilterFieldType, type FilterField, type SortingField } from '@querry-ki
 import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { addDialogName, useQueryDialog } from '~/composables/app/query-dialog';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
@@ -153,7 +154,7 @@ const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const isAdmin = computed(() => auth.user?.role === 'SYSTEM_ADMIN');
-const dialogOpen = ref(false);
+const dialogOpen = useQueryDialog(addDialogName, { allowed: () => isAdmin.value });
 const webhookConfigurations = ref<RepositoryWebhookConfiguration[]>([]);
 const webhookConfigurationsLoading = ref(false);
 const webhookConfigurationsError = ref(false);

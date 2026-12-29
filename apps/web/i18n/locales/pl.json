@@ -60,7 +60,12 @@
     "open": "Otwórz wyszukiwanie",
     "searchPlaceholder": "Wpisz nazwę, tytuł lub #numer",
     "title": "Wyszukiwanie",
-    "groupFailed": "Nie udało się wczytać: {group}."
+    "groupFailed": "Nie udało się wczytać: {group}.",
+    "addChannel": "Dodaj kanał powiadomień",
+    "addChannelDescription": "Wysyłaj wiadomości e-mailem, przez czat lub przeglądarkę.",
+    "changeTheme": "Zmień tryb kolorów",
+    "changeLanguage": "Zmień język",
+    "showShortcuts": "Pokaż skróty klawiszowe"
   },
   "common": {
     "save": "Zapisz",

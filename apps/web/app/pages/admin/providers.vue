@@ -88,16 +88,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { addDialogName, useQueryDialog } from '~/composables/app/query-dialog';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
+import { useAuthStore } from '~/store/auth';
 import { providerTypes, type ProviderAccount, type ProviderType } from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
 
@@ -109,8 +111,9 @@ definePageMeta({ fullWidth: true });
 const { t } = useI18n();
 const { formatDateTime } = useDateTime();
 const api = useEzRepoApi();
+const auth = useAuthStore();
 const route = useRoute();
-const dialogOpen = ref(false);
+const dialogOpen = useQueryDialog(addDialogName, { allowed: () => auth.user?.role === 'SYSTEM_ADMIN' });
 const { isPending, run: runPendingAction } = usePendingActions();
 const oauthStatus = computed(() => route.query.oauth);
 const { getLabel: getProviderTypeLabel } = useProviderType();

@@ -257,6 +257,8 @@ test('hides administrative results and actions from viewers', async ({ page }) =
   await expect(palette.getByText('Provider accounts', { exact: true })).toHaveCount(0);
   await expect(palette.getByText('Add provider account', { exact: true })).toHaveCount(0);
   await expect(palette.getByText('Add repositories', { exact: true })).toHaveCount(0);
+  await expect(palette.getByText('Add notification channel', { exact: true })).toHaveCount(0);
+  await expect(palette.getByRole('option', { name: 'Sign out' })).toBeVisible();
 
   await input.fill('provider');
   await expect(palette.getByText('No results found.')).toBeVisible();
@@ -294,34 +296,126 @@ test('keeps the shortcuts quiet in inputs and while another dialog is open', asy
   await expect(input).toHaveValue('');
 });
 
-test('starts the existing provider creation dialog from an administrative command', async ({ page }) => {
+const addDialogs = [
+  { command: 'Add provider account', path: '/admin/providers', title: 'Add provider account' },
+  { command: 'Add repositories', path: '/repositories', title: 'Add repositories' },
+  { command: 'Add notification channel', path: '/notifications', title: 'Add notification channel' },
+];
+
+for (const { command, path, title } of addDialogs) {
+  test(`opens the dialog of the action ${command} on its page and by address`, async ({ page }) => {
+    await mockWorkspace(page);
+    await page.goto('/');
+    const { input, palette, trigger } = searchParts(page);
+    const dialog = page.getByRole('dialog', { name: title });
+
+    await trigger.click();
+    await input.fill(command);
+    await palette.getByRole('option', { name: new RegExp(command) }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}\\?dialog=add$`));
+    await expect(dialog).toBeVisible();
+    await expect(palette).toHaveCount(0);
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0, { timeout: 500 });
+    }).toPass();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+
+    await trigger.click();
+    await input.fill(command);
+    await palette.getByRole('option', { name: new RegExp(command) }).click();
+    await expect(dialog).toBeVisible();
+
+    await page.goto(`${path}?dialog=add&keep=1`);
+    await expect(dialog).toBeVisible();
+    // The provider dialog stays open until its options are loaded.
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0, { timeout: 500 });
+    }).toPass();
+    await expect(page).toHaveURL(new RegExp(`${path}\\?keep=1$`));
+  });
+
+  test(`does not open ${title} by address for viewers`, async ({ page }) => {
+    await mockWorkspace(page, { role: 'VIEWER' });
+    await page.goto(`${path}?dialog=add`);
+    await expect(page).not.toHaveURL(/dialog=/);
+    await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+}
+
+test('prepares the add dialogs that open by address', async ({ page }) => {
   await mockWorkspace(page);
-  await page.goto('/');
-
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const palette = page.getByRole('dialog', { name: 'Search' });
-  await page.getByPlaceholder('Enter a name, title, or #number').fill('Add provider account');
-  await palette.getByRole('option', { name: /Add provider account/ }).click();
-
+  await page.goto('/admin/providers?dialog=add');
   const providerDialog = page.getByRole('dialog', { name: 'Add provider account' });
-  await expect(providerDialog).toBeVisible();
   await expect(providerDialog.getByRole('button', { name: 'Verify and add provider' })).toBeEnabled();
+  await page.goto('/repositories?dialog=add');
+  await expect(
+    page
+      .getByRole('dialog', { name: 'Add repositories' })
+      .getByText('Add and enable a provider account before adding a repository.'),
+  ).toBeVisible();
 });
 
-test('starts the existing repository creation dialog from an administrative command', async ({ page }) => {
-  await mockWorkspace(page);
+test('changes the color mode and the language', async ({ page }) => {
+  await mockWorkspace(page, { role: 'VIEWER' });
+  const requests = await mockSearch(page);
   await page.goto('/');
+  const { input, palette, trigger } = searchParts(page);
+  await trigger.click();
+  await palette.getByRole('option', { name: 'Change color mode' }).click();
+  await expect(palette.getByRole('option')).toHaveText(['System', 'Light', 'Dark']);
+  await palette.getByRole('option', { name: 'Light' }).click();
+  await expect(palette).toHaveCount(0);
+  await expect(page.locator('html')).toHaveClass(/light/);
 
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const palette = page.getByRole('dialog', { name: 'Search' });
-  await page.getByPlaceholder('Enter a name, title, or #number').fill('Add repositories');
-  await palette.getByRole('option', { name: /Add repositories/ }).click();
+  await trigger.click();
+  await input.fill('language');
+  await palette.getByRole('option', { name: 'Change language' }).click();
+  await expect(palette.getByRole('option')).toHaveCount(8);
+  await page.waitForTimeout(400);
+  const count = requests.length;
+  await page.getByPlaceholder('Change language').fill('Deutsch');
+  await expect(palette.getByRole('option')).toHaveCount(1);
+  await page.waitForTimeout(400);
+  expect(requests).toHaveLength(count);
+  await page.keyboard.press('Enter');
+  await expect(palette).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Suche', exact: true })).toBeVisible();
+});
 
-  const repositoryDialog = page.getByRole('dialog', { name: 'Add repositories' });
-  await expect(repositoryDialog).toBeVisible();
-  await expect(
-    repositoryDialog.getByText('Add and enable a provider account before adding a repository.'),
-  ).toBeVisible();
+test('opens the documentation and the shortcuts, and signs out', async ({ context, page }) => {
+  await mockWorkspace(page, { role: 'VIEWER' });
+  await context.route('https://tobiaswaelde.github.io/**', (route) => route.fulfill({ body: 'Documentation' }));
+  await page.goto('/');
+  const { palette, trigger } = searchParts(page);
+  await trigger.click();
+  const documentation = context.waitForEvent('page');
+  await palette.getByRole('option', { name: 'Open documentation' }).click();
+  await expect(await documentation).toHaveURL('https://tobiaswaelde.github.io/ezrepo/');
+  await expect(palette).toHaveCount(0);
+
+  await trigger.click();
+  await palette.getByRole('option', { name: /Show keyboard shortcuts/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  let finishSignOut: (() => void) | undefined;
+  await page.route('**/api/v1/auth/signout', async (route) => {
+    await new Promise<void>((resolve) => {
+      finishSignOut = resolve;
+    });
+    await route.fulfill({ status: 204 });
+  });
+  await page.route('**/api/v1/auth/setup-status', (route) => route.fulfill({ json: { initialized: true } }));
+  await trigger.click();
+  const signOut = palette.getByRole('option', { name: 'Sign out' });
+  await signOut.click();
+  await expect(signOut).toHaveAttribute('data-disabled');
+  finishSignOut?.();
+  await expect(page).toHaveURL(/\/auth\/signin$/);
+  await expect(palette).toHaveCount(0);
 });
 
 for (const role of ['SYSTEM_ADMIN', 'VIEWER'] as const) {

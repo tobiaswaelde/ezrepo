@@ -1,3 +1,14 @@
+import { computed, nextTick } from 'vue';
+
+import type { CommandPaletteItem } from '#ui/types';
+import { useLocales } from '~/composables/app/locales';
+import { addDialogName } from '~/composables/app/query-dialog';
+import { useShortcuts } from '~/composables/app/shortcuts';
+import { useSignOut } from '~/composables/app/sign-out';
+import { useThemes } from '~/composables/app/themes';
+import { useAuthStore } from '~/store/auth';
+import { documentationUrl } from '~/util/documentation';
+
 /** Share command-palette visibility between the global modal and navbar trigger. */
 export function useCommandPalette() {
   const open = useState<boolean>('ezrepo.command-palette.open', () => false);
@@ -11,4 +22,121 @@ export function useCommandPalette() {
       open.value = true;
     },
   };
+}
+
+/** Prefix of the entries that choose a value of an action, for example a language. */
+export const commandChoicePrefix = 'choice:';
+
+/** Provide the actions of the search that the current user can run. */
+export function useCommandActions() {
+  const { t } = useI18n();
+  const auth = useAuthStore();
+  const route = useRoute();
+  const { close } = useCommandPalette();
+  const { open: shortcutsOpen } = useShortcuts();
+  const { availableLocales, handleSelectLocale, locale } = useLocales();
+  const { colorMode, setTheme, themes } = useThemes();
+  const { signingOut, signOut } = useSignOut();
+
+  /** Close the search before another dialog or page takes the focus. */
+  function closeBefore(action: () => unknown): () => void {
+    return () => {
+      close();
+      void nextTick(action);
+    };
+  }
+
+  /** Describe an action that opens the dialog of a page through its address. */
+  function createAddAction(id: string, path: string, icon: string, label: string, description: string) {
+    return {
+      description,
+      icon,
+      id: `action:${id}`,
+      label,
+      onSelect: closeBefore(() => {
+        const query = route.path === path ? route.query : {};
+        return navigateTo({ path, query: { ...query, dialog: addDialogName } });
+      }),
+    } satisfies CommandPaletteItem;
+  }
+
+  const actions = computed<CommandPaletteItem[]>(() => [
+    ...(auth.user?.role === 'SYSTEM_ADMIN'
+      ? [
+          createAddAction(
+            'add-repository',
+            '/repositories',
+            'i-lucide-git-fork',
+            t('commandPalette.addRepository'),
+            t('commandPalette.addRepositoryDescription'),
+          ),
+          createAddAction(
+            'add-provider',
+            '/admin/providers',
+            'i-lucide-plug-zap',
+            t('commandPalette.addProvider'),
+            t('commandPalette.addProviderDescription'),
+          ),
+          createAddAction(
+            'add-channel',
+            '/notifications',
+            'i-lucide-bell-plus',
+            t('commandPalette.addChannel'),
+            t('commandPalette.addChannelDescription'),
+          ),
+        ]
+      : []),
+    {
+      children: themes.value.map(({ label, value }) => ({
+        active: colorMode.preference === value,
+        id: `${commandChoicePrefix}theme:${value}`,
+        label,
+        onSelect: closeBefore(() => setTheme(value)),
+      })),
+      icon: 'i-tabler-palette',
+      id: 'action:theme',
+      label: t('commandPalette.changeTheme'),
+      placeholder: t('commandPalette.changeTheme'),
+    },
+    {
+      children: availableLocales.value.map(({ code, name }) => ({
+        active: locale.value === code,
+        id: `${commandChoicePrefix}language:${code}`,
+        label: name,
+        onSelect: closeBefore(() => handleSelectLocale(code)),
+      })),
+      icon: 'i-tabler-language',
+      id: 'action:language',
+      label: t('commandPalette.changeLanguage'),
+      placeholder: t('commandPalette.changeLanguage'),
+    },
+    {
+      external: true,
+      icon: 'i-tabler-book-2',
+      id: 'action:docs',
+      label: t('sidebar.docs'),
+      onSelect: close,
+      target: '_blank',
+      to: documentationUrl,
+    },
+    {
+      icon: 'i-tabler-keyboard',
+      id: 'action:shortcuts',
+      kbds: ['?'],
+      label: t('commandPalette.showShortcuts'),
+      onSelect: closeBefore(() => {
+        shortcutsOpen.value = true;
+      }),
+    },
+    {
+      disabled: signingOut.value,
+      icon: 'i-tabler-logout',
+      id: 'action:sign-out',
+      label: t('auth.signOut'),
+      loading: signingOut.value,
+      onSelect: () => void signOut().finally(close),
+    },
+  ]);
+
+  return actions;
 }

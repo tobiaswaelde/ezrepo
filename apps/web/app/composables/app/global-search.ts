@@ -89,7 +89,7 @@ async function requestList<T>(
  * @param input - Text that the user entered.
  * @returns One independent group for each kind of result.
  */
-export function useGlobalSearch(input: Ref<string>) {
+export function useGlobalSearch(input: Readonly<Ref<string>>) {
   const api = useApi();
   const auth = useAuthStore();
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;

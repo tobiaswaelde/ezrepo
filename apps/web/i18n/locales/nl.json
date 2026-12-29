@@ -60,7 +60,12 @@
     "open": "Zoeken openen",
     "searchPlaceholder": "Voer een naam, titel of #nummer in",
     "title": "Zoeken",
-    "groupFailed": "{group} konden niet worden geladen."
+    "groupFailed": "{group} konden niet worden geladen.",
+    "addChannel": "Meldingskanaal toevoegen",
+    "addChannelDescription": "Verstuur berichten via e-mail, chat of browser.",
+    "changeTheme": "Kleurmodus wijzigen",
+    "changeLanguage": "Taal wijzigen",
+    "showShortcuts": "Sneltoetsen tonen"
   },
   "common": {
     "save": "Opslaan",

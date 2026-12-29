@@ -60,7 +60,12 @@
     "open": "Ouvrir la recherche",
     "searchPlaceholder": "Saisissez un nom, un titre ou un #numéro",
     "title": "Recherche",
-    "groupFailed": "Impossible de charger : {group}."
+    "groupFailed": "Impossible de charger : {group}.",
+    "addChannel": "Ajouter un canal de notification",
+    "addChannelDescription": "Envoyez des messages par e-mail, chat ou navigateur.",
+    "changeTheme": "Changer le mode de couleur",
+    "changeLanguage": "Changer de langue",
+    "showShortcuts": "Afficher les raccourcis clavier"
   },
   "common": {
     "save": "Enregistrer",

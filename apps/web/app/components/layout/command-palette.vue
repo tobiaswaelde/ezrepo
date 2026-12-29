@@ -16,7 +16,7 @@
         :loading="isSearching"
         :placeholder="t('commandPalette.searchPlaceholder')"
         :ui="{ root: 'max-h-[min(70vh,36rem)]' }"
-        @update:open="open = $event"
+        @highlight="updateChoosing"
       >
         <template #empty>
           <p class="px-4 py-8 text-center text-sm text-muted">
@@ -33,34 +33,28 @@
       <span class="sr-only" aria-live="polite">{{ resultAnnouncement }}</span>
     </template>
   </UModal>
-
-  <ModulesProvidersAddDialog v-if="isAdmin" v-model:open="providerDialogOpen" />
-  <ModulesRepositoriesAddDialog v-if="isAdmin" v-model:open="repositoryDialogOpen" />
 </template>
 
 <script setup lang="ts">
 import type { CommandPaletteGroup, CommandPaletteItem } from '#ui/types';
-import { computed, nextTick, type Ref, ref, watch } from 'vue';
+import { computed, type Ref, ref, watch } from 'vue';
 
-import { useCommandPalette } from '~/composables/app/command-palette';
+import { commandChoicePrefix, useCommandActions, useCommandPalette } from '~/composables/app/command-palette';
 import { useGlobalSearch } from '~/composables/app/global-search';
 import { rankSearchResults } from '~/composables/app/global-search-ranking';
 import { useNavigationItems } from '~/composables/app/navigation-items';
 import { useProviderType } from '~/composables/enums/provider-type';
-import { useAuthStore } from '~/store/auth';
 import type { Issue, PullRequest } from '~/types/api/resources';
 
 const { t } = useI18n();
-const auth = useAuthStore();
 const { close: closePalette, open } = useCommandPalette();
 const { navigationSearchItems } = useNavigationItems();
 const { getLabel: getProviderTypeLabel } = useProviderType();
 const query = ref('');
-const providerDialogOpen = ref(false);
-const repositoryDialogOpen = ref(false);
-const isAdmin = computed(() => auth.user?.role === 'SYSTEM_ADMIN');
+const choosing = ref(false);
+const actions = useCommandActions();
 const { canSearch, isSearching, issues, providerAccounts, pullRequests, repositories, workflowRuns, ...search } =
-  useGlobalSearch(query);
+  useGlobalSearch(computed(() => (choosing.value ? '' : query.value)));
 const navigationCommands = computed<CommandPaletteItem[]>(() =>
   filterCommands(
     navigationSearchItems.value.map((item) => ({
@@ -72,29 +66,10 @@ const navigationCommands = computed<CommandPaletteItem[]>(() =>
     })),
   ),
 );
-const actionCommands = computed<CommandPaletteItem[]>(() => {
-  if (!isAdmin.value) return [];
-  return [
-    {
-      description: t('commandPalette.addProviderDescription'),
-      icon: 'i-lucide-plug-zap',
-      id: 'action:add-provider',
-      label: t('commandPalette.addProvider'),
-      onSelect: () => openDialog(providerDialogOpen),
-    },
-    {
-      description: t('commandPalette.addRepositoryDescription'),
-      icon: 'i-lucide-git-fork',
-      id: 'action:add-repository',
-      label: t('commandPalette.addRepository'),
-      onSelect: () => openDialog(repositoryDialogOpen),
-    },
-  ];
-});
 const groups = computed<CommandPaletteGroup[]>(() => {
   const commands = [
     createGroup('navigation', t('layout.searchNavigation'), navigationCommands.value),
-    createGroup('actions', t('commandPalette.actions'), filterCommands(actionCommands.value)),
+    createGroup('actions', t('commandPalette.actions'), filterCommands(actions.value)),
   ];
   const workItems = [
     createResourceGroup('issues', t('layout.issues'), issues, (issue) =>
@@ -204,15 +179,15 @@ function toWorkItemCommand(path: string, icon: string, item: Issue | PullRequest
   };
 }
 
-/** Close the palette before handing focus and loading state to an existing creation dialog. */
-function openDialog(dialogOpen: { value: boolean }): void {
-  closePalette();
-  void nextTick(() => {
-    dialogOpen.value = true;
-  });
+/** Notice whether the list shows the values of one action, which replace all results. */
+function updateChoosing(highlighted?: { value: unknown }): void {
+  if (!highlighted) return;
+  choosing.value = String((highlighted.value as CommandPaletteItem).id).startsWith(commandChoicePrefix);
 }
 
 watch(open, (isOpen) => {
-  if (!isOpen) query.value = '';
+  if (isOpen) return;
+  query.value = '';
+  choosing.value = false;
 });
 </script>

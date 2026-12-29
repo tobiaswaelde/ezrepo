@@ -60,7 +60,12 @@
     "open": "Suche öffnen",
     "searchPlaceholder": "Name, Titel oder #Nummer eingeben",
     "title": "Suche",
-    "groupFailed": "{group} konnten nicht geladen werden."
+    "groupFailed": "{group} konnten nicht geladen werden.",
+    "addChannel": "Benachrichtigungskanal hinzufügen",
+    "addChannelDescription": "Sende Meldungen per E-Mail, Chat oder Browser.",
+    "changeTheme": "Farbmodus ändern",
+    "changeLanguage": "Sprache ändern",
+    "showShortcuts": "Tastenkürzel anzeigen"
   },
   "common": {
     "save": "Speichern",
