@@ -82,7 +82,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T015 [US2] Create `LABEL` tasks for status changes in `apps/api/src/modules/work-item-workflow/label-mirror.service.ts`, with label names in `apps/api/src/modules/settings/`, activation in `apps/api/prisma/repository.prisma`, and both settings in the web application. Follow `data-model.md` for `ApplicationSettings.statusLabels`, `Repository.labelsEnabledAt`, and `WorkItem.appliedLabel`.
   - Depends on: T014. Requirements: FR-015, FR-016.
   - Acceptance: Tests cover a changed and an empty name, several quick changes that result in one task, and a repository without activation. A label read from the provider never changes a status.
-- [ ] T016 [US2] Add the label workflow in `integrations/n8n/labels.json` and `integrations/n8n/work-item.mjs`, with its own allowlist for repositories, kinds, and label prefixes. Document tokens and setup in `docs/guide/api-tokens.md` and `docs/guide/automation.md`.
+- [x] T016 [US2] Add the label workflow in `integrations/n8n/labels.json` and `integrations/n8n/work-item.mjs`, with its own allowlist for repositories, kinds, and label prefixes. Document tokens and setup in `docs/guide/api-tokens.md` and `docs/guide/automation.md`.
   - Depends on: T015. Requirements: FR-013, FR-014, FR-016.
   - Acceptance: Script tests against a local server cover a missing label, the removal of the previous label, unchanged other labels, a repeated task, and a refused prefix. The guide states the minimal provider permissions and that no inbound access to the local network is needed.
 

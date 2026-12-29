@@ -58,7 +58,8 @@ repository permissions and remain read-only. See [MCP access](../mcp) for client
 ## Runners
 
 System administrators register the runners that work on repositories under **Settings** > **Runners**. See
-[Package updates](./package-updates) for the setup.
+[Package updates](./package-updates) and [Automation](./automation) for the setup, and [API tokens](./api-tokens) for
+restricted access of other programs.
 
 If an administration page fails to load, retry after checking API status. Persistent provider or synchronization errors
 should be investigated in [Repository synchronization jobs](./jobs). Deployment, backup, restore, and rollback procedures

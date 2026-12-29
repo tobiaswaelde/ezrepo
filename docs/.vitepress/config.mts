@@ -15,6 +15,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     text: 'User guide',
     items: [
       { text: 'Inbox', link: '/guide/inbox' },
+      { text: 'Automation', link: '/guide/automation' },
       { text: 'Workflow dashboard', link: '/guide/dashboard' },
       { text: 'Workflow queues', link: '/guide/workflow-queues' },
       { text: 'Repository synchronization jobs', link: '/guide/jobs' },
@@ -23,6 +24,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Package updates', link: '/guide/package-updates' },
       { text: 'Repositories and notifications', link: '/guide/repositories-notifications' },
       { text: 'Administration and settings', link: '/guide/administration' },
+      { text: 'API tokens', link: '/guide/api-tokens' },
     ],
   },
   {
