@@ -10,6 +10,7 @@ model Runner {
   revokedAt   DateTime?
 
   repositories RunnerRepository[]
+  apiTokens    ApiToken[]
 
   @@map("runners")
 }

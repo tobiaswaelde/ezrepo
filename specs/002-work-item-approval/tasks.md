@@ -67,7 +67,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 2.
 
-- [ ] T011 [US2] Add `apps/api/prisma/api-token.prisma` and `apps/api/prisma/api-token-repository.prisma` with a migration, and creation, listing, revocation, and the reduced ability in `apps/api/src/modules/api-tokens/` and `apps/api/src/casl/casl-ability.factory.ts`. Follow `data-model.md` for `ApiToken.tokenHash`, `ApiToken.tokenPrefix`, `ApiToken.permissions`, `ApiToken.allRepositories`, `ApiToken.runnerId`, `ApiToken.expiresAt`, `ApiToken.revokedAt`, and `ApiTokenRepository.repositoryId`.
+- [x] T011 [US2] Add `apps/api/prisma/api-token.prisma` and `apps/api/prisma/api-token-repository.prisma` with a migration, and creation, listing, revocation, and the reduced ability in `apps/api/src/modules/api-tokens/` and `apps/api/src/casl/casl-ability.factory.ts`. Follow `data-model.md` for `ApiToken.tokenHash`, `ApiToken.tokenPrefix`, `ApiToken.permissions`, `ApiToken.allRepositories`, `ApiToken.runnerId`, `ApiToken.expiresAt`, `ApiToken.revokedAt`, and `ApiTokenRepository.repositoryId`.
   - Depends on: T001. Requirements: FR-010, FR-011, FR-012.
   - Acceptance: Tests cover every role, a changed role, a lost membership, a deleted owner, selected repositories, expiry, and revocation. The token is shown once and never logged.
 - [ ] T012 [US2] Accept API tokens with declared permissions through a guard in `apps/api/src/modules/api-tokens/api-token.guard.ts` on the read routes and on the existing routes in `apps/api/src/modules/runners/`. Follow `data-model.md` for `Runner.tokenHash` and `Runner.tokenPrefix`.

@@ -3,6 +3,43 @@ import { z } from 'zod';
 /** ISO-8601 timestamp returned by the ezRepo HTTP API. */
 export type ApiTimestamp = string;
 
+/** Explicit grants available for personal API tokens. */
+export type ApiTokenPermission =
+  | 'repositories:read'
+  | 'work-items:read'
+  | 'workflow-runs:read'
+  | 'packages:read'
+  | 'security-alerts:read'
+  | 'runner:packages'
+  | 'runner:labels'
+  | 'runner:merge'
+  | 'runner:agent';
+
+/** Session-only creation request. */
+export interface CreateApiToken {
+  name: string;
+  permissions: ApiTokenPermission[];
+  allRepositories: boolean;
+  repositoryIds: string[];
+  expiresAt?: ApiTimestamp | null;
+  runnerId?: string | null;
+}
+
+/** Safe token metadata. */
+export interface ApiToken extends Required<CreateApiToken> {
+  id: string;
+  userId: string;
+  tokenPrefix: string;
+  createdAt: ApiTimestamp;
+  revokedAt: ApiTimestamp | null;
+  lastUsedAt: ApiTimestamp | null;
+}
+
+/** One-time token disclosure. */
+export interface CreatedApiToken extends ApiToken {
+  token: string;
+}
+
 /** Application-wide date and time presentation supported by the API. */
 export const defaultDateTimeFormats = ['LOCALE_SHORT', 'LOCALE_MEDIUM', 'ISO'] as const;
 

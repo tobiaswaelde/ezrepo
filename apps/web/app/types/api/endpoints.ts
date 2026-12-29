@@ -42,6 +42,7 @@ export const apiEndpoints = {
     trend: '/dashboard/trend',
   },
   health: '/health',
+  apiTokens: '/api-tokens',
   mcpTokens: '/mcp-tokens',
   notificationChannels: '/notification-channels',
   browserPush: '/browser-push',
