@@ -33,6 +33,21 @@
 - **Consequence**: OpenChamber connects to [one external OpenCode server](https://docs.openchamber.dev/opencode-server/) through `OPENCODE_HOST`. If an existing OpenChamber already uses another server, the agent container needs a second instance.
 - **Still to verify before Phase 4**: A second prompt hours after the first one, permissions of an existing session, the network allowlist of the container, and links to a session. OpenChamber's documentation does not describe such links, so ezRepo shows the reference as text at first.
 
+### R5a: Other agents
+
+Checked on 2026-12-29 against the current documentation:
+
+| Agent       | Project                                                                                                                            | Start and continue                                                                                                                                                                                                                                 | Consequence                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Claude Code | The [working directory](https://code.claude.com/docs/en/sessions). There is no project ID.                                         | [`claude -p`](https://code.claude.com/docs/en/headless) returns a `session_id`, and `--resume <id>` continues it                                                                                                                                   | Transcripts are deleted after 30 days by default, so the container needs a longer `cleanupPeriodDays` |
+| Codex       | The working directory (`cwd`), which must be a Git repository. The documentation of the CLI and the app server names no project ID | [`codex exec --json`](https://learn.chatgpt.com/docs/non-interactive-mode) returns a `thread_id`, and `codex exec resume <id>` continues it. The [app server](https://learn.chatgpt.com/docs/app-server) offers `thread/start` and `thread/resume` | The reference is the name of the project folder                                                       |
+| Custom      | Defined by the script of the user                                                                                                  | The script receives the prompt, the directory, and the chat reference, and returns the same result file                                                                                                                                            | ezRepo stores only a name. The command exists only in the runner                                      |
+
+- **Decision**: Store the agent and a project name in ezRepo. The runner maps both to a command and a directory.
+- **Rationale**: Claude Code and Codex identify a project by its directory. A path entered in a public ezRepo instance would let a stolen account select any directory of the runner, so ezRepo stores only a name.
+- **Alternatives considered**: Projects of claude.ai and cloud tasks run at the vendor and do not fit the isolated local environment. They can be added as another agent later.
+- **Still to verify before Phase 4**: Both command-line tools inside the container, resuming in a worktree after a restart, and their credentials. An API key per tool is preferred, because it can be limited and revoked separately.
+
 ## R6: Publishing plans and branches
 
 - **Decision**: The agent writes its summary to a result file. The runner commits the plan files to a branch, posts the summary as a comment on the issue, and reports the text and commit to ezRepo.
@@ -47,7 +62,7 @@
 
 ## R8: Inbox layout
 
-- **Decision**: Use nested routes. Wide screens show the list and the selected item. Narrow screens show the details as a separate page.
+- **Decision**: Use one page with an optional item in its address. Wide screens show the list and the selected item. Narrow screens show the details as a separate page.
 - **Rationale**: A page works with the back gesture and with links from notifications. A full-screen dialog would need a second implementation for both.
 
 ## R9: Digest counts

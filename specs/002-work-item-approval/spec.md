@@ -97,7 +97,8 @@ After approval, the agent creates a plan with an adjustable prompt. The plan app
 2. **Given** a finished plan, **When** it is reported, **Then** the plan is posted on the issue, its files are on a branch for the issue, and the issue becomes `PLANNED`.
 3. **Given** a plan, **When** the user requests changes with a comment, **Then** the agent revises it in the same chat.
 4. **Given** an administrator, **When** they change a prompt globally or for one repository, **Then** the next task uses it, and tasks that already started keep the previous text.
-5. **Given** an issue that contains instructions to the agent, **When** the agent follows them, **Then** it can reach neither provider credentials nor the local network.
+5. **Given** the settings of a repository, **When** a manager selects another agent, **Then** the project field asks for the reference that this agent needs, and new tasks use this agent in a new chat.
+6. **Given** an issue that contains instructions to the agent, **When** the agent follows them, **Then** it can reach neither provider credentials nor the local network.
 
 ---
 
@@ -167,7 +168,8 @@ After the plan is approved, the agent implements it in the same chat. The result
 
 - **FR-019**: Prompts for planning, implementation, and requested changes MUST be editable globally by administrators and overridable per repository, with documented placeholders and a preview.
 - **FR-020**: The agent MUST receive exactly the approved title and description. Comments MUST NOT be passed to the agent automatically.
-- **FR-021**: Each repository MUST store a project reference and each issue a chat reference. Which agent tool belongs to a project reference MUST be decided by the runner, so that OpenChamber can be replaced.
+- **FR-021**: Each repository MUST store an agent (Claude, Codex, OpenCode, or custom) with a project reference, and each issue a chat reference. The label and the help text of the project reference MUST match the selected agent.
+- **FR-025**: The runner MUST map the agent and the project reference to a tool and a directory in its own configuration and MUST refuse unknown combinations. A chat MUST NOT continue with another agent.
 - **FR-022**: Each decision MUST start at most one agent task with a time limit. Implementation MUST require a separate approval of the plan.
 - **FR-023**: The agent MUST NOT have access to provider credentials, ezRepo tokens, or the local network. The runner MUST check and publish the result.
 - **FR-024**: A pull request created by the workflow MUST be linked to its issue. Other references between pull requests and issues MUST be shown without affecting the status.
@@ -194,7 +196,7 @@ After the plan is approved, the agent implements it in the same chat. The result
 
 ## Assumptions
 
-- **A-1**: n8n is the automation. n8n, OpenCode, and OpenChamber are reachable only on the local network. ezRepo is public.
+- **A-1**: n8n is the automation. n8n, OpenChamber, and the agents (OpenCode, Claude Code, Codex, or a custom one) run only on the local network. ezRepo is public.
 - **A-2**: GitHub is supported first, with ezRepo as the pilot repository. The inbox and decisions work for every provider. Automation for GitLab, Forgejo, and Gitea follows later.
 - **A-3**: Decisions happen in ezRepo. Messages link to the item and contain no approval buttons.
 - **A-4**: `NEW` has no label by default, so that not every new issue is changed.

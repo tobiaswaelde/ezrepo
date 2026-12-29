@@ -12,7 +12,7 @@ Each phase can be released on its own. The pilot repository is ezRepo on GitHub.
 
 **Language/Version**: TypeScript on Node.js 26 with the workspace's pinned versions
 
-**Primary Dependencies**: NestJS, Prisma, CASL, `@querry-kit/nest`, Nuxt 4, Nuxt UI, `@querry-kit/nuxt`. Outside ezRepo: n8n, Docker, OpenCode 2, OpenChamber
+**Primary Dependencies**: NestJS, Prisma, CASL, `@querry-kit/nest`, Nuxt 4, Nuxt UI, `@querry-kit/nuxt`. Outside ezRepo: n8n, Docker, OpenCode 2, OpenChamber, and optionally Claude Code or Codex
 
 **Storage**: PostgreSQL
 
@@ -42,13 +42,13 @@ Each phase can be released on its own. The pilot repository is ezRepo on GitHub.
 
 ## Architecture
 
-| Component               | Responsibility                                             | Provider access    |
-| ----------------------- | ---------------------------------------------------------- | ------------------ |
-| ezRepo                  | Status, inbox, decisions, prompts, tasks, history          | Read-only          |
-| n8n                     | Fetch tasks, start the matching runner script, report back | None by itself     |
-| Runner scripts          | Set labels, merge, publish checked agent results           | Write, allowlisted |
-| OpenCode in a container | Plan and implement in one chat per issue                   | None               |
-| OpenChamber             | Watch the chat and intervene                               | None               |
+| Component            | Responsibility                                             | Provider access    |
+| -------------------- | ---------------------------------------------------------- | ------------------ |
+| ezRepo               | Status, inbox, decisions, prompts, tasks, history          | Read-only          |
+| n8n                  | Fetch tasks, start the matching runner script, report back | None by itself     |
+| Runner scripts       | Set labels, merge, publish checked agent results           | Write, allowlisted |
+| Agent in a container | Plan and implement in one chat per issue                   | None               |
+| OpenChamber          | Watch OpenCode chats and intervene                         | None               |
 
 1. The provider synchronization creates a work item with the status `NEW` for each new issue and pull request.
 2. A manager approves it in the inbox. ezRepo stores the decision with a fingerprint of the content.
@@ -75,7 +75,8 @@ Each phase can be released on its own. The pilot repository is ezRepo on GitHub.
 
 The issues of a public repository are written by strangers, and the prompts come from a public ezRepo instance. Reading an issue before approving it reduces the risk but does not remove it. The agent therefore gets a shell only in this environment:
 
-- OpenCode runs in its own container, with its own OpenChamber instance if needed. It sees only the worktrees of linked projects.
+- The agent of the repository (OpenCode, Claude Code, Codex, or a custom script) runs in its own container, OpenCode with its own OpenChamber instance if needed. It sees only the worktrees of linked projects.
+- ezRepo stores the agent and a project name. The runner decides which command and directory belong to them, so ezRepo can never select a path or command.
 - The container reaches the model provider and package registries through an allowlist. It cannot reach the local network or ezRepo.
 - It holds no provider credential. The runner outside the container reads the changed files, applies the checks of the AI repair script, commits, and pushes.
 - The runner discards results with changes to workflows, agent configuration, or symbolic links, unless its own local configuration allows the path.
@@ -85,13 +86,13 @@ This means that the agent does not create issues, branches, or pull requests its
 
 ## Delivery Phases
 
-| Phase | Story | Delivers                                                                                   | Verify before starting                                                           |
-| ----- | ----- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| 1     | US1   | Work items, inbox, decisions, expiry, history, new events, counts in digests               | None                                                                             |
-| 2     | US2   | API tokens, runner access with tokens, label names, label tasks, n8n workflow              | A complete package update with the real runner (T024 of feature 001)             |
-| 3     | US3   | Merge tasks for approved pull requests                                                     | Rejection of a merge with a changed commit at GitHub                             |
-| 4     | US4   | Prompts, project and chat reference, plan tasks, plan approval, isolated agent environment | Follow-up prompt in an existing session, network limits, branch linking (R5, R6) |
-| 5     | US5   | Implementation tasks, linked pull requests, requested changes for pull requests            | Five reviewed plans from Phase 4                                                 |
+| Phase | Story | Delivers                                                                                          | Verify before starting                                                           |
+| ----- | ----- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1     | US1   | Work items, inbox, decisions, expiry, history, new events, counts in digests                      | None                                                                             |
+| 2     | US2   | API tokens, runner access with tokens, label names, label tasks, n8n workflow                     | A complete package update with the real runner (T024 of feature 001)             |
+| 3     | US3   | Merge tasks for approved pull requests                                                            | Rejection of a merge with a changed commit at GitHub                             |
+| 4     | US4   | Prompts, agent, project and chat reference, plan tasks, plan approval, isolated agent environment | Follow-up prompt in an existing session, network limits, branch linking (R5, R6) |
+| 5     | US5   | Implementation tasks, linked pull requests, requested changes for pull requests                   | Five reviewed plans from Phase 4                                                 |
 
 Phase 1 is useful without n8n. Phases 2 to 5 depend on the runner in the local network.
 
@@ -126,8 +127,7 @@ apps/api/
     ├── providers/                   # Read comments on demand
     └── runners/                     # Task routes, access with API tokens
 apps/web/app/
-├── pages/inbox.vue                  # List and, on wide screens, details
-├── pages/inbox/[id].vue             # Selected item
+├── pages/inbox/[[id]].vue           # List and selected item, on narrow screens one of both
 ├── components/modules/inbox/{list,details,decision}/
 └── components/modules/{api-tokens,prompts}/
 integrations/n8n/                    # Label, merge, and agent workflows and scripts
@@ -154,7 +154,7 @@ docs/                                # Inbox, API tokens, automation, agent isol
 | A pushed branch runs repository workflows with secrets | No changes to workflows. The setup guide explains secrets in workflows for pull requests |
 | A stolen API token                                     | Selected permissions and repositories, expiry, last use, no decisions, revocation        |
 | The provider synchronization is late                   | Tasks contain the approved text, and the runner checks the commit before a merge         |
-| OpenCode or OpenChamber changes its interface          | Pinned versions. The runner hides the tool behind the project reference                  |
+| An agent changes its interface                         | Pinned versions. One small adapter per agent in the runner                               |
 | Many old issues make the inbox unusable                | Grouping, filters, and rejecting several selected items at once                          |
 
 ## Complexity Tracking
