@@ -1811,6 +1811,130 @@
           "title": "Jobs per repository",
           "description": "Each row shows the progress, the next run, and the last error of a repository."
         }
+      },
+      "alerts": {
+        "summary": {
+          "title": "Open alerts",
+          "description": "These cards count the open alerts by their severity."
+        },
+        "search": {
+          "title": "Search",
+          "description": "Search for a term. Next to it, narrow the list by the date of the last change."
+        },
+        "row": {
+          "title": "See the details",
+          "description": "The title opens the details. ezRepo never shows secret values."
+        }
+      },
+      "notifications": {
+        "push": {
+          "title": "On this device",
+          "description": "Show notifications in this browser. You turn this on for each device separately."
+        },
+        "add": {
+          "title": "Set up a channel",
+          "description": "A channel defines where ezRepo reports which events, for example to a chat."
+        },
+        "list": {
+          "title": "Manage channels",
+          "description": "This list shows all channels with their destination and events. You can test or change the channels that you manage at the end of the row."
+        }
+      },
+      "notificationHistory": {
+        "list": {
+          "title": "All deliveries",
+          "description": "Check here whether a notification arrived, or why it failed."
+        },
+        "row": {
+          "title": "See the attempts",
+          "description": "The eye at the end of the row shows every delivery attempt."
+        }
+      },
+      "providers": {
+        "add": {
+          "title": "Connect an account",
+          "description": "Connect GitHub, GitLab, or Forgejo. After that, you can add repositories of this account."
+        },
+        "list": {
+          "title": "Connected accounts",
+          "description": "ezRepo only reads data through these accounts and changes nothing at the provider."
+        },
+        "row": {
+          "title": "Pause or remove",
+          "description": "At the end of the row, pause the synchronization of an account or delete it."
+        }
+      },
+      "users": {
+        "list": {
+          "title": "Who has access",
+          "description": "See all accounts with their role and sign-in method. You grant access to a repository on its own page."
+        },
+        "row": {
+          "title": "Manage an account",
+          "description": "At the end of the row, manage the tokens of an account or delete it."
+        }
+      },
+      "apiTokens": {
+        "create": {
+          "title": "Create a token",
+          "description": "Create a separate token for each program. You see it only once, so copy it right away."
+        },
+        "list": {
+          "title": "Your tokens",
+          "description": "This card lists your tokens. Revoke a token as soon as you no longer need it."
+        }
+      },
+      "mcp": {
+        "create": {
+          "title": "Connect an AI assistant",
+          "description": "With a token, an AI assistant can read what you see in ezRepo. It can’t change anything."
+        },
+        "list": {
+          "title": "Check the access",
+          "description": "See when a token was last used, and revoke it if needed."
+        }
+      },
+      "authentication": {
+        "enable": {
+          "title": "Sign in centrally",
+          "description": "Turn on the sign-in through your identity provider here. Local accounts continue to work."
+        },
+        "callback": {
+          "title": "Register the address",
+          "description": "Copy this address and register it at your identity provider."
+        },
+        "groups": {
+          "title": "Assign roles",
+          "description": "Define which groups of your identity provider get which role in ezRepo."
+        }
+      },
+      "runners": {
+        "create": {
+          "title": "Add a runner",
+          "description": "A runner performs approved updates in your network. Choose the repositories that it is responsible for."
+        },
+        "list": {
+          "title": "Is the runner active?",
+          "description": "The last contact shows whether a runner still works. You also create new tokens for it here."
+        }
+      },
+      "system": {
+        "retention": {
+          "title": "Keep data",
+          "description": "Define how many days ezRepo keeps workflow runs. Issues and pull requests follow below."
+        },
+        "dateFormat": {
+          "title": "Date and time",
+          "description": "Choose how ezRepo shows the date and time to everyone."
+        },
+        "statusLabels": {
+          "title": "Status labels",
+          "description": "An automation sets these names as labels at the provider, so that the state is also visible there."
+        },
+        "setup": {
+          "title": "Continue the setup",
+          "description": "See what the first repository still needs, and start the setup guide again."
+        }
       }
     },
     "help": {
@@ -1844,6 +1968,9 @@
       "updateRequest": {
         "title": "Update request",
         "description": "State, changes, and history of an approved update."
+      },
+      "notificationHistory": {
+        "description": "What ezRepo sent, when, and whether it arrived."
       }
     },
     "waitsForCompletion": "The guide continues by itself as soon as you are done.",

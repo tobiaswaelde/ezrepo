@@ -54,7 +54,6 @@ h4 {
 /* Pages and dialogs leave space for the sheet of a guide on narrow screens. */
 [data-guide-sheet] [data-page-content] {
   padding-bottom: calc(var(--guide-sheet-height) + 1rem);
-  scroll-padding-bottom: var(--guide-sheet-height);
 }
 
 [data-guide-sheet] [data-slot='content'][role='dialog']:not([data-guide-bubble]) {

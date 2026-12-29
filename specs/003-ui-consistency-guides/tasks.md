@@ -170,7 +170,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T035 [P] [US5] Define the page guides for the inbox, workflows, repositories, jobs, issues, pull requests, and package updates in `apps/web/app/guides/`, and mark the targets on their pages.
   - Depends on: T022, T033. Requirements: FR-020, FR-025.
   - Acceptance: Each guide has at most 5 steps and points to existing elements for a viewer and a manager, with entries and with an empty page. Steps for actions without permission are left out.
-- [ ] T036 [P] [US5] Define the page guides for security alerts, notifications, provider accounts, users, and all settings in `apps/web/app/guides/`, and mark the targets on their pages.
+- [x] T036 [P] [US5] Define the page guides for security alerts, notifications, provider accounts, users, and all settings in `apps/web/app/guides/`, and mark the targets on their pages.
   - Depends on: T028, T033. Requirements: FR-020, FR-025.
   - Acceptance: As T035. Each settings guide links to its documentation.
 - [ ] T037 [US5] Add a browser test that plays every guide in `apps/web/tests/e2e/guides.spec.ts`, and describe help and guides in `docs/guide/help.md`.

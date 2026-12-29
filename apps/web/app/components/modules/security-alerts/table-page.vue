@@ -13,6 +13,7 @@
       <UInput
         v-model="search"
         class="w-40 sm:w-56"
+        data-guide="alert-search"
         icon="i-lucide-search"
         :aria-label="$t('securityAlerts.search')"
         :placeholder="$t('securityAlerts.search')"
@@ -51,6 +52,7 @@
 
     <div class="space-y-4 p-4 sm:p-6">
       <ModulesWorkItemsSummaryCards
+        data-guide="alert-summary"
         :loading="supportingLoading"
         :metrics="summaryMetrics"
         :title="$t('securityAlerts.openSummary')"

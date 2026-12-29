@@ -1811,6 +1811,130 @@
           "title": "Zadania według repozytoriów",
           "description": "Każdy wiersz pokazuje postęp, następne uruchomienie i ostatni błąd repozytorium."
         }
+      },
+      "alerts": {
+        "summary": {
+          "title": "Otwarte alerty",
+          "description": "Te karty zliczają otwarte alerty według wagi."
+        },
+        "search": {
+          "title": "Wyszukiwanie",
+          "description": "Wyszukaj hasło. Obok zawęzisz listę według daty ostatniej zmiany."
+        },
+        "row": {
+          "title": "Zobacz szczegóły",
+          "description": "Tytuł otwiera szczegóły. ezRepo nigdy nie pokazuje tajnych wartości."
+        }
+      },
+      "notifications": {
+        "push": {
+          "title": "Na tym urządzeniu",
+          "description": "Pokazuj powiadomienia w tej przeglądarce. Włączasz to osobno na każdym urządzeniu."
+        },
+        "add": {
+          "title": "Skonfiguruj kanał",
+          "description": "Kanał określa, dokąd ezRepo zgłasza które zdarzenia, na przykład na czat."
+        },
+        "list": {
+          "title": "Zarządzaj kanałami",
+          "description": "Tu są wszystkie kanały z celem i zdarzeniami. Kanały, którymi zarządzasz, przetestujesz lub zmienisz na końcu wiersza."
+        }
+      },
+      "notificationHistory": {
+        "list": {
+          "title": "Wszystkie dostarczenia",
+          "description": "Sprawdź tu, czy powiadomienie dotarło lub dlaczego się nie udało."
+        },
+        "row": {
+          "title": "Zobacz próby",
+          "description": "Ikona oka na końcu wiersza pokazuje każdą próbę dostarczenia."
+        }
+      },
+      "providers": {
+        "add": {
+          "title": "Połącz konto",
+          "description": "Połącz GitHub, GitLab lub Forgejo. Potem dodasz repozytoria tego konta."
+        },
+        "list": {
+          "title": "Połączone konta",
+          "description": "Przez te konta ezRepo tylko odczytuje dane i niczego nie zmienia u dostawcy."
+        },
+        "row": {
+          "title": "Wstrzymaj lub usuń",
+          "description": "Na końcu wiersza wstrzymasz synchronizację konta lub je usuniesz."
+        }
+      },
+      "users": {
+        "list": {
+          "title": "Kto ma dostęp",
+          "description": "Zobacz wszystkie konta z rolą i sposobem logowania. Dostęp do repozytorium nadajesz na jego stronie."
+        },
+        "row": {
+          "title": "Zarządzaj kontem",
+          "description": "Na końcu wiersza zarządzasz tokenami konta lub je usuwasz."
+        }
+      },
+      "apiTokens": {
+        "create": {
+          "title": "Utwórz token",
+          "description": "Utwórz osobny token dla każdego programu. Zobaczysz go tylko raz, więc od razu go skopiuj."
+        },
+        "list": {
+          "title": "Twoje tokeny",
+          "description": "Tu są Twoje tokeny. Unieważnij token, gdy przestanie być potrzebny."
+        }
+      },
+      "mcp": {
+        "create": {
+          "title": "Połącz asystenta AI",
+          "description": "Dzięki tokenowi asystent AI może czytać to, co widzisz w ezRepo. Nie może niczego zmienić."
+        },
+        "list": {
+          "title": "Sprawdź dostępy",
+          "description": "Sprawdź, kiedy ostatnio użyto tokenu, i w razie potrzeby go unieważnij."
+        }
+      },
+      "authentication": {
+        "enable": {
+          "title": "Centralne logowanie",
+          "description": "Włącz tu logowanie przez dostawcę tożsamości. Konta lokalne nadal działają."
+        },
+        "callback": {
+          "title": "Zarejestruj adres",
+          "description": "Skopiuj ten adres i zarejestruj go u dostawcy tożsamości."
+        },
+        "groups": {
+          "title": "Przypisz role",
+          "description": "Określ, które grupy dostawcy tożsamości otrzymują którą rolę w ezRepo."
+        }
+      },
+      "runners": {
+        "create": {
+          "title": "Dodaj runner",
+          "description": "Runner wykonuje zatwierdzone aktualizacje w Twojej sieci. Wybierz repozytoria, za które odpowiada."
+        },
+        "list": {
+          "title": "Czy runner działa?",
+          "description": "Ostatni kontakt pokazuje, czy runner nadal działa. Tutaj tworzysz też nowe tokeny."
+        }
+      },
+      "system": {
+        "retention": {
+          "title": "Przechowywanie danych",
+          "description": "Określ, ile dni ezRepo przechowuje uruchomienia. Poniżej są issues i pull requesty."
+        },
+        "dateFormat": {
+          "title": "Data i godzina",
+          "description": "Wybierz, jak ezRepo pokazuje wszystkim datę i godzinę."
+        },
+        "statusLabels": {
+          "title": "Etykiety statusu",
+          "description": "Automatyzacja ustawia te nazwy jako etykiety u dostawcy, aby stan był widoczny także tam."
+        },
+        "setup": {
+          "title": "Kontynuuj konfigurację",
+          "description": "Sprawdź, czego brakuje pierwszemu repozytorium, i uruchom przewodnik ponownie."
+        }
       }
     },
     "help": {
@@ -1844,6 +1968,9 @@
       "updateRequest": {
         "title": "Żądanie aktualizacji",
         "description": "Stan, zmiany i historia zatwierdzonej aktualizacji."
+      },
+      "notificationHistory": {
+        "description": "Co i kiedy wysłało ezRepo oraz czy dotarło."
       }
     },
     "waitsForCompletion": "Przewodnik przejdzie dalej sam, gdy skończysz.",

@@ -26,6 +26,68 @@ export function findGuideTarget(name: string, part?: 'header' | 'row'): HTMLElem
   return [...elements].find(isVisibleElement);
 }
 
+/** Return how far an area must scroll in one direction to show a target. */
+function getScrollDistance(
+  target: { end: number; start: number },
+  area: { end: number; start: number },
+  position: { current: number; maximum: number },
+  block: 'center' | 'nearest' | 'start',
+): number {
+  const size = target.end - target.start;
+  const isInside = target.start >= area.start && target.end <= area.end;
+  let distance = target.start - area.start;
+  if (block === 'nearest') {
+    if (isInside) return 0;
+    if (target.start >= area.start && size <= area.end - area.start) distance = target.end - area.end;
+  } else if (block === 'center') distance -= (area.end - area.start - size) / 2;
+  return Math.min(Math.max(distance, -position.current), position.maximum - position.current);
+}
+
+/**
+ * Scroll an element into the view.
+ *
+ * Unlike `scrollIntoView`, this moves only areas that users can scroll themselves. Otherwise the whole layout could
+ * move away, and nobody could move it back.
+ *
+ * @param element - Element to show.
+ * @param options - How to scroll, where to place the element vertically, and the covered height at the lower edge.
+ */
+export function scrollToElement(
+  element: HTMLElement,
+  options: { behavior: ScrollBehavior; block: 'center' | 'start'; coveredHeight: number },
+): void {
+  const { bottom, left, right, top } = element.getBoundingClientRect();
+  const target = { bottom, left, right, top };
+  for (let area = element.parentElement; area && area !== document.body; area = area.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(area);
+    const scrollsX = /auto|scroll/u.test(overflowX) && area.scrollWidth > area.clientWidth;
+    const scrollsY = /auto|scroll/u.test(overflowY) && area.scrollHeight > area.clientHeight;
+    if (!scrollsX && !scrollsY) continue;
+    const rect = area.getBoundingClientRect();
+    const x = scrollsX
+      ? getScrollDistance(
+          { end: target.right, start: target.left },
+          { end: rect.left + area.clientWidth, start: rect.left },
+          { current: area.scrollLeft, maximum: area.scrollWidth - area.clientWidth },
+          'nearest',
+        )
+      : 0;
+    const y = scrollsY
+      ? getScrollDistance(
+          { end: target.bottom, start: target.top },
+          { end: Math.min(rect.bottom, window.innerHeight - options.coveredHeight), start: rect.top },
+          { current: area.scrollTop, maximum: area.scrollHeight - area.clientHeight },
+          options.block,
+        )
+      : 0;
+    area.scrollBy({ behavior: options.behavior, left: x, top: y });
+    target.left -= x;
+    target.right -= x;
+    target.top -= y;
+    target.bottom -= y;
+  }
+}
+
 /** Find the bubble of the playing guide. */
 export function findGuideBubble(): HTMLElement | null {
   return document.querySelector<HTMLElement>('[data-guide-bubble]');

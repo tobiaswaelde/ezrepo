@@ -1811,6 +1811,130 @@
           "title": "Tâches par dépôt",
           "description": "Chaque ligne montre la progression, la prochaine exécution et la dernière erreur d’un dépôt."
         }
+      },
+      "alerts": {
+        "summary": {
+          "title": "Alertes ouvertes",
+          "description": "Ces cartes comptent les alertes ouvertes par niveau de gravité."
+        },
+        "search": {
+          "title": "Rechercher",
+          "description": "Recherchez un terme. À côté, affinez la liste par date de dernière modification."
+        },
+        "row": {
+          "title": "Voir les détails",
+          "description": "Le titre ouvre les détails. ezRepo n’affiche jamais de valeurs secrètes."
+        }
+      },
+      "notifications": {
+        "push": {
+          "title": "Sur cet appareil",
+          "description": "Affichez les notifications dans ce navigateur. Vous l’activez séparément sur chaque appareil."
+        },
+        "add": {
+          "title": "Configurer un canal",
+          "description": "Un canal définit où ezRepo signale quels événements, par exemple dans un chat."
+        },
+        "list": {
+          "title": "Gérer les canaux",
+          "description": "Cette liste montre les canaux avec leur destination et leurs événements. En fin de ligne, testez ou modifiez ceux que vous gérez."
+        }
+      },
+      "notificationHistory": {
+        "list": {
+          "title": "Tous les envois",
+          "description": "Vérifiez ici si une notification est arrivée ou pourquoi elle a échoué."
+        },
+        "row": {
+          "title": "Voir les tentatives",
+          "description": "L’œil en fin de ligne montre chaque tentative d’envoi."
+        }
+      },
+      "providers": {
+        "add": {
+          "title": "Connecter un compte",
+          "description": "Connectez GitHub, GitLab ou Forgejo. Vous pourrez ensuite ajouter des dépôts de ce compte."
+        },
+        "list": {
+          "title": "Comptes connectés",
+          "description": "ezRepo lit uniquement des données avec ces comptes et ne modifie rien chez le fournisseur."
+        },
+        "row": {
+          "title": "Suspendre ou supprimer",
+          "description": "En fin de ligne, suspendez la synchronisation d’un compte ou supprimez-le."
+        }
+      },
+      "users": {
+        "list": {
+          "title": "Qui a accès",
+          "description": "Voyez tous les comptes avec leur rôle et leur mode de connexion. L’accès à un dépôt se donne sur sa page."
+        },
+        "row": {
+          "title": "Gérer un compte",
+          "description": "En fin de ligne, gérez les jetons d’un compte ou supprimez-le."
+        }
+      },
+      "apiTokens": {
+        "create": {
+          "title": "Créer un jeton",
+          "description": "Créez un jeton par programme. Il ne s’affiche qu’une fois, copiez-le donc aussitôt."
+        },
+        "list": {
+          "title": "Vos jetons",
+          "description": "Cette carte liste vos jetons. Révoquez un jeton dès que vous n’en avez plus besoin."
+        }
+      },
+      "mcp": {
+        "create": {
+          "title": "Connecter un assistant IA",
+          "description": "Avec un jeton, un assistant IA peut lire ce que vous voyez dans ezRepo. Il ne peut rien modifier."
+        },
+        "list": {
+          "title": "Vérifier les accès",
+          "description": "Voyez quand un jeton a été utilisé pour la dernière fois et révoquez-le si besoin."
+        }
+      },
+      "authentication": {
+        "enable": {
+          "title": "Connexion centralisée",
+          "description": "Activez ici la connexion par votre fournisseur d’identité. Les comptes locaux continuent de fonctionner."
+        },
+        "callback": {
+          "title": "Enregistrer l’adresse",
+          "description": "Copiez cette adresse et enregistrez-la chez votre fournisseur d’identité."
+        },
+        "groups": {
+          "title": "Attribuer les rôles",
+          "description": "Définissez quels groupes de votre fournisseur d’identité reçoivent quel rôle dans ezRepo."
+        }
+      },
+      "runners": {
+        "create": {
+          "title": "Ajouter un runner",
+          "description": "Un runner exécute les mises à jour approuvées dans votre réseau. Choisissez les dépôts dont il s’occupe."
+        },
+        "list": {
+          "title": "Le runner est-il actif ?",
+          "description": "Le dernier contact indique si un runner fonctionne encore. Vous créez aussi ses nouveaux jetons ici."
+        }
+      },
+      "system": {
+        "retention": {
+          "title": "Conserver les données",
+          "description": "Définissez combien de jours ezRepo conserve les exécutions. Les issues et pull requests suivent en dessous."
+        },
+        "dateFormat": {
+          "title": "Date et heure",
+          "description": "Choisissez comment ezRepo affiche la date et l’heure pour tous."
+        },
+        "statusLabels": {
+          "title": "Labels de statut",
+          "description": "Une automatisation utilise ces noms comme labels chez le fournisseur, pour que l’état y soit aussi visible."
+        },
+        "setup": {
+          "title": "Poursuivre la configuration",
+          "description": "Voyez ce qui manque au premier dépôt et relancez le guide de configuration."
+        }
       }
     },
     "help": {
@@ -1844,6 +1968,9 @@
       "updateRequest": {
         "title": "Demande de mise à jour",
         "description": "État, modifications et historique d’une mise à jour approuvée."
+      },
+      "notificationHistory": {
+        "description": "Ce que ezRepo a envoyé, quand et si c’est arrivé."
       }
     },
     "waitsForCompletion": "Le guide continue de lui-même dès que vous avez terminé.",

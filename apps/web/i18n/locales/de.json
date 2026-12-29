@@ -1811,6 +1811,130 @@
           "title": "Aufträge je Repository",
           "description": "Jede Zeile zeigt Fortschritt, nächsten Lauf und den letzten Fehler eines Repositories."
         }
+      },
+      "alerts": {
+        "summary": {
+          "title": "Offene Warnungen",
+          "description": "Diese Karten zählen die offenen Warnungen nach ihrem Schweregrad."
+        },
+        "search": {
+          "title": "Gezielt suchen",
+          "description": "Suche nach einem Begriff. Daneben grenzt du die Liste nach dem Datum der letzten Änderung ein."
+        },
+        "row": {
+          "title": "Einzelheiten ansehen",
+          "description": "Der Titel öffnet die Einzelheiten. Geheime Werte zeigt ezRepo nie an."
+        }
+      },
+      "notifications": {
+        "push": {
+          "title": "Auf diesem Gerät",
+          "description": "Lass dir Benachrichtigungen in diesem Browser anzeigen. Das stellst du für jedes Gerät einzeln ein."
+        },
+        "add": {
+          "title": "Kanal einrichten",
+          "description": "Ein Kanal legt fest, wohin ezRepo welche Ereignisse meldet, zum Beispiel an einen Chat."
+        },
+        "list": {
+          "title": "Kanäle verwalten",
+          "description": "Hier stehen alle Kanäle mit Ziel und Ereignissen. Kanäle, die du verwaltest, kannst du am Zeilenende testen oder ändern."
+        }
+      },
+      "notificationHistory": {
+        "list": {
+          "title": "Alle Zustellungen",
+          "description": "Prüfe hier, ob eine Benachrichtigung angekommen ist oder warum sie fehlgeschlagen ist."
+        },
+        "row": {
+          "title": "Versuche ansehen",
+          "description": "Das Auge am Ende der Zeile zeigt jeden einzelnen Zustellversuch."
+        }
+      },
+      "providers": {
+        "add": {
+          "title": "Konto verbinden",
+          "description": "Verbinde GitHub, GitLab oder Forgejo. Danach kannst du Repositories dieses Kontos hinzufügen."
+        },
+        "list": {
+          "title": "Verbundene Konten",
+          "description": "ezRepo liest über diese Konten nur Daten und ändert beim Anbieter nichts."
+        },
+        "row": {
+          "title": "Anhalten oder entfernen",
+          "description": "Am Ende der Zeile hältst du den Abgleich eines Kontos an oder löschst es."
+        }
+      },
+      "users": {
+        "list": {
+          "title": "Wer Zugriff hat",
+          "description": "Hier siehst du alle Konten mit Rolle und Art der Anmeldung. Den Zugriff auf ein Repository vergibst du auf dessen Seite."
+        },
+        "row": {
+          "title": "Konto verwalten",
+          "description": "Am Ende der Zeile verwaltest du die Tokens eines Kontos oder löschst es."
+        }
+      },
+      "apiTokens": {
+        "create": {
+          "title": "Token erstellen",
+          "description": "Erstelle für jedes Programm ein eigenes Token. Du siehst es nur einmal, kopiere es also gleich."
+        },
+        "list": {
+          "title": "Tokens im Blick",
+          "description": "Hier stehen deine Tokens. Widerrufe ein Token, sobald du es nicht mehr brauchst."
+        }
+      },
+      "mcp": {
+        "create": {
+          "title": "KI-Assistenten verbinden",
+          "description": "Mit einem Token kann ein KI-Assistent lesen, was du in ezRepo siehst. Ändern kann er nichts."
+        },
+        "list": {
+          "title": "Zugänge prüfen",
+          "description": "Hier siehst du, wann ein Token zuletzt benutzt wurde, und kannst es widerrufen."
+        }
+      },
+      "authentication": {
+        "enable": {
+          "title": "Zentral anmelden",
+          "description": "Hier schaltest du die Anmeldung über deinen Identitätsanbieter ein. Lokale Konten funktionieren weiterhin."
+        },
+        "callback": {
+          "title": "Adresse eintragen",
+          "description": "Kopiere diese Adresse und trage sie bei deinem Identitätsanbieter ein."
+        },
+        "groups": {
+          "title": "Rollen zuordnen",
+          "description": "Lege fest, welche Gruppen deines Identitätsanbieters welche Rolle in ezRepo erhalten."
+        }
+      },
+      "runners": {
+        "create": {
+          "title": "Runner hinzufügen",
+          "description": "Ein Runner führt freigegebene Updates in deinem Netzwerk aus. Wähle, für welche Repositories er zuständig ist."
+        },
+        "list": {
+          "title": "Läuft der Runner?",
+          "description": "Der letzte Kontakt zeigt, ob ein Runner noch arbeitet. Hier erstellst du auch neue Tokens für ihn."
+        }
+      },
+      "system": {
+        "retention": {
+          "title": "Daten aufbewahren",
+          "description": "Lege fest, wie viele Tage ezRepo Workflow-Läufe behält. Darunter stehen Issues und Pull Requests."
+        },
+        "dateFormat": {
+          "title": "Datum und Uhrzeit",
+          "description": "Wähle, wie ezRepo Datum und Uhrzeit für alle anzeigt."
+        },
+        "statusLabels": {
+          "title": "Status-Labels",
+          "description": "Diese Namen setzt eine Automatisierung als Labels beim Anbieter, damit der Stand auch dort sichtbar ist."
+        },
+        "setup": {
+          "title": "Einrichtung fortsetzen",
+          "description": "Hier siehst du, was für das erste Repository noch fehlt, und startest den Guide zur Einrichtung erneut."
+        }
       }
     },
     "help": {
@@ -1844,6 +1968,9 @@
       "updateRequest": {
         "title": "Update-Auftrag",
         "description": "Stand, Änderungen und Verlauf eines freigegebenen Updates."
+      },
+      "notificationHistory": {
+        "description": "Was ezRepo wann verschickt hat und ob es angekommen ist."
       }
     },
     "waitsForCompletion": "Es geht automatisch weiter, sobald du fertig bist.",

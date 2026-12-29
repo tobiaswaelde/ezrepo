@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { canUseGuide } from '../../../api/src/modules/guides/guide-keys';
+import { canUseGuide, guideAccess } from '../../../api/src/modules/guides/guide-keys';
 import { getAccessibleGuides, needsEntry } from '../util/guides';
 import { guides, pageGuides } from './index';
 
@@ -20,6 +20,21 @@ describe('page guides', () => {
     for (const { key, steps } of pageGuides) {
       expect(steps.length, key).toBeGreaterThan(0);
       expect(steps.length, key).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it('exist for every key that the API stores', () => {
+    expect(guides.map(({ key }) => key).sort()).toEqual(Object.keys(guideAccess).sort());
+  });
+
+  it('link to the documentation in all settings', () => {
+    const settings = pageGuides.filter(({ key }) => key.startsWith('settings'));
+    expect(settings).toHaveLength(6);
+    for (const { key, steps } of settings) {
+      expect(
+        steps.some(({ docs }) => docs),
+        key,
+      ).toBe(true);
     }
   });
 

@@ -1,4 +1,16 @@
-import { settingsGuide } from './administration';
+import {
+  apiTokensGuide,
+  authenticationGuide,
+  mcpGuide,
+  notificationHistoryGuide,
+  notificationsGuide,
+  providersGuide,
+  runnersGuide,
+  settingsGuide,
+  systemSettingsGuide,
+  usersGuide,
+} from './administration';
+import { alertGuides } from './alerts';
 import { dashboardGuide } from './dashboard';
 import {
   awaitingApprovalGuide,
@@ -25,10 +37,20 @@ export const pageGuides: readonly GuideDefinition[] = [
   pullRequestsGuide,
   packageUpdatesGuide,
   updateRequestGuide,
+  ...alertGuides,
   repositoriesGuide,
   repositoryDetailsGuide,
   jobsGuide,
+  notificationsGuide,
+  notificationHistoryGuide,
+  providersGuide,
+  usersGuide,
   settingsGuide,
+  apiTokensGuide,
+  mcpGuide,
+  authenticationGuide,
+  runnersGuide,
+  systemSettingsGuide,
 ];
 
 /** All guides in the order of the help window. */

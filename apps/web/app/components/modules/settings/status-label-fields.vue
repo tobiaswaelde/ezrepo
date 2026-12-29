@@ -1,5 +1,5 @@
 <template>
-  <fieldset class="space-y-4 border-t border-default pt-6" :disabled="disabled">
+  <fieldset class="space-y-4 border-t border-default pt-6" data-guide="system-status-labels" :disabled="disabled">
     <legend class="sr-only">{{ $t('settings.statusLabels.title') }}</legend>
     <div class="flex items-start justify-between gap-3">
       <div>

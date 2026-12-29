@@ -1,5 +1,5 @@
 <template>
-  <UCard :ui="{ body: 'space-y-4' }">
+  <UCard data-guide="runners" :ui="{ body: 'space-y-4' }">
     <template #header>
       <div class="flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div>
@@ -8,7 +8,12 @@
         </div>
         <div class="flex shrink-0 items-center gap-2">
           <CommonDocsLink area="runners" />
-          <UButton icon="i-lucide-plus" :label="$t('runners.create')" @click="openDialog()" />
+          <UButton
+            data-guide="runner-create"
+            icon="i-lucide-plus"
+            :label="$t('runners.create')"
+            @click="openDialog()"
+          />
         </div>
       </div>
     </template>

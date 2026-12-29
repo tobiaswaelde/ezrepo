@@ -1,5 +1,5 @@
 <template>
-  <UCard :ui="{ body: 'space-y-4' }">
+  <UCard data-guide="mcp-tokens" :ui="{ body: 'space-y-4' }">
     <template #header>
       <div class="flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div>
@@ -8,7 +8,12 @@
         </div>
         <div class="flex shrink-0 items-center gap-2">
           <CommonDocsLink area="mcpTokens" />
-          <UButton icon="i-lucide-plus" :label="$t('mcp.create')" @click="createDialogOpen = true" />
+          <UButton
+            data-guide="mcp-token-create"
+            icon="i-lucide-plus"
+            :label="$t('mcp.create')"
+            @click="createDialogOpen = true"
+          />
         </div>
       </div>
     </template>

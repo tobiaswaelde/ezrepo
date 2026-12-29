@@ -52,6 +52,7 @@ import {
   getTabbableElements,
   isPageLoading,
   isVisibleElement,
+  scrollToElement,
 } from '~/util/guide-targets';
 
 /** Time in milliseconds until a missing target uses the fallback of its step. */
@@ -176,8 +177,9 @@ function scrollToTarget(): void {
   if (!element) return;
   // The sheet covers a part of the screen, so the target moves above it at once.
   const behavior = usesSheet() || prefersReducedMotion() ? 'instant' : 'smooth';
-  const isTall = element.offsetHeight > viewport.value.height - getSheetHeight() - tallTargetSpace;
-  element.scrollIntoView({ behavior, block: isTall ? 'start' : 'center', inline: 'nearest' });
+  const coveredHeight = getSheetHeight();
+  const isTall = element.offsetHeight > viewport.value.height - coveredHeight - tallTargetSpace;
+  scrollToElement(element, { behavior, block: isTall ? 'start' : 'center', coveredHeight });
 }
 
 /** Read the size of the browser area. */

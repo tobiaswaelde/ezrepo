@@ -53,7 +53,7 @@ async function play(page: Page, definition: GuideDefinition): Promise<void> {
 /** Check that the highlight is on the screen and that the bubble does not cover it. */
 async function expectFreeHighlight(page: Page): Promise<void> {
   await expect(async () => {
-    const { bubble, highlight, viewport } = await page.evaluate(() => {
+    const { bubble, highlight, navigationTop, viewport } = await page.evaluate(() => {
       const read = (selector: string) => {
         const { bottom, left, right, top } = document.querySelector(selector)!.getBoundingClientRect();
         return { bottom, left, right, top };
@@ -61,6 +61,7 @@ async function expectFreeHighlight(page: Page): Promise<void> {
       return {
         bubble: read('[data-guide-bubble]'),
         highlight: read('[data-guide-highlight]'),
+        navigationTop: read('[data-guide="user-menu"]').top,
         viewport: { height: window.innerHeight, width: window.innerWidth },
       };
     });
@@ -73,6 +74,7 @@ async function expectFreeHighlight(page: Page): Promise<void> {
         bubble.bottom <= highlight.top + 1,
       `${JSON.stringify(bubble)} covers ${JSON.stringify(highlight)}`,
     ).toBe(true);
+    expect(navigationTop, 'The guide moved the whole layout.').toBeGreaterThanOrEqual(0);
     expect(bubble.top).toBeGreaterThanOrEqual(-1);
     expect(bubble.left).toBeGreaterThanOrEqual(-1);
     expect(bubble.bottom).toBeLessThanOrEqual(viewport.height + 1);

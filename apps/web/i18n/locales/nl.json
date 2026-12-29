@@ -1811,6 +1811,130 @@
           "title": "Taken per repository",
           "description": "Elke rij toont de voortgang, de volgende run en de laatste fout van een repository."
         }
+      },
+      "alerts": {
+        "summary": {
+          "title": "Open waarschuwingen",
+          "description": "Deze kaarten tellen de open waarschuwingen per ernst."
+        },
+        "search": {
+          "title": "Gericht zoeken",
+          "description": "Zoek op een term. Daarnaast beperk je de lijst op de datum van de laatste wijziging."
+        },
+        "row": {
+          "title": "Details bekijken",
+          "description": "De titel opent de details. ezRepo toont nooit geheime waarden."
+        }
+      },
+      "notifications": {
+        "push": {
+          "title": "Op dit apparaat",
+          "description": "Toon meldingen in deze browser. Je schakelt dit per apparaat in."
+        },
+        "add": {
+          "title": "Kanaal instellen",
+          "description": "Een kanaal bepaalt waar ezRepo welke gebeurtenissen meldt, bijvoorbeeld in een chat."
+        },
+        "list": {
+          "title": "Kanalen beheren",
+          "description": "Hier staan alle kanalen met bestemming en gebeurtenissen. Kanalen die je beheert, test of wijzig je aan het einde van de rij."
+        }
+      },
+      "notificationHistory": {
+        "list": {
+          "title": "Alle afleveringen",
+          "description": "Controleer hier of een melding is aangekomen of waarom ze is mislukt."
+        },
+        "row": {
+          "title": "Pogingen bekijken",
+          "description": "Het oog aan het einde van de rij toont elke afleverpoging."
+        }
+      },
+      "providers": {
+        "add": {
+          "title": "Account verbinden",
+          "description": "Verbind GitHub, GitLab of Forgejo. Daarna kun je repository’s van dit account toevoegen."
+        },
+        "list": {
+          "title": "Verbonden accounts",
+          "description": "ezRepo leest via deze accounts alleen gegevens en wijzigt niets bij de provider."
+        },
+        "row": {
+          "title": "Pauzeren of verwijderen",
+          "description": "Aan het einde van de rij pauzeer je de synchronisatie van een account of verwijder je het."
+        }
+      },
+      "users": {
+        "list": {
+          "title": "Wie toegang heeft",
+          "description": "Bekijk alle accounts met rol en aanmeldmethode. Toegang tot een repository geef je op de pagina ervan."
+        },
+        "row": {
+          "title": "Account beheren",
+          "description": "Aan het einde van de rij beheer je de tokens van een account of verwijder je het."
+        }
+      },
+      "apiTokens": {
+        "create": {
+          "title": "Token maken",
+          "description": "Maak voor elk programma een eigen token. Je ziet het maar één keer, kopieer het dus meteen."
+        },
+        "list": {
+          "title": "Je tokens",
+          "description": "Hier staan je tokens. Trek een token in zodra je het niet meer nodig hebt."
+        }
+      },
+      "mcp": {
+        "create": {
+          "title": "AI-assistent verbinden",
+          "description": "Met een token kan een AI-assistent lezen wat jij in ezRepo ziet. Wijzigen kan hij niets."
+        },
+        "list": {
+          "title": "Toegang controleren",
+          "description": "Zie wanneer een token voor het laatst is gebruikt en trek het zo nodig in."
+        }
+      },
+      "authentication": {
+        "enable": {
+          "title": "Centraal aanmelden",
+          "description": "Schakel hier aanmelden via je identiteitsprovider in. Lokale accounts blijven werken."
+        },
+        "callback": {
+          "title": "Adres registreren",
+          "description": "Kopieer dit adres en registreer het bij je identiteitsprovider."
+        },
+        "groups": {
+          "title": "Rollen toewijzen",
+          "description": "Bepaal welke groepen van je identiteitsprovider welke rol in ezRepo krijgen."
+        }
+      },
+      "runners": {
+        "create": {
+          "title": "Runner toevoegen",
+          "description": "Een runner voert goedgekeurde updates uit in je netwerk. Kies voor welke repository’s hij zorgt."
+        },
+        "list": {
+          "title": "Werkt de runner?",
+          "description": "Het laatste contact toont of een runner nog werkt. Hier maak je ook nieuwe tokens voor hem."
+        }
+      },
+      "system": {
+        "retention": {
+          "title": "Gegevens bewaren",
+          "description": "Bepaal hoeveel dagen ezRepo workflow-runs bewaart. Daaronder staan issues en pull requests."
+        },
+        "dateFormat": {
+          "title": "Datum en tijd",
+          "description": "Kies hoe ezRepo datum en tijd voor iedereen toont."
+        },
+        "statusLabels": {
+          "title": "Statuslabels",
+          "description": "Een automatisering zet deze namen als labels bij de provider, zodat de status ook daar zichtbaar is."
+        },
+        "setup": {
+          "title": "Installatie voortzetten",
+          "description": "Zie wat er nog ontbreekt voor de eerste repository en start de rondleiding opnieuw."
+        }
       }
     },
     "help": {
@@ -1844,6 +1968,9 @@
       "updateRequest": {
         "title": "Updateverzoek",
         "description": "Status, wijzigingen en geschiedenis van een goedgekeurde update."
+      },
+      "notificationHistory": {
+        "description": "Wat ezRepo heeft verstuurd, wanneer en of het is aangekomen."
       }
     },
     "waitsForCompletion": "De rondleiding gaat vanzelf verder zodra je klaar bent.",

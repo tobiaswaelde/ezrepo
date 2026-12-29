@@ -9,7 +9,10 @@
         variant="subtle"
         :title="$t('notifications.push.error')"
       />
-      <UCard :ui="{ body: 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between' }">
+      <UCard
+        data-guide="browser-push"
+        :ui="{ body: 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between' }"
+      >
         <div class="flex min-w-0 items-start gap-3">
           <UIcon class="mt-0.5 size-6 shrink-0 text-primary" name="i-lucide-monitor-smartphone" />
           <div>
@@ -48,6 +51,7 @@
       <CommonDocsLink area="notificationChannels" />
       <UButton
         v-if="auth.user?.role === 'SYSTEM_ADMIN'"
+        data-guide="channel-add"
         icon="i-lucide-plus"
         :label="$t('notifications.channels.add')"
         @click="openCreate"

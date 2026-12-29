@@ -44,7 +44,7 @@
         :title="$t('settings.oidc.saved')"
       />
 
-      <div class="flex items-center justify-between gap-4 rounded-md bg-elevated p-4">
+      <div class="flex items-center justify-between gap-4 rounded-md bg-elevated p-4" data-guide="oidc-enable">
         <div>
           <p class="font-medium">{{ $t('settings.oidc.enable') }}</p>
           <p class="text-sm text-muted">{{ $t('settings.oidc.enableHelp') }}</p>
@@ -70,7 +70,11 @@
         />
       </UFormField>
 
-      <UFormField :help="$t('settings.oidc.callbackHelp')" :label="$t('settings.oidc.callbackUrl')">
+      <UFormField
+        data-guide="oidc-callback"
+        :help="$t('settings.oidc.callbackHelp')"
+        :label="$t('settings.oidc.callbackUrl')"
+      >
         <UInput class="w-full font-mono" :model-value="config?.callbackUrl" readonly>
           <template #trailing>
             <UButton
@@ -108,7 +112,7 @@
         <UInput v-model="form.groupsClaim" class="w-full" :disabled="saving" />
       </UFormField>
 
-      <div class="grid gap-4 lg:grid-cols-3">
+      <div class="grid gap-4 lg:grid-cols-3" data-guide="oidc-groups">
         <UFormField :label="$t('settings.oidc.systemAdministratorGroups')">
           <UTextarea v-model="form.systemAdministratorGroups" class="w-full" :disabled="saving" :rows="4" />
         </UFormField>
