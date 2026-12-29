@@ -39,7 +39,6 @@
     "count": "{count} workflows en attente d’approbation",
     "description": "Consultez les workflows qui nécessitent une approbation manuelle pour continuer.",
     "empty": "Aucun workflow n’attend actuellement d’approbation.",
-    "loadError": "Les workflows en attente d’approbation n’ont pas pu être chargés.",
     "openReview": "Ouvrir la pull request",
     "providerApprovalDescription": "ezRepo conserve des connexions en lecture seule. Utilisez l’action du fournisseur pour approuver le workflow ou ouvrez sa pull request pour plus de contexte.",
     "providerApprovalTitle": "L’approbation reste chez le fournisseur",
@@ -88,7 +87,6 @@
     "last90Days": "90 derniers jours",
     "latestRuns": "Dernières exécutions",
     "loadError": "Les données du tableau de bord n’ont pas pu être chargées. Réessayez dans quelques instants.",
-    "loadErrorTitle": "Certaines données du tableau de bord sont indisponibles",
     "medianDuration": "Durée médiane",
     "needsAttention": "Nécessite une attention",
     "needsAttentionDescription": "Flux dont la dernière exécution terminée a échoué.",
@@ -98,7 +96,6 @@
     "noStatusData": "Aucune exécution terminée pour la répartition des états.",
     "noTrendData": "Aucune exécution terminée n’est disponible pour cette période.",
     "openProvider": "Ouvrir chez le fournisseur",
-    "partialLoadError": "Les sections disponibles restent visibles. Actualisez pour réessayer les données manquantes.",
     "period": "Période du tableau de bord",
     "refresh": "Actualiser",
     "repositoryHealth": "Santé des dépôts",
@@ -160,7 +157,6 @@
     "description": "Description",
     "empty": "Aucun élément correspondant.",
     "labels": "Labels",
-    "loadError": "Impossible de charger les éléments.",
     "milestone": "Jalon",
     "noDescription": "Aucune description fournie.",
     "openProvider": "Ouvrir chez le fournisseur",
@@ -208,7 +204,6 @@
       "rateLimit": "The provider rate limit was reached. Synchronization will resume automatically.",
       "unknown": "Repository synchronization failed."
     },
-    "loadError": "Les tâches de synchronisation n’ont pas pu être chargées.",
     "phases": {
       "SYNCING_ALERTS": "Synchronizing security alerts",
       "FETCHING_WORKFLOWS": "Récupération des workflows",
@@ -300,7 +295,6 @@
     "namePlaceholder": "p. ex. VS Code sur le portable",
     "neverExpires": "N’expire jamais",
     "neverUsed": "Jamais utilisé",
-    "retry": "Réessayer",
     "revoke": "Révoquer",
     "revokeConfirm": "Révoquer le jeton MCP « {name} » ? Cette action est irréversible.",
     "secretDescription": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
@@ -316,7 +310,6 @@
   "needsAttention": {
     "description": "Consultez les contextes pertinents dont la dernière exécution a échoué. Les changements fermés et fusionnés avec succès sont retirés automatiquement.",
     "empty": "Aucun workflow ne requiert actuellement votre attention.",
-    "loadError": "Les workflows nécessitant une attention n’ont pas pu être chargés.",
     "title": "Attention requise"
   },
   "settings": {
@@ -366,7 +359,6 @@
     "generalDescription": "Ces paramètres s'appliquent à tous les utilisateurs et dépôts sans remplacement spécifique.",
     "issueRetention": "Conservation des tickets fermés",
     "issueRetentionHelp": "Les tickets fermés sont supprimés après ce nombre de jours, sauf durée propre au dépôt.",
-    "loadError": "Les paramètres globaux n'ont pas pu être chargés.",
     "lastName": "Nom",
     "oidcManagedDescription": "Votre nom, identifiant, rôle et mot de passe sont gérés par le fournisseur d’identité. La photo locale reste modifiable.",
     "oidcManagedTitle": "Identité gérée par authentification unique",
@@ -393,7 +385,6 @@
       "httpWarning": "HTTP peut exposer codes, identifiants et claims. Uniquement pour un réseau isolé.",
       "issuer": "URL de l’émetteur",
       "issuerHelp": "La valeur doit correspondre exactement à celle du document de découverte.",
-      "loadError": "Impossible de charger les paramètres OIDC.",
       "managerGroups": "Groupes gestionnaires, un par ligne",
       "observedGroups": "Groupes observés lors de connexions réussies",
       "providerName": "Nom affiché du fournisseur",
@@ -418,7 +409,6 @@
     "pullRequestRetentionHelp": "Les pull requests fermées ou fusionnées sont supprimées après ce nombre de jours, sauf durée propre au dépôt.",
     "retention": "Conservation des exécutions",
     "retentionHelp": "Les exécutions terminées sont supprimées après ce nombre de jours, sauf si le dépôt dispose de sa propre durée.",
-    "retry": "Réessayer",
     "save": "Enregistrer les paramètres",
     "saveError": "Les paramètres globaux n'ont pas pu être enregistrés.",
     "saved": "Paramètres globaux enregistrés.",
@@ -472,7 +462,6 @@
     "empty": "Aucun compte fournisseur n’est configuré.",
     "enabled": "Activé",
     "enable": "Activer",
-    "loadError": "Les comptes fournisseurs n’ont pas pu être chargés.",
     "filterPlaceholder": "Filtrer les comptes fournisseurs",
     "name": "Nom",
     "namePlaceholder": "ex. GitHub de production",
@@ -597,7 +586,6 @@
     "delete": "Supprimer",
     "description": "Administration des utilisateurs système.",
     "empty": "Aucun utilisateur système n’est configuré.",
-    "loadError": "Les utilisateurs système n’ont pas pu être chargés.",
     "title": "Utilisateurs"
   },
   "workflowStatus": {
@@ -630,9 +618,7 @@
       "provider": "Fournisseur",
       "repository": "Dépôt"
     },
-    "loadError": "Les exécutions de flux n’ont pas pu être chargées.",
     "notAvailable": "—",
-    "repositoryFilterLoadError": "Impossible de charger les options du filtre de dépôts.",
     "search": "Rechercher des exécutions",
     "searchPlaceholder": "Rechercher des workflows ou des dépôts"
   },
@@ -800,7 +786,6 @@
     "description": "Canaux de notification globaux et historique de livraison.",
     "disabled": "Désactivé",
     "enabled": "Activé",
-    "loadError": "Impossible de charger les données de notification.",
     "preview": {
       "action": "Preview matching runs",
       "ERROR": {
@@ -876,7 +861,6 @@
     "empty": "Aucun dépôt n’est suivi.",
     "enabled": "Activé",
     "enable": "Activer",
-    "loadError": "Les dépôts n’ont pas pu être chargés.",
     "neverSynced": "Jamais",
     "next": "Suivant",
     "noAvailableRepositories": "Aucun dépôt de ce fournisseur n'est disponible à l'ajout.",
@@ -913,7 +897,6 @@
         "GITLAB": "Créez pour ce projet un webhook avec Pipeline events et collez ci-dessous son jeton de signature exact."
       },
       "lastDelivery": "Dernière livraison acceptée",
-      "loadError": "La configuration du webhook n’a pas pu être chargée.",
       "neverDelivered": "Jamais",
       "notConfigured": "Non configuré",
       "providerSetup": "Configuration du fournisseur",
@@ -945,7 +928,6 @@
       "workflowRuns": "Workflow runs"
     },
     "activityEmpty": "No {resource} found for this repository.",
-    "activityLoadError": "{resource} could not be loaded.",
     "settings": "Repository settings",
     "syncStatus": {
       "activeJob": "Active synchronization: {scopes}",
@@ -980,7 +962,6 @@
     "filterPlaceholder": "par ex. build-*",
     "generalDescription": "Configurez la rétention et les accès pour ce dépôt suivi.",
     "issueRetention": "Conservation des tickets fermés (jours)",
-    "loadError": "Les paramètres du dépôt n’ont pas pu être chargés.",
     "memberPlaceholder": "Sélectionnez un utilisateur",
     "members": "Membres",
     "membersDescription": "Accordez aux utilisateurs un accès en lecture seule ou en gestion du dépôt.",
@@ -1032,7 +1013,6 @@
       "DEPENDENCY": "Dependency alerts",
       "SECRET": "Secret scanning alerts"
     },
-    "loadError": "Security alerts could not be loaded.",
     "open": "Open alerts",
     "openSummary": "Open security alerts",
     "search": "Search alerts",
@@ -1142,8 +1122,6 @@
     "copy": "Copier le jeton",
     "done": "Terminé",
     "empty": "Il n'y a aucun runner.",
-    "loadError": "Impossible de charger les runners.",
-    "retry": "Réessayer",
     "active": "Actif",
     "revoked": "Révoqué",
     "lastSeen": "Dernier contact {date}",
@@ -1178,9 +1156,7 @@
     },
     "listTitle": "Mises à jour approuvées",
     "listDescription": "Progression et résultats des dernières approbations.",
-    "listError": "Les mises à jour approuvées n’ont pas pu être chargées.",
     "bundleName": "{count} mises à jour de paquets",
-    "loadError": "Cette mise à jour n’a pas pu être chargée ou vous n’y avez pas accès.",
     "back": "Mises à jour de paquets",
     "state": "État",
     "states": {
@@ -1308,7 +1284,6 @@
     },
     "emptyFiltered": "Aucune entrée ne correspond à ces filtres.",
     "clearFilters": "Effacer les filtres",
-    "loadError": "La boîte de réception n’a pas pu être chargée.",
     "retry": "Réessayer",
     "loadMore": "Charger plus",
     "select": "Sélectionner {title}",
@@ -1342,7 +1317,6 @@
     },
     "details": {
       "select": "Sélectionnez une entrée pour la lire.",
-      "loadError": "Cette entrée n’a pas pu être chargée.",
       "by": "par {name}",
       "deletedUser": "Utilisateur supprimé",
       "assignees": "Assigné à",
@@ -1376,7 +1350,8 @@
       "repositoryFilter": "Filtre des dépôts",
       "summary": "Résumé",
       "webhooks": "État du webhook",
-      "channelOptions": "Destinataires et dépôts"
+      "channelOptions": "Destinataires et dépôts",
+      "entry": "Entrée sélectionnée"
     }
   }
 }

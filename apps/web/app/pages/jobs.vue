@@ -8,14 +8,6 @@
     :title="$t('jobs.title')"
   >
     <div class="space-y-4 border-b border-default p-4 sm:p-6">
-      <UAlert
-        v-if="loadError"
-        color="error"
-        icon="i-lucide-circle-alert"
-        variant="subtle"
-        :title="$t('jobs.loadError')"
-      />
-
       <UCard :ui="{ body: 'p-0 sm:p-0' }">
         <div class="flex flex-col md:flex-row">
           <div class="min-w-0 flex-1 space-y-5 p-5 sm:p-7">
@@ -56,7 +48,7 @@
       class="min-h-0 flex-1"
       :columns="columns"
       :data="jobs"
-      :empty="$t('jobs.empty')"
+      :empty="$t(loadError ? 'pageErrors.unavailable' : 'jobs.empty')"
       :loading="loading"
       :ui="{ th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-8' }"
     >
@@ -156,6 +148,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useModuleApi } from '~/composables/api/module-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
@@ -264,6 +257,7 @@ function formatTimestamp(value: string | null): string {
   return value ? formatDateTime(value) : '—';
 }
 
+usePageErrors([{ failed: loadError, label: () => t('jobs.title'), retry: () => load(true) }]);
 watch([page, itemsPerPage], () => void load(true));
 onMounted(() => {
   void load(true);

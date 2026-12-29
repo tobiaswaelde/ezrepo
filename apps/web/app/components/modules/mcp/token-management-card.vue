@@ -10,11 +10,7 @@
       </div>
     </template>
 
-    <UAlert v-if="loadError" color="error" icon="i-lucide-circle-alert" variant="subtle" :title="$t('mcp.loadError')">
-      <template #actions>
-        <UButton color="error" size="xs" variant="soft" :label="$t('mcp.retry')" @click="load" />
-      </template>
-    </UAlert>
+    <p v-if="loadError" class="text-sm text-muted">{{ $t('pageErrors.unavailable') }}</p>
     <div v-else-if="loading" class="space-y-3">
       <USkeleton v-for="index in 2" :key="index" class="h-16 w-full" />
     </div>
@@ -114,6 +110,7 @@
 import { onMounted, reactive, ref, watch } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import type { McpAccessToken, McpAccessTokenStatus } from '~/types/api/resources';
 
@@ -198,5 +195,6 @@ async function revoke(token: McpAccessToken): Promise<void> {
   }
 }
 
+usePageErrors([{ failed: loadError, label: () => t('mcp.title'), retry: load }]);
 onMounted(() => void load());
 </script>

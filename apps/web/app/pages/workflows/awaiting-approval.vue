@@ -28,7 +28,7 @@
       />
     </template>
 
-    <div class="mx-4 mt-4">
+    <template #alerts>
       <UAlert
         color="warning"
         data-provider-approval-notice
@@ -37,23 +37,15 @@
         :description="$t('awaitingApproval.providerApprovalDescription')"
         :title="$t('awaitingApproval.providerApprovalTitle')"
       />
-    </div>
+    </template>
 
-    <UAlert
-      v-if="loadError"
-      class="m-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('awaitingApproval.loadError')"
-    />
     <UTable
       sticky
       class="min-h-0 flex-1 overflow-x-auto"
       data-awaiting-approval-table
       :columns="columns"
       :data="filteredRuns"
-      :empty="$t('awaitingApproval.empty')"
+      :empty="$t(loadError ? 'pageErrors.unavailable' : 'awaitingApproval.empty')"
       :loading="loading"
       :ui="{
         th: 'first:pl-6 whitespace-nowrap bg-neutral-100 dark:bg-neutral-950/20',
@@ -114,6 +106,7 @@ import type { TableColumn } from '#ui/types';
 import { computed, onMounted, ref } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import type { DashboardWorkflowRun } from '~/types/api/resources';
 
@@ -153,6 +146,8 @@ const filteredRuns = computed(() => {
       .includes(value),
   );
 });
+
+usePageErrors([{ failed: loadError, label: () => t('awaitingApproval.title'), retry: loadRuns }]);
 
 /** Load all approval-gated workflow runs visible to the current user. */
 async function loadRuns(): Promise<void> {

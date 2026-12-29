@@ -118,7 +118,7 @@ test('shows repository freshness, activity, provider links, and a partial sectio
   await expect(page.getByText('Active synchronization: Workflows, Issues, Pull requests')).toBeVisible();
   await expect(page.getByText('Build main')).toBeVisible();
   await expect(page.getByText('Improve repository details')).toBeVisible();
-  await expect(page.getByText('Issues could not be loaded.')).toBeVisible();
+  await expect(page.getByText('Could not load: Issues', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open in provider' }).first()).toHaveAttribute('href', repository.url);
   await expect(page.getByRole('heading', { name: 'Repository settings' })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('repository-detail-desktop.png'), fullPage: true });

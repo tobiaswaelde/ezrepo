@@ -27,16 +27,11 @@
       </div>
     </template>
 
-    <UAlert
-      v-if="hasError"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :description="$t('dashboard.partialLoadError')"
-      :title="$t('dashboard.loadErrorTitle')"
+    <ModulesDashboardSummaryCards
+      :failing-workflow-count="failures?.length ?? null"
+      :loading="isLoading"
+      :summary="summary"
     />
-
-    <ModulesDashboardSummaryCards :failing-workflow-count="failures.length" :loading="isLoading" :summary="summary" />
     <ModulesWorkItemsSummaryCards :loading="isCurrentLoading" :metrics="workMetrics" :title="$t('workItems.summary')" />
     <UCard v-if="summary?.securityAlerts">
       <template #header>
@@ -67,12 +62,17 @@
             <p class="mt-1 text-xs text-muted">{{ $t('dashboard.trendDescription') }}</p>
           </div>
         </template>
-        <TrendChart :buckets="trend" :loading="isHistoricalLoading" />
+        <TrendChart :buckets="trend" :failed="errors.trend" :loading="isHistoricalLoading" />
       </UCard>
-      <ModulesDashboardStatusDistribution class="xl:col-span-2" :loading="isHistoricalLoading" :summary="summary" />
+      <ModulesDashboardStatusDistribution
+        class="xl:col-span-2"
+        :failed="errors.summary"
+        :loading="isHistoricalLoading"
+        :summary="summary"
+      />
     </div>
 
-    <ModulesDashboardLatestRuns :loading="isCurrentLoading" :runs="latestRuns" />
+    <ModulesDashboardLatestRuns :failed="errors.latestRuns" :loading="isCurrentLoading" :runs="latestRuns" />
   </LayoutPage>
 </template>
 
@@ -81,6 +81,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 
 import TrendChart from '~/components/modules/dashboard/trend-chart.vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import type {
   DashboardPeriodQuery,
   DashboardSummary,
@@ -94,7 +95,7 @@ definePageMeta({ fullWidth: true });
 
 const { t } = useI18n();
 const api = useEzRepoApi();
-const failures = ref<DashboardWorkflowRun[]>([]);
+const failures = ref<DashboardWorkflowRun[] | null>(null);
 const latestRuns = ref<DashboardWorkflowRun[]>([]);
 const summary = ref<DashboardSummary | null>(null);
 const issueSummary = ref<IssueSummary | null>(null);
@@ -116,7 +117,6 @@ let historicalRequestId = 0;
 useHead({ title: computed(() => t('dashboard.title')) });
 
 const isLoading = computed(() => isCurrentLoading.value || isHistoricalLoading.value);
-const hasError = computed(() => Object.values(errors).some(Boolean));
 const rangeOptions = computed(() => [
   { label: t('dashboard.last7Days'), value: '7d' },
   { label: t('dashboard.last30Days'), value: '30d' },
@@ -156,6 +156,15 @@ const securityAlertMetrics = computed(() => [
   },
   { kind: 'CODE', label: t('securityAlerts.code'), value: summary.value?.securityAlerts?.code ?? 0 },
   { kind: 'SECRET', label: t('securityAlerts.secrets'), value: summary.value?.securityAlerts?.secret ?? 0 },
+]);
+
+usePageErrors([
+  { failed: () => errors.summary, label: () => t('dashboard.summary'), retry: loadHistoricalDashboard },
+  { failed: () => errors.failures, label: () => t('dashboard.failingWorkflows'), retry: loadCurrentDashboard },
+  { failed: () => errors.issues, label: () => t('issues.title'), retry: loadCurrentDashboard },
+  { failed: () => errors.pullRequests, label: () => t('pullRequests.title'), retry: loadCurrentDashboard },
+  { failed: () => errors.trend, label: () => t('dashboard.trend'), retry: loadHistoricalDashboard },
+  { failed: () => errors.latestRuns, label: () => t('dashboard.latestRuns'), retry: loadCurrentDashboard },
 ]);
 
 /** Fetch current and period-based dashboard resources visible to the current user. */

@@ -24,15 +24,6 @@
     </div>
 
     <div ref="scroller" class="min-h-0 flex-1 overflow-y-auto" data-inbox-list @keydown="moveFocus">
-      <UAlert
-        v-if="loadError"
-        class="m-3 w-auto"
-        color="error"
-        icon="i-lucide-circle-alert"
-        variant="subtle"
-        :actions="[{ color: 'neutral', label: $t('inbox.retry'), onClick: () => emit('refresh') }]"
-        :title="$t('inbox.loadError')"
-      />
       <div v-if="loading && items.length === 0" class="space-y-3 p-3">
         <USkeleton v-for="index in 5" :key="index" class="h-20 w-full" />
       </div>

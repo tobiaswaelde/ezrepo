@@ -31,7 +31,7 @@
       :column-pinning="{ right: ['actions'] }"
       :columns="columns"
       :data="filters"
-      :empty="$t('repositoryDetails.noWorkflowFilters')"
+      :empty="$t(loadError ? 'pageErrors.unavailable' : 'repositoryDetails.noWorkflowFilters')"
       :loading="loading"
     >
       <template #mode-cell="{ row }">
@@ -68,6 +68,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 
 import { defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import type { WorkflowFilter } from '~/types/api/resources';
 
@@ -82,6 +83,7 @@ const filters = ref<WorkflowFilter[]>([]);
 const loading = ref(true);
 const adding = ref(false);
 const error = ref(false);
+const loadError = ref(false);
 const form = reactive<{ mode: WorkflowFilter['mode']; pattern: string }>({ mode: 'ALLOW', pattern: '' });
 const filterModeOptions = computed(() => [
   { label: t('repositoryDetails.allow'), value: 'ALLOW' },
@@ -96,12 +98,12 @@ const columns = computed(() => [
 /** Load filters attached to the displayed repository. */
 async function load(): Promise<void> {
   loading.value = true;
-  error.value = false;
   try {
     const { data } = await api.repositories.listWorkflowFilters(props.repositoryId);
     filters.value = data;
+    loadError.value = false;
   } catch {
-    error.value = true;
+    loadError.value = true;
   } finally {
     loading.value = false;
   }
@@ -140,5 +142,6 @@ async function removeWorkflowFilter(filterId: string): Promise<void> {
   });
 }
 
+usePageErrors([{ failed: loadError, label: () => t('repositoryDetails.workflowFilters'), retry: load }]);
 onMounted(() => void load());
 </script>

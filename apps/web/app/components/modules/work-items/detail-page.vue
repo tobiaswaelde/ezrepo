@@ -26,13 +26,6 @@
       />
     </template>
     <USkeleton v-if="loading" class="h-80 w-full" />
-    <UAlert
-      v-else-if="error"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('workItems.loadError')"
-    />
     <template v-else-if="item">
       <UCard>
         <div class="flex flex-wrap items-center gap-2">
@@ -97,6 +90,7 @@
 <script setup lang="ts">
 import { defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import type { Issue, PullRequest } from '~/types/api/resources';
 
@@ -111,13 +105,19 @@ const endpoint = props.kind === 'issue' ? 'issues' : 'pull-requests';
 const icon = props.kind === 'issue' ? 'i-tabler-circle-dot' : 'i-tabler-git-pull-request';
 const listTitle = computed(() => t(props.kind === 'issue' ? 'issues.title' : 'pullRequests.title'));
 
-onMounted(async () => {
+/** Load the entry shown on this page. */
+async function load(): Promise<void> {
+  loading.value = true;
   try {
     item.value = (await (props.kind === 'issue' ? api.issues.get(props.id) : api.pullRequests.get(props.id))).data;
+    error.value = false;
   } catch {
     error.value = true;
   } finally {
     loading.value = false;
   }
-});
+}
+
+usePageErrors([{ failed: error, label: listTitle, retry: load }]);
+onMounted(() => void load());
 </script>

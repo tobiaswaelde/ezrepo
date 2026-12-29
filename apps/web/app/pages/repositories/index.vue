@@ -146,6 +146,7 @@
       :webhook-configuration="selectedRepositoryWebhookConfiguration"
       :webhook-configuration-error="webhookConfigurationsError"
       :webhook-configuration-loading="webhookConfigurationsLoading"
+      @reload-webhook="loadWebhookConfigurations"
       @updated="handleRepositoryUpdated"
       @webhook-updated="handleWebhookUpdated"
     />

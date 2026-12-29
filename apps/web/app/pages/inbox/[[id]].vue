@@ -45,7 +45,6 @@
         :loading="detailsLoading || (loading && items.length === 0)"
         :outdated="outdated"
         @decide="decide"
-        @reload="loadDetails"
       />
     </div>
   </LayoutPage>
@@ -53,6 +52,7 @@
 
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core';
+import { usePageErrors } from '~/composables/app/page-errors';
 
 import { useInbox } from '~/composables/app/inbox';
 import { useInboxDetails } from '~/composables/app/inbox-details';
@@ -82,6 +82,10 @@ const {
 } = useInboxDetails(selectedId, updateList);
 let listPosition = 0;
 
+usePageErrors([
+  { failed: loadError, label: () => t('inbox.title'), retry: refresh },
+  { failed: detailsError, label: () => t('pageErrors.parts.entry'), retry: loadDetails },
+]);
 useHead({ title: computed(() => item.value?.title ?? t('inbox.title')) });
 
 /** Load the list again. After a decision, open the next entry on wide screens and the list on narrow ones. */

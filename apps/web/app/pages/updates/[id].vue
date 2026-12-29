@@ -19,14 +19,6 @@
       />
     </template>
 
-    <UAlert
-      v-if="loadError"
-      class="mb-6"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('updateRequests.loadError')"
-    />
     <div v-if="request" class="grid items-start gap-6 lg:grid-cols-3">
       <div class="space-y-6 lg:col-span-2">
         <ModulesUpdatesRequestStatusCard :request="request" @refresh="load" @updated="request = $event" />
@@ -45,6 +37,7 @@
 import { useIntervalFn } from '@vueuse/core';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useUpdateRequestState } from '~/composables/enums/update-request-state';
 import type { UpdateRequestDetail } from '~/types/api/resources';
 import { updateRequestTitle } from '~/util/update-request-title';
@@ -79,6 +72,7 @@ async function load(): Promise<void> {
   }
 }
 
+usePageErrors([{ failed: loadError, label: title, retry: load }]);
 useIntervalFn(() => {
   if (request.value && isActive(request.value.state)) void load();
 }, refreshIntervalMs);

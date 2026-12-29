@@ -49,7 +49,7 @@
       :column-pinning="{ right: ['actions'] }"
       :columns="columns"
       :data="memberships"
-      :empty="$t('repositoryDetails.noMembers')"
+      :empty="$t(loadError ? 'pageErrors.unavailable' : 'repositoryDetails.noMembers')"
       :loading="loading"
     >
       <template #user-cell="{ row }">
@@ -112,6 +112,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 
 import { defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import type { RepositoryMembership, RepositoryRole, User } from '~/types/api/resources';
 import { getUserDisplayName, getUserIdentityLabel } from '~/utils/user-identity';
@@ -128,6 +129,7 @@ const users = ref<User[]>([]);
 const loading = ref(true);
 const adding = ref(false);
 const error = ref(false);
+const loadError = ref(false);
 const form = reactive<{ role: RepositoryRole; userId: string | undefined }>({ role: 'VIEWER', userId: undefined });
 const membershipRoleOptions = computed(() => [
   { label: t('roles.VIEWER'), value: 'VIEWER' },
@@ -166,7 +168,6 @@ function isMembershipPending(userId: string): boolean {
 /** Load the user pool and explicit access records required by the member table. */
 async function load(): Promise<void> {
   loading.value = true;
-  error.value = false;
   try {
     const [membershipsResponse, usersResponse] = await Promise.all([
       api.repositories.listMemberships(props.repositoryId),
@@ -174,8 +175,9 @@ async function load(): Promise<void> {
     ]);
     memberships.value = membershipsResponse.data;
     users.value = usersResponse.data.items;
+    loadError.value = false;
   } catch {
-    error.value = true;
+    loadError.value = true;
   } finally {
     loading.value = false;
   }
@@ -227,5 +229,6 @@ async function removeMember(userId: string): Promise<void> {
   });
 }
 
+usePageErrors([{ failed: loadError, label: () => t('repositoryDetails.members'), retry: load }]);
 onMounted(() => void load());
 </script>

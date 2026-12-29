@@ -39,7 +39,6 @@
     "count": "{count} fluxos de trabalho aguardam aprovação",
     "description": "Analise os fluxos de trabalho que precisam de aprovação manual para continuar.",
     "empty": "Nenhum fluxo de trabalho aguarda aprovação.",
-    "loadError": "Não foi possível carregar os fluxos de trabalho que aguardam aprovação.",
     "openReview": "Abrir pull request",
     "providerApprovalDescription": "O ezRepo mantém ligações apenas de leitura. Use a ação do fornecedor para aprovar o fluxo ou abra o pull request para obter mais contexto.",
     "providerApprovalTitle": "A aprovação permanece no fornecedor",
@@ -88,7 +87,6 @@
     "last90Days": "Últimos 90 dias",
     "latestRuns": "Últimas execuções",
     "loadError": "Não foi possível carregar os dados do painel. Tente novamente dentro de momentos.",
-    "loadErrorTitle": "Alguns dados do painel não estão disponíveis",
     "medianDuration": "Duração mediana",
     "needsAttention": "Requer atenção",
     "needsAttentionDescription": "Fluxos cuja última execução concluída falhou.",
@@ -98,7 +96,6 @@
     "noStatusData": "Não existem execuções concluídas para a distribuição de estados.",
     "noTrendData": "Não existem execuções concluídas para este período.",
     "openProvider": "Abrir no fornecedor",
-    "partialLoadError": "As secções disponíveis continuam visíveis. Atualize para tentar carregar os dados em falta.",
     "period": "Período do painel",
     "refresh": "Atualizar",
     "repositoryHealth": "Saúde dos repositórios",
@@ -160,7 +157,6 @@
     "description": "Descrição",
     "empty": "Nenhum item correspondente.",
     "labels": "Etiquetas",
-    "loadError": "Não foi possível carregar os itens.",
     "milestone": "Marco",
     "noDescription": "Nenhuma descrição fornecida.",
     "openProvider": "Abrir no fornecedor",
@@ -208,7 +204,6 @@
       "rateLimit": "The provider rate limit was reached. Synchronization will resume automatically.",
       "unknown": "Repository synchronization failed."
     },
-    "loadError": "Não foi possível carregar as tarefas de sincronização.",
     "phases": {
       "SYNCING_ALERTS": "Synchronizing security alerts",
       "FETCHING_WORKFLOWS": "A obter workflows",
@@ -300,7 +295,6 @@
     "namePlaceholder": "por ex., VS Code no portátil",
     "neverExpires": "Nunca expira",
     "neverUsed": "Nunca utilizado",
-    "retry": "Tentar novamente",
     "revoke": "Revogar",
     "revokeConfirm": "Revogar o token MCP «{name}»? Esta ação não pode ser anulada.",
     "secretDescription": "Copie este token agora. Não será mostrado novamente.",
@@ -316,7 +310,6 @@
   "needsAttention": {
     "description": "Consulte os contextos relevantes cuja última execução concluída falhou. As alterações fechadas e integradas com sucesso são removidas automaticamente.",
     "empty": "Nenhum workflow requer atenção neste momento.",
-    "loadError": "Não foi possível carregar os workflows que requerem atenção.",
     "title": "Requer atenção"
   },
   "settings": {
@@ -366,7 +359,6 @@
     "generalDescription": "Estas definições aplicam-se a todos os utilizadores e repositórios sem uma substituição própria.",
     "issueRetention": "Retenção de problemas fechados",
     "issueRetentionHelp": "Os problemas fechados são eliminados após estes dias, salvo se o repositório tiver um período próprio.",
-    "loadError": "Não foi possível carregar as definições globais.",
     "lastName": "Apelido",
     "oidcManagedDescription": "O nome, utilizador, função e palavra-passe são geridos pelo fornecedor de identidade. A imagem de perfil local continua editável.",
     "oidcManagedTitle": "Identidade gerida por início único",
@@ -393,7 +385,6 @@
       "httpWarning": "HTTP pode expor códigos, credenciais e claims. Use apenas numa rede isolada.",
       "issuer": "URL do emissor",
       "issuerHelp": "O valor deve corresponder exatamente ao documento de descoberta.",
-      "loadError": "Não foi possível carregar as definições OIDC.",
       "managerGroups": "Grupos de gestores, um por linha",
       "observedGroups": "Grupos observados em inícios bem-sucedidos",
       "providerName": "Nome apresentado do fornecedor",
@@ -418,7 +409,6 @@
     "pullRequestRetentionHelp": "Os pull requests fechados ou integrados são eliminados após estes dias, salvo se o repositório tiver um período próprio.",
     "retention": "Retenção das execuções",
     "retentionHelp": "As execuções concluídas são eliminadas após estes dias, salvo se o repositório tiver um período próprio.",
-    "retry": "Tentar novamente",
     "save": "Guardar definições",
     "saveError": "Não foi possível guardar as definições globais.",
     "saved": "Definições globais guardadas.",
@@ -472,7 +462,6 @@
     "empty": "Não estão configuradas contas de fornecedores.",
     "enabled": "Ativado",
     "enable": "Ativar",
-    "loadError": "Não foi possível carregar as contas de fornecedores.",
     "filterPlaceholder": "Filtrar contas de fornecedores",
     "name": "Nome",
     "namePlaceholder": "por ex., GitHub de produção",
@@ -597,7 +586,6 @@
     "delete": "Eliminar",
     "description": "Administração de utilizadores do sistema.",
     "empty": "Não estão configurados utilizadores do sistema.",
-    "loadError": "Não foi possível carregar os utilizadores do sistema.",
     "title": "Utilizadores"
   },
   "workflowStatus": {
@@ -630,9 +618,7 @@
       "provider": "Fornecedor",
       "repository": "Repositório"
     },
-    "loadError": "Não foi possível carregar as execuções de workflow.",
     "notAvailable": "—",
-    "repositoryFilterLoadError": "Não foi possível carregar as opções do filtro de repositórios.",
     "search": "Pesquisar execuções de workflow",
     "searchPlaceholder": "Pesquisar workflows ou repositórios"
   },
@@ -800,7 +786,6 @@
     "description": "Canais de notificação globais e histórico de entrega.",
     "disabled": "Desativado",
     "enabled": "Ativado",
-    "loadError": "Não foi possível carregar os dados das notificações.",
     "preview": {
       "action": "Preview matching runs",
       "ERROR": {
@@ -876,7 +861,6 @@
     "empty": "Não são monitorizados repositórios.",
     "enabled": "Ativado",
     "enable": "Ativar",
-    "loadError": "Não foi possível carregar os repositórios.",
     "neverSynced": "Nunca",
     "next": "Seguinte",
     "noAvailableRepositories": "Não há repositórios deste fornecedor disponíveis para adicionar.",
@@ -913,7 +897,6 @@
         "GITLAB": "Crie para este projeto um webhook com Pipeline events e cole abaixo o token de assinatura exato."
       },
       "lastDelivery": "Última entrega aceite",
-      "loadError": "Não foi possível carregar a configuração do webhook.",
       "neverDelivered": "Nunca",
       "notConfigured": "Não configurado",
       "providerSetup": "Configuração do fornecedor",
@@ -945,7 +928,6 @@
       "workflowRuns": "Workflow runs"
     },
     "activityEmpty": "No {resource} found for this repository.",
-    "activityLoadError": "{resource} could not be loaded.",
     "settings": "Repository settings",
     "syncStatus": {
       "activeJob": "Active synchronization: {scopes}",
@@ -980,7 +962,6 @@
     "filterPlaceholder": "por ex. build-*",
     "generalDescription": "Configure a retenção e o acesso para este repositório monitorizado.",
     "issueRetention": "Retenção de problemas fechados (dias)",
-    "loadError": "Não foi possível carregar as definições do repositório.",
     "memberPlaceholder": "Selecione um utilizador",
     "members": "Membros",
     "membersDescription": "Conceda aos utilizadores acesso de leitura ou de gestão do repositório.",
@@ -1032,7 +1013,6 @@
       "DEPENDENCY": "Dependency alerts",
       "SECRET": "Secret scanning alerts"
     },
-    "loadError": "Security alerts could not be loaded.",
     "open": "Open alerts",
     "openSummary": "Open security alerts",
     "search": "Search alerts",
@@ -1142,8 +1122,6 @@
     "copy": "Copiar token",
     "done": "Concluído",
     "empty": "Não existem runners.",
-    "loadError": "Não foi possível carregar os runners.",
-    "retry": "Tentar novamente",
     "active": "Ativo",
     "revoked": "Revogado",
     "lastSeen": "Último contacto {date}",
@@ -1178,9 +1156,7 @@
     },
     "listTitle": "Atualizações aprovadas",
     "listDescription": "Progresso e resultados das últimas aprovações.",
-    "listError": "Não foi possível carregar as atualizações aprovadas.",
     "bundleName": "{count} atualizações de pacotes",
-    "loadError": "Não foi possível carregar esta atualização ou você não tem acesso a ela.",
     "back": "Atualizações de pacotes",
     "state": "Status",
     "states": {
@@ -1308,7 +1284,6 @@
     },
     "emptyFiltered": "Nenhuma entrada corresponde a estes filtros.",
     "clearFilters": "Limpar filtros",
-    "loadError": "Não foi possível carregar a caixa de entrada.",
     "retry": "Tentar novamente",
     "loadMore": "Carregar mais",
     "select": "Selecionar {title}",
@@ -1342,7 +1317,6 @@
     },
     "details": {
       "select": "Selecione uma entrada para a ler.",
-      "loadError": "Não foi possível carregar esta entrada.",
       "by": "de {name}",
       "deletedUser": "Utilizador eliminado",
       "assignees": "Atribuído a",
@@ -1376,7 +1350,8 @@
       "repositoryFilter": "Filtro de repositórios",
       "summary": "Resumo",
       "webhooks": "Estado do webhook",
-      "channelOptions": "Destinatários e repositórios"
+      "channelOptions": "Destinatários e repositórios",
+      "entry": "Entrada selecionada"
     }
   }
 }

@@ -33,7 +33,8 @@ import { defineProps } from 'vue';
 import type { DashboardSummary } from '~/types/api/resources';
 
 const props = defineProps<{
-  failingWorkflowCount: number;
+  /** Number of failing workflows, or null while it is not known. */
+  failingWorkflowCount: number | null;
   loading: boolean;
   summary: DashboardSummary | null;
 }>();
@@ -56,7 +57,7 @@ const metrics = computed<SummaryMetric[]>(() => {
   const activeCount = (summary?.queuedCount ?? 0) + (summary?.runningCount ?? 0);
   return [
     {
-      context: t('dashboard.completedRuns', { count: formatNumber(summary?.completedCount ?? 0) }),
+      context: summary ? t('dashboard.completedRuns', { count: formatNumber(summary.completedCount) }) : '—',
       icon: 'i-lucide-circle-check-big',
       key: 'success-rate',
       label: t('dashboard.successRate'),
@@ -64,12 +65,12 @@ const metrics = computed<SummaryMetric[]>(() => {
       value: summary ? `${formatNumber(summary.successRate, 1)} %` : '—',
     },
     {
-      context: t('dashboard.failedRuns', { count: formatNumber(summary?.statuses.failed ?? 0) }),
+      context: summary ? t('dashboard.failedRuns', { count: formatNumber(summary.statuses.failed) }) : '—',
       icon: 'i-lucide-circle-alert',
       key: 'failing-workflows',
       label: t('dashboard.failingNow'),
       to: '/workflow-runs/needs-attention',
-      value: formatNumber(props.failingWorkflowCount),
+      value: props.failingWorkflowCount === null ? '—' : formatNumber(props.failingWorkflowCount),
     },
     {
       context: t('dashboard.awaitingApprovalContext'),
@@ -97,10 +98,12 @@ const metrics = computed<SummaryMetric[]>(() => {
       value: summary ? formatTotalDuration(summary.totalRunDurationMs) : '—',
     },
     {
-      context: t('dashboard.activeRunsContext', {
-        queued: formatNumber(summary?.queuedCount ?? 0),
-        running: formatNumber(summary?.runningCount ?? 0),
-      }),
+      context: summary
+        ? t('dashboard.activeRunsContext', {
+            queued: formatNumber(summary.queuedCount),
+            running: formatNumber(summary.runningCount),
+          })
+        : '—',
       icon: 'i-lucide-activity',
       key: 'active-runs',
       label: t('dashboard.activeRuns'),

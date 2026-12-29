@@ -39,7 +39,6 @@
     "count": "{count} workflow in attesa di approvazione",
     "description": "Controlla i workflow che richiedono un’approvazione manuale per continuare.",
     "empty": "Nessun workflow è in attesa di approvazione.",
-    "loadError": "Impossibile caricare i workflow in attesa di approvazione.",
     "openReview": "Apri pull request",
     "providerApprovalDescription": "ezRepo mantiene connessioni in sola lettura. Usa l’azione del provider per approvare il workflow o apri la pull request per maggiori dettagli.",
     "providerApprovalTitle": "L’approvazione avviene nel provider",
@@ -88,7 +87,6 @@
     "last90Days": "Ultimi 90 giorni",
     "latestRuns": "Ultime esecuzioni",
     "loadError": "Non è stato possibile caricare i dati del pannello. Riprova tra poco.",
-    "loadErrorTitle": "Alcuni dati del pannello non sono disponibili",
     "medianDuration": "Durata mediana",
     "needsAttention": "Richiede attenzione",
     "needsAttentionDescription": "Flussi la cui ultima esecuzione completata non è riuscita.",
@@ -98,7 +96,6 @@
     "noStatusData": "Non sono disponibili esecuzioni completate per la distribuzione degli stati.",
     "noTrendData": "Non sono disponibili esecuzioni completate per questo periodo.",
     "openProvider": "Apri nel provider",
-    "partialLoadError": "Le sezioni disponibili restano visibili. Aggiorna per riprovare i dati mancanti.",
     "period": "Periodo del pannello",
     "refresh": "Aggiorna",
     "repositoryHealth": "Salute dei repository",
@@ -160,7 +157,6 @@
     "description": "Descrizione",
     "empty": "Nessun elemento corrispondente.",
     "labels": "Etichette",
-    "loadError": "Impossibile caricare gli elementi.",
     "milestone": "Traguardo",
     "noDescription": "Nessuna descrizione fornita.",
     "openProvider": "Apri nel provider",
@@ -208,7 +204,6 @@
       "rateLimit": "The provider rate limit was reached. Synchronization will resume automatically.",
       "unknown": "Repository synchronization failed."
     },
-    "loadError": "Impossibile caricare i job di sincronizzazione.",
     "phases": {
       "SYNCING_ALERTS": "Synchronizing security alerts",
       "FETCHING_WORKFLOWS": "Recupero dei workflow",
@@ -300,7 +295,6 @@
     "namePlaceholder": "ad es. VS Code sul portatile",
     "neverExpires": "Non scade mai",
     "neverUsed": "Mai utilizzato",
-    "retry": "Riprova",
     "revoke": "Revoca",
     "revokeConfirm": "Revocare il token MCP «{name}»? L’operazione è irreversibile.",
     "secretDescription": "Copia ora questo token. Non verrà mostrato di nuovo.",
@@ -316,7 +310,6 @@
   "needsAttention": {
     "description": "Consulta i contesti rilevanti il cui ultimo workflow completato non è riuscito. Le modifiche chiuse e unite correttamente vengono rimosse automaticamente.",
     "empty": "Nessun workflow richiede attenzione al momento.",
-    "loadError": "Impossibile caricare i workflow che richiedono attenzione.",
     "title": "Richiede attenzione"
   },
   "settings": {
@@ -366,7 +359,6 @@
     "generalDescription": "Queste impostazioni si applicano a tutti gli utenti e repository senza una configurazione specifica.",
     "issueRetention": "Conservazione delle issue chiuse",
     "issueRetentionHelp": "Le issue chiuse vengono eliminate dopo questi giorni, salvo un periodo specifico del repository.",
-    "loadError": "Impossibile caricare le impostazioni globali.",
     "lastName": "Cognome",
     "oidcManagedDescription": "Nome, utente, ruolo e password sono gestiti dal provider di identità. L’immagine profilo locale resta modificabile.",
     "oidcManagedTitle": "Identità gestita tramite Single Sign-On",
@@ -393,7 +385,6 @@
       "httpWarning": "HTTP può esporre codici, credenziali e claim. Usalo solo in una rete isolata.",
       "issuer": "URL issuer",
       "issuerHelp": "Il valore deve coincidere esattamente con il documento discovery.",
-      "loadError": "Impossibile caricare le impostazioni OIDC.",
       "managerGroups": "Gruppi gestori, uno per riga",
       "observedGroups": "Gruppi osservati negli accessi riusciti",
       "providerName": "Nome visualizzato del provider",
@@ -418,7 +409,6 @@
     "pullRequestRetentionHelp": "Le pull request chiuse o unite vengono eliminate dopo questi giorni, salvo un periodo specifico del repository.",
     "retention": "Conservazione delle esecuzioni",
     "retentionHelp": "Le esecuzioni completate vengono eliminate dopo questi giorni, salvo un periodo specifico del repository.",
-    "retry": "Riprova",
     "save": "Salva impostazioni",
     "saveError": "Impossibile salvare le impostazioni globali.",
     "saved": "Impostazioni globali salvate.",
@@ -472,7 +462,6 @@
     "empty": "Non sono configurati account di provider.",
     "enabled": "Abilitato",
     "enable": "Abilita",
-    "loadError": "Non è stato possibile caricare gli account dei provider.",
     "filterPlaceholder": "Filtra account provider",
     "name": "Nome",
     "namePlaceholder": "ad es. GitHub di produzione",
@@ -597,7 +586,6 @@
     "delete": "Elimina",
     "description": "Amministrazione degli utenti di sistema.",
     "empty": "Non sono configurati utenti di sistema.",
-    "loadError": "Non è stato possibile caricare gli utenti di sistema.",
     "title": "Utenti"
   },
   "workflowStatus": {
@@ -630,9 +618,7 @@
       "provider": "Provider",
       "repository": "Repository"
     },
-    "loadError": "Non è stato possibile caricare le esecuzioni workflow.",
     "notAvailable": "—",
-    "repositoryFilterLoadError": "Non è stato possibile caricare le opzioni del filtro dei repository.",
     "search": "Cerca esecuzioni workflow",
     "searchPlaceholder": "Cerca workflow o repository"
   },
@@ -800,7 +786,6 @@
     "description": "Canali di notifica globali e cronologia delle consegne.",
     "disabled": "Disabilitato",
     "enabled": "Abilitato",
-    "loadError": "Impossibile caricare i dati delle notifiche.",
     "preview": {
       "action": "Preview matching runs",
       "ERROR": {
@@ -876,7 +861,6 @@
     "empty": "Non vengono monitorati repository.",
     "enabled": "Abilitato",
     "enable": "Abilita",
-    "loadError": "Non è stato possibile caricare i repository.",
     "neverSynced": "Mai",
     "next": "Avanti",
     "noAvailableRepositories": "Nessun repository di questo provider è disponibile per l'aggiunta.",
@@ -913,7 +897,6 @@
         "GITLAB": "Crea per questo progetto un webhook con Pipeline events e incolla sotto il token di firma esatto."
       },
       "lastDelivery": "Ultima consegna accettata",
-      "loadError": "Impossibile caricare la configurazione del webhook.",
       "neverDelivered": "Mai",
       "notConfigured": "Non configurato",
       "providerSetup": "Configurazione provider",
@@ -945,7 +928,6 @@
       "workflowRuns": "Workflow runs"
     },
     "activityEmpty": "No {resource} found for this repository.",
-    "activityLoadError": "{resource} could not be loaded.",
     "settings": "Repository settings",
     "syncStatus": {
       "activeJob": "Active synchronization: {scopes}",
@@ -980,7 +962,6 @@
     "filterPlaceholder": "ad es. build-*",
     "generalDescription": "Configura conservazione e accesso per questo repository monitorato.",
     "issueRetention": "Conservazione delle issue chiuse (giorni)",
-    "loadError": "Non è stato possibile caricare le impostazioni del repository.",
     "memberPlaceholder": "Seleziona un utente",
     "members": "Membri",
     "membersDescription": "Concedi agli utenti accesso in sola lettura o di gestione del repository.",
@@ -1032,7 +1013,6 @@
       "DEPENDENCY": "Dependency alerts",
       "SECRET": "Secret scanning alerts"
     },
-    "loadError": "Security alerts could not be loaded.",
     "open": "Open alerts",
     "openSummary": "Open security alerts",
     "search": "Search alerts",
@@ -1142,8 +1122,6 @@
     "copy": "Copia token",
     "done": "Fine",
     "empty": "Non ci sono runner.",
-    "loadError": "Impossibile caricare i runner.",
-    "retry": "Riprova",
     "active": "Attivo",
     "revoked": "Revocato",
     "lastSeen": "Ultimo contatto {date}",
@@ -1178,9 +1156,7 @@
     },
     "listTitle": "Aggiornamenti approvati",
     "listDescription": "Avanzamento e risultati delle ultime approvazioni.",
-    "listError": "Impossibile caricare gli aggiornamenti approvati.",
     "bundleName": "{count} aggiornamenti di pacchetti",
-    "loadError": "Impossibile caricare questo aggiornamento oppure non hai accesso.",
     "back": "Aggiornamenti dei pacchetti",
     "state": "Stato",
     "states": {
@@ -1308,7 +1284,6 @@
     },
     "emptyFiltered": "Nessuna voce corrisponde a questi filtri.",
     "clearFilters": "Cancella filtri",
-    "loadError": "Impossibile caricare la posta in arrivo.",
     "retry": "Riprova",
     "loadMore": "Carica altro",
     "select": "Seleziona {title}",
@@ -1342,7 +1317,6 @@
     },
     "details": {
       "select": "Seleziona una voce per leggerla.",
-      "loadError": "Impossibile caricare questa voce.",
       "by": "di {name}",
       "deletedUser": "Utente eliminato",
       "assignees": "Assegnato a",
@@ -1376,7 +1350,8 @@
       "repositoryFilter": "Filtro repository",
       "summary": "Riepilogo",
       "webhooks": "Stato del webhook",
-      "channelOptions": "Destinatari e repository"
+      "channelOptions": "Destinatari e repository",
+      "entry": "Voce selezionata"
     }
   }
 }
