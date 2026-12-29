@@ -175,3 +175,120 @@ test('groups runs that need attention by repository', async ({ page }) => {
   await group(page, 'acme/tools', 3).click();
   await expect(page.getByText('Run 001', { exact: true })).toBeVisible();
 });
+
+/** Create package updates of two repositories. */
+function createUpdates(count: number): TableRow[] {
+  return Array.from({ length: count }, (_, index) => ({
+    activeRequestId: null,
+    createdAt: timestamp,
+    currentVersion: '1.0.0',
+    fixesSecurityAlert: index % 4 === 0,
+    id: `update-${index}`,
+    manager: 'npm',
+    manifest: 'package.json',
+    newVersion: `1.0.${index}`,
+    packageName: `package-${String(index).padStart(3, '0')}`,
+    providerType: 'GITHUB',
+    repositoryId: index % 2 ? 'repository-2' : 'repository-1',
+    repositoryName: index % 2 ? 'tools' : 'shop',
+    repositoryOwner: 'acme',
+    state: 'AVAILABLE',
+    updateType: index % 2 ? 'MINOR' : 'PATCH',
+  }));
+}
+
+/** Answer the summary of package updates with or without access to security alerts. */
+async function mockUpdateOverview(page: Page, security: number | null): Promise<void> {
+  await page.route('**/api/v1/package-updates/overview', (route) =>
+    route.fulfill({ json: { available: 0, inventories: [], major: 0, managers: [], security } }),
+  );
+}
+
+test('approves the update of a group from a later batch', async ({ page }) => {
+  await restoreTable(page, 'package-updates', 'infinite', ['repositoryId', 'updateType']);
+  await mockWorkspace(page);
+  await mockUpdateOverview(page, 1);
+  await page.route('**/api/v1/update-requests/repositories', (route) =>
+    route.fulfill({
+      json: Object.entries(repositoryLabels).map(([repositoryId, name]) => ({
+        blocker: null,
+        canManage: true,
+        repositoryId,
+        repositoryName: name.split('/')[1],
+        repositoryOwner: 'acme',
+      })),
+    }),
+  );
+  await mockTable(page, 'package-updates', { labels: { repositoryId: repositoryLabels }, rows: createUpdates(80) });
+  const approvals: unknown[] = [];
+  await page.route('**/api/v1/update-requests', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    approvals.push(route.request().postDataJSON());
+    return route.fulfill({ json: { id: 'request-1' } });
+  });
+  await page.goto('/updates');
+  await group(page, 'acme/tools', 40).click();
+  await group(page, 'Minor', 40).click();
+  const approve = page.getByRole('button', { name: /^Approve package-/ });
+  await expect
+    .poll(async () => {
+      await scrollToEnd(page);
+      return approve.count();
+    })
+    .toBe(40);
+  await page.getByRole('button', { name: 'Approve package-079 1.0.79' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('listitem')).toHaveCount(1);
+  await expect(dialog.getByRole('listitem')).toContainText('package-079');
+  await dialog.getByRole('button', { name: 'Approve' }).click();
+  await expect.poll(() => JSON.stringify(approvals)).toContain('"update-79"');
+  expect(JSON.stringify(approvals)).not.toContain('update-77');
+});
+
+test('offers security updates as a group only with access to alerts', async ({ page }) => {
+  await mockWorkspace(page);
+  await mockUpdateOverview(page, 3);
+  await mockTable(page, 'package-updates', { rows: createUpdates(12) });
+  await page.goto('/updates');
+  await expect(page.getByRole('switch', { name: 'Security updates only' })).toBeVisible();
+  await groupBy(page, 'Security updates');
+  await expect(group(page, 'Yes', 3)).toBeVisible();
+
+  await mockUpdateOverview(page, null);
+  await page.reload();
+  await expect(page.getByText('package-000')).toBeVisible();
+  await page.getByRole('button', { name: 'Group by', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Select field' }).click();
+  await expect(page.getByRole('option', { name: 'Type', exact: true })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Security updates' })).toHaveCount(0);
+});
+
+test('groups only the alerts of the opened kind', async ({ page }) => {
+  await mockWorkspace(page);
+  const alerts = Array.from({ length: 9 }, (_, index) => ({
+    ecosystem: 'npm',
+    id: `alert-${index}`,
+    kind: index % 3 ? 'DEPENDENCY' : 'CODE',
+    packageName: 'vite',
+    providerType: 'GITHUB',
+    providerUpdatedAt: timestamp,
+    providerUrl: 'https://github.test/alert',
+    repositoryId: 'repository-1',
+    repositoryName: 'shop',
+    repositoryOwner: 'acme',
+    severity: index % 2 ? 'HIGH' : 'LOW',
+    state: 'OPEN',
+    title: `Alert ${index}`,
+    tool: 'CodeQL',
+  }));
+  await mockTable(page, 'security-alerts', { labels: { repositoryId: repositoryLabels }, rows: alerts });
+  await page.goto('/alerts/dependencies');
+  await groupBy(page, 'Severity');
+  await expect(group(page, 'High', 3)).toBeVisible();
+  await group(page, 'Low', 3).click();
+  await expect(page.getByRole('link', { name: 'Alert 2' })).toHaveAttribute('href', '/alerts/alert-2');
+
+  await page.goto('/alerts/code');
+  await groupBy(page, 'Tool');
+  await expect(group(page, 'CodeQL', 3)).toBeVisible();
+});

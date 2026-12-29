@@ -25,6 +25,8 @@ export interface DataTableGroupField {
   empty?: string;
   /** Localized text of a value. Fields without it show the name from the API, or the value itself. */
   format?: (value: Exclude<GroupValue, null>) => string;
+  /** Do not offer the field, for example until the access of the user is known. */
+  hidden?: boolean;
   label: string;
   value: string;
 }

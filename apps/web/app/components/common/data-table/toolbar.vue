@@ -32,8 +32,8 @@ const { columnOrder, columnPinning, columnVisibility, filtering, groupFields, gr
 // The menu only reads the identifier and the header of a column.
 const columns = computed(() => table.columnDefinition.value as ColumnDefinition[]);
 const availableGroupFields = computed(() =>
-  groupFields.value.map(({ label, value }) => ({
-    disabled: grouping.value.length >= maxGroupingLevels,
+  groupFields.value.map(({ hidden, label, value }) => ({
+    disabled: hidden || grouping.value.length >= maxGroupingLevels,
     label,
     value,
   })),
