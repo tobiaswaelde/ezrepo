@@ -65,7 +65,8 @@
     "addChannelDescription": "Sende Meldungen per E-Mail, Chat oder Browser.",
     "changeTheme": "Farbmodus ändern",
     "changeLanguage": "Sprache ändern",
-    "showShortcuts": "Tastenkürzel anzeigen"
+    "showShortcuts": "Tastenkürzel anzeigen",
+    "showHelpDescription": "Alle Guides ansehen und abspielen."
   },
   "common": {
     "save": "Speichern",
@@ -1639,6 +1640,54 @@
           "title": "Passwort",
           "description": "Nach dem Ändern des Passworts endet jede andere Sitzung."
         }
+      },
+      "repositoryDetails": {
+        "sync": {
+          "title": "Aktualität der Daten",
+          "description": "Hier siehst du, wann ezRepo die Daten zuletzt abgeglichen hat und ob gerade ein Abgleich läuft."
+        },
+        "activity": {
+          "title": "Letzte Aktivität",
+          "description": "Die neuesten Workflows, Issues und Pull Requests stehen nebeneinander. Der Link oben in jeder Karte öffnet die gefilterte Liste."
+        },
+        "webhook": {
+          "title": "Webhook",
+          "description": "Mit einem Webhook meldet der Anbieter Änderungen sofort. Ohne ihn gleicht ezRepo die Daten regelmäßig ab."
+        },
+        "updates": {
+          "title": "Paket-Updates",
+          "description": "Schalte Paket-Updates für dieses Repository ein. Ein Runner in deinem Netzwerk führt freigegebene Updates aus."
+        },
+        "members": {
+          "title": "Mitglieder",
+          "description": "Lege fest, wer dieses Repository in ezRepo sehen oder verwalten darf."
+        }
+      }
+    },
+    "help": {
+      "title": "Hilfe",
+      "description": "Wähle einen Guide aus. ezRepo öffnet die passende Seite und zeigt dir die wichtigsten Funktionen.",
+      "list": "Guides",
+      "status": {
+        "new": "Neu",
+        "finished": "Abgeschlossen",
+        "skipped": "Übersprungen",
+        "updated": "Aktualisiert"
+      },
+      "needsEntry": {
+        "repository-details": "Verfügbar, sobald du auf ein Repository zugreifen kannst.",
+        "update-request": "Verfügbar, sobald es einen Update-Auftrag gibt, auf den du zugreifen kannst."
+      },
+      "entryError": "Die Seite für diesen Guide konnte nicht ermittelt werden. Öffne die Hilfe erneut.",
+      "autoStart": "Guides automatisch anzeigen",
+      "autoStartDescription": "Beim ersten Besuch einer Seite startet der passende Guide von selbst.",
+      "reset": "Alle Guides erneut anzeigen",
+      "resetDone": "Alle Guides gelten wieder als neu."
+    },
+    "pages": {
+      "repositoryDetails": {
+        "title": "Repository-Details",
+        "description": "Aktivität, Synchronisierung und Einstellungen eines Repositories."
       }
     }
   }

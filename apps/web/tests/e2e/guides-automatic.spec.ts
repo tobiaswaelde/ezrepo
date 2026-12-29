@@ -1,29 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
+import { mockGuides } from './guides.fixture';
 import { mockWorkspace } from './workspace.fixture';
-
-interface SavedState {
-  key: string;
-  status: string;
-  version: number;
-}
-
-/** Answer requests for guides from memory, like the API would for one user. */
-async function mockGuides(page: Page, options: { autoStart?: boolean; fails?: boolean; states?: SavedState[] } = {}) {
-  const guides = { autoStart: options.autoStart ?? true, states: options.states ?? [] };
-  await page.route('**/api/v1/auth/me/guides', async (route) => {
-    if (options.fails) return route.fulfill({ json: {}, status: 500 });
-    if (route.request().method() === 'PATCH') Object.assign(guides, route.request().postDataJSON());
-    return route.fulfill({ json: guides });
-  });
-  await page.route('**/api/v1/auth/me/guides/*', async (route) => {
-    const key = route.request().url().split('/').at(-1)!;
-    const state = { key, ...(route.request().postDataJSON() as Omit<SavedState, 'key'>) };
-    guides.states = [...guides.states.filter((entry) => entry.key !== key), state];
-    return route.fulfill({ json: { ...state, updatedAt: '2026-01-01T00:00:00.000Z' } });
-  });
-  return guides;
-}
 
 /** Wait longer than an automatic guide needs to start. */
 async function expectNoGuide(page: Page): Promise<void> {

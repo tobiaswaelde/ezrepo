@@ -65,7 +65,8 @@
     "addChannelDescription": "Send messages by email, chat, or browser.",
     "changeTheme": "Change color mode",
     "changeLanguage": "Change language",
-    "showShortcuts": "Show keyboard shortcuts"
+    "showShortcuts": "Show keyboard shortcuts",
+    "showHelpDescription": "See and play all guides."
   },
   "common": {
     "save": "Save",
@@ -1639,6 +1640,54 @@
           "title": "Password",
           "description": "After you change the password, every other session ends."
         }
+      },
+      "repositoryDetails": {
+        "sync": {
+          "title": "Freshness of the data",
+          "description": "See when ezRepo last synchronized the data, and whether a sync is running."
+        },
+        "activity": {
+          "title": "Latest activity",
+          "description": "The latest workflows, issues, and pull requests are side by side. The link at the top of each card opens the filtered list."
+        },
+        "webhook": {
+          "title": "Webhook",
+          "description": "With a webhook, the provider reports changes at once. Without it, ezRepo synchronizes the data regularly."
+        },
+        "updates": {
+          "title": "Package updates",
+          "description": "Turn on package updates for this repository. A runner in your network performs the approved updates."
+        },
+        "members": {
+          "title": "Members",
+          "description": "Choose who can see or manage this repository in ezRepo."
+        }
+      }
+    },
+    "help": {
+      "title": "Help",
+      "description": "Select a guide. ezRepo opens its page and shows you the most important functions.",
+      "list": "Guides",
+      "status": {
+        "new": "New",
+        "finished": "Finished",
+        "skipped": "Skipped",
+        "updated": "Updated"
+      },
+      "needsEntry": {
+        "repository-details": "Available as soon as you can access a repository.",
+        "update-request": "Available as soon as there is an update request that you can access."
+      },
+      "entryError": "The page for this guide could not be found. Open the help again.",
+      "autoStart": "Show guides automatically",
+      "autoStartDescription": "The matching guide starts by itself on the first visit of a page.",
+      "reset": "Show all guides again",
+      "resetDone": "All guides are new again."
+    },
+    "pages": {
+      "repositoryDetails": {
+        "title": "Repository details",
+        "description": "Activity, sync, and settings of one repository."
       }
     }
   }

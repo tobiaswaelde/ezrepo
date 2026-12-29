@@ -1,7 +1,7 @@
 <template>
   <UModal
     v-model:open="open"
-    :content="{ onOpenAutoFocus: captureFocus, onCloseAutoFocus: restoreFocus }"
+    :content="dialogFocus"
     :description="t('shortcuts.description')"
     :title="t('shortcuts.title')"
     :ui="{ content: 'sm:max-w-2xl' }"
@@ -32,22 +32,11 @@
 </template>
 
 <script setup lang="ts">
+import { useDialogFocus } from '~/composables/app/dialog-focus';
 import { useShortcuts } from '~/composables/app/shortcuts';
 import { globalShortcuts } from '~/util/shortcuts';
 
 const { t } = useI18n();
 const { open } = useShortcuts();
-let previousFocus: HTMLElement | null = null;
-
-/** Remember the menu trigger or keyboard origin before the modal moves focus. */
-function captureFocus(): void {
-  previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-}
-
-/** A controlled dialog has no built-in trigger to restore focus to. */
-function restoreFocus(event: Event): void {
-  event.preventDefault();
-  if (previousFocus?.isConnected) previousFocus.focus();
-  previousFocus = null;
-}
+const dialogFocus = useDialogFocus();
 </script>

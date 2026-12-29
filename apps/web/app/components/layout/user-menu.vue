@@ -1,7 +1,7 @@
 <template>
   <UDropdownMenu
     v-if="auth.user"
-    :content="{ onCloseAutoFocus: openShortcutsAfterMenu }"
+    :content="{ onCloseAutoFocus: openWindowAfterMenu }"
     :items="items"
     :ui="{ content: 'w-64' }"
   >
@@ -32,6 +32,7 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '#ui/types';
 
+import { useGuideHelp } from '~/composables/app/guide-help';
 import { useLocales } from '~/composables/app/locales';
 import { useShortcuts } from '~/composables/app/shortcuts';
 import { useSignOut } from '~/composables/app/sign-out';
@@ -44,18 +45,18 @@ const auth = useAuthStore();
 const name = computed(() => (auth.user ? getUserDisplayName(auth.user) : ''));
 const { signingOut, signOut } = useSignOut();
 const menuTrigger = useTemplateRef('menuTrigger');
-const shortcutsRequested = ref(false);
+/** Opens a window after the menu is closed. */
+let openWindow: (() => void) | undefined;
 const { open: shortcutsOpen } = useShortcuts();
+const { show: showHelp } = useGuideHelp();
 
 /** Let the dropdown restore trigger focus before the dialog captures it. */
-function openShortcutsAfterMenu(event: Event): void {
-  if (!shortcutsRequested.value) return;
+function openWindowAfterMenu(event: Event): void {
+  if (!openWindow) return;
   event.preventDefault();
   menuTrigger.value?.$el?.focus();
-  shortcutsRequested.value = false;
-  void nextTick(() => {
-    shortcutsOpen.value = true;
-  });
+  void nextTick(openWindow);
+  openWindow = undefined;
 }
 
 const { t } = useI18n();
@@ -81,11 +82,20 @@ const items = computed<DropdownMenuItem[]>(() => [
   },
   { type: 'separator' },
   {
+    icon: 'i-tabler-help-circle',
+    label: t('guides.help.title'),
+    onSelect: () => {
+      openWindow = showHelp;
+    },
+  },
+  {
     icon: 'i-tabler-keyboard',
     label: t('shortcuts.title'),
     kbds: [...globalShortcuts.find((shortcut) => shortcut.id === 'shortcuts')!.keys],
     onSelect: () => {
-      shortcutsRequested.value = true;
+      openWindow = () => {
+        shortcutsOpen.value = true;
+      };
     },
   },
   {

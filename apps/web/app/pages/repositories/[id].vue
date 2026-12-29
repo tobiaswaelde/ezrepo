@@ -49,10 +49,14 @@
         :repository="repository"
         @updated="handleRepositoryUpdated"
       />
-      <ModulesRepositoriesDetailsSyncStatusCard :repository="repository" />
+      <ModulesRepositoriesDetailsSyncStatusCard data-guide="repository-sync" :repository="repository" />
 
       <div class="grid gap-6 xl:grid-cols-3">
-        <ModulesRepositoriesDetailsActivitySection kind="workflowRuns" :repository-id="repository.id" />
+        <ModulesRepositoriesDetailsActivitySection
+          data-guide="repository-activity"
+          kind="workflowRuns"
+          :repository-id="repository.id"
+        />
         <ModulesRepositoriesDetailsActivitySection kind="issues" :repository-id="repository.id" />
         <ModulesRepositoriesDetailsActivitySection kind="pullRequests" :repository-id="repository.id" />
         <ModulesRepositoriesDetailsActivitySection
@@ -68,17 +72,22 @@
           <p class="text-sm text-muted">{{ $t('repositoryDetails.generalDescription') }}</p>
         </div>
         <ModulesRepositoriesDetailsWebhookCard
+          data-guide="repository-webhook"
           :configuration="webhookConfiguration"
           :load-error="webhookConfigurationError"
           :loading="webhookConfigurationLoading"
           :repository-id="repository.id"
           @updated="webhookConfiguration = $event"
         />
-        <ModulesRepositoriesDetailsUpdatesCard :repository="repository" @updated="handleRepositoryUpdated" />
+        <ModulesRepositoriesDetailsUpdatesCard
+          data-guide="repository-updates"
+          :repository="repository"
+          @updated="handleRepositoryUpdated"
+        />
         <ModulesRepositoriesDetailsAutomationCard :repository="repository" @updated="handleRepositoryUpdated" />
         <div class="grid gap-6 lg:grid-cols-2">
           <ModulesRepositoriesDetailsWorkflowFiltersCard :repository-id="repository.id" />
-          <ModulesRepositoriesDetailsMembersCard :repository-id="repository.id" />
+          <ModulesRepositoriesDetailsMembersCard data-guide="repository-members" :repository-id="repository.id" />
         </div>
       </section>
     </div>

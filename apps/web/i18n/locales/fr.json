@@ -65,7 +65,8 @@
     "addChannelDescription": "Envoyez des messages par e-mail, chat ou navigateur.",
     "changeTheme": "Changer le mode de couleur",
     "changeLanguage": "Changer de langue",
-    "showShortcuts": "Afficher les raccourcis clavier"
+    "showShortcuts": "Afficher les raccourcis clavier",
+    "showHelpDescription": "Voir et lire tous les guides."
   },
   "common": {
     "save": "Enregistrer",
@@ -1639,6 +1640,54 @@
           "title": "Mot de passe",
           "description": "Après la modification du mot de passe, toutes les autres sessions se terminent."
         }
+      },
+      "repositoryDetails": {
+        "sync": {
+          "title": "Fraîcheur des données",
+          "description": "Voyez quand ezRepo a synchronisé les données pour la dernière fois et si une synchronisation est en cours."
+        },
+        "activity": {
+          "title": "Activité récente",
+          "description": "Les derniers workflows, issues et pull requests sont réunis ici. Le lien en haut de chaque carte ouvre la liste filtrée."
+        },
+        "webhook": {
+          "title": "Webhook",
+          "description": "Avec un webhook, le fournisseur signale les changements immédiatement. Sans lui, ezRepo synchronise les données régulièrement."
+        },
+        "updates": {
+          "title": "Mises à jour de paquets",
+          "description": "Activez les mises à jour de paquets pour ce dépôt. Un runner de votre réseau exécute les mises à jour approuvées."
+        },
+        "members": {
+          "title": "Membres",
+          "description": "Choisissez qui peut voir ou gérer ce dépôt dans ezRepo."
+        }
+      }
+    },
+    "help": {
+      "title": "Aide",
+      "description": "Sélectionnez un guide. ezRepo ouvre sa page et vous montre les fonctions principales.",
+      "list": "Guides",
+      "status": {
+        "new": "Nouveau",
+        "finished": "Terminé",
+        "skipped": "Ignoré",
+        "updated": "Mis à jour"
+      },
+      "needsEntry": {
+        "repository-details": "Disponible dès que vous avez accès à un dépôt.",
+        "update-request": "Disponible dès qu’il existe une demande de mise à jour à laquelle vous avez accès."
+      },
+      "entryError": "La page de ce guide n’a pas pu être trouvée. Rouvrez l’aide.",
+      "autoStart": "Afficher les guides automatiquement",
+      "autoStartDescription": "Le guide correspondant démarre de lui-même à la première visite d’une page.",
+      "reset": "Afficher de nouveau tous les guides",
+      "resetDone": "Tous les guides sont de nouveau à découvrir."
+    },
+    "pages": {
+      "repositoryDetails": {
+        "title": "Détails du dépôt",
+        "description": "Activité, synchronisation et réglages d’un dépôt."
       }
     }
   }

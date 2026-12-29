@@ -1,6 +1,7 @@
 import { computed, nextTick } from 'vue';
 
 import type { CommandPaletteItem } from '#ui/types';
+import { useGuideHelp } from '~/composables/app/guide-help';
 import { useLocales } from '~/composables/app/locales';
 import { addDialogName } from '~/composables/app/query-dialog';
 import { useShortcuts } from '~/composables/app/shortcuts';
@@ -33,6 +34,7 @@ export function useCommandActions() {
   const auth = useAuthStore();
   const route = useRoute();
   const { close } = useCommandPalette();
+  const { show: showHelp } = useGuideHelp();
   const { open: shortcutsOpen } = useShortcuts();
   const { availableLocales, handleSelectLocale, locale } = useLocales();
   const { colorMode, setTheme, themes } = useThemes();
@@ -109,6 +111,13 @@ export function useCommandActions() {
       id: 'action:language',
       label: t('commandPalette.changeLanguage'),
       placeholder: t('commandPalette.changeLanguage'),
+    },
+    {
+      description: t('commandPalette.showHelpDescription'),
+      icon: 'i-tabler-help-circle',
+      id: 'action:help',
+      label: t('guides.help.title'),
+      onSelect: closeBefore(showHelp),
     },
     {
       external: true,

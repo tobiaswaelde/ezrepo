@@ -65,7 +65,8 @@
     "addChannelDescription": "Wysyłaj wiadomości e-mailem, przez czat lub przeglądarkę.",
     "changeTheme": "Zmień tryb kolorów",
     "changeLanguage": "Zmień język",
-    "showShortcuts": "Pokaż skróty klawiszowe"
+    "showShortcuts": "Pokaż skróty klawiszowe",
+    "showHelpDescription": "Zobacz i odtwórz wszystkie przewodniki."
   },
   "common": {
     "save": "Zapisz",
@@ -1639,6 +1640,54 @@
           "title": "Hasło",
           "description": "Po zmianie hasła wszystkie inne sesje się kończą."
         }
+      },
+      "repositoryDetails": {
+        "sync": {
+          "title": "Aktualność danych",
+          "description": "Sprawdź, kiedy ezRepo ostatnio zsynchronizowało dane i czy trwa synchronizacja."
+        },
+        "activity": {
+          "title": "Ostatnia aktywność",
+          "description": "Najnowsze workflow, issues i pull requesty znajdują się obok siebie. Link w każdej karcie otwiera przefiltrowaną listę."
+        },
+        "webhook": {
+          "title": "Webhook",
+          "description": "Dzięki webhookowi dostawca zgłasza zmiany od razu. Bez niego ezRepo regularnie synchronizuje dane."
+        },
+        "updates": {
+          "title": "Aktualizacje pakietów",
+          "description": "Włącz aktualizacje pakietów dla tego repozytorium. Runner w Twojej sieci wykonuje zatwierdzone aktualizacje."
+        },
+        "members": {
+          "title": "Członkowie",
+          "description": "Określ, kto może wyświetlać to repozytorium lub nim zarządzać w ezRepo."
+        }
+      }
+    },
+    "help": {
+      "title": "Pomoc",
+      "description": "Wybierz przewodnik. ezRepo otworzy jego stronę i pokaże najważniejsze funkcje.",
+      "list": "Przewodniki",
+      "status": {
+        "new": "Nowy",
+        "finished": "Ukończony",
+        "skipped": "Pominięty",
+        "updated": "Zaktualizowany"
+      },
+      "needsEntry": {
+        "repository-details": "Dostępny, gdy uzyskasz dostęp do repozytorium.",
+        "update-request": "Dostępny, gdy pojawi się żądanie aktualizacji, do którego masz dostęp."
+      },
+      "entryError": "Nie udało się znaleźć strony tego przewodnika. Otwórz pomoc ponownie.",
+      "autoStart": "Pokazuj przewodniki automatycznie",
+      "autoStartDescription": "Przy pierwszej wizycie na stronie odpowiedni przewodnik uruchamia się sam.",
+      "reset": "Pokaż ponownie wszystkie przewodniki",
+      "resetDone": "Wszystkie przewodniki są znowu nowe."
+    },
+    "pages": {
+      "repositoryDetails": {
+        "title": "Szczegóły repozytorium",
+        "description": "Aktywność, synchronizacja i ustawienia repozytorium."
       }
     }
   }

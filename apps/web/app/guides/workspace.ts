@@ -1,6 +1,22 @@
 import { tableToolsStep } from './shared';
 import type { GuideDefinition } from './types';
 
+/** Guide for one repository. Only administrators see its settings. */
+export const repositoryDetailsGuide: GuideDefinition = {
+  description: 'guides.pages.repositoryDetails.description',
+  key: 'repository-details',
+  route: '/repositories/:id',
+  steps: [
+    { target: 'repository-sync', text: 'repositoryDetails.sync' },
+    { target: 'repository-activity', text: 'repositoryDetails.activity' },
+    { access: 'SYSTEM_ADMIN', docs: 'webhook', target: 'repository-webhook', text: 'repositoryDetails.webhook' },
+    { access: 'SYSTEM_ADMIN', docs: 'packageUpdates', target: 'repository-updates', text: 'repositoryDetails.updates' },
+    { access: 'SYSTEM_ADMIN', docs: 'members', target: 'repository-members', text: 'repositoryDetails.members' },
+  ],
+  title: 'guides.pages.repositoryDetails.title',
+  version: 1,
+};
+
 /** Guide for the list of repositories. */
 export const repositoriesGuide: GuideDefinition = {
   description: 'repositories.description',

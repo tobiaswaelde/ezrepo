@@ -8,6 +8,15 @@
     :description="$t('settings.description')"
     :title="$t('settings.title')"
   >
+    <template #actions>
+      <UButton
+        color="neutral"
+        icon="i-tabler-help-circle"
+        variant="soft"
+        :label="$t('guides.help.title')"
+        @click="showHelp"
+      />
+    </template>
     <template #navigation>
       <UNavigationMenu highlight class="-mx-1 flex-1" data-guide="settings-tabs" :items="navigation" />
     </template>
@@ -22,6 +31,7 @@
 import type { NavigationMenuItem } from '#ui/types';
 import { computed } from 'vue';
 
+import { useGuideHelp } from '~/composables/app/guide-help';
 import { useAuthStore } from '~/store/auth';
 import { canOpenPage } from '~/util/access';
 
@@ -29,6 +39,7 @@ definePageMeta({ fullWidth: true });
 
 const { t } = useI18n();
 const auth = useAuthStore();
+const { show: showHelp } = useGuideHelp();
 const tabs = computed(() => [
   {
     exact: true,

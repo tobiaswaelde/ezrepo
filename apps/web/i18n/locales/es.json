@@ -65,7 +65,8 @@
     "addChannelDescription": "Envía mensajes por correo, chat o navegador.",
     "changeTheme": "Cambiar modo de color",
     "changeLanguage": "Cambiar idioma",
-    "showShortcuts": "Mostrar atajos de teclado"
+    "showShortcuts": "Mostrar atajos de teclado",
+    "showHelpDescription": "Ver y reproducir todas las guías."
   },
   "common": {
     "save": "Guardar",
@@ -1639,6 +1640,54 @@
           "title": "Contraseña",
           "description": "Al cambiar la contraseña, se cierran todas las demás sesiones."
         }
+      },
+      "repositoryDetails": {
+        "sync": {
+          "title": "Actualidad de los datos",
+          "description": "Comprueba cuándo sincronizó ezRepo los datos por última vez y si hay una sincronización en curso."
+        },
+        "activity": {
+          "title": "Actividad reciente",
+          "description": "Los últimos workflows, issues y pull requests aparecen juntos. El enlace de cada tarjeta abre la lista filtrada."
+        },
+        "webhook": {
+          "title": "Webhook",
+          "description": "Con un webhook, el proveedor comunica los cambios al instante. Sin él, ezRepo sincroniza los datos periódicamente."
+        },
+        "updates": {
+          "title": "Actualizaciones de paquetes",
+          "description": "Activa las actualizaciones de paquetes de este repositorio. Un runner de tu red ejecuta las actualizaciones aprobadas."
+        },
+        "members": {
+          "title": "Miembros",
+          "description": "Decide quién puede ver o gestionar este repositorio en ezRepo."
+        }
+      }
+    },
+    "help": {
+      "title": "Ayuda",
+      "description": "Selecciona una guía. ezRepo abre su página y te muestra las funciones más importantes.",
+      "list": "Guías",
+      "status": {
+        "new": "Nueva",
+        "finished": "Terminada",
+        "skipped": "Omitida",
+        "updated": "Actualizada"
+      },
+      "needsEntry": {
+        "repository-details": "Disponible en cuanto tengas acceso a un repositorio.",
+        "update-request": "Disponible en cuanto exista una solicitud de actualización a la que tengas acceso."
+      },
+      "entryError": "No se pudo encontrar la página de esta guía. Vuelve a abrir la ayuda.",
+      "autoStart": "Mostrar las guías automáticamente",
+      "autoStartDescription": "La guía correspondiente se inicia sola en la primera visita a una página.",
+      "reset": "Mostrar todas las guías de nuevo",
+      "resetDone": "Todas las guías vuelven a ser nuevas."
+    },
+    "pages": {
+      "repositoryDetails": {
+        "title": "Detalles del repositorio",
+        "description": "Actividad, sincronización y ajustes de un repositorio."
       }
     }
   }

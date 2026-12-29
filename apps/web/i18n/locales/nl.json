@@ -65,7 +65,8 @@
     "addChannelDescription": "Verstuur berichten via e-mail, chat of browser.",
     "changeTheme": "Kleurmodus wijzigen",
     "changeLanguage": "Taal wijzigen",
-    "showShortcuts": "Sneltoetsen tonen"
+    "showShortcuts": "Sneltoetsen tonen",
+    "showHelpDescription": "Alle rondleidingen bekijken en afspelen."
   },
   "common": {
     "save": "Opslaan",
@@ -1639,6 +1640,54 @@
           "title": "Wachtwoord",
           "description": "Na het wijzigen van het wachtwoord eindigen alle andere sessies."
         }
+      },
+      "repositoryDetails": {
+        "sync": {
+          "title": "Actualiteit van de gegevens",
+          "description": "Zie wanneer ezRepo de gegevens voor het laatst heeft gesynchroniseerd en of er een synchronisatie loopt."
+        },
+        "activity": {
+          "title": "Recente activiteit",
+          "description": "De nieuwste workflows, issues en pull requests staan bij elkaar. De link boven aan elke kaart opent de gefilterde lijst."
+        },
+        "webhook": {
+          "title": "Webhook",
+          "description": "Met een webhook meldt de provider wijzigingen direct. Zonder webhook synchroniseert ezRepo de gegevens regelmatig."
+        },
+        "updates": {
+          "title": "Pakketupdates",
+          "description": "Schakel pakketupdates in voor deze repository. Een runner in je netwerk voert goedgekeurde updates uit."
+        },
+        "members": {
+          "title": "Leden",
+          "description": "Bepaal wie deze repository in ezRepo mag bekijken of beheren."
+        }
+      }
+    },
+    "help": {
+      "title": "Hulp",
+      "description": "Kies een rondleiding. ezRepo opent de bijbehorende pagina en toont je de belangrijkste functies.",
+      "list": "Rondleidingen",
+      "status": {
+        "new": "Nieuw",
+        "finished": "Voltooid",
+        "skipped": "Overgeslagen",
+        "updated": "Bijgewerkt"
+      },
+      "needsEntry": {
+        "repository-details": "Beschikbaar zodra je toegang hebt tot een repository.",
+        "update-request": "Beschikbaar zodra er een updateverzoek is waartoe je toegang hebt."
+      },
+      "entryError": "De pagina voor deze rondleiding is niet gevonden. Open de hulp opnieuw.",
+      "autoStart": "Rondleidingen automatisch tonen",
+      "autoStartDescription": "Bij het eerste bezoek aan een pagina start de bijbehorende rondleiding vanzelf.",
+      "reset": "Alle rondleidingen opnieuw tonen",
+      "resetDone": "Alle rondleidingen zijn weer nieuw."
+    },
+    "pages": {
+      "repositoryDetails": {
+        "title": "Repositorydetails",
+        "description": "Activiteit, synchronisatie en instellingen van een repository."
       }
     }
   }

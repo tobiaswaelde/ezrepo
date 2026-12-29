@@ -35,6 +35,7 @@ for (const { expected, title, user } of names) {
       /Settings/,
       /Language/,
       /Theme/,
+      /Help/,
       /Keyboard shortcuts/,
       /Sign out/,
     ]);
