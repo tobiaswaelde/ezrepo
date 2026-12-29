@@ -112,6 +112,7 @@ describe('work items integration', () => {
     const { body } = await send<{ items: WorkItemDto[] }>('viewer', '?view=NEEDS_DECISION&perPage=50');
     expect(body.items).toEqual([
       expect.objectContaining({
+        decisions: [],
         excerpt: 'Problem Description of 1',
         id,
         kind: 'ISSUE',
@@ -122,7 +123,11 @@ describe('work items integration', () => {
       }),
     ]);
     expect(body.items[0]).not.toHaveProperty('body');
-    expect((await send<{ items: WorkItemDto[] }>('admin', '')).body.items).toHaveLength(2);
+    expect((await send<{ items: WorkItemDto[] }>('manager', '')).body.items[0]?.decisions).toEqual([
+      'APPROVE',
+      'REJECT',
+    ]);
+    expect((await send<{ items: WorkItemDto[] }>('admin', '?perPage=1000')).body.items).toHaveLength(2);
     expect(
       (await send<{ items: WorkItemDto[] }>('admin', `?repositoryId=${second.id}&kind=ISSUE`)).body.items,
     ).toHaveLength(1);

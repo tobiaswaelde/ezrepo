@@ -43,7 +43,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T005 [P] [US1] Read comments on demand through `apps/api/src/modules/providers/provider-adapter.ts` and `apps/api/src/modules/providers/github/github-actions.adapter.ts`, with a route in `apps/api/src/modules/work-item-workflow/`.
   - Depends on: T004. Requirements: FR-003.
   - Acceptance: Only users with access to the item can read its comments. Nothing is stored. Provider errors, rate limits, and unsupported providers return a clear state instead of failing the page.
-- [ ] T006 [US1] Add the inbox list in `apps/web/app/pages/inbox/[[id]].vue` and `apps/web/app/components/modules/inbox/list/`, with views, repository groups, filters in the address, multiple rejection, and the counter in `apps/web/app/composables/app/navigation-items.ts`.
+- [x] T006 [US1] Add the inbox list in `apps/web/app/pages/inbox/[[id]].vue` and `apps/web/app/components/modules/inbox/list/`, with views, repository groups, filters in the address, multiple rejection, and the counter in `apps/web/app/composables/app/navigation-items.ts`.
   - Depends on: T004. Requirements: FR-002, FR-004.
   - Acceptance: Browser tests cover grouping, filters after a reload, an empty inbox, and the keyboard. At 360 pixels, the page has no horizontal scrolling.
 - [ ] T007 [US1] Add details, history, comments, and decisions in `apps/web/app/pages/inbox/[[id]].vue`, `apps/web/app/components/modules/inbox/details/`, and `apps/web/app/components/modules/inbox/decision/`, and show the status in `apps/web/app/components/modules/work-items/detail-page.vue`.

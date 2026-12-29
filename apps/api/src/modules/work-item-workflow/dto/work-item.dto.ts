@@ -18,7 +18,7 @@ const subjectSelect = { body: true, number: true, providerCreatedAt: true, title
 export const workItemListInclude = {
   issue: { select: subjectSelect },
   pullRequest: { select: subjectSelect },
-  repository: { select: { name: true, owner: true } },
+  repository: { select: { enabled: true, name: true, owner: true } },
 } satisfies Prisma.WorkItemInclude;
 
 /** Relations required to describe an item with its content and history. */
@@ -120,16 +120,20 @@ export class WorkItemDto {
     type: String,
   })
   updateRequestId!: string | null;
+  @ApiProperty({ description: 'Decisions that the caller can make now.', enum: availableDecisions, isArray: true })
+  decisions!: AvailableDecision[];
 
   /**
    * Map a persisted item to its list representation.
    *
    * @param model - Persisted item with its issue or pull request.
+   * @param decisions - Decisions that the caller can make now.
    * @returns The public representation without the full description.
    */
-  static fromModel(model: WorkItemListModel): WorkItemDto {
+  static fromModel(model: WorkItemListModel, decisions: AvailableDecision[]): WorkItemDto {
     const subject = model.issue ?? model.pullRequest;
     return {
+      decisions,
       excerpt: createMarkdownExcerpt(subject?.body ?? null),
       id: model.id,
       kind: model.kind,
@@ -150,8 +154,6 @@ export class WorkItemDto {
 /** Item with its full content and history. */
 export class WorkItemDetailDto extends WorkItemDto {
   @ApiProperty({ description: 'Fingerprint of the displayed content, required for decisions.' }) fingerprint!: string;
-  @ApiProperty({ enum: availableDecisions, isArray: true, description: 'Decisions that the caller can make now.' })
-  decisions!: AvailableDecision[];
   @ApiPropertyOptional({ nullable: true, type: IssueDto }) issue!: IssueDto | null;
   @ApiPropertyOptional({ nullable: true, type: PullRequestDto }) pullRequest!: PullRequestDto | null;
   @ApiProperty({ type: [WorkItemTransitionDto] }) history!: WorkItemTransitionDto[];
@@ -166,8 +168,7 @@ export class WorkItemDetailDto extends WorkItemDto {
    */
   static fromDetailModel(model: WorkItemDetailModel, decisions: AvailableDecision[]): WorkItemDetailDto {
     return {
-      ...WorkItemDto.fromModel(model),
-      decisions,
+      ...WorkItemDto.fromModel(model, decisions),
       fingerprint: fingerprintWorkItem(model),
       history: model.transitions.map((transition) => ({
         createdAt: transition.createdAt,

@@ -63,6 +63,7 @@ export const apiEndpoints = {
   securityAlerts: 'security-alerts',
   packageUpdates: 'package-updates',
   updateRequests: 'update-requests',
+  workItems: 'work-items',
 } as const;
 
 /** Resource endpoints that use the shared Query Kit pagination contract. */

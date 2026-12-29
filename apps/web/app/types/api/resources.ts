@@ -424,6 +424,8 @@ interface WorkItemBase {
   repositoryOwner: string;
   title: string;
   url: string;
+  /** Inbox entry; null for entries that were closed before the first synchronization. */
+  workItem?: { id: string; state: WorkItemState } | null;
 }
 
 /** Permission-filtered provider issue. */
@@ -860,4 +862,87 @@ export interface HealthResponse {
   database: 'error' | 'ok';
   providers: ProviderAccountHealth[];
   status: 'degraded' | 'ok';
+}
+
+/** Issue or pull request in the inbox. */
+export type WorkItemKind = 'ISSUE' | 'PULL_REQUEST';
+
+export type WorkItemState =
+  'NEW' | 'APPROVED' | 'PLANNED' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'REJECTED' | 'FAILED';
+
+/** Cause of an automatic status change. */
+export type WorkItemStateReason = 'FOUND' | 'CONTENT_CHANGED' | 'ACCESS_LOST' | 'CLOSED' | 'MERGED' | 'REOPENED';
+
+export type WorkItemView = 'NEEDS_DECISION' | 'IN_PROGRESS' | 'FINISHED';
+
+/** Decisions that users can make without automation. */
+export type AvailableWorkItemDecision = 'APPROVE' | 'REJECT' | 'WITHDRAW' | 'RECONSIDER';
+
+export type WorkItemDecisionKind = AvailableWorkItemDecision | 'APPROVE_PLAN' | 'REQUEST_CHANGES' | 'RETRY';
+
+/** Entry of the inbox without its full description. */
+export interface WorkItem {
+  decisions: AvailableWorkItemDecision[];
+  excerpt: string;
+  id: string;
+  kind: WorkItemKind;
+  number: string;
+  providerCreatedAt: ApiTimestamp;
+  repositoryId: string;
+  repositoryName: string;
+  repositoryOwner: string;
+  state: WorkItemState;
+  stateChangedAt: ApiTimestamp;
+  stateReason: WorkItemStateReason | null;
+  title: string;
+  updateRequestId: string | null;
+}
+
+/** Status change; without a decision, it was automatic. */
+export interface WorkItemTransition {
+  createdAt: ApiTimestamp;
+  decision: WorkItemDecisionKind | null;
+  fromState: WorkItemState | null;
+  id: string;
+  reason: WorkItemStateReason | null;
+  toState: WorkItemState;
+  username: string | null;
+}
+
+/** Entry of the inbox with its content and history. */
+export interface WorkItemDetail extends WorkItem {
+  /** Identifies the displayed content and is required for decisions. */
+  fingerprint: string;
+  history: WorkItemTransition[];
+  issue: Issue | null;
+  pullRequest: PullRequest | null;
+}
+
+export interface WorkItemComment {
+  author: WorkItemActor | null;
+  body: string;
+  createdAt: ApiTimestamp;
+  id: string;
+  url: string;
+}
+
+/** Comments read from the provider, or the reason why they cannot be shown. */
+export interface WorkItemComments {
+  comments: WorkItemComment[];
+  state: 'AVAILABLE' | 'UNSUPPORTED' | 'RATE_LIMITED' | 'UNAVAILABLE';
+  truncated: boolean;
+}
+
+/** Number of entries per view of the inbox. */
+export interface WorkItemSummary {
+  finished: number;
+  inProgress: number;
+  needsDecision: number;
+}
+
+/** Filters of the inbox list. */
+export interface WorkItemQuery {
+  kind?: WorkItemKind;
+  repositoryId?: string;
+  view: WorkItemView;
 }

@@ -168,7 +168,11 @@
     "repository": "Repository",
     "search": "Arbeitselemente durchsuchen",
     "searchPlaceholder": "Nummer oder Titel suchen",
-    "states": { "CLOSED": "Geschlossen", "MERGED": "Zusammengeführt", "OPEN": "Offen" },
+    "states": {
+      "CLOSED": "Geschlossen",
+      "MERGED": "Zusammengeführt",
+      "OPEN": "Offen"
+    },
     "summary": "Arbeitsübersicht",
     "updatedFrom": "Aktualisiert ab",
     "updatedTo": "Aktualisiert bis",
@@ -219,7 +223,12 @@
     "retry": "Erneut versuchen",
     "run": "Starten",
     "runAll": "Alle starten",
-    "scopes": { "ALERTS": "Warnungen", "ISSUES": "Issues", "PULL_REQUESTS": "Pull Requests", "WORKFLOWS": "Workflows" },
+    "scopes": {
+      "ALERTS": "Warnungen",
+      "ISSUES": "Issues",
+      "PULL_REQUESTS": "Pull Requests",
+      "WORKFLOWS": "Workflows"
+    },
     "status": {
       "FAILED": "Fehlgeschlagen",
       "IDLE": "Inaktiv",
@@ -768,7 +777,10 @@
     "loadError": "Die Benachrichtigungsdaten konnten nicht geladen werden.",
     "preview": {
       "action": "Passende Läufe anzeigen",
-      "ERROR": { "description": "Die Vorschau konnte nicht geladen werden.", "title": "Vorschau fehlgeschlagen" },
+      "ERROR": {
+        "description": "Die Vorschau konnte nicht geladen werden.",
+        "title": "Vorschau fehlgeschlagen"
+      },
       "INSUFFICIENT_PERMISSION": {
         "description": "Zum Anzeigen der Regelvorschau ist die Systemadministration erforderlich.",
         "title": "Fehlende Berechtigung"
@@ -946,7 +958,12 @@
       "neverSynced": "Dieses Repository wurde noch nie synchronisiert.",
       "stale": "Repository-Daten sind veraltet",
       "staleDescription": "Die letzte erfolgreiche Synchronisierung liegt außerhalb des konfigurierten Abfrageintervalls von {interval} Minuten.",
-      "status": { "FAILED": "Fehlgeschlagen", "IDLE": "Inaktiv", "PENDING": "Ausstehend", "RUNNING": "Läuft" },
+      "status": {
+        "FAILED": "Fehlgeschlagen",
+        "IDLE": "Inaktiv",
+        "PENDING": "Ausstehend",
+        "RUNNING": "Läuft"
+      },
       "title": "Synchronisierung"
     },
     "unauthorized": "Dieses Repository wurde nicht gefunden oder ist für dich nicht verfügbar.",
@@ -1026,7 +1043,11 @@
       "MEDIUM": "Mittel",
       "UNKNOWN": "Unbekannt"
     },
-    "states": { "DISMISSED": "Verworfen", "OPEN": "Offen", "RESOLVED": "Behoben" },
+    "states": {
+      "DISMISSED": "Verworfen",
+      "OPEN": "Offen",
+      "RESOLVED": "Behoben"
+    },
     "title": "Warnungen",
     "unavailable": "Nicht verfügbare Daten",
     "unavailableDescription": "{count} Repositories stellen diesen Warnungstyp derzeit nicht bereit. Andere synchronisierte Daten bleiben verfügbar."
@@ -1250,5 +1271,52 @@
     "codingProjectInvalid": "Verwende Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
     "aiTimeLimit": "Zeitlimit in Minuten",
     "saveSettings": "KI-Einstellungen speichern"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "kinds": {
+      "ISSUE": "Issue",
+      "PULL_REQUEST": "PR"
+    },
+    "views": {
+      "NEEDS_DECISION": "Zu entscheiden",
+      "IN_PROGRESS": "In Arbeit",
+      "FINISHED": "Erledigt"
+    },
+    "filters": {
+      "type": "Typ",
+      "allTypes": "Alle Typen",
+      "allRepositories": "Alle Repositories"
+    },
+    "states": {
+      "NEW": "Neu",
+      "APPROVED": "Freigegeben",
+      "PLANNED": "Geplant",
+      "IN_PROGRESS": "In Arbeit",
+      "IN_REVIEW": "In Prüfung",
+      "DONE": "Erledigt",
+      "REJECTED": "Abgelehnt",
+      "FAILED": "Fehlgeschlagen"
+    },
+    "packageUpdate": "Paket-Update",
+    "empty": {
+      "NEEDS_DECISION": "Nichts wartet auf deine Entscheidung.",
+      "IN_PROGRESS": "Nichts ist in Arbeit.",
+      "FINISHED": "Noch nichts ist erledigt."
+    },
+    "emptyFiltered": "Keine Einträge passen zu diesen Filtern.",
+    "clearFilters": "Filter zurücksetzen",
+    "loadError": "Die Inbox konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "loadMore": "Mehr laden",
+    "select": "{title} auswählen",
+    "selected": "{count} ausgewählt",
+    "clearSelection": "Auswahl aufheben",
+    "actions": {
+      "REJECT": "Ablehnen"
+    },
+    "rejected": "Abgelehnt: {count}",
+    "rejectSkipped": "Nicht abgelehnt, weil sie sich geändert haben: {count}",
+    "decisionError": "Die Entscheidung konnte nicht gespeichert werden."
   }
 }

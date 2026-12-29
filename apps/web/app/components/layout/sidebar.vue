@@ -47,6 +47,7 @@ import { onMounted, ref, watch } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useModuleApi } from '~/composables/api/module-api';
 import { useSystemStatusState } from '~/composables/api/system-status';
+import { useWorkItemSummary } from '~/composables/api/work-item-summary';
 import { useNavigationItems } from '~/composables/app/navigation-items';
 
 const { t } = useI18n();
@@ -56,16 +57,19 @@ const { snapshot: systemStatus } = useSystemStatusState();
 const needsAttentionApi = useModuleApi('workflow-runs/needs-attention');
 const awaitingApprovalCount = ref<number | null>(null);
 const needsAttentionCount = ref<number | null>(null);
+const { refresh: refreshWorkItemSummary, summary: workItemSummary } = useWorkItemSummary();
 const { navigationItems } = useNavigationItems({
   awaitingApproval: awaitingApprovalCount,
   needsAttention: needsAttentionCount,
+  needsDecision: () => workItemSummary.value?.needsDecision ?? null,
 });
 
-/** Load permission-scoped workflow attention counters without blocking the application shell. */
+/** Load permission-scoped attention counters without blocking the application shell. */
 async function loadAttentionCounts(): Promise<void> {
   const [awaitingApprovalResult, needsAttentionResult] = await Promise.allSettled([
     api.dashboard.getAwaitingApproval(),
     needsAttentionApi.query({ fields: 'id', page: 1, perPage: 1 }),
+    refreshWorkItemSummary(),
   ]);
 
   awaitingApprovalCount.value =

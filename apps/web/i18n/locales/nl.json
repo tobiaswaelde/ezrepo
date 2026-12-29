@@ -168,7 +168,11 @@
     "repository": "Repository",
     "search": "Werkitems zoeken",
     "searchPlaceholder": "Zoek nummer of titel",
-    "states": { "CLOSED": "Gesloten", "MERGED": "Samengevoegd", "OPEN": "Open" },
+    "states": {
+      "CLOSED": "Gesloten",
+      "MERGED": "Samengevoegd",
+      "OPEN": "Open"
+    },
     "summary": "Werkoverzicht",
     "updatedFrom": "Bijgewerkt vanaf",
     "updatedTo": "Bijgewerkt tot",
@@ -578,7 +582,10 @@
     "runningWorkflows": "Actief: {count}"
   },
   "users": {
-    "authProviders": { "LOCAL": "Lokaal", "OIDC": "OpenID Connect" },
+    "authProviders": {
+      "LOCAL": "Lokaal",
+      "OIDC": "OpenID Connect"
+    },
     "columns": {
       "actions": "Acties",
       "authProvider": "Authenticatie",
@@ -794,17 +801,26 @@
     "loadError": "De meldingsgegevens konden niet worden geladen.",
     "preview": {
       "action": "Preview matching runs",
-      "ERROR": { "description": "The preview could not be loaded.", "title": "Preview failed" },
+      "ERROR": {
+        "description": "The preview could not be loaded.",
+        "title": "Preview failed"
+      },
       "INSUFFICIENT_PERMISSION": {
         "description": "System administrator permission is required to preview notification rules.",
         "title": "Insufficient permission"
       },
-      "MATCHES": { "description": "{count} recent workflow runs match this rule.", "title": "Matching runs" },
+      "MATCHES": {
+        "description": "{count} recent workflow runs match this rule.",
+        "title": "Matching runs"
+      },
       "NEVER_SYNCHRONIZED": {
         "description": "The selected repositories have not been synchronized yet.",
         "title": "No synchronized data"
       },
-      "NO_RESULTS": { "description": "No recent workflow runs match this rule.", "title": "No results" },
+      "NO_RESULTS": {
+        "description": "No recent workflow runs match this rule.",
+        "title": "No results"
+      },
       "PARTIAL": {
         "description": "{count} matches are shown, but some repository data is unavailable or stale.",
         "title": "Partial data"
@@ -942,7 +958,12 @@
       "neverSynced": "This repository has never been synchronized.",
       "stale": "Repository data is stale",
       "staleDescription": "The last successful synchronization is older than the configured {interval}-minute polling interval.",
-      "status": { "FAILED": "Failed", "IDLE": "Idle", "PENDING": "Pending", "RUNNING": "Running" },
+      "status": {
+        "FAILED": "Failed",
+        "IDLE": "Idle",
+        "PENDING": "Pending",
+        "RUNNING": "Running"
+      },
       "title": "Synchronization"
     },
     "unauthorized": "This repository was not found or is not available to you.",
@@ -1022,7 +1043,11 @@
       "MEDIUM": "Medium",
       "UNKNOWN": "Unknown"
     },
-    "states": { "DISMISSED": "Dismissed", "OPEN": "Open", "RESOLVED": "Resolved" },
+    "states": {
+      "DISMISSED": "Dismissed",
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
     "title": "Alerts",
     "unavailable": "Unavailable data",
     "unavailableDescription": "{count} repositories do not currently expose this alert type. Other synchronized data remains available."
@@ -1246,5 +1271,52 @@
     "codingProjectInvalid": "Gebruik letters, cijfers, punten, koppeltekens en onderstrepingstekens.",
     "aiTimeLimit": "Tijdslimiet in minuten",
     "saveSettings": "AI-instellingen opslaan"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "kinds": {
+      "ISSUE": "Issue",
+      "PULL_REQUEST": "PR"
+    },
+    "views": {
+      "NEEDS_DECISION": "Te beslissen",
+      "IN_PROGRESS": "Bezig",
+      "FINISHED": "Afgerond"
+    },
+    "filters": {
+      "type": "Type",
+      "allTypes": "Alle typen",
+      "allRepositories": "Alle repositories"
+    },
+    "states": {
+      "NEW": "Nieuw",
+      "APPROVED": "Goedgekeurd",
+      "PLANNED": "Gepland",
+      "IN_PROGRESS": "Bezig",
+      "IN_REVIEW": "In review",
+      "DONE": "Klaar",
+      "REJECTED": "Afgewezen",
+      "FAILED": "Mislukt"
+    },
+    "packageUpdate": "Pakketupdate",
+    "empty": {
+      "NEEDS_DECISION": "Er wacht niets op je beslissing.",
+      "IN_PROGRESS": "Er is niets bezig.",
+      "FINISHED": "Er is nog niets afgerond."
+    },
+    "emptyFiltered": "Geen items voldoen aan deze filters.",
+    "clearFilters": "Filters wissen",
+    "loadError": "De inbox kon niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "loadMore": "Meer laden",
+    "select": "{title} selecteren",
+    "selected": "{count} geselecteerd",
+    "clearSelection": "Selectie wissen",
+    "actions": {
+      "REJECT": "Afwijzen"
+    },
+    "rejected": "Afgewezen: {count}",
+    "rejectSkipped": "Niet afgewezen omdat ze zijn gewijzigd: {count}",
+    "decisionError": "De beslissing kon niet worden opgeslagen."
   }
 }

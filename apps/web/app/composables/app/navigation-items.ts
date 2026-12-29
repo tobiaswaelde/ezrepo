@@ -3,10 +3,11 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 
 import { useAuthStore } from '~/store/auth';
 
-/** Optional workflow attention counters displayed only by the sidebar. */
+/** Optional attention counters displayed only by the sidebar. */
 export interface NavigationAttentionCounts {
   awaitingApproval?: MaybeRefOrGetter<number | null>;
   needsAttention?: MaybeRefOrGetter<number | null>;
+  needsDecision?: MaybeRefOrGetter<number | null>;
 }
 
 /** Search-friendly representation of a reachable application destination. */
@@ -42,6 +43,16 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
     icon: 'i-lucide-layout-dashboard',
     label: t('layout.dashboard'),
     to: '/',
+  }));
+  const inbox = computed<AppNavigationItem>(() => ({
+    active: isActive('/inbox'),
+    badge:
+      (toValue(attentionCounts.needsDecision) ?? 0) > 0
+        ? { color: 'warning', label: toValue(attentionCounts.needsDecision)!, variant: 'soft' }
+        : undefined,
+    icon: 'i-lucide-inbox',
+    label: t('inbox.title'),
+    to: '/inbox',
   }));
   const workflowRuns = computed<AppNavigationItem[]>(() => [
     {
@@ -170,6 +181,7 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
     const items: NavigationMenuItem[] = [
       { label: t('layout.overview'), type: 'label' },
       toMenuItem(dashboard.value),
+      toMenuItem(inbox.value),
       {
         'aria-label': t('layout.workflowRuns'),
         active: workflowRuns.value.some((item) => item.active),
@@ -218,6 +230,7 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
 
   const navigationSearchItems = computed<NavigationSearchItem[]>(() => [
     dashboard.value,
+    inbox.value,
     ...workflowRuns.value,
     issues.value,
     pullRequests.value,

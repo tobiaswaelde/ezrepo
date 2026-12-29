@@ -58,10 +58,12 @@ export class WorkItemsController {
   @ApiPaginatedResponse({ description: 'Visible work items.', model: WorkItemDto })
   @ApiErrorResponses({ badRequestDescription: 'Invalid work-item query.' })
   async query(@Req() request: { user: AuthenticatedUser }, @Query(new QueryTransformPipe()) query: WorkItemQueryDto) {
+    const ability = await this.queries.getAbility(request.user);
     return ResourceQuery.query({
-      ability: await this.queries.getAbility(request.user),
+      ability,
       include: workItemListInclude,
-      map: (model: WorkItemListModel) => WorkItemDto.fromModel(model),
+      map: (model: WorkItemListModel) =>
+        WorkItemDto.fromModel(model, this.queries.findAvailableDecisions(model, ability)),
       query: this.queries.toQueryOptions(query),
       schema: WorkItemDto,
       service: this.queries,

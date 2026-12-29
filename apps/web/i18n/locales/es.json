@@ -168,7 +168,11 @@
     "repository": "Repositorio",
     "search": "Buscar elementos",
     "searchPlaceholder": "Buscar número o título",
-    "states": { "CLOSED": "Cerrado", "MERGED": "Fusionado", "OPEN": "Abierto" },
+    "states": {
+      "CLOSED": "Cerrado",
+      "MERGED": "Fusionado",
+      "OPEN": "Abierto"
+    },
     "summary": "Resumen de trabajo",
     "updatedFrom": "Actualizado desde",
     "updatedTo": "Actualizado hasta",
@@ -578,7 +582,10 @@
     "runningWorkflows": "En ejecución: {count}"
   },
   "users": {
-    "authProviders": { "LOCAL": "Local", "OIDC": "OpenID Connect" },
+    "authProviders": {
+      "LOCAL": "Local",
+      "OIDC": "OpenID Connect"
+    },
     "columns": {
       "actions": "Acciones",
       "authProvider": "Autenticación",
@@ -794,17 +801,26 @@
     "loadError": "No se pudieron cargar los datos de notificaciones.",
     "preview": {
       "action": "Preview matching runs",
-      "ERROR": { "description": "The preview could not be loaded.", "title": "Preview failed" },
+      "ERROR": {
+        "description": "The preview could not be loaded.",
+        "title": "Preview failed"
+      },
       "INSUFFICIENT_PERMISSION": {
         "description": "System administrator permission is required to preview notification rules.",
         "title": "Insufficient permission"
       },
-      "MATCHES": { "description": "{count} recent workflow runs match this rule.", "title": "Matching runs" },
+      "MATCHES": {
+        "description": "{count} recent workflow runs match this rule.",
+        "title": "Matching runs"
+      },
       "NEVER_SYNCHRONIZED": {
         "description": "The selected repositories have not been synchronized yet.",
         "title": "No synchronized data"
       },
-      "NO_RESULTS": { "description": "No recent workflow runs match this rule.", "title": "No results" },
+      "NO_RESULTS": {
+        "description": "No recent workflow runs match this rule.",
+        "title": "No results"
+      },
       "PARTIAL": {
         "description": "{count} matches are shown, but some repository data is unavailable or stale.",
         "title": "Partial data"
@@ -942,7 +958,12 @@
       "neverSynced": "This repository has never been synchronized.",
       "stale": "Repository data is stale",
       "staleDescription": "The last successful synchronization is older than the configured {interval}-minute polling interval.",
-      "status": { "FAILED": "Failed", "IDLE": "Idle", "PENDING": "Pending", "RUNNING": "Running" },
+      "status": {
+        "FAILED": "Failed",
+        "IDLE": "Idle",
+        "PENDING": "Pending",
+        "RUNNING": "Running"
+      },
       "title": "Synchronization"
     },
     "unauthorized": "This repository was not found or is not available to you.",
@@ -1022,7 +1043,11 @@
       "MEDIUM": "Medium",
       "UNKNOWN": "Unknown"
     },
-    "states": { "DISMISSED": "Dismissed", "OPEN": "Open", "RESOLVED": "Resolved" },
+    "states": {
+      "DISMISSED": "Dismissed",
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
     "title": "Alerts",
     "unavailable": "Unavailable data",
     "unavailableDescription": "{count} repositories do not currently expose this alert type. Other synchronized data remains available."
@@ -1246,5 +1271,52 @@
     "codingProjectInvalid": "Usa letras, dígitos, puntos, guiones y guiones bajos.",
     "aiTimeLimit": "Límite de tiempo en minutos",
     "saveSettings": "Guardar ajustes de IA"
+  },
+  "inbox": {
+    "title": "Bandeja de entrada",
+    "kinds": {
+      "ISSUE": "Issue",
+      "PULL_REQUEST": "PR"
+    },
+    "views": {
+      "NEEDS_DECISION": "Por decidir",
+      "IN_PROGRESS": "En curso",
+      "FINISHED": "Terminados"
+    },
+    "filters": {
+      "type": "Tipo",
+      "allTypes": "Todos los tipos",
+      "allRepositories": "Todos los repositorios"
+    },
+    "states": {
+      "NEW": "Nuevo",
+      "APPROVED": "Aprobado",
+      "PLANNED": "Planificado",
+      "IN_PROGRESS": "En curso",
+      "IN_REVIEW": "En revisión",
+      "DONE": "Hecho",
+      "REJECTED": "Rechazado",
+      "FAILED": "Fallido"
+    },
+    "packageUpdate": "Actualización de paquetes",
+    "empty": {
+      "NEEDS_DECISION": "Nada espera tu decisión.",
+      "IN_PROGRESS": "No hay nada en curso.",
+      "FINISHED": "Todavía no hay nada terminado."
+    },
+    "emptyFiltered": "Ninguna entrada coincide con estos filtros.",
+    "clearFilters": "Borrar filtros",
+    "loadError": "No se pudo cargar la bandeja de entrada.",
+    "retry": "Reintentar",
+    "loadMore": "Cargar más",
+    "select": "Seleccionar {title}",
+    "selected": "{count} seleccionados",
+    "clearSelection": "Quitar selección",
+    "actions": {
+      "REJECT": "Rechazar"
+    },
+    "rejected": "Rechazados: {count}",
+    "rejectSkipped": "No rechazados porque cambiaron: {count}",
+    "decisionError": "No se pudo guardar la decisión."
   }
 }

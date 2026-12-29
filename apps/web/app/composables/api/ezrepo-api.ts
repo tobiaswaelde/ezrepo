@@ -4,6 +4,7 @@ import type { OidcCheckResult, OidcConfig, UpdateOidcConfig } from '~/types/api/
 import { apiEndpoints } from '~/types/api/endpoints';
 import type {
   ApplicationSettings,
+  AvailableWorkItemDecision,
   BrowserPushStatus,
   CreatedMcpAccessToken,
   CreatedRunner,
@@ -53,7 +54,12 @@ import type {
   WorkflowRun,
   WorkflowRunTrendBucket,
   WorkflowRunTrendQuery,
+  WorkItem,
+  WorkItemComments,
+  WorkItemDetail,
   WorkItemFilterOptions,
+  WorkItemQuery,
+  WorkItemSummary,
 } from '~/types/api/resources';
 import { useApi } from './api';
 
@@ -268,6 +274,22 @@ export function useEzRepoApi() {
         }),
       repositories: (): Promise<AxiosResponse<UpdateRepositoryStatus[]>> =>
         api.get(`${apiEndpoints.updateRequests}/repositories`),
+    },
+    workItems: {
+      comments: (id: string): Promise<AxiosResponse<WorkItemComments>> =>
+        api.get(`${apiEndpoints.workItems}/${id}/comments`),
+      decide: (
+        id: string,
+        kind: AvailableWorkItemDecision,
+        fingerprint: string,
+      ): Promise<AxiosResponse<WorkItemDetail>> =>
+        api.post(`${apiEndpoints.workItems}/${id}/decisions`, { fingerprint, kind }),
+      get: (id: string): Promise<AxiosResponse<WorkItemDetail>> => api.get(`${apiEndpoints.workItems}/${id}`),
+      list: (query: WorkItemQuery, perPage: number): Promise<AxiosResponse<PaginatedResource<WorkItem>>> =>
+        api.get(apiEndpoints.workItems, { params: { ...query, page: 1, perPage } }),
+      reject: (ids: string[]): Promise<AxiosResponse<{ rejectedIds: string[] }>> =>
+        api.post(`${apiEndpoints.workItems}/reject`, { ids }),
+      summary: (): Promise<AxiosResponse<WorkItemSummary>> => api.get(`${apiEndpoints.workItems}/summary`),
     },
     securityAlerts: {
       filterOptions: (): Promise<AxiosResponse<SecurityAlertFilterOptions>> =>

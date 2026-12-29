@@ -17,9 +17,11 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { WorkItemQueryDto } from './dto/work-item-query.dto.js';
 import {
+  type AvailableDecision,
   availableDecisions,
   WorkItemDetailDto,
   workItemDetailInclude,
+  type WorkItemListModel,
   type WorkItemSummaryDto,
 } from './dto/work-item.dto.js';
 import { nextWorkItemState } from './work-item-state.js';
@@ -146,14 +148,25 @@ export class WorkItemsQueryService extends QueryService<
       where: { AND: [{ id }, this.visibleWhere(ability)] },
     });
     if (!item) throw new NotFoundException('Work item not found.');
+    return WorkItemDetailDto.fromDetailModel(item, this.findAvailableDecisions(item, ability));
+  }
+
+  /**
+   * List the decisions that the caller can make about an item now.
+   *
+   * @param item - Persisted item with its repository.
+   * @param ability - Current ability of the user.
+   * @returns Permitted decisions, empty without management access and for package updates.
+   */
+  findAvailableDecisions(
+    item: Pick<WorkItemListModel, 'kind' | 'repository' | 'repositoryId' | 'state' | 'updateRequestId'>,
+    ability: AppAbility,
+  ): AvailableDecision[] {
     const canDecide =
       item.repository.enabled &&
       !item.updateRequestId &&
       ability.can(CaslAction.Update, subject(CaslSubject.WorkItem, { repositoryId: item.repositoryId }));
-    return WorkItemDetailDto.fromDetailModel(
-      item,
-      canDecide ? availableDecisions.filter((type) => nextWorkItemState(item.kind, item.state, { type })) : [],
-    );
+    return canDecide ? availableDecisions.filter((type) => nextWorkItemState(item.kind, item.state, { type })) : [];
   }
 
   /**

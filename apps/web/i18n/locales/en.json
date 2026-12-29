@@ -168,7 +168,11 @@
     "repository": "Repository",
     "search": "Search work items",
     "searchPlaceholder": "Search number or title",
-    "states": { "CLOSED": "Closed", "MERGED": "Merged", "OPEN": "Open" },
+    "states": {
+      "CLOSED": "Closed",
+      "MERGED": "Merged",
+      "OPEN": "Open"
+    },
     "summary": "Work overview",
     "updatedFrom": "Updated from",
     "updatedTo": "Updated to",
@@ -219,8 +223,19 @@
     "retry": "Retry",
     "run": "Run",
     "runAll": "Run all",
-    "scopes": { "ALERTS": "Alerts", "ISSUES": "Issues", "PULL_REQUESTS": "Pull requests", "WORKFLOWS": "Workflows" },
-    "status": { "FAILED": "Failed", "IDLE": "Idle", "PENDING": "Pending", "RUNNING": "Running", "WARNING": "Warning" },
+    "scopes": {
+      "ALERTS": "Alerts",
+      "ISSUES": "Issues",
+      "PULL_REQUESTS": "Pull requests",
+      "WORKFLOWS": "Workflows"
+    },
+    "status": {
+      "FAILED": "Failed",
+      "IDLE": "Idle",
+      "PENDING": "Pending",
+      "RUNNING": "Running",
+      "WARNING": "Warning"
+    },
     "summary": "Repository synchronization status",
     "title": "Jobs",
     "waiting": "Waiting",
@@ -762,7 +777,10 @@
     "loadError": "Notification data could not be loaded.",
     "preview": {
       "action": "Preview matching runs",
-      "ERROR": { "description": "The preview could not be loaded.", "title": "Preview failed" },
+      "ERROR": {
+        "description": "The preview could not be loaded.",
+        "title": "Preview failed"
+      },
       "INSUFFICIENT_PERMISSION": {
         "description": "System administrator permission is required to preview notification rules.",
         "title": "Insufficient permission"
@@ -775,7 +793,10 @@
         "description": "The selected repositories have not been synchronized yet.",
         "title": "No synchronized data"
       },
-      "NO_RESULTS": { "description": "No recent workflow runs match this rule.", "title": "No results" },
+      "NO_RESULTS": {
+        "description": "No recent workflow runs match this rule.",
+        "title": "No results"
+      },
       "PARTIAL": {
         "description": "{count} matches are shown, but some repository data is unavailable or stale.",
         "title": "Partial data"
@@ -937,7 +958,12 @@
       "neverSynced": "This repository has never been synchronized.",
       "stale": "Repository data is stale",
       "staleDescription": "The last successful synchronization is older than the configured {interval}-minute polling interval.",
-      "status": { "FAILED": "Failed", "IDLE": "Idle", "PENDING": "Pending", "RUNNING": "Running" },
+      "status": {
+        "FAILED": "Failed",
+        "IDLE": "Idle",
+        "PENDING": "Pending",
+        "RUNNING": "Running"
+      },
       "title": "Synchronization"
     },
     "unauthorized": "This repository was not found or is not available to you.",
@@ -1017,7 +1043,11 @@
       "MEDIUM": "Medium",
       "UNKNOWN": "Unknown"
     },
-    "states": { "DISMISSED": "Dismissed", "OPEN": "Open", "RESOLVED": "Resolved" },
+    "states": {
+      "DISMISSED": "Dismissed",
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
     "title": "Alerts",
     "unavailable": "Unavailable data",
     "unavailableDescription": "{count} repositories do not currently expose this alert type. Other synchronized data remains available."
@@ -1241,5 +1271,52 @@
     "codingProjectInvalid": "Use letters, digits, periods, hyphens, and underscores.",
     "aiTimeLimit": "Time limit in minutes",
     "saveSettings": "Save AI settings"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "kinds": {
+      "ISSUE": "Issue",
+      "PULL_REQUEST": "PR"
+    },
+    "views": {
+      "NEEDS_DECISION": "Needs decision",
+      "IN_PROGRESS": "In progress",
+      "FINISHED": "Finished"
+    },
+    "filters": {
+      "type": "Type",
+      "allTypes": "All types",
+      "allRepositories": "All repositories"
+    },
+    "states": {
+      "NEW": "New",
+      "APPROVED": "Approved",
+      "PLANNED": "Planned",
+      "IN_PROGRESS": "In progress",
+      "IN_REVIEW": "In review",
+      "DONE": "Done",
+      "REJECTED": "Rejected",
+      "FAILED": "Failed"
+    },
+    "packageUpdate": "Package update",
+    "empty": {
+      "NEEDS_DECISION": "Nothing is waiting for your decision.",
+      "IN_PROGRESS": "Nothing is in progress.",
+      "FINISHED": "Nothing is finished yet."
+    },
+    "emptyFiltered": "No entries match these filters.",
+    "clearFilters": "Clear filters",
+    "loadError": "The inbox could not be loaded.",
+    "retry": "Try again",
+    "loadMore": "Load more",
+    "select": "Select {title}",
+    "selected": "{count} selected",
+    "clearSelection": "Clear selection",
+    "actions": {
+      "REJECT": "Reject"
+    },
+    "rejected": "Rejected: {count}",
+    "rejectSkipped": "Not rejected because they changed: {count}",
+    "decisionError": "The decision could not be saved."
   }
 }
