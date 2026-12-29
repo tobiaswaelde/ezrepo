@@ -271,6 +271,7 @@ test('queues workflow retrieval from the repository details dialog', async ({ pa
 const routes: Record<string, { path: string; reportsErrors: boolean }> = {
   'admin/providers.vue': { path: '/admin/providers', reportsErrors: true },
   'admin/settings.vue': { path: '/admin/settings', reportsErrors: false },
+  'admin/settings/api-tokens.vue': { path: '/admin/settings/api-tokens', reportsErrors: true },
   'admin/settings/authentication.vue': { path: '/admin/settings/authentication', reportsErrors: true },
   'admin/settings/index.vue': { path: '/admin/settings', reportsErrors: false },
   'admin/settings/mcp.vue': { path: '/admin/settings/mcp', reportsErrors: true },
