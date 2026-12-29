@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Put,
@@ -232,7 +233,10 @@ export class RepositoriesController {
   @Get(':id')
   @AcceptsApiToken('repositories:read')
   @ApiOkResponse({ type: RepositoryDetailDto })
-  async findById(@Req() request: { user: AuthenticatedUser }, @Param('id') id: string): Promise<RepositoryDetailDto> {
+  async findById(
+    @Req() request: { user: AuthenticatedUser },
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<RepositoryDetailDto> {
     const ability = await this.repositories.getReadAbility(request.user);
     return RepositoryDetailDto.fromDetailModel(
       await this.repositories.findById<RepositoryResourceModel>(
@@ -272,7 +276,7 @@ export class RepositoriesController {
   @Get(':id/workflow-filters')
   async listWorkflowFilters(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
   ): Promise<WorkflowFilterDto[]> {
     return (await this.configuration.listWorkflowFilters(request.user, repositoryId)).map((filter) =>
       WorkflowFilterDto.fromModel(filter),
@@ -293,7 +297,7 @@ export class RepositoriesController {
   @Post(':id/workflow-filters')
   async createWorkflowFilter(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
     @Body() body: CreateWorkflowFilterDto,
   ): Promise<WorkflowFilterDto> {
     return WorkflowFilterDto.fromModel(await this.configuration.createWorkflowFilter(request.user, repositoryId, body));
@@ -313,8 +317,8 @@ export class RepositoriesController {
   @HttpCode(204)
   async deleteWorkflowFilter(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
-    @Param('filterId') filterId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
+    @Param('filterId', ParseUUIDPipe) filterId: string,
   ): Promise<void> {
     await this.configuration.deleteWorkflowFilter(request.user, repositoryId, filterId);
   }
@@ -331,7 +335,7 @@ export class RepositoriesController {
   @Get(':id/memberships')
   async listMemberships(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
   ): Promise<RepositoryMembershipDto[]> {
     return (await this.configuration.listMemberships(request.user, repositoryId)).map((membership) =>
       RepositoryMembershipDto.fromModel(membership),
@@ -352,8 +356,8 @@ export class RepositoriesController {
   @Put(':id/memberships/:userId')
   async upsertMembership(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
-    @Param('userId') userId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
     @Body() body: UpsertRepositoryMembershipDto,
   ): Promise<RepositoryMembershipDto> {
     return RepositoryMembershipDto.fromModel(
@@ -375,8 +379,8 @@ export class RepositoriesController {
   @HttpCode(204)
   async deleteMembership(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
-    @Param('userId') userId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
   ): Promise<void> {
     await this.configuration.deleteMembership(request.user, repositoryId, userId);
   }
@@ -395,7 +399,7 @@ export class RepositoriesController {
   @ApiOkResponse({ type: RepositoryWebhookConfigurationDto })
   async setWebhookSecret(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
     @Body() body: SetRepositoryWebhookSecretDto,
   ): Promise<RepositoryWebhookConfigurationDto> {
     return this.configuration.setWebhookSecret(request.user, repositoryId, body.webhookSecret);
@@ -415,7 +419,7 @@ export class RepositoriesController {
   @ApiNoContentResponse()
   async clearWebhookSecret(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
   ): Promise<void> {
     await this.configuration.clearWebhookSecret(request.user, repositoryId);
   }
@@ -431,7 +435,7 @@ export class RepositoriesController {
    */
   @Patch(':id') async update(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateRepositoryDto,
   ): Promise<RepositoryDto> {
     this.assertAdmin(request.user);

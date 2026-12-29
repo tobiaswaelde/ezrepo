@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { BadRequestException, type INestApplication, VERSION_NEUTRAL, VersioningType } from '@nestjs/common';
 import { VERSION_METADATA } from '@nestjs/common/constants.js';
 import { Test } from '@nestjs/testing';
@@ -75,7 +77,8 @@ describe('WebhookController', () => {
     await app.listen(0, '127.0.0.1');
     try {
       const baseUrl = await app.getUrl();
-      for (const path of ['/api/webhooks/github/repository-id', '/api/v1/webhooks/github/repository-id']) {
+      const id = randomUUID();
+      for (const path of [`/api/webhooks/github/${id}`, `/api/v1/webhooks/github/${id}`]) {
         const response = await fetch(`${baseUrl}${path}`, {
           body: '{"repository":{"id":42}}',
           headers: { 'content-type': 'application/json', 'x-github-delivery': 'delivery-id' },

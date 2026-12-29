@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsOptional, IsUUID } from 'class-validator';
 
@@ -72,7 +72,7 @@ export class McpTokensController {
   @Delete(':id')
   @HttpCode(204)
   @ApiOperation({ summary: 'Revoke an MCP token' })
-  async revoke(@Req() request: { user: AuthenticatedUser }, @Param('id') id: string): Promise<void> {
+  async revoke(@Req() request: { user: AuthenticatedUser }, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.tokens.revoke(request.user, id);
   }
 }

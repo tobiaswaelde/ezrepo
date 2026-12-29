@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
@@ -197,7 +197,10 @@ export class NotificationsController {
   @Post(':id/test')
   @ApiOperation({ summary: 'Test one notification channel' })
   @ApiOkResponse({ type: NotificationDeliveryDto })
-  async test(@Req() request: AuthenticatedRequest, @Param('id') id: string): Promise<NotificationDeliveryDto> {
+  async test(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<NotificationDeliveryDto> {
     return NotificationDeliveryDto.fromModel(await this.notifications.testChannel(request.user, id));
   }
 
@@ -219,7 +222,7 @@ export class NotificationsController {
   @ApiOkResponse({ type: NotificationChannelDto })
   async update(
     @Req() request: AuthenticatedRequest,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() input: UpdateNotificationChannelDto,
   ): Promise<NotificationChannelDto> {
     return NotificationChannelDto.fromModel(await this.notifications.updateChannel(request.user, id, input));
@@ -238,7 +241,7 @@ export class NotificationsController {
   @HttpCode(204)
   @ApiOperation({ summary: 'Delete a notification channel' })
   @ApiNoContentResponse()
-  async remove(@Req() request: AuthenticatedRequest, @Param('id') id: string): Promise<void> {
+  async remove(@Req() request: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.notifications.deleteChannel(request.user, id);
   }
 }

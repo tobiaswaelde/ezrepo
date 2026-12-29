@@ -12,6 +12,9 @@ export interface MappedDatabaseException {
 /**
  * Convert a known Prisma request error to the stable public API error contract.
  *
+ * Invalid values stay internal server errors. Controllers and DTOs validate the values of clients, so an invalid value
+ * that reaches the database client is a bug of the server and must be logged.
+ *
  * @param exception - The Prisma error raised by the database client.
  * @returns The safe HTTP response properties for the exception.
  */

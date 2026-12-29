@@ -1,4 +1,14 @@
-import { BadRequestException, Controller, HttpCode, Param, Post, Req, VERSION_NEUTRAL, Version } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+  VERSION_NEUTRAL,
+  Version,
+} from '@nestjs/common';
 import { ApiAcceptedResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 
@@ -24,7 +34,7 @@ export class WebhookController {
    * @param repositoryId - Local identifier of the tracked repository.
    * @param request - Incoming request with the authentication or webhook context required by this endpoint.
    * @returns The webhook acceptance result, including duplicate and synchronization scheduling state.
-   * @throws BadRequestException - The webhook request body is required.
+   * @throws BadRequestException - The repository identifier is not a UUID, or the request body is missing.
    * @throws UnauthorizedException - When the account or signature cannot be verified.
    * @throws Error - When no adapter is registered for the requested provider type.
    */
@@ -34,7 +44,10 @@ export class WebhookController {
   @ApiOperation({ summary: 'Accept a signed GitHub webhook delivery' })
   @ApiParam({ name: 'repositoryId', format: 'uuid' })
   @ApiAcceptedResponse({ description: 'The delivery was accepted for asynchronous synchronization.' })
-  github(@Param('repositoryId') repositoryId: string, @Req() request: RawBodyRequest): Promise<WebhookAcceptance> {
+  github(
+    @Param('repositoryId', ParseUUIDPipe) repositoryId: string,
+    @Req() request: RawBodyRequest,
+  ): Promise<WebhookAcceptance> {
     return this.receive('GITHUB', repositoryId, request);
   }
 
@@ -44,7 +57,7 @@ export class WebhookController {
    * @param repositoryId - Local identifier of the tracked repository.
    * @param request - Incoming request with the authentication or webhook context required by this endpoint.
    * @returns The webhook acceptance result, including duplicate and synchronization scheduling state.
-   * @throws BadRequestException - The webhook request body is required.
+   * @throws BadRequestException - The repository identifier is not a UUID, or the request body is missing.
    * @throws UnauthorizedException - When the account or signature cannot be verified.
    * @throws Error - When no adapter is registered for the requested provider type.
    */
@@ -54,7 +67,10 @@ export class WebhookController {
   @ApiOperation({ summary: 'Accept a signed GitLab webhook delivery' })
   @ApiParam({ name: 'repositoryId', format: 'uuid' })
   @ApiAcceptedResponse({ description: 'The delivery was accepted for asynchronous synchronization.' })
-  gitlab(@Param('repositoryId') repositoryId: string, @Req() request: RawBodyRequest): Promise<WebhookAcceptance> {
+  gitlab(
+    @Param('repositoryId', ParseUUIDPipe) repositoryId: string,
+    @Req() request: RawBodyRequest,
+  ): Promise<WebhookAcceptance> {
     return this.receive('GITLAB', repositoryId, request);
   }
 
@@ -64,7 +80,7 @@ export class WebhookController {
    * @param repositoryId - Local identifier of the tracked repository.
    * @param request - Incoming request with the authentication or webhook context required by this endpoint.
    * @returns The webhook acceptance result, including duplicate and synchronization scheduling state.
-   * @throws BadRequestException - The webhook request body is required.
+   * @throws BadRequestException - The repository identifier is not a UUID, or the request body is missing.
    * @throws UnauthorizedException - When the account or signature cannot be verified.
    * @throws Error - When no adapter is registered for the requested provider type.
    */
@@ -74,7 +90,10 @@ export class WebhookController {
   @ApiOperation({ summary: 'Accept a signed Forgejo webhook delivery' })
   @ApiParam({ name: 'repositoryId', format: 'uuid' })
   @ApiAcceptedResponse({ description: 'The delivery was accepted for asynchronous synchronization.' })
-  forgejo(@Param('repositoryId') repositoryId: string, @Req() request: RawBodyRequest): Promise<WebhookAcceptance> {
+  forgejo(
+    @Param('repositoryId', ParseUUIDPipe) repositoryId: string,
+    @Req() request: RawBodyRequest,
+  ): Promise<WebhookAcceptance> {
     return this.receive('FORGEJO', repositoryId, request);
   }
 
@@ -84,7 +103,7 @@ export class WebhookController {
    * @param repositoryId - Local identifier of the tracked repository.
    * @param request - Incoming request with the authentication or webhook context required by this endpoint.
    * @returns The webhook acceptance result, including duplicate and synchronization scheduling state.
-   * @throws BadRequestException - The webhook request body is required.
+   * @throws BadRequestException - The repository identifier is not a UUID, or the request body is missing.
    * @throws UnauthorizedException - When the account or signature cannot be verified.
    * @throws Error - When no adapter is registered for the requested provider type.
    */
@@ -94,7 +113,10 @@ export class WebhookController {
   @ApiOperation({ summary: 'Accept a signed Gitea webhook delivery' })
   @ApiParam({ name: 'repositoryId', format: 'uuid' })
   @ApiAcceptedResponse({ description: 'The delivery was accepted for asynchronous synchronization.' })
-  gitea(@Param('repositoryId') repositoryId: string, @Req() request: RawBodyRequest): Promise<WebhookAcceptance> {
+  gitea(
+    @Param('repositoryId', ParseUUIDPipe) repositoryId: string,
+    @Req() request: RawBodyRequest,
+  ): Promise<WebhookAcceptance> {
     return this.receive('GITEA', repositoryId, request);
   }
 
@@ -105,7 +127,7 @@ export class WebhookController {
    * @param repositoryId - Local identifier of the tracked repository.
    * @param request - Incoming request with the authentication or webhook context required by this endpoint.
    * @returns The webhook acceptance result, including duplicate and synchronization scheduling state.
-   * @throws BadRequestException - The webhook request body is required.
+   * @throws BadRequestException - The repository identifier is not a UUID, or the request body is missing.
    * @throws UnauthorizedException - When the account or signature cannot be verified.
    * @throws Error - When no adapter is registered for the requested provider type.
    */

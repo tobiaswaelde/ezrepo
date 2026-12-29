@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, Req } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
@@ -239,7 +239,10 @@ export class SecurityAlertsController {
   @Get(':id')
   @AcceptsApiToken('security-alerts:read')
   @ApiOkResponse({ type: SecurityAlertDto })
-  async findById(@Req() request: { user: AuthenticatedUser }, @Param('id') id: string): Promise<SecurityAlertDto> {
+  async findById(
+    @Req() request: { user: AuthenticatedUser },
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<SecurityAlertDto> {
     const ability = await this.alerts.getReadAbility(request.user);
     return SecurityAlertDto.fromModel(
       await this.alerts.findById<SecurityAlertResourceModel>(id, { include: securityAlertInclude }, ability),

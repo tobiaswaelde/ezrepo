@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
@@ -138,7 +138,7 @@ export class ProviderAccountsController {
   @Get(':id/repositories')
   async listRepositories(
     @Req() req: { user: AuthenticatedUser },
-    @Param('id') providerAccountId: string,
+    @Param('id', ParseUUIDPipe) providerAccountId: string,
   ): Promise<ProviderRepositoryDto[]> {
     return (await this.accounts.listAvailableRepositories(req.user, providerAccountId)).map((repository) =>
       ProviderRepositoryDto.fromProvider(repository, repository.tracked),
@@ -181,7 +181,7 @@ export class ProviderAccountsController {
   @Post(':id/repositories')
   async addRepository(
     @Req() req: { user: AuthenticatedUser },
-    @Param('id') providerAccountId: string,
+    @Param('id', ParseUUIDPipe) providerAccountId: string,
     @Body() body: CreateTrackedRepositoryDto,
   ): Promise<RepositoryDto> {
     return RepositoryDto.fromModel(
@@ -216,7 +216,7 @@ export class ProviderAccountsController {
    */
   @Patch(':id') async update(
     @Req() req: { user: AuthenticatedUser },
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateProviderAccountDto,
   ): Promise<ProviderAccountDto> {
     return ProviderAccountDto.fromModel(await this.accounts.update(req.user, id, body));
@@ -232,7 +232,7 @@ export class ProviderAccountsController {
    */
   @Delete(':id') @HttpCode(204) async remove(
     @Req() req: { user: AuthenticatedUser },
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<void> {
     await this.accounts.remove(req.user, id);
   }

@@ -85,6 +85,7 @@ ezRepo verifies `X-Gitea-Signature` over the raw body and uses `X-Gitea-Delivery
 
 ## Troubleshooting
 
+- `400` means the callback URL does not contain a valid repository UUID, or the request body is missing.
 - `401` means ezRepo could not verify the repository, provider type, secret, signature, payload repository ID, or
   delivery ID. Confirm the callback's repository UUID and exact secret.
 - `202` with `duplicate: true` is expected when a provider retries a delivery.

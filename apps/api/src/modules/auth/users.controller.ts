@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   Get,
   Param,
+  ParseUUIDPipe,
   Post,
   Query,
   Req,
@@ -109,7 +110,10 @@ export class UsersController {
    * @throws NotFoundException - Avatar not found.
    */
   @Get(':id/avatar')
-  async avatar(@Param('id') id: string, @Res({ passthrough: true }) response: Response): Promise<StreamableFile> {
+  async avatar(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
     const avatar = await this.avatars.get(id);
     response.set({ 'Cache-Control': 'private, max-age=3600', ETag: `"${avatar.etag}"` });
     return new StreamableFile(Buffer.from(avatar.data), { type: 'image/webp' });
@@ -138,7 +142,10 @@ export class UsersController {
    * @returns A promise that resolves when the operation completes.
    * @throws ForbiddenException - System administrators cannot delete their own account.
    */
-  @Delete(':id') async remove(@Req() request: { user: AuthenticatedUser }, @Param('id') id: string): Promise<void> {
+  @Delete(':id') async remove(
+    @Req() request: { user: AuthenticatedUser },
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
     this.assertAdmin(request.user);
     if (id === request.user.id) throw new ForbiddenException('System administrators cannot delete their own account.');
     await this.prisma.user.delete({ where: { id } });

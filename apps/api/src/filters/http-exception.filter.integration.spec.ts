@@ -1,4 +1,10 @@
-import { type ArgumentsHost, BadRequestException, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  type ArgumentsHost,
+  BadRequestException,
+  HttpException,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 
 import { CaslAbilityFactory } from '../casl/casl-ability.factory.js';
 import { UsersQueryService } from '../modules/auth/users-query.service.js';
@@ -77,6 +83,17 @@ describe('HttpExceptionFilter integration', () => {
 
     expect(respond(new BadRequestException(message))).toEqual({ error: 'BAD_REQUEST', message, statusCode: 400 });
     expect(logged).not.toHaveBeenCalled();
+  });
+
+  it('uses the text of an HTTP exception or the text of its status', () => {
+    expect(respond(new HttpException('Too many items.', 413))).toMatchObject({ message: 'Too many items.' });
+    expect(respond(new HttpException({ code: 'EXAMPLE' }, 413))).toEqual({
+      code: 'EXAMPLE',
+      error: 'PAYLOAD_TOO_LARGE',
+      message: 'Payload Too Large',
+      statusCode: 413,
+    });
+    expect(respond(new HttpException('', 599))).toMatchObject({ message: 'Error', statusCode: 599 });
   });
 
   it('passes on codes for clients and hides unexpected errors', () => {

@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, Req } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
@@ -181,7 +181,10 @@ export class PullRequestsController {
   @Get(':id')
   @AcceptsApiToken('work-items:read')
   @ApiOkResponse({ type: PullRequestDto })
-  async findById(@Req() request: { user: AuthenticatedUser }, @Param('id') id: string): Promise<PullRequestDto> {
+  async findById(
+    @Req() request: { user: AuthenticatedUser },
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<PullRequestDto> {
     const ability = await this.pullRequests.getReadAbility(request.user);
     return PullRequestDto.fromModel(
       await this.pullRequests.findById<PullRequestResourceModel>(id, { include: workItemInclude }, ability),

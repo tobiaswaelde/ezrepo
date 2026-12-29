@@ -1,4 +1,4 @@
-import { Controller, ForbiddenException, HttpCode, Param, Post, Req } from '@nestjs/common';
+import { Controller, ForbiddenException, HttpCode, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
@@ -39,7 +39,7 @@ export class RepositoryRefreshController {
   @Post(':id/refresh')
   async refresh(
     @Req() request: { user: AuthenticatedUser },
-    @Param('id') repositoryId: string,
+    @Param('id', ParseUUIDPipe) repositoryId: string,
   ): Promise<RepositoryDto> {
     return RepositoryDto.fromModel(await this.metadata.refreshById(request.user, repositoryId));
   }
@@ -54,7 +54,10 @@ export class RepositoryRefreshController {
    */
   @Post(':id/sync')
   @HttpCode(202)
-  async sync(@Req() request: { user: AuthenticatedUser }, @Param('id') repositoryId: string): Promise<void> {
+  async sync(
+    @Req() request: { user: AuthenticatedUser },
+    @Param('id', ParseUUIDPipe) repositoryId: string,
+  ): Promise<void> {
     if (request.user.role !== 'SYSTEM_ADMIN') throw new ForbiddenException('System administrator access is required.');
     await this.syncQueue.enqueueRepositorySyncIfAvailable(repositoryId);
   }
