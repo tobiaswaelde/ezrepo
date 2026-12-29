@@ -16,7 +16,7 @@
     "dev": "nx run-many -t dev --all --exclude=ezrepo --parallel=2",
     "docker:build": "nx run-many -t docker:build --all --exclude=ezrepo --parallel=2",
     "docs:build": "vitepress build docs",
-    "docs:check": "tsx scripts/check-docs.ts",
+    "docs:check": "tsx --test scripts/docs-rules.test.ts && tsx scripts/check-docs.ts",
     "docs:dev": "vitepress dev docs",
     "docs:preview": "vitepress preview docs",
     "format": "prettier --write .",

@@ -44,7 +44,7 @@
 import { defineProps, onMounted } from 'vue';
 
 import { useVersionCheck } from '~/composables/app/version-check';
-import { documentationUrl } from '~/util/documentation';
+import { documentationUrl } from '~/util/docs-links';
 
 defineProps<{
   collapsed: boolean;

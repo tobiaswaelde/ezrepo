@@ -22,11 +22,12 @@
         v-if="isAdmin"
         color="neutral"
         icon="i-lucide-external-link"
+        rel="noopener"
         size="xs"
         target="_blank"
-        to="https://tobiaswaelde.github.io/ezrepo/deployment#database-update-missing"
         variant="soft"
         :label="t('databaseUpdate.documentation')"
+        :to="docsUrl('databaseUpdate')"
       />
     </template>
   </UAlert>
@@ -38,6 +39,7 @@ import { useIntervalFn } from '@vueuse/core';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { isDatabaseOutdated, setDatabaseOutdated } from '~/composables/app/database-schema';
 import { useAuthStore } from '~/store/auth';
+import { docsUrl } from '~/util/docs-links';
 
 const recheckIntervalMs = 15_000;
 const { t } = useI18n();

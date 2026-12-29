@@ -4,7 +4,9 @@ on:
   pull_request:
     paths:
       - 'docs/**'
+      - 'apps/web/app/util/docs-links.ts'
       - 'scripts/check-docs.ts'
+      - 'scripts/docs-rules*.ts'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'playwright.docs.config.ts'
@@ -15,7 +17,9 @@ on:
       - main
     paths:
       - 'docs/**'
+      - 'apps/web/app/util/docs-links.ts'
       - 'scripts/check-docs.ts'
+      - 'scripts/docs-rules*.ts'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'playwright.docs.config.ts'

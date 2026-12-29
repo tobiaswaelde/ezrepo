@@ -7,7 +7,7 @@ import { useShortcuts } from '~/composables/app/shortcuts';
 import { useSignOut } from '~/composables/app/sign-out';
 import { useThemes } from '~/composables/app/themes';
 import { useAuthStore } from '~/store/auth';
-import { documentationUrl } from '~/util/documentation';
+import { documentationUrl } from '~/util/docs-links';
 
 /** Share command-palette visibility between the global modal and navbar trigger. */
 export function useCommandPalette() {

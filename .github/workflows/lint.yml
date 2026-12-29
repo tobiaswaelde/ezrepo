@@ -45,6 +45,9 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Check documentation and its links
+        run: pnpm docs:check
+
       - name: Lint shared configuration
         run: pnpm exec eslint .
 
