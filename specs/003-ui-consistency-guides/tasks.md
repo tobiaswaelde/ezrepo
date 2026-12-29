@@ -32,7 +32,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 1.
 
-- [ ] T002 [US1] Add the slot for page messages in `apps/web/app/components/layout/page.vue`, the common alert in `apps/web/app/components/layout/page-errors.vue`, and the failure list in `apps/web/app/composables/app/page-errors.ts`.
+- [x] T002 [US1] Add the slot for page messages in `apps/web/app/components/layout/page.vue`, the common alert in `apps/web/app/components/layout/page-errors.vue`, and the failure list in `apps/web/app/composables/app/page-errors.ts`.
   - Depends on: T001. Requirements: FR-001, FR-002, FR-003.
   - Acceptance: Tests cover one, several, and repeated failures, a retry that solves only some of them, and a notice together with an error. The alert has no overflow at 360 pixels with a long text.
 - [ ] T003 [US1] Use the common messages in `apps/web/app/components/modules/{work-items,updates,workflow-runs,security-alerts}/table-page.vue`, `apps/web/app/components/modules/updates/request-list.vue`, and the pages in `apps/web/app/pages/{repositories,notifications,admin}/`. Separate failed filter options and summaries from a failed list, and hide the text for an empty list while the list has an error.

@@ -21,6 +21,11 @@
     <div data-page-content :class="contentClasses">
       <h1 class="sr-only">{{ title }}</h1>
 
+      <div data-page-alerts :class="alertClasses">
+        <slot name="alerts" />
+        <LayoutPageErrors />
+      </div>
+
       <slot />
     </div>
   </section>
@@ -45,6 +50,11 @@ const props = withDefaults(
   { fullWidth: false, padded: true },
 );
 
+// Pages without padding separate their messages with a border instead of the spacing between sections.
+const alertClasses = computed(() => [
+  'shrink-0 space-y-4 empty:hidden',
+  props.padded ? undefined : 'border-b border-default p-4 sm:px-6',
+]);
 const contentClasses = computed(() => {
   if (!props.padded) return 'flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-y-auto';
 

@@ -1366,5 +1366,17 @@
     },
     "undo": "Ongedaan maken",
     "undoError": "Dit kan niet meer ongedaan worden gemaakt."
+  },
+  "pageErrors": {
+    "title": "Kon niet worden geladen: {parts}",
+    "retry": "Opnieuw proberen",
+    "unavailable": "Niet beschikbaar",
+    "parts": {
+      "filterOptions": "Filteropties",
+      "repositoryFilter": "Repositoryfilter",
+      "summary": "Overzicht",
+      "webhooks": "Webhookstatus",
+      "channelOptions": "Ontvangers en repositories"
+    }
   }
 }

@@ -1366,5 +1366,17 @@
     },
     "undo": "Undo",
     "undoError": "This can no longer be undone."
+  },
+  "pageErrors": {
+    "title": "Could not load: {parts}",
+    "retry": "Try again",
+    "unavailable": "Not available",
+    "parts": {
+      "filterOptions": "Filter options",
+      "repositoryFilter": "Repository filter",
+      "summary": "Summary",
+      "webhooks": "Webhook status",
+      "channelOptions": "Recipients and repositories"
+    }
   }
 }

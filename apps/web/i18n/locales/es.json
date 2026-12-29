@@ -1366,5 +1366,17 @@
     },
     "undo": "Deshacer",
     "undoError": "Ya no se puede deshacer."
+  },
+  "pageErrors": {
+    "title": "No se pudo cargar: {parts}",
+    "retry": "Reintentar",
+    "unavailable": "No disponible",
+    "parts": {
+      "filterOptions": "Opciones de filtro",
+      "repositoryFilter": "Filtro de repositorios",
+      "summary": "Resumen",
+      "webhooks": "Estado del webhook",
+      "channelOptions": "Destinatarios y repositorios"
+    }
   }
 }

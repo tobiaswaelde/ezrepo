@@ -1366,5 +1366,17 @@
     },
     "undo": "Annuler",
     "undoError": "Cette action ne peut plus être annulée."
+  },
+  "pageErrors": {
+    "title": "Chargement impossible : {parts}",
+    "retry": "Réessayer",
+    "unavailable": "Non disponible",
+    "parts": {
+      "filterOptions": "Options de filtre",
+      "repositoryFilter": "Filtre des dépôts",
+      "summary": "Résumé",
+      "webhooks": "État du webhook",
+      "channelOptions": "Destinataires et dépôts"
+    }
   }
 }

@@ -1366,5 +1366,17 @@
     },
     "undo": "Rückgängig",
     "undoError": "Das lässt sich nicht mehr rückgängig machen."
+  },
+  "pageErrors": {
+    "title": "Konnte nicht geladen werden: {parts}",
+    "retry": "Erneut versuchen",
+    "unavailable": "Nicht verfügbar",
+    "parts": {
+      "filterOptions": "Filteroptionen",
+      "repositoryFilter": "Repository-Filter",
+      "summary": "Übersicht",
+      "webhooks": "Webhook-Status",
+      "channelOptions": "Empfänger und Repositories"
+    }
   }
 }

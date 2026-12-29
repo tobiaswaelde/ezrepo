@@ -1366,5 +1366,17 @@
     },
     "undo": "Cofnij",
     "undoError": "Nie można już tego cofnąć."
+  },
+  "pageErrors": {
+    "title": "Nie udało się wczytać: {parts}",
+    "retry": "Spróbuj ponownie",
+    "unavailable": "Niedostępne",
+    "parts": {
+      "filterOptions": "Opcje filtrowania",
+      "repositoryFilter": "Filtr repozytoriów",
+      "summary": "Podsumowanie",
+      "webhooks": "Stan webhooka",
+      "channelOptions": "Odbiorcy i repozytoria"
+    }
   }
 }

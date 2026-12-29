@@ -1366,5 +1366,17 @@
     },
     "undo": "Annulla",
     "undoError": "Non è più possibile annullare."
+  },
+  "pageErrors": {
+    "title": "Impossibile caricare: {parts}",
+    "retry": "Riprova",
+    "unavailable": "Non disponibile",
+    "parts": {
+      "filterOptions": "Opzioni di filtro",
+      "repositoryFilter": "Filtro repository",
+      "summary": "Riepilogo",
+      "webhooks": "Stato del webhook",
+      "channelOptions": "Destinatari e repository"
+    }
   }
 }
