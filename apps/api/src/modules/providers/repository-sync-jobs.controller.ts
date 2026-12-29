@@ -1,7 +1,9 @@
 import { Controller, ForbiddenException, Get, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiAcceptedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiErrorResponses, ApiPaginatedResponse, QueryTransformPipe } from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse } from '@querry-kit/nest';
 
+import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import {
@@ -10,7 +12,19 @@ import {
   RepositorySyncJobStartDto,
   RepositorySyncJobSummaryDto,
 } from './dto/repository-sync-job.dto.js';
-import { RepositorySyncJobsService } from './repository-sync-jobs.service.js';
+import { repositorySyncJobGroupFields, RepositorySyncJobsService } from './repository-sync-jobs.service.js';
+
+/** Fields that callers may filter and sort by. */
+const jobFields = [
+  'name',
+  'owner',
+  'providerAccount.displayName',
+  'syncRequest.attempt',
+  'syncRequest.requestedAt',
+  'syncRequest.runAfter',
+  'syncRequest.startedAt',
+  'syncRequest.status',
+];
 
 /** Exposes the read-only provider synchronization queue and administrator start actions. */
 @ApiTags('jobs')
@@ -37,9 +51,28 @@ export class RepositorySyncJobsController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid repository synchronization job query.' })
   query(
     @Req() request: { user: AuthenticatedUser },
-    @Query(new QueryTransformPipe()) query: RepositorySyncJobQueryDto,
+    @Query(new ListQueryPipe(jobFields, repositorySyncJobGroupFields)) query: RepositorySyncJobQueryDto,
   ) {
     return this.jobs.query(request.user, query);
+  }
+
+  /**
+   * Group the visible repository jobs by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of jobs.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('group-by')
+  @ApiOperation({ summary: 'Group visible repository jobs' })
+  @ApiOkResponse({ description: 'Groups of visible repository jobs.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  groupBy(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new GroupQueryPipe(jobFields, repositorySyncJobGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.jobs.queryGroups(request.user, query);
   }
 
   /**

@@ -13,6 +13,7 @@ import {
   repositoryField,
   repositoryProviderTypeField,
   scalarField,
+  withoutFields,
   type GroupFields,
 } from '../../grouping/group-fields.js';
 import { queryGroups } from '../../grouping/group-query.js';
@@ -70,6 +71,9 @@ export const workflowRunGroupFields: GroupFields = {
   status: scalarField,
   workflowId: { kind: 'foreignKey', label: 'workflow' },
 };
+
+/** Fields that can group runs that wait for an approval. Their status is always the same. */
+export const awaitingApprovalGroupFields = withoutFields(workflowRunGroupFields, 'status');
 
 /** Query Kit service that restricts every workflow-run query to visible repositories. */
 @Injectable()
@@ -163,6 +167,37 @@ export class WorkflowRunsQueryService extends QueryService<
       service: this,
       where: this.combineWhere(await this.getNeedsAttentionWhere(ability), this.toWhere(query.where, query.search)),
     });
+  }
+
+  /**
+   * Count the runs that wait for an approval for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted runs.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  async queryAwaitingApprovalGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    const where = this.combineWhere(
+      await this.getAwaitingApprovalWhere(ability),
+      this.toWhere(query.where, query.search),
+    );
+    return queryGroups(this.prisma, { ability, fields: awaitingApprovalGroupFields, query, service: this, where });
+  }
+
+  /**
+   * Build a Query Kit query for the current runs that wait for an approval.
+   *
+   * @param query - Parsed public Query Kit request.
+   * @param ability - Repository-scoped read ability.
+   * @returns Query options constrained to the approval queue.
+   */
+  async toAwaitingApprovalQueryOptions(
+    query: WorkflowRunQueryDto,
+    ability: AppAbility,
+  ): Promise<QueryOptionsMap<WorkflowRunTypeMap>['query']> {
+    const options = this.toQueryOptions(query);
+    return { ...options, where: this.combineWhere(await this.getAwaitingApprovalWhere(ability), options.where) };
   }
 
   /**
@@ -291,11 +326,22 @@ export class WorkflowRunsQueryService extends QueryService<
             { providerRunId: { contains: search, mode: 'insensitive' } },
             { repository: { name: { contains: search, mode: 'insensitive' } } },
             { repository: { owner: { contains: search, mode: 'insensitive' } } },
+            { repository: { providerAccount: { displayName: { contains: search, mode: 'insensitive' } } } },
             { workflowName: { contains: search, mode: 'insensitive' } },
           ],
         },
       ],
     };
+  }
+
+  /**
+   * Select the current runs that wait for an approval and whose change request can still be acted upon.
+   *
+   * @param ability - Repository-scoped read ability.
+   * @returns A predicate for the approval queue of the caller.
+   */
+  private async getAwaitingApprovalWhere(ability: AppAbility): Promise<Prisma.WorkflowRunWhereInput> {
+    return this.combineWhere(await this.getCurrentWhere(ability), awaitingApprovalWhere);
   }
 
   /**

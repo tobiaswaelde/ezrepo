@@ -21,6 +21,7 @@ const workflowRunFields = [
 ];
 const resources: Record<string, string[]> = {
   issues: ['authorId', 'milestone', 'providerType', 'repositoryId', 'state', 'workItemState'],
+  'jobs/repository-sync': ['progressPhase', 'providerAccountId', 'providerType', 'status'],
   'notification-channels/query': ['deliveryMode', 'enabled', 'type', 'urgentSeverity'],
   'notification-deliveries/query': [
     'eventType',
@@ -64,6 +65,7 @@ const resources: Record<string, string[]> = {
   ],
   users: ['authProvider', 'role'],
   'workflow-runs': workflowRunFields,
+  'workflow-runs/awaiting-approval': workflowRunFields.filter((field) => field !== 'status'),
   'workflow-runs/needs-attention': workflowRunFields,
 };
 /** Lists that refuse users who are not system administrators. */
@@ -90,6 +92,7 @@ describe('group-by', () => {
     await new TestDatabaseService(prisma).cleanup();
     fixture = new GroupByFixture(prisma, app.get(AuthService), await app.getUrl());
     await fixture.createRepositories();
+    await fixture.createJobs();
     await fixture.createWorkItems();
     await fixture.createUpdatesAndAlerts();
     admin = await fixture.createSession('admin', 'SYSTEM_ADMIN');
@@ -191,6 +194,21 @@ describe('group-by', () => {
   it('counts only the latest run of a workflow as a run that needs attention', async () => {
     const { body } = await fixture.groupBy(viewer, 'workflow-runs/needs-attention', 'headBranch');
     expect(body.items.map(({ headBranch }) => headBranch).sort()).toEqual(['2026', null]);
+  });
+
+  it('groups repositories without a job on their own and leaves out disabled repositories', async () => {
+    const { body } = await fixture.groupBy(admin, 'jobs/repository-sync', 'status');
+    expect(body.items).toEqual([
+      { _count: { _all: 1 }, status: 'RUNNING' },
+      { _count: { _all: 1 }, status: null },
+    ]);
+  });
+
+  it('lists only current runs that wait for an approval and does not group them by status', async () => {
+    const { body } = await fixture.groupBy(viewer, 'workflow-runs/awaiting-approval', 'headBranch');
+    expect(body.items).toEqual([expect.objectContaining({ headBranch: 'main' })]);
+    expect(await fixture.total(viewer, 'workflow-runs/awaiting-approval', { search: 'missing' })).toBe(0);
+    expect((await fixture.groupBy(viewer, 'workflow-runs/awaiting-approval', 'status')).status).toBe(400);
   });
 
   it('combines two levels and applies the label filter of the list', async () => {

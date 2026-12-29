@@ -61,6 +61,28 @@ export class GroupByFixture {
   }
 
   /**
+   * Create synchronization jobs for some repositories.
+   *
+   * @returns No return value.
+   */
+  async createJobs(): Promise<void> {
+    const { alpha, beta } = this.ids.repositories;
+    const requestedAt = new Date();
+    await this.prisma.repositorySyncRequest.createMany({
+      data: [
+        { repositoryId: beta, requestedAt, runAfter: requestedAt, status: 'FAILED' },
+        {
+          progressPhase: 'SYNCING_ISSUES',
+          repositoryId: alpha,
+          requestedAt,
+          runAfter: requestedAt,
+          status: 'RUNNING',
+        },
+      ],
+    });
+  }
+
+  /**
    * Create issues, pull requests, and workflow runs with and without optional values.
    *
    * Milestones and branches look like numbers or booleans, so tests can prove that values keep their type.

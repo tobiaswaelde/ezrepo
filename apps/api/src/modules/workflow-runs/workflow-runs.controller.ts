@@ -9,7 +9,11 @@ import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { WorkflowRunDto, type WorkflowRunResourceModel } from '../repositories/dto/resource.dto.js';
 import { WorkflowRunQueryDto } from './dto/workflow-run-query.dto.js';
-import { workflowRunGroupFields, WorkflowRunsQueryService } from './workflow-runs-query.service.js';
+import {
+  awaitingApprovalGroupFields,
+  workflowRunGroupFields,
+  WorkflowRunsQueryService,
+} from './workflow-runs-query.service.js';
 
 /** Fields that callers may filter and sort by. */
 const workflowRunFields = [
@@ -153,5 +157,52 @@ export class WorkflowRunsController {
     @Query(new GroupQueryPipe(workflowRunFields, workflowRunGroupFields)) query: GroupByQueryDto,
   ): Promise<GroupByResultDto> {
     return this.workflowRuns.queryNeedsAttentionGroups(query, await this.workflowRuns.getReadAbility(request.user));
+  }
+
+  /**
+   * Query the visible current workflow runs that wait for an approval.
+   *
+   * @param request - Authenticated request user.
+   * @param query - Query Kit resource query parameters.
+   * @returns A projected, paginated response of the approval queue.
+   */
+  @Get('awaiting-approval')
+  @ApiOperation({ summary: 'Query visible workflow runs that wait for an approval' })
+  @ApiResourceQuery()
+  @ApiPaginatedResponse({ description: 'Visible workflow runs that wait for an approval.', model: WorkflowRunDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid approval-queue query.' })
+  async queryAwaitingApproval(
+    @Req() request: AuthenticatedRequest,
+    @Query(new ListQueryPipe(workflowRunFields, awaitingApprovalGroupFields)) query: WorkflowRunQueryDto,
+  ) {
+    const ability = await this.workflowRuns.getReadAbility(request.user);
+    return ResourceQuery.query({
+      ability,
+      include: workflowRunContextInclude,
+      map: (workflowRun: WorkflowRunResourceModel, currentAbility) =>
+        WorkflowRunDto.fromModel(workflowRun, currentAbility),
+      query: await this.workflowRuns.toAwaitingApprovalQueryOptions(query, ability),
+      schema: WorkflowRunDto,
+      service: this.workflowRuns,
+    });
+  }
+
+  /**
+   * Group visible workflow runs that wait for an approval by one field.
+   *
+   * @param request - Authenticated request user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of runs.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('awaiting-approval/group-by')
+  @ApiOperation({ summary: 'Group visible workflow runs that wait for an approval' })
+  @ApiOkResponse({ description: 'Groups of visible workflow runs that wait for an approval.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupAwaitingApproval(
+    @Req() request: AuthenticatedRequest,
+    @Query(new GroupQueryPipe(workflowRunFields, awaitingApprovalGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.workflowRuns.queryAwaitingApprovalGroups(query, await this.workflowRuns.getReadAbility(request.user));
   }
 }
