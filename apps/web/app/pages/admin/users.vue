@@ -12,6 +12,14 @@
       <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
     </template>
 
+    <UAlert
+      v-if="deleteError"
+      class="m-4 mb-0"
+      color="error"
+      icon="i-lucide-circle-alert"
+      variant="subtle"
+      :title="$t('users.deleteError')"
+    />
     <CommonDataTable flexible-column="username" :empty="$t('users.empty')" :label="$t('users.title')" :table="table">
       <template #username-cell="{ item }">
         <div class="flex items-center gap-2">
@@ -65,7 +73,7 @@
                 :aria-label="$t('users.delete')"
                 :disabled="item.id === auth.user?.id || isPending(item.id)"
                 :loading="isPending(item.id)"
-                @click="remove(item.id)"
+                @click="remove(item)"
               />
             </span>
           </UTooltip>
@@ -90,6 +98,7 @@ import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
 import type { User } from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
+import { apiTokenStatus } from '~/util/api-token';
 import { getUserDisplayName } from '~/utils/user-identity';
 
 type UserRole = User['role'];
@@ -105,6 +114,7 @@ const api = useEzRepoApi();
 const auth = useAuthStore();
 const selectedUser = ref<User | null>(null);
 const tokenDialogOpen = ref(false);
+const deleteError = ref(false);
 const { isPending, run: runPendingAction } = usePendingActions();
 const userRoleOptions = computed<Array<{ label: string; value: UserRole }>>(() =>
   (['SYSTEM_ADMIN', 'MANAGER', 'VIEWER'] as UserRole[]).map((role) => ({ label: t(`roles.${role}`), value: role })),
@@ -158,11 +168,22 @@ function formatTimestamp(timestamp: string): string {
   return formatDateTime(timestamp);
 }
 
-/** Delete a system user and refresh the current Query Kit page. */
-async function remove(id: string): Promise<void> {
-  await runPendingAction(id, async () => {
-    await api.users.delete(id);
-    await table.reload();
+/** Delete a system user after a warning about runners that lose their access with the account. */
+async function remove(user: User): Promise<void> {
+  await runPendingAction(user.id, async () => {
+    deleteError.value = false;
+    try {
+      const { data } = await api.apiTokens.list();
+      const tokens = data.filter(
+        (token) => token.userId === user.id && token.runnerId && apiTokenStatus(token) === 'ACTIVE',
+      );
+      const names = tokens.map(({ name, runnerName }) => `${name} (${runnerName})`).join(', ');
+      if (names && !window.confirm(t('users.deleteRunnerTokens', { tokens: names, username: user.username }))) return;
+      await api.users.delete(user.id);
+      await table.reload();
+    } catch {
+      deleteError.value = true;
+    }
   });
 }
 

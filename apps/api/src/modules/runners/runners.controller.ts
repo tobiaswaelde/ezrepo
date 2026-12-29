@@ -5,7 +5,7 @@ import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import { CheckPolicies } from '../../casl/check-policies.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
-import { CreatedRunnerDto, CreateRunnerDto, RunnerDto, UpdateRunnerDto } from './dto/runner.dto.js';
+import { CreateRunnerDto, RunnerDto, UpdateRunnerDto } from './dto/runner.dto.js';
 import { RunnersService } from './runners.service.js';
 
 /** Lets system administrators register, assign, and revoke external runners. */
@@ -37,14 +37,14 @@ export class RunnersController {
    * Register a runner and reveal its token once.
    *
    * @param body - Runner name and assigned repositories.
-   * @returns The runner metadata and its plaintext token.
+   * @returns The runner metadata.
    * @throws BadRequestException - One or more repositories do not exist.
    * @throws ConflictException - A repository is already assigned to another runner.
    */
   @Post()
   @ApiOperation({ summary: 'Register a runner' })
-  @ApiCreatedResponse({ type: CreatedRunnerDto })
-  create(@Body() body: CreateRunnerDto): Promise<CreatedRunnerDto> {
+  @ApiCreatedResponse({ type: RunnerDto })
+  create(@Body() body: CreateRunnerDto): Promise<RunnerDto> {
     return this.runners.create(body);
   }
 

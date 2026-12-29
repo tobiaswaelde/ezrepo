@@ -421,14 +421,25 @@
       "general": "Geral",
       "mcp": "Acesso MCP",
       "system": "Sistema",
-      "runners": "Runners de atualização"
+      "runners": "Runners",
+      "apiTokens": "Tokens de API"
     },
     "username": "Nome de utilizador",
     "usernameConflict": "Este nome de utilizador já está a ser usado.",
     "usernameHelp": "Alterar o nome de utilizador requer a palavra-passe atual.",
     "workflowRunRetention": "Retenção das execuções",
     "workflowRunRetentionHelp": "As execuções concluídas são eliminadas após estes dias, salvo se o repositório tiver um período próprio.",
-    "title": "Definições"
+    "title": "Definições",
+    "statusLabels": {
+      "title": "Etiquetas de estado",
+      "description": "Um runner define a etiqueta do estado atual nos repositórios com esta automação. Deixa um nome vazio para não definir nenhuma etiqueta. O runner só aceita nomes com o prefixo configurado, ezrepo- por predefinição.",
+      "none": "Sem etiqueta",
+      "problems": {
+        "comma": "O nome de uma etiqueta não pode conter vírgulas.",
+        "duplicate": "Outro estado já usa este nome.",
+        "length": "Usa no máximo 50 caracteres."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Gestor de repositórios",
@@ -654,7 +665,9 @@
     "delete": "Eliminar",
     "description": "Administração de utilizadores do sistema.",
     "empty": "Não estão configurados utilizadores do sistema.",
-    "title": "Utilizadores"
+    "title": "Utilizadores",
+    "deleteError": "Não foi possível eliminar o utilizador.",
+    "deleteRunnerTokens": "Eliminar {username}? Estes tokens de runner deixam de funcionar: {tokens}"
   },
   "workflowStatus": {
     "CANCELLED": "Cancelada",
@@ -1060,7 +1073,14 @@
     "title": "Definições do repositório",
     "user": "Utilizador",
     "workflowFilters": "Filtros de workflow",
-    "workflowFiltersDescription": "Os filtros de exclusão têm prioridade sobre os filtros de permissão."
+    "workflowFiltersDescription": "Os filtros de exclusão têm prioridade sobre os filtros de permissão.",
+    "automation": {
+      "title": "Automação",
+      "description": "Um runner na tua rede executa estes passos. O próprio ezRepo continua só de leitura.",
+      "labels": "Mostrar o estado como etiqueta",
+      "labelsDescription": "Aplica-se às alterações de estado a partir de agora. O runner precisa de um token com permissão para alterar etiquetas.",
+      "error": "Não foi possível guardar a definição."
+    }
   },
   "securityAlerts": {
     "code": "Code scanning",
@@ -1182,8 +1202,8 @@
     }
   },
   "runners": {
-    "title": "Runners de atualização",
-    "description": "Os runners comunicam os pacotes dos repositórios atribuídos. Cada um usa o seu próprio token e nunca recebe credenciais dos fornecedores.",
+    "title": "Runners",
+    "description": "Os runners trabalham nos repositórios atribuídos com os seus próprios tokens de API. Nunca recebem credenciais dos fornecedores.",
     "create": "Adicionar runner",
     "createTitle": "Adicionar runner",
     "createDescription": "Escolha um nome e os repositórios a que este runner pode aceder.",
@@ -1196,11 +1216,6 @@
     "repositories": "Repositórios",
     "repositoriesHelp": "Cada repositório só pode pertencer a um runner.",
     "noRepositories": "Nenhum repositório atribuído",
-    "secretTitle": "Runner adicionado",
-    "secretDescription": "Copie este token agora. Não voltará a ser apresentado.",
-    "token": "Token do runner",
-    "copy": "Copiar token",
-    "done": "Concluído",
     "empty": "Não existem runners.",
     "active": "Ativo",
     "revoked": "Revogado",
@@ -1208,8 +1223,9 @@
     "neverSeen": "Ainda sem contacto",
     "createdAt": "Adicionado {date}",
     "revoke": "Revogar",
-    "revokeConfirm": "Revogar o runner “{name}”? O token deixará de funcionar e os repositórios voltarão a ficar disponíveis.",
-    "revokeError": "Não foi possível revogar o runner."
+    "revokeConfirm": "Revogar o runner «{name}»? Todos os seus tokens deixam de funcionar e os seus repositórios ficam novamente disponíveis.",
+    "revokeError": "Não foi possível revogar o runner.",
+    "createToken": "Criar token"
   },
   "updateRequests": {
     "title": "Atualização",
@@ -1440,6 +1456,61 @@
     "administratorDescription": "O ezRepo foi atualizado, mas a sua base de dados não. Os dados só podem ser carregados depois de aplicada a atualização pendente.",
     "retry": "Verificar novamente",
     "documentation": "Como resolver"
+  },
+  "apiTokens": {
+    "title": "Tokens de API",
+    "description": "Permite que outros programas leiam dados selecionados. Um token nunca tem mais permissões do que tu e não pode tomar decisões.",
+    "create": "Criar token",
+    "createTitle": "Criar token de API",
+    "createDescription": "Escolhe o que o token pode ler.",
+    "createRunnerTitle": "Criar um token para {name}",
+    "createRunnerDescription": "Escolhe o que o runner pode fazer nos seus repositórios.",
+    "ownerWarning": "Este token depende da tua conta. Deixa de funcionar se a tua conta for eliminada ou perder a função de administração.",
+    "name": "Nome do token",
+    "namePlaceholder": "p. ex. n8n",
+    "permissions": "Permissões",
+    "permission": {
+      "repositories:read": "Ler repositórios",
+      "work-items:read": "Ler issues e pull requests",
+      "workflow-runs:read": "Ler execuções de workflows",
+      "packages:read": "Ler atualizações de pacotes",
+      "security-alerts:read": "Ler alertas de segurança",
+      "runner:packages": "Comunicar pacotes e aplicar atualizações aprovadas",
+      "runner:labels": "Definir etiquetas de estado",
+      "runner:merge": "Integrar pull requests aprovados",
+      "runner:agent": "Trabalhar em issues aprovadas com um agente"
+    },
+    "allRepositories": "Todos os repositórios",
+    "allRepositoriesHelp": "Inclui os repositórios a que tiveres acesso mais tarde.",
+    "allRunnerRepositoriesHelp": "Inclui os repositórios atribuídos ao runner mais tarde.",
+    "repositories": "Repositórios",
+    "repositoryCount": "Nenhum repositório | {count} repositório | {count} repositórios",
+    "expiration": "Validade",
+    "expirationHelp": "Deixa vazio para um token sem data de validade.",
+    "createError": "Não foi possível criar o token. Verifica a data de validade e o teu acesso aos repositórios.",
+    "repositoriesError": "Não foi possível carregar os repositórios.",
+    "secretTitle": "Token criado",
+    "secretDescription": "Copia este token agora. Não voltará a ser mostrado.",
+    "token": "Token de API",
+    "copy": "Copiar token",
+    "done": "Concluído",
+    "empty": "Não tens tokens de API.",
+    "othersTitle": "Tokens de outros utilizadores",
+    "status": {
+      "ACTIVE": "Ativo",
+      "EXPIRED": "Expirado",
+      "REVOKED": "Revogado"
+    },
+    "owner": "Proprietário: {name}",
+    "runner": "Runner: {name}",
+    "createdAt": "Criado em {date}",
+    "lastUsedAt": "Última utilização: {date}",
+    "neverUsed": "Nunca utilizado",
+    "expiresAt": "Expira em {date}",
+    "neverExpires": "Não expira",
+    "revoke": "Revogar",
+    "revokeConfirm": "Revogar o token «{name}»? Os programas que o utilizam perdem imediatamente o acesso.",
+    "revokeError": "Não foi possível revogar o token."
   },
   "tableGroups": {
     "without": {

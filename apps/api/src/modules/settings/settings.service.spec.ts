@@ -1,6 +1,7 @@
 import { DefaultDateTimeFormat } from '../../generated/prisma/client.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import { SettingsService } from './settings.service.js';
+import { resolveStatusLabels } from './status-labels.js';
 
 describe('SettingsService', () => {
   const applicationSettings = {
@@ -18,6 +19,7 @@ describe('SettingsService', () => {
       dateTimeFormat: DefaultDateTimeFormat.LOCALE_MEDIUM,
       issueRetentionDays: 90,
       pullRequestRetentionDays: 90,
+      statusLabels: resolveStatusLabels({}),
       workflowRunRetentionDays: 90,
     });
     expect(applicationSettings.findUnique).toHaveBeenCalledWith({ where: { key: 'global' } });
@@ -30,6 +32,7 @@ describe('SettingsService', () => {
       issueRetentionDays: 45,
       key: 'global',
       pullRequestRetentionDays: 60,
+      statusLabels: { APPROVED: 'custom', DONE: '' },
       workflowRunRetentionDays: 180,
     });
 
@@ -37,6 +40,7 @@ describe('SettingsService', () => {
       dateTimeFormat: DefaultDateTimeFormat.ISO,
       issueRetentionDays: 45,
       pullRequestRetentionDays: 60,
+      statusLabels: { ...resolveStatusLabels({}), APPROVED: 'custom', DONE: '' },
       workflowRunRetentionDays: 180,
     });
   });
@@ -46,6 +50,7 @@ describe('SettingsService', () => {
       dateTimeFormat: DefaultDateTimeFormat.LOCALE_SHORT,
       issueRetentionDays: 30,
       pullRequestRetentionDays: 60,
+      statusLabels: resolveStatusLabels({}),
       workflowRunRetentionDays: 90,
     };
     applicationSettings.upsert.mockResolvedValue({ ...input, id: 'settings', key: 'global' });

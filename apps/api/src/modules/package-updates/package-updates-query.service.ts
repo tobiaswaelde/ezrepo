@@ -241,14 +241,8 @@ export class PackageUpdatesQueryService extends QueryService<
         orderBy: [{ repository: { owner: 'asc' } }, { repository: { name: 'asc' } }],
         select: { capturedAt: true, repository: { select: { id: true, name: true, owner: true } } },
         where: {
-          repository: {
-            AND: [
-              accessibleBy(ability, CaslAction.Read).ofType(
-                CaslSubject.Repository as never,
-              ) as Prisma.RepositoryWhereInput,
-              { enabled: true },
-            ],
-          },
+          // Access to updates depends only on the repository, so the same restriction fits their inventories.
+          AND: [this.visibleWhere(ability) as Prisma.PackageInventoryWhereInput, { repository: { enabled: true } }],
         },
       }),
     ]);

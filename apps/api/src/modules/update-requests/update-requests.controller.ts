@@ -8,6 +8,7 @@ import {
   ResourceQuery,
 } from '@querry-kit/nest';
 
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { UpdateRequestQueryDto } from './dto/update-request-query.dto.js';
@@ -51,6 +52,7 @@ export class UpdateRequestsController {
    * @throws BadRequestException - The query filters or sorts by an unsupported field.
    */
   @Get()
+  @AcceptsApiToken('packages:read')
   @ApiOperation({ summary: 'Query update requests' })
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'Visible update requests.', model: UpdateRequestDto })
@@ -91,6 +93,7 @@ export class UpdateRequestsController {
    * @throws NotFoundException - The request does not exist or is not visible.
    */
   @Get(':id')
+  @AcceptsApiToken('packages:read')
   @ApiOperation({ summary: 'Get an update request with its history' })
   @ApiOkResponse({ type: UpdateRequestDetailDto })
   async findById(

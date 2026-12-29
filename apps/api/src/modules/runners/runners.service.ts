@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 
 import {
   BadRequestException,
@@ -8,15 +8,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
-import type { Prisma, Runner } from '../../generated/prisma/client.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import {
-  CreatedRunnerDto,
-  type CreateRunnerDto,
-  RunnerDto,
-  type RunnerRepositoryDto,
-  type UpdateRunnerDto,
-} from './dto/runner.dto.js';
+import { type CreateRunnerDto, RunnerDto, type RunnerRepositoryDto, type UpdateRunnerDto } from './dto/runner.dto.js';
+import { type RunnerAccess, whereRunnerRepository } from './runner-access.js';
 
 const tokenPrefix = 'ezrepo_runner_';
 
@@ -51,28 +46,25 @@ export class RunnersService {
   }
 
   /**
-   * Register a runner and reveal its high-entropy token once.
+   * Register a runner without a credential. It authenticates with API tokens that administrators create for it.
    *
    * @param input - Runner name and assigned repositories.
-   * @returns The runner metadata and its plaintext token.
+   * @returns The runner metadata.
    * @throws BadRequestException - One or more repositories do not exist.
    * @throws ConflictException - A repository is already assigned to another runner.
    */
-  async create(input: CreateRunnerDto): Promise<CreatedRunnerDto> {
-    const token = `${tokenPrefix}${randomBytes(32).toString('base64url')}`;
+  async create(input: CreateRunnerDto): Promise<RunnerDto> {
     const runner = await this.prisma.$transaction(async (transaction) => {
       await this.assertAssignable(transaction, input.repositoryIds);
       return transaction.runner.create({
         data: {
           name: input.name,
           repositories: { create: input.repositoryIds.map((repositoryId) => ({ repairRules: [], repositoryId })) },
-          tokenHash: this.hash(token),
-          tokenPrefix: token.slice(0, 20),
         },
         include: runnerInclude,
       });
     });
-    return { ...RunnerDto.fromModel(runner), token };
+    return RunnerDto.fromModel(runner);
   }
 
   /**
@@ -110,40 +102,52 @@ export class RunnersService {
   }
 
   /**
-   * Revoke a runner token and release its repositories for another runner.
+   * Revoke a runner with all its tokens and release its repositories for another runner.
    *
    * @param id - Local identifier of the runner.
-   * @returns A promise that resolves when the token no longer authenticates.
+   * @returns A promise that resolves when no token of the runner authenticates.
    */
   async revoke(id: string): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.runner.updateMany({ data: { revokedAt: new Date() }, where: { id, revokedAt: null } }),
+      this.prisma.apiToken.updateMany({ data: { revokedAt: new Date() }, where: { revokedAt: null, runnerId: id } }),
       this.prisma.runnerRepository.deleteMany({ where: { runnerId: id } }),
     ]);
   }
 
   /**
-   * Authenticate a runner token and record the contact.
+   * Authenticate a runner token, which earlier versions issued with the runner, and record the contact.
    *
    * @param token - Bearer token sent by the runner; never included in diagnostic output.
    * @returns The active runner.
    * @throws UnauthorizedException - The token is unknown or revoked.
    */
-  async authenticate(token: string): Promise<Runner> {
+  async authenticate(token: string): Promise<RunnerAccess> {
     const runner = token.startsWith(tokenPrefix)
       ? await this.prisma.runner.findFirst({ where: { revokedAt: null, tokenHash: this.hash(token) } })
       : null;
     if (!runner) throw new UnauthorizedException();
-    return this.prisma.runner.update({ data: { lastSeenAt: new Date() }, where: { id: runner.id } });
+    await this.recordContact(runner.id);
+    return { id: runner.id };
+  }
+
+  /**
+   * Store when an active runner connected last.
+   *
+   * @param id - Local identifier of the runner.
+   * @returns A promise that resolves when the contact is stored.
+   */
+  async recordContact(id: string): Promise<void> {
+    await this.prisma.runner.updateMany({ data: { lastSeenAt: new Date() }, where: { id, revokedAt: null } });
   }
 
   /**
    * List the enabled repositories assigned to one runner.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @returns Repository identities without credentials.
    */
-  async listAssignedRepositories(runnerId: string): Promise<RunnerRepositoryDto[]> {
+  async listAssignedRepositories(runner: RunnerAccess): Promise<RunnerRepositoryDto[]> {
     const repositories = await this.prisma.repository.findMany({
       orderBy: [{ owner: 'asc' }, { name: 'asc' }, { id: 'asc' }],
       select: {
@@ -152,7 +156,7 @@ export class RunnersService {
         owner: true,
         providerAccount: { select: { baseUrl: true, providerType: true } },
       },
-      where: { enabled: true, runnerAssignment: { runnerId } },
+      where: { AND: [whereRunnerRepository(runner), { enabled: true }] },
     });
     return repositories.map(({ providerAccount, ...repository }) => ({ ...repository, ...providerAccount }));
   }

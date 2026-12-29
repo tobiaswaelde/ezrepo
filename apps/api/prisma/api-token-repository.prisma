@@ -1,0 +1,14 @@
+model ApiTokenRepository {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  apiTokenId   String     @db.Uuid
+  apiToken     ApiToken   @relation(fields: [apiTokenId], references: [id], onDelete: Cascade)
+  repositoryId String     @db.Uuid
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([apiTokenId, repositoryId])
+  @@index([repositoryId])
+  @@map("api_token_repositories")
+}

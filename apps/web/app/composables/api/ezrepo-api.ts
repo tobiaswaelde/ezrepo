@@ -3,11 +3,13 @@ import type { AxiosResponse } from 'axios';
 import type { OidcCheckResult, OidcConfig, UpdateOidcConfig } from '~/types/api/auth';
 import { apiEndpoints } from '~/types/api/endpoints';
 import type {
+  ApiToken,
   ApplicationSettings,
   AvailableWorkItemDecision,
   BrowserPushStatus,
+  CreateApiToken,
+  CreatedApiToken,
   CreatedMcpAccessToken,
-  CreatedRunner,
   CreateMcpAccessToken,
   CreateNotificationChannel,
   CreateProviderAccount,
@@ -106,6 +108,12 @@ export function useEzRepoApi() {
         api.post(`${apiEndpoints.repositorySyncJobs}/run`),
       summary: (): Promise<AxiosResponse<RepositorySyncJobSummary>> =>
         api.get(`${apiEndpoints.repositorySyncJobs}/summary`),
+    },
+    apiTokens: {
+      create: (input: CreateApiToken): Promise<AxiosResponse<CreatedApiToken>> =>
+        api.post(apiEndpoints.apiTokens, input),
+      list: (): Promise<AxiosResponse<ApiToken[]>> => api.get(apiEndpoints.apiTokens),
+      revoke: (id: string): Promise<AxiosResponse<void>> => api.delete(`${apiEndpoints.apiTokens}/${id}`),
     },
     mcpTokens: {
       create: (input: CreateMcpAccessToken): Promise<AxiosResponse<CreatedMcpAccessToken>> =>
@@ -228,9 +236,9 @@ export function useEzRepoApi() {
             | 'pullRequestRetentionDays'
             | 'updatesEnabled'
             | 'workflowRunRetentionDays'
-          >
+          > & { labelsEnabled: boolean }
         >,
-      ): Promise<AxiosResponse<void>> => api.patch(`${apiEndpoints.repositories}/${id}`, input),
+      ): Promise<AxiosResponse<Repository>> => api.patch(`${apiEndpoints.repositories}/${id}`, input),
       upsertMembership: (
         id: string,
         userId: string,
@@ -239,7 +247,7 @@ export function useEzRepoApi() {
         api.put(`${apiEndpoints.repositories}/${id}/memberships/${userId}`, input),
     },
     runners: {
-      create: (input: RunnerInput): Promise<AxiosResponse<CreatedRunner>> => api.post(apiEndpoints.runners, input),
+      create: (input: RunnerInput): Promise<AxiosResponse<Runner>> => api.post(apiEndpoints.runners, input),
       list: (): Promise<AxiosResponse<Runner[]>> => api.get(apiEndpoints.runners),
       revoke: (id: string): Promise<AxiosResponse<void>> => api.delete(`${apiEndpoints.runners}/${id}`),
       update: (id: string, input: RunnerInput): Promise<AxiosResponse<Runner>> =>

@@ -8,7 +8,7 @@ import {
   updateProfileRequestSchema,
 } from './auth';
 import { apiEndpoints } from './endpoints';
-import { applicationSettingsSchema, providerOAuthFormSchema, providerPatFormSchema } from './resources';
+import { applicationSettingsSchema, providerOAuthFormSchema, providerPatFormSchema, workItemStates } from './resources';
 
 describe('web API contracts', () => {
   it('validates local credential payloads before they are submitted', () => {
@@ -73,6 +73,7 @@ describe('web API contracts', () => {
         dateTimeFormat: 'ISO',
         issueRetentionDays: 1,
         pullRequestRetentionDays: 90,
+        statusLabels: Object.fromEntries(workItemStates.map((state) => [state, `ezrepo-${state}`])),
         workflowRunRetentionDays: 3650,
       }).success,
     ).toBe(true);
@@ -81,6 +82,7 @@ describe('web API contracts', () => {
         dateTimeFormat: 'CUSTOM',
         issueRetentionDays: 0,
         pullRequestRetentionDays: 3651,
+        statusLabels: Object.fromEntries(workItemStates.map((state) => [state, `ezrepo-${state}`])),
         workflowRunRetentionDays: 0,
       }).success,
     ).toBe(false);

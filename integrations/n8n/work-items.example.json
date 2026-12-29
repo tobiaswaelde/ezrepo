@@ -1,0 +1,6 @@
+{
+  "owner/repository": {
+    "kinds": ["LABEL"],
+    "labelPrefixes": ["ezrepo-"]
+  }
+}

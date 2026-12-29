@@ -46,16 +46,20 @@ System administrators additionally set the global workflow-run retention period 
 repository-specific retention value overrides the global value. The preview shows the chosen timestamp format before it
 is saved.
 
+**Status labels** sets the label names that a runner uses to show the [status of issues and pull requests](./inbox#status).
+A new name applies from the next status change of an entry, which also removes the label with the previous name.
+
 ## MCP access
 
 MCP access tokens are shown only once at creation. Copy each token directly into a secret manager, give it a descriptive
 name and optional expiration, and revoke it when it is no longer needed. MCP tools inherit the owning user's current
 repository permissions and remain read-only. See [MCP access](../mcp) for client configuration and tool behavior.
 
-## Update runners
+## Runners
 
-System administrators register the runners that report packages under **Settings** > **Update runners**. See
-[Package updates](./package-updates) for the setup.
+System administrators register the runners that work on repositories under **Settings** > **Runners**. See
+[Package updates](./package-updates) and [Automation](./automation) for the setup, and [API tokens](./api-tokens) for
+restricted access of other programs.
 
 If an administration page fails to load, retry after checking API status. Persistent provider or synchronization errors
 should be investigated in [Repository synchronization jobs](./jobs). Deployment, backup, restore, and rollback procedures

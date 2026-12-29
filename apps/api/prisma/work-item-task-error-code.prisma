@@ -1,0 +1,12 @@
+/// Allowlist of failures that runners can report for a work item. Free-form logs are never accepted.
+enum WorkItemTaskErrorCode {
+  HEAD_CHANGED
+  TARGET_CHANGED
+  CONFLICT
+  CHECKS_NOT_PASSED
+  NO_CHANGE
+  NOT_ALLOWED
+  SESSION_FAILED
+  TIME_LIMIT
+  INTERNAL
+}

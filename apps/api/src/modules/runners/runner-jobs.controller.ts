@@ -3,6 +3,7 @@ import type { ServerResponse } from 'node:http';
 import { Body, Controller, HttpCode, Param, ParseUUIDPipe, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { RunnerJobClaimDto, RunnerJobDto, RunnerJobHeartbeatDto, RunnerJobResultDto } from './dto/runner-job.dto.js';
 import { RunnerAuthGuard, type RunnerRequest } from './runner-auth.guard.js';
 import { RunnerJobsService } from './runner-jobs.service.js';
@@ -29,6 +30,7 @@ export class RunnerJobsController {
    * @returns The leased job, or no content.
    */
   @Post('claim')
+  @AcceptsApiToken('runner:packages')
   @HttpCode(200)
   @ApiOperation({ summary: 'Lease the oldest available job' })
   @ApiOkResponse({ type: RunnerJobDto })
@@ -38,7 +40,7 @@ export class RunnerJobsController {
     @Body() body: RunnerJobClaimDto,
     @Res({ passthrough: true }) response: Pick<ServerResponse, 'statusCode'>,
   ): Promise<RunnerJobDto | undefined> {
-    const job = await this.jobs.claim(request.runner.id, body.kinds);
+    const job = await this.jobs.claim(request.runner, body.kinds);
     if (!job) response.statusCode = 204;
     return job ?? undefined;
   }
@@ -53,6 +55,7 @@ export class RunnerJobsController {
    * @throws ConflictException - The lease is wrong or expired.
    */
   @Post(':id/heartbeat')
+  @AcceptsApiToken('runner:packages')
   @HttpCode(204)
   @ApiOperation({ summary: 'Extend the lease of a job' })
   @ApiNoContentResponse()
@@ -61,7 +64,7 @@ export class RunnerJobsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: RunnerJobHeartbeatDto,
   ): Promise<void> {
-    await this.jobs.heartbeat(request.runner.id, id, body.leaseId);
+    await this.jobs.heartbeat(request.runner, id, body.leaseId);
   }
 
   /**
@@ -76,6 +79,7 @@ export class RunnerJobsController {
    * @throws BadRequestException - The result does not fit the job.
    */
   @Post(':id/result')
+  @AcceptsApiToken('runner:packages')
   @HttpCode(204)
   @ApiOperation({ summary: 'Report the result of a job' })
   @ApiNoContentResponse()
@@ -84,6 +88,6 @@ export class RunnerJobsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: RunnerJobResultDto,
   ): Promise<void> {
-    await this.jobs.finish(request.runner.id, id, body);
+    await this.jobs.finish(request.runner, id, body);
   }
 }

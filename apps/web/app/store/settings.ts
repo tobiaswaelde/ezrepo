@@ -8,6 +8,16 @@ export const defaultApplicationSettings: ApplicationSettings = {
   dateTimeFormat: 'LOCALE_MEDIUM',
   issueRetentionDays: 90,
   pullRequestRetentionDays: 90,
+  statusLabels: {
+    APPROVED: 'ezrepo-approved',
+    DONE: 'ezrepo-done',
+    FAILED: 'ezrepo-failed',
+    IN_PROGRESS: 'ezrepo-in-progress',
+    IN_REVIEW: 'ezrepo-in-review',
+    NEW: '',
+    PLANNED: 'ezrepo-planned',
+    REJECTED: 'ezrepo-rejected',
+  },
   workflowRunRetentionDays: 90,
 };
 
@@ -29,7 +39,7 @@ export const useSettingsStore = defineStore('settings', () => {
     activeLoad = useEzRepoApi()
       .settings.get()
       .then((response) => {
-        settings.value = response.data;
+        settings.value = { ...defaultApplicationSettings, ...response.data };
         initialized.value = true;
       })
       .catch(() => {

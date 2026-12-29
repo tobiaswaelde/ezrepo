@@ -1,0 +1,24 @@
+model ApiToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name            String    @db.VarChar(100)
+  tokenHash       String    @unique @db.Char(64)
+  tokenPrefix     String    @db.VarChar(24)
+  permissions     String[]
+  allRepositories Boolean   @default(false)
+  expiresAt       DateTime?
+  lastUsedAt      DateTime?
+  revokedAt       DateTime?
+
+  userId       String               @db.Uuid
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runnerId     String?              @db.Uuid
+  runner       Runner?              @relation(fields: [runnerId], references: [id], onDelete: Cascade)
+  repositories ApiTokenRepository[]
+
+  @@index([userId, createdAt])
+  @@index([runnerId])
+  @@map("api_tokens")
+}

@@ -1,0 +1,21 @@
+meta {
+  name: claim work item task
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{host}}/api/v1/runner/work-item-tasks/claim
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{runnerToken}}
+}
+
+body:json {
+  {
+    "kinds": ["LABEL"]
+  }
+}

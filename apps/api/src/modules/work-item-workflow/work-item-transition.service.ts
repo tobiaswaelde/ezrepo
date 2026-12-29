@@ -1,6 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import { type Prisma, type WorkItem, WorkItemState, type WorkItemStateReason } from '../../generated/prisma/client.js';
+import {
+  type Prisma,
+  type WorkItem,
+  WorkItemState,
+  WorkItemStateReason,
+  WorkItemTaskKind,
+  WorkItemTaskStatus,
+} from '../../generated/prisma/client.js';
+import { LabelMirrorService } from './label-mirror.service.js';
 import { nextWorkItemState, type WorkItemEvent } from './work-item-state.js';
 
 /** Cause of a status change, and fields that change with it. */
@@ -19,6 +27,36 @@ const unapprovedStates: WorkItemState[] = [WorkItemState.NEW, WorkItemState.REJE
 @Injectable()
 export class WorkItemTransitionService {
   /**
+   * Initialize WorkItemTransitionService with its required dependencies.
+   *
+   * @param labels - Service mirroring the status as a label.
+   */
+  constructor(private readonly labels: LabelMirrorService) {}
+
+  /**
+   * Create the item of a new issue or pull request together with its first status.
+   *
+   * @param transaction - Transaction that persists the issue or pull request.
+   * @param data - Relations of the item.
+   * @param baseline - Whether the item belongs to the first synchronization, which announces and labels nothing.
+   * @returns A promise that resolves when the item exists.
+   */
+  async create(
+    transaction: Prisma.TransactionClient,
+    data: Prisma.WorkItemUncheckedCreateInput,
+    baseline: boolean,
+  ): Promise<void> {
+    const reason = WorkItemStateReason.FOUND;
+    const item = await transaction.workItem.create({
+      data: { ...data, announcedAt: baseline ? new Date() : null, stateReason: reason },
+    });
+    const { id } = await transaction.workItemTransition.create({
+      data: { reason, toState: item.state, workItemId: item.id },
+    });
+    if (!baseline) await this.labels.mirror(transaction, item, id);
+  }
+
+  /**
    * Lock an item, so that concurrent changes run one after the other.
    *
    * @param transaction - Transaction that holds the lock until it ends.
@@ -31,7 +69,7 @@ export class WorkItemTransitionService {
   }
 
   /**
-   * Move a locked item to the status that follows an event.
+   * Move a locked item to the status that follows an event, and cancel the work that belongs to the previous status.
    *
    * @param transaction - Transaction that holds the lock of the item.
    * @param item - Locked work item.
@@ -49,7 +87,16 @@ export class WorkItemTransitionService {
     if (!state) return null;
 
     const now = new Date();
-    await transaction.workItemTransition.create({
+    // Labels only mirror a status. A runner learns about other cancelled tasks with its next request.
+    await transaction.workItemTask.updateMany({
+      data: { finishedAt: now, leaseExpiresAt: null, status: WorkItemTaskStatus.CANCELLED },
+      where: {
+        kind: { not: WorkItemTaskKind.LABEL },
+        status: { in: [WorkItemTaskStatus.AVAILABLE, WorkItemTaskStatus.LEASED] },
+        workItemId: item.id,
+      },
+    });
+    const transition = await transaction.workItemTransition.create({
       data: {
         decisionId: change.decisionId,
         fromState: item.state,
@@ -58,7 +105,7 @@ export class WorkItemTransitionService {
         workItemId: item.id,
       },
     });
-    return transaction.workItem.update({
+    const changed = await transaction.workItem.update({
       data: {
         announcedAt: change.decisionId ? now : null,
         approvedFingerprint: unapprovedStates.includes(state) ? null : change.approvedFingerprint,
@@ -68,5 +115,7 @@ export class WorkItemTransitionService {
       },
       where: { id: item.id },
     });
+    await this.labels.mirror(transaction, changed, transition.id);
+    return changed;
   }
 }

@@ -1,6 +1,7 @@
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { RunnerRepositoryDto } from './dto/runner.dto.js';
 import { RunnerAuthGuard, type RunnerRequest } from './runner-auth.guard.js';
 import { RunnersService } from './runners.service.js';
@@ -25,9 +26,10 @@ export class RunnerApiController {
    * @returns Repository identities without credentials.
    */
   @Get('repositories')
+  @AcceptsApiToken('runner:packages', 'runner:labels', 'runner:merge', 'runner:agent')
   @ApiOperation({ summary: 'List repositories assigned to the runner' })
   @ApiOkResponse({ isArray: true, type: RunnerRepositoryDto })
   repositories(@Req() request: RunnerRequest): Promise<RunnerRepositoryDto[]> {
-    return this.runners.listAssignedRepositories(request.runner.id);
+    return this.runners.listAssignedRepositories(request.runner);
   }
 }

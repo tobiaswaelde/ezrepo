@@ -3,12 +3,14 @@ import { ForbiddenException } from '@nestjs/common';
 import { DefaultDateTimeFormat } from '../../generated/prisma/client.js';
 import { SettingsController } from './settings.controller.js';
 import type { SettingsService } from './settings.service.js';
+import { resolveStatusLabels } from './status-labels.js';
 
 describe('SettingsController', () => {
   const persisted = {
     dateTimeFormat: DefaultDateTimeFormat.ISO,
     issueRetentionDays: 30,
     pullRequestRetentionDays: 60,
+    statusLabels: resolveStatusLabels({}),
     workflowRunRetentionDays: 180,
   };
   const settings = {

@@ -1,0 +1,7 @@
+/// Step that a runner performs for an issue or pull request.
+enum WorkItemTaskKind {
+  LABEL
+  MERGE
+  PLAN
+  IMPLEMENT
+}

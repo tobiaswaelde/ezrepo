@@ -4,12 +4,13 @@ model Runner {
   updatedAt DateTime @updatedAt
 
   name        String    @db.VarChar(100)
-  tokenHash   String    @unique @db.Char(64)
-  tokenPrefix String    @db.VarChar(24)
+  tokenHash   String?   @unique @db.Char(64)
+  tokenPrefix String?   @db.VarChar(24)
   lastSeenAt  DateTime?
   revokedAt   DateTime?
 
   repositories RunnerRepository[]
+  apiTokens    ApiToken[]
 
   @@map("runners")
 }

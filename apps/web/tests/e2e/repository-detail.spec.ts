@@ -11,6 +11,7 @@ const repository = {
   enabled: true,
   id: 'repository-1',
   issueRetentionDays: 14,
+  labelsEnabledAt: null,
   lastSyncAt: '2020-01-01T00:00:00.000Z',
   members: [],
   name: 'ezrepo',
@@ -231,6 +232,32 @@ test('turns on package updates and names the remaining obstacle', async ({ page 
   await save.click();
   await expect(save).toBeDisabled();
   expect(changes).toEqual([{ updatesEnabled: true }, { aiTimeLimitMinutes: 30, codingProjectKey: 'ezrepo' }]);
+});
+
+test('turns on status labels and keeps the switch off after an error', async ({ page }, testInfo) => {
+  const changes: unknown[] = [];
+  await mockViewerShell(page, 'SYSTEM_ADMIN');
+  await page.route('**/api/v1/repositories/repository-1', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.fulfill({ json: repository });
+    changes.push(route.request().postDataJSON());
+    if (changes.length === 1) return route.fulfill({ status: 500 });
+    return route.fulfill({ json: { ...repository, labelsEnabledAt: '2026-12-29T08:00:00.000Z' } });
+  });
+  await page.goto('/repositories/repository-1');
+  const labels = page.getByRole('switch', { name: 'Show the status as a label' });
+  await expect(labels).not.toBeChecked();
+  await labels.click();
+  await expect(page.getByText('The setting could not be saved.')).toBeVisible();
+  await expect(labels).not.toBeChecked();
+  await labels.click();
+  await expect(labels).toBeChecked();
+  await expect(page.getByText('The setting could not be saved.')).toHaveCount(0);
+  expect(changes).toEqual([{ labelsEnabled: true }, { labelsEnabled: true }]);
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ height: 900, width });
+    await labels.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(`automation-${width}.png`) });
+  }
 });
 
 test('shows the permission error without loading repository activity', async ({ page }) => {

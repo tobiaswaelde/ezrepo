@@ -8,6 +8,9 @@ import {
   WorkItemKind,
   WorkItemState,
   WorkItemStateReason,
+  WorkItemTaskErrorCode,
+  WorkItemTaskKind,
+  WorkItemTaskStatus,
 } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { fingerprintIssue, fingerprintPullRequest } from './work-item-fingerprint.js';
@@ -131,6 +134,36 @@ export class WorkItemProgressService {
   }
 
   /**
+   * End agent tasks whose runner stopped reporting. They never run twice, because a prompt has effects and costs.
+   *
+   * @returns A promise that resolves when no agent task has an expired lease.
+   */
+  async failExpiredAgentTasks(): Promise<void> {
+    const expired = {
+      kind: { in: [WorkItemTaskKind.PLAN, WorkItemTaskKind.IMPLEMENT] },
+      leaseExpiresAt: { lte: new Date() },
+      status: WorkItemTaskStatus.LEASED,
+    } satisfies Prisma.WorkItemTaskWhereInput;
+    const tasks = await this.prisma.workItemTask.findMany({ select: { id: true, workItemId: true }, where: expired });
+    for (const { id, workItemId } of tasks) {
+      await this.prisma.$transaction(async (transaction) => {
+        const item = await this.transitions.lock(transaction, workItemId);
+        // The runner may have reported in the meantime.
+        const failed = await transaction.workItemTask.updateMany({
+          data: {
+            errorCode: WorkItemTaskErrorCode.TIME_LIMIT,
+            finishedAt: new Date(),
+            leaseExpiresAt: null,
+            status: WorkItemTaskStatus.FAILED,
+          },
+          where: { ...expired, id },
+        });
+        if (item && failed.count > 0) await this.transitions.apply(transaction, item, { type: 'TASK_FAILED' }, {});
+      });
+    }
+  }
+
+  /**
    * Create a missing item, or move an existing item to the status of its subject.
    *
    * @param transaction - Transaction that persists the subject.
@@ -148,14 +181,7 @@ export class WorkItemProgressService {
     const existing = await transaction.workItem.findUnique({ select: { id: true }, where });
     if (!existing) {
       if (subject.closedReason) return;
-      await transaction.workItem.create({
-        data: {
-          ...data,
-          announcedAt: subject.baseline ? new Date() : null,
-          stateReason: WorkItemStateReason.FOUND,
-          transitions: { create: { reason: WorkItemStateReason.FOUND, toState: WorkItemState.NEW } },
-        },
-      });
+      await this.transitions.create(transaction, data, subject.baseline);
       return;
     }
     const item = await this.transitions.lock(transaction, existing.id);

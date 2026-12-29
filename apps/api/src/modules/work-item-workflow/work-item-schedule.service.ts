@@ -14,7 +14,7 @@ export class WorkItemScheduleService {
    * Initialize WorkItemScheduleService with its required dependencies.
    *
    * @param jobs - Runner that skips background jobs while scheduling is disabled.
-   * @param progress - Service returning items without a valid approval to the inbox.
+   * @param progress - Service returning items without a valid approval to the inbox and ending expired tasks.
    * @param announcements - Service notifying channels about automatic status changes.
    */
   constructor(
@@ -24,7 +24,8 @@ export class WorkItemScheduleService {
   ) {}
 
   /**
-   * Withdraw approvals of users without access and announce automatic changes, unless the previous run is still working.
+   * Withdraw approvals of users without access, end expired agent tasks, and announce automatic changes, unless the
+   * previous run is still working.
    *
    * @returns A promise that resolves when the operation completes.
    */
@@ -35,6 +36,7 @@ export class WorkItemScheduleService {
     try {
       await this.jobs.run('work-items', async () => {
         await this.progress.revokeWithoutAccess();
+        await this.progress.failExpiredAgentTasks();
         await this.announcements.announce();
       });
     } finally {

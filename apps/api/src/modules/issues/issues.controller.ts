@@ -5,6 +5,7 @@ import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuer
 import { GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import {
@@ -64,6 +65,7 @@ export class IssuesController {
    * @returns The visible resource page and its query metadata.
    */
   @Get()
+  @AcceptsApiToken('work-items:read')
   @ApiOperation({ summary: 'Query visible issues' })
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'Visible provider issues.', model: IssueDto })
@@ -109,6 +111,7 @@ export class IssuesController {
    * @returns State counts restricted to the resources visible to the caller.
    */
   @Get('summary')
+  @AcceptsApiToken('work-items:read')
   @ApiOkResponse({ type: IssueSummaryDto })
   async summary(@Req() request: { user: AuthenticatedUser }): Promise<IssueSummaryDto> {
     const ability = await this.issues.getReadAbility(request.user);
@@ -136,6 +139,7 @@ export class IssuesController {
    * @returns Sorted filter choices from visible work items.
    */
   @Get('filter-options')
+  @AcceptsApiToken('work-items:read')
   @ApiOkResponse({ type: WorkItemFilterOptionsDto })
   async filterOptions(@Req() request: { user: AuthenticatedUser }): Promise<WorkItemFilterOptionsDto> {
     const ability = await this.issues.getReadAbility(request.user);
@@ -160,6 +164,7 @@ export class IssuesController {
    * @throws NotFoundException - When the resource is missing or not visible to the authenticated user.
    */
   @Get(':id')
+  @AcceptsApiToken('work-items:read')
   @ApiOkResponse({ type: IssueDto })
   async findById(@Req() request: { user: AuthenticatedUser }, @Param('id') id: string): Promise<IssueDto> {
     const ability = await this.issues.getReadAbility(request.user);

@@ -33,6 +33,7 @@ import { ENV } from '../../config/env.js';
 import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { RepositoryQueryDto } from './dto/repository-query.dto.js';
@@ -67,6 +68,7 @@ const repositoryFields = [
 export class UpdateRepositoryDto {
   @IsOptional() @IsBoolean() enabled?: boolean;
   @IsOptional() @IsBoolean() updatesEnabled?: boolean;
+  @IsOptional() @IsBoolean() labelsEnabled?: boolean;
   @IsOptional()
   @Matches(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/)
   codingProjectKey?: string | null;
@@ -103,6 +105,7 @@ const repositoryFieldSchema = {
   enabled: true,
   id: true,
   issueRetentionDays: true,
+  labelsEnabledAt: true,
   lastSyncAt: true,
   members: true,
   name: true,
@@ -141,6 +144,7 @@ export class RepositoriesController {
    * @returns The visible resource page and its query metadata.
    */
   @Get()
+  @AcceptsApiToken('repositories:read')
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'Tracked repositories.', model: RepositoryDto })
   @ApiErrorResponses({ badRequestDescription: 'Invalid repository query.' })
@@ -212,6 +216,7 @@ export class RepositoriesController {
    * @throws NotFoundException - When the resource is missing or not visible to the authenticated user.
    */
   @Get(':id')
+  @AcceptsApiToken('repositories:read')
   @ApiOkResponse({ type: RepositoryDetailDto })
   async findById(@Req() request: { user: AuthenticatedUser }, @Param('id') id: string): Promise<RepositoryDetailDto> {
     const ability = await this.repositories.getReadAbility(request.user);
@@ -416,7 +421,16 @@ export class RepositoriesController {
     @Body() body: UpdateRepositoryDto,
   ): Promise<RepositoryDto> {
     this.assertAdmin(request.user);
-    return RepositoryDto.fromModel(await this.prisma.repository.update({ where: { id }, data: body }));
+    const { labelsEnabled, ...settings } = body;
+    const repository = await this.prisma.repository.update({ where: { id }, data: settings });
+    if (labelsEnabled === undefined || labelsEnabled === null || labelsEnabled === Boolean(repository.labelsEnabledAt))
+      return RepositoryDto.fromModel(repository);
+    return RepositoryDto.fromModel(
+      await this.prisma.repository.update({
+        data: { labelsEnabledAt: labelsEnabled ? new Date() : null },
+        where: { id },
+      }),
+    );
   }
   /**
    * Require the system administrator role before applying an administrative operation.

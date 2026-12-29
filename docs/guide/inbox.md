@@ -53,7 +53,8 @@ If the content changes while you read it, ezRepo refuses your decision and shows
 ## What an approval does
 
 ezRepo only reads from your providers. An approval is stored in ezRepo and has no further effect without automation:
-ezRepo does not merge, close, label, or comment on anything.
+ezRepo does not merge, close, label, or comment on anything. With the optional [automation](./automation), a runner in your
+own network shows the status as a label.
 
 Pull requests of [package updates](./package-updates) appear in the inbox with a link. You decide on them on the page of
 the update.

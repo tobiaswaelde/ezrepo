@@ -31,7 +31,7 @@
               {{ $t(runner.revokedAt ? 'runners.revoked' : 'runners.active') }}
             </UBadge>
           </div>
-          <p class="mt-1 font-mono text-xs text-muted">{{ runner.tokenPrefix }}…</p>
+          <p v-if="runner.tokenPrefix" class="mt-1 font-mono text-xs text-muted">{{ runner.tokenPrefix }}…</p>
           <p class="mt-1 text-xs text-muted">
             {{ $t('runners.createdAt', { date: formatDateTime(runner.createdAt) }) }} ·
             {{
@@ -44,7 +44,15 @@
             {{ repositoryNames(runner) || $t('runners.noRepositories') }}
           </p>
         </div>
-        <div v-if="!runner.revokedAt" class="flex gap-2">
+        <div v-if="!runner.revokedAt" class="flex flex-wrap gap-2">
+          <UButton
+            color="neutral"
+            icon="i-lucide-key-round"
+            size="sm"
+            variant="soft"
+            :label="$t('runners.createToken')"
+            @click="openTokenDialog(runner)"
+          />
           <UButton
             color="neutral"
             icon="i-lucide-pencil"
@@ -67,7 +75,13 @@
     </ul>
   </UCard>
 
-  <ModulesRunnersRunnerDialog v-model:open="dialogOpen" :runner="selectedRunner" @saved="load" />
+  <ModulesRunnersRunnerDialog
+    v-model:open="dialogOpen"
+    :runner="selectedRunner"
+    @created="openTokenDialog"
+    @saved="load"
+  />
+  <ModulesApiTokensCreateDialog v-model:open="tokenDialogOpen" :runner="tokenRunner" />
 </template>
 
 <script setup lang="ts">
@@ -86,10 +100,18 @@ const revokeError = ref(false);
 const revokingId = ref<string>();
 const dialogOpen = ref(false);
 const selectedRunner = ref<Runner>();
+const tokenDialogOpen = ref(false);
+const tokenRunner = ref<Runner>();
 
 function openDialog(runner?: Runner): void {
   selectedRunner.value = runner;
   dialogOpen.value = true;
+}
+
+/** Offer a token for a runner, which has no credential without one. */
+function openTokenDialog(runner: Runner): void {
+  tokenRunner.value = runner;
+  tokenDialogOpen.value = true;
 }
 
 function repositoryNames(runner: Runner): string {

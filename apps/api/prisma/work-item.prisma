@@ -10,6 +10,8 @@ model WorkItem {
   stateChangedAt      DateTime             @default(now())
   /// SHA-256 hash of the approved content, or null without a valid approval.
   approvedFingerprint String?              @db.Char(64)
+  /// Label that a runner set last at the provider.
+  appliedLabel        String?              @db.VarChar(50)
   /// Null until channels were notified about an automatic change to the current state.
   announcedAt         DateTime?
 
@@ -28,6 +30,7 @@ model WorkItem {
 
   decisions              WorkItemDecision[]
   notificationDeliveries NotificationDelivery[]
+  tasks                  WorkItemTask[]
   transitions            WorkItemTransition[]
 
   @@index([repositoryId, state, stateChangedAt])

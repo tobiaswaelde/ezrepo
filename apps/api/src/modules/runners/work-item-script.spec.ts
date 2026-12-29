@@ -1,0 +1,224 @@
+import { execFileSync, spawn } from 'node:child_process';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const integration = resolve(process.cwd(), '../../integrations/n8n');
+const labelTask = { addLabel: 'ezrepo-approved', itemKind: 'ISSUE', kind: 'LABEL', number: 12, removeLabel: null };
+const succeeded = { errorCode: null, outcome: 'SUCCEEDED' };
+
+describe('runner script for work items', () => {
+  let directory: string;
+  let itemLabels: string[];
+  let itemStatus: number;
+  let pullRequest: boolean;
+  let repositoryLabels: string[];
+  let server: Server;
+  let writes: string[];
+
+  beforeEach(async () => {
+    itemLabels = ['bug'];
+    itemStatus = 200;
+    pullRequest = false;
+    repositoryLabels = ['bug'];
+    writes = [];
+    server = createServer((request, response) => {
+      let body = '';
+      request.on('data', (chunk: Buffer) => (body += chunk.toString()));
+      request.on('end', () => {
+        const path = decodeURIComponent(request.url!).replace('/repos/owner/repository/', '');
+        if (request.method !== 'GET') writes.push(`${request.method} ${path}`);
+        const [status, answer] = respondLikeGitHub(request.method!, path, body);
+        response.writeHead(status, { location: '/repos/owner/other/issues/1' });
+        response.end(JSON.stringify(answer));
+      });
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    directory = mkdtempSync(join(tmpdir(), 'ezrepo-work-item-'));
+  });
+
+  afterEach(async () => {
+    await new Promise((done) => server.close(done));
+    rmSync(directory, { force: true, recursive: true });
+  });
+
+  /** Answer like the GitHub REST API, which compares label names without their case. */
+  function respondLikeGitHub(method: string, path: string, body: string): [number, unknown] {
+    const equals = (name: string) => (other: string) => name.toLowerCase() === other.toLowerCase();
+    const input = (body ? JSON.parse(body) : {}) as { labels: string[]; name: string };
+    if (method === 'GET' && path === 'issues/12')
+      return [itemStatus, { labels: itemLabels.map((name) => ({ name })), ...(pullRequest && { pull_request: {} }) }];
+    if (method === 'GET') return [repositoryLabels.some(equals(path.replace('labels/', ''))) ? 200 : 404, {}];
+    if (path === 'labels') {
+      repositoryLabels.push(input.name);
+      return [201, {}];
+    }
+    if (method === 'DELETE') {
+      const name = path.replace('issues/12/labels/', '');
+      const found = itemLabels.some(equals(name));
+      itemLabels = itemLabels.filter((label) => !equals(name)(label));
+      return [found ? 200 : 404, []];
+    }
+    itemLabels.push(...input.labels);
+    return [200, []];
+  }
+
+  /** Run the script for one task and return its result. */
+  async function perform(task: object, settings: object = { kinds: ['LABEL'] }, name = 'owner/repository') {
+    const endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const allowlist = join(directory, 'work-items.json');
+    writeFileSync(allowlist, JSON.stringify({ 'owner/repository': { endpoint, ...settings } }));
+    const encoded = Buffer.from(JSON.stringify({ ...labelTask, ...task })).toString('base64');
+    const child = spawn(process.execPath, [join(integration, 'work-item.mjs'), name, encoded], {
+      env: { EZREPO_WORK_ITEMS: allowlist, WORK_ITEM_TOKEN: 'secret-token' },
+    });
+    let output = '';
+    let errors = '';
+    child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
+    child.stderr.on('data', (chunk: Buffer) => (errors += chunk.toString()));
+    const code = await new Promise((done) => child.on('close', done));
+    expect(output + errors).not.toContain('secret-token');
+    return code === 0 ? (JSON.parse(output) as object) : null;
+  }
+
+  it('creates a missing label, removes the previous one, and keeps the others', async () => {
+    itemLabels = ['bug', 'ezrepo-new'];
+    expect(await perform({ removeLabel: 'ezrepo-new' })).toEqual(succeeded);
+    expect(itemLabels).toEqual(['bug', 'ezrepo-approved']);
+    expect(writes).toEqual(['POST labels', 'DELETE issues/12/labels/ezrepo-new', 'POST issues/12/labels']);
+  });
+
+  it('changes nothing when a task is repeated', async () => {
+    const task = { removeLabel: 'ezrepo-new' };
+    itemLabels = ['ezrepo-new'];
+    await perform(task);
+    writes = [];
+    expect(await perform(task)).toEqual(succeeded);
+    expect(writes).toEqual([]);
+    expect(itemLabels).toEqual(['ezrepo-approved']);
+  });
+
+  it('uses an existing label and removes a label without a successor', async () => {
+    repositoryLabels.push('EzRepo-Approved');
+    expect(await perform({})).toEqual(succeeded);
+    expect(await perform({ addLabel: null, removeLabel: 'ezrepo-approved' })).toEqual(succeeded);
+    expect(itemLabels).toEqual(['bug']);
+    expect(writes).toEqual(['POST issues/12/labels', 'DELETE issues/12/labels/ezrepo-approved']);
+  });
+
+  it('labels a pull request', async () => {
+    pullRequest = true;
+    expect(await perform({ itemKind: 'PULL_REQUEST' })).toEqual(succeeded);
+    expect(itemLabels).toContain('ezrepo-approved');
+  });
+
+  it('accepts a configured prefix', async () => {
+    const settings = { kinds: ['LABEL'], labelPrefixes: ['status: '] };
+    expect(await perform({ addLabel: 'status: 100% done' }, settings)).toEqual(succeeded);
+    expect(itemLabels).toContain('status: 100% done');
+  });
+
+  it.each<[string, object, { name?: string; settings?: object }]>([
+    ['a label without the prefix', { addLabel: 'deploy' }, {}],
+    ['the removal of a label without the prefix', { removeLabel: 'bug' }, {}],
+    ['another kind', { kind: 'MERGE' }, {}],
+    ['another kind of item', { itemKind: 'PULL_REQUEST' }, {}],
+    ['a path instead of a number', { number: '../../other' }, {}],
+    ['a kind that the host does not allow', {}, { settings: { kinds: [] } }],
+    ['an unknown repository', {}, { name: 'owner/other' }],
+    ['a name of an object property as repository', {}, { name: 'constructor' }],
+  ])('refuses %s', async (_, task, { name, settings }) => {
+    expect(await perform(task, settings, name)).toEqual({ errorCode: 'NOT_ALLOWED', outcome: 'FAILED' });
+    expect(writes).toEqual([]);
+  });
+
+  it('does not follow an issue into another repository', async () => {
+    itemStatus = 301;
+    expect(await perform({})).toEqual({ errorCode: 'INTERNAL', outcome: 'FAILED' });
+    expect(writes).toEqual([]);
+  });
+
+  it('reports no result while the provider is not available', async () => {
+    itemStatus = 503;
+    expect(await perform({})).toBeNull();
+  });
+
+  it('starts the container with the token in the environment and refuses unsafe arguments', () => {
+    writeFileSync(join(directory, 'docker'), '#!/bin/sh\necho "$WORK_ITEM_TOKEN" >&2\nprintf "%s\\n" "$@"\n');
+    chmodSync(join(directory, 'docker'), 0o755);
+    writeFileSync(join(directory, 'work-item-token'), 'secret-token\n');
+    const start = (...args: string[]) =>
+      execFileSync('bash', [join(integration, 'work-item.sh'), ...args], {
+        encoding: 'utf8',
+        env: { EZREPO_RUNNER_HOME: directory, PATH: `${directory}:${process.env.PATH}` },
+        stdio: 'pipe',
+      });
+
+    const output = start('owner/repository', 'e30=');
+    expect(output).toContain('/runner/work-item.mjs\nowner/repository\ne30=\n');
+    expect(output).not.toContain('secret-token');
+    expect(() => start('owner/repository; id', 'e30=')).toThrow('Usage');
+    expect(() => start('owner/repository', '$(id)')).toThrow('Usage');
+  });
+});
+
+describe('n8n label workflow', () => {
+  const workflow = JSON.parse(readFileSync(join(integration, 'labels.json'), 'utf8')) as {
+    nodes: { credentials?: unknown; name: string; parameters: { jsCode?: string; jsonBody?: string } }[];
+  };
+  const task = { id: '0b8e0a52-54f3-4c57-9c8b-3f6f5f7a9d10', leaseId: 'lease', repositoryId: 'repository-id' };
+
+  /** Run the script of one Code node with the supplied input and outputs of earlier nodes. */
+  function runCode(name: string, input: object, outputs: Record<string, object>): object[] {
+    const code = workflow.nodes.find((node) => node.name === name)!.parameters.jsCode!;
+    const wrap = (json: object) => ({ all: () => [{ json }], first: () => ({ json }) });
+    // The script comes from this repository and runs in n8n without imports.
+    const execute = new Function('$input', '$', code) as (input: unknown, node: (name: string) => unknown) => object[];
+    return execute(wrap(input), (node) => wrap(outputs[node]!));
+  }
+
+  /** Prepare a claimed task for a workflow that allows one repository. */
+  function prepare(response: object, repository: object = {}): object[] {
+    return runCode('Prepare task', response, {
+      'List assigned repositories': {
+        id: 'repository-id',
+        name: 'repository',
+        owner: 'owner',
+        providerType: 'GITHUB',
+        ...repository,
+      },
+      Settings: { repositories: ['owner/repository'] },
+    });
+  }
+
+  it('passes only tasks of allowed GitHub repositories to the host', () => {
+    const encodedTask = Buffer.from(JSON.stringify(task)).toString('base64');
+    expect(prepare({ body: task, statusCode: 200 })).toEqual([
+      { json: expect.objectContaining({ allowed: true, encodedTask, repository: 'owner/repository' }) as object },
+    ]);
+    const refused = { allowed: false, result: { errorCode: 'NOT_ALLOWED', leaseId: 'lease', outcome: 'FAILED' } };
+    for (const repository of [{ name: 'other' }, { providerType: 'GITLAB' }])
+      expect(prepare({ body: task, statusCode: 200 }, repository)).toEqual([
+        { json: expect.objectContaining(refused) as object },
+      ]);
+    expect(prepare({ body: '', statusCode: 204 })).toEqual([]);
+    expect(() => prepare({ body: { ...task, id: "'; id" }, statusCode: 200 })).toThrow('not valid');
+  });
+
+  it('reports only the known fields and nothing without a result', () => {
+    const outputs = { 'Prepare task': { leaseId: 'lease' } };
+    const stdout = JSON.stringify({ errorCode: null, log: 'secret', outcome: 'SUCCEEDED' });
+    expect(runCode('Read result', { code: 0, stdout }, outputs)).toEqual([
+      { json: { result: { errorCode: null, leaseId: 'lease', outcome: 'SUCCEEDED' } } },
+    ]);
+    expect(() => runCode('Read result', { code: 1, stderr: 'not available' }, outputs)).toThrow('not available');
+  });
+
+  it('claims only label tasks and contains no credentials', () => {
+    const claim = workflow.nodes.find(({ name }) => name === 'Claim task')!;
+    expect(claim.parameters.jsonBody).toContain('{ kinds: ["LABEL"] }');
+    expect(workflow.nodes.filter((node) => node.credentials)).toEqual([]);
+  });
+});

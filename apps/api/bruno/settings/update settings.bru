@@ -1,0 +1,34 @@
+meta {
+  name: update settings
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{host}}/api/v1/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "dateTimeFormat": "LOCALE_MEDIUM",
+    "issueRetentionDays": 90,
+    "pullRequestRetentionDays": 90,
+    "workflowRunRetentionDays": 90,
+    "statusLabels": {
+      "NEW": "",
+      "APPROVED": "ezrepo-approved",
+      "PLANNED": "ezrepo-planned",
+      "IN_PROGRESS": "ezrepo-in-progress",
+      "IN_REVIEW": "ezrepo-in-review",
+      "DONE": "ezrepo-done",
+      "REJECTED": "ezrepo-rejected",
+      "FAILED": "ezrepo-failed"
+    }
+  }
+}

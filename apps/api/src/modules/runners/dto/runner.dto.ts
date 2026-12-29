@@ -66,7 +66,7 @@ export class AssignedRepositoryDto {
 export class RunnerDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() name!: string;
-  @ApiProperty() tokenPrefix!: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) tokenPrefix!: string | null;
   @ApiProperty({ format: 'date-time' }) createdAt!: Date;
   @ApiPropertyOptional({ format: 'date-time', nullable: true }) lastSeenAt!: Date | null;
   @ApiPropertyOptional({ format: 'date-time', nullable: true }) revokedAt!: Date | null;
@@ -89,11 +89,6 @@ export class RunnerDto {
       tokenPrefix: model.tokenPrefix,
     };
   }
-}
-
-/** One-time creation response containing the new runner token. */
-export class CreatedRunnerDto extends RunnerDto {
-  @ApiProperty() token!: string;
 }
 
 /** Repository identity that a runner matches against its own allowlist. */

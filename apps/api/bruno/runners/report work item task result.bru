@@ -1,0 +1,22 @@
+meta {
+  name: report work item task result
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{host}}/api/v1/runner/work-item-tasks/{{taskId}}/result
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{runnerToken}}
+}
+
+body:json {
+  {
+    "leaseId": "{{leaseId}}",
+    "outcome": "SUCCEEDED"
+  }
+}

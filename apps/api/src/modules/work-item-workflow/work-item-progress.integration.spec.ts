@@ -5,6 +5,7 @@ import { TestDatabaseService } from '../../prisma/test-database.service.js';
 import type { ProviderAdapter, ProviderIssue, ProviderPullRequest } from '../providers/provider-adapter.js';
 import { WorkItemSyncService } from '../providers/work-item-sync.service.js';
 import { UpdateRequestFixture } from '../update-requests/update-request.fixture.js';
+import { LabelMirrorService } from './label-mirror.service.js';
 import { fingerprintWorkItem } from './work-item-fingerprint.js';
 import { WorkItemProgressService } from './work-item-progress.service.js';
 import { WorkItemTransitionService } from './work-item-transition.service.js';
@@ -13,7 +14,7 @@ describe('work items during the provider synchronization', () => {
   const prisma = new PrismaService();
   const database = new TestDatabaseService(prisma);
   const fixture = new UpdateRequestFixture(prisma);
-  const transitions = new WorkItemTransitionService();
+  const transitions = new WorkItemTransitionService(new LabelMirrorService());
   const progress = new WorkItemProgressService(prisma, transitions);
   const notifications = { emitIssueEvent: jest.fn(), emitPullRequestEvent: jest.fn() };
   const synchronization = new WorkItemSyncService(prisma, notifications as never, progress);

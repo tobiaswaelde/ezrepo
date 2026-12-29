@@ -8,9 +8,10 @@ import { validationOptions } from '../../config/http.js';
 import type { Prisma, UpdateJobKind } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { TestDatabaseService } from '../../prisma/test-database.service.js';
+import { ApiTokenService } from '../api-tokens/api-token.service.js';
 import { UpdateRequestFixture } from '../update-requests/update-request.fixture.js';
 import type { RunnerJobDto } from './dto/runner-job.dto.js';
-import { RunnersService } from './runners.service.js';
+import { createRunnerWithToken } from './runner-token.fixture.js';
 
 const oldHead = 'b'.repeat(40);
 const newHead = 'c'.repeat(40);
@@ -40,7 +41,7 @@ describe('runner jobs integration', () => {
     repositoryId = (await fixture.createRepository('first')).id;
     userId = (await fixture.createUser('admin', 'SYSTEM_ADMIN')).id;
     await prisma.runnerRepository.deleteMany();
-    ({ token } = await app.get(RunnersService).create({ name: 'n8n', repositoryIds: [repositoryId] }));
+    ({ token } = await createRunnerWithToken(prisma, 'n8n', [repositoryId]));
     await prisma.runnerRepository.updateMany({ data: { repairRules: ['regenerate-lockfile', 'format'] } });
   });
   afterAll(async () => {
@@ -288,7 +289,7 @@ describe('runner jobs integration', () => {
 
   it('serves only assigned repositories that permit updates and have a valid approval', async () => {
     const id = await createRequest('alpha');
-    const other = await app.get(RunnersService).create({ name: 'other', repositoryIds: [] });
+    const other = await createRunnerWithToken(prisma, 'other', []);
     expect((await send('/claim', undefined, other.token)).status).toBe(204);
     await prisma.repository.updateMany({ data: { updatesEnabled: false } });
     expect((await send('/claim')).status).toBe(204);
@@ -308,5 +309,42 @@ describe('runner jobs integration', () => {
       cancelReason: 'ACCESS_LOST',
       state: 'CANCELLED',
     });
+  });
+
+  it('accepts an API token for package updates, limited to its repositories', async () => {
+    await createRequest('alpha');
+    const second = (await fixture.createRepository('second')).id;
+    const runner = await prisma.runner.findFirstOrThrow({ where: { name: 'n8n' } });
+    await prisma.runnerRepository.updateMany({ data: { runnerId: runner.id }, where: { repositoryId: second } });
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const [covered, foreign, labels] = await Promise.all(
+      (
+        [
+          ['runner:packages', repositoryId],
+          ['runner:packages', second],
+          ['runner:labels', repositoryId],
+        ] as const
+      ).map(([permission, id]) =>
+        app.get(ApiTokenService).create(user, {
+          allRepositories: false,
+          name: 'n8n',
+          permissions: [permission],
+          repositoryIds: [id],
+          runnerId: runner.id,
+        }),
+      ),
+    );
+
+    expect((await send('/claim', undefined, labels!.token)).status).toBe(403);
+    expect((await send('/claim', undefined, foreign!.token)).status).toBe(204);
+    const response = await send('/claim', undefined, covered!.token);
+    expect(response.status).toBe(200);
+    const job = (await response.json()) as RunnerJobDto;
+    const lease = { leaseId: job.leaseId };
+    expect((await send(`/${job.id}/heartbeat`, lease, foreign!.token)).status).toBe(409);
+    expect((await send(`/${job.id}/heartbeat`, lease, covered!.token)).status).toBe(204);
+    const result = { ...lease, errorCode: 'INTERNAL', outcome: 'FAILED' };
+    expect((await send(`/${job.id}/result`, result, foreign!.token)).status).toBe(404);
+    expect((await send(`/${job.id}/result`, result, covered!.token)).status).toBe(204);
   });
 });

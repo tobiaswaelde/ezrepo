@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import {
@@ -14,8 +12,8 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { UpdateRequestTransitionService } from '../update-requests/update-request-transition.service.js';
 import { UpdateRequestsService } from '../update-requests/update-requests.service.js';
 import { RunnerJobDto, runnerJobInclude, type RunnerJobResultDto } from './dto/runner-job.dto.js';
-
-const leaseDurationMs = 10 * 60_000;
+import { type RunnerAccess, whereRunnerRepository } from './runner-access.js';
+import { assertLease, leaseExpiry, leaseNext } from './runner-lease.js';
 
 /** Leases update jobs to external runners and applies their results. */
 @Injectable()
@@ -38,32 +36,31 @@ export class RunnerJobsService {
    *
    * An AI repair is never leased twice, because only one attempt is allowed.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @param kinds - Kinds of jobs that the caller can perform.
    * @returns The leased job, or null when no job is available.
    */
-  async claim(runnerId: string, kinds: readonly UpdateJobKind[]): Promise<RunnerJobDto | null> {
+  async claim(runner: RunnerAccess, kinds: readonly UpdateJobKind[]): Promise<RunnerJobDto | null> {
     const assignments = await this.prisma.runnerRepository.findMany({
       select: { repositoryId: true },
-      where: { runnerId },
+      where: { repository: whereRunnerRepository(runner) },
     });
     await this.requests.cancelWithoutAccess(assignments.map(({ repositoryId }) => repositoryId));
 
     const now = new Date();
-    const lease = { expiresAt: new Date(now.getTime() + leaseDurationMs), id: randomUUID() };
     // Locking the request as well keeps a cancellation from passing a merge that starts at the same time.
-    const claimed = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-      UPDATE "update_jobs"
-      SET
-        "status" = 'LEASED', "leaseId" = ${lease.id}::uuid, "leaseExpiresAt" = ${lease.expiresAt},
-        "attempt" = "attempt" + 1, "startedAt" = ${now}, "updatedAt" = ${now}
-      WHERE "id" = (
+    const claimed = await leaseNext(
+      this.prisma,
+      'update_jobs',
+      now,
+      Prisma.sql`
         SELECT "job"."id"
         FROM "update_jobs" AS "job"
         JOIN "update_requests" AS "request" ON "request"."id" = "job"."updateRequestId"
         JOIN "repositories" AS "repository" ON "repository"."id" = "request"."repositoryId"
         JOIN "runner_repositories" AS "assignment" ON "assignment"."repositoryId" = "repository"."id"
-        WHERE "assignment"."runnerId" = ${runnerId}::uuid
+        WHERE "assignment"."runnerId" = ${runner.id}::uuid
+          ${runner.repositoryIds ? Prisma.sql`AND "repository"."id" = ANY(${runner.repositoryIds}::uuid[])` : Prisma.empty}
           AND "job"."kind"::text IN (${Prisma.join([...kinds])})
           AND "repository"."enabled"
           AND "repository"."updatesEnabled"
@@ -74,36 +71,34 @@ export class RunnerJobsService {
         ORDER BY "job"."createdAt", "job"."id"
         LIMIT 1
         FOR UPDATE OF "job", "request" SKIP LOCKED
-      )
-      RETURNING "id"
-    `);
-    const [job] = claimed;
-    if (!job) return null;
+      `,
+    );
+    if (!claimed) return null;
     return RunnerJobDto.fromModel(
-      await this.prisma.updateJob.findUniqueOrThrow({ include: runnerJobInclude, where: { id: job.id } }),
-      lease,
+      await this.prisma.updateJob.findUniqueOrThrow({ include: runnerJobInclude, where: { id: claimed.id } }),
+      claimed.lease,
     );
   }
 
   /**
    * Extend the lease of a running job.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @param id - Local identifier of the job.
    * @param leaseId - Lease received with the job.
    * @returns A promise that resolves when the lease is extended.
    * @throws ConflictException - The lease is wrong or expired.
    */
-  async heartbeat(runnerId: string, id: string, leaseId: string): Promise<void> {
+  async heartbeat(runner: RunnerAccess, id: string, leaseId: string): Promise<void> {
     const now = new Date();
     const extended = await this.prisma.updateJob.updateMany({
-      data: { leaseExpiresAt: new Date(now.getTime() + leaseDurationMs) },
+      data: { leaseExpiresAt: leaseExpiry(now) },
       where: {
         id,
         leaseExpiresAt: { gt: now },
         leaseId,
         status: UpdateJobStatus.LEASED,
-        updateRequest: { repository: { runnerAssignment: { runnerId } } },
+        updateRequest: { repository: whereRunnerRepository(runner) },
       },
     });
     if (extended.count === 0) throw new ConflictException('The lease is not valid.');
@@ -112,7 +107,7 @@ export class RunnerJobsService {
   /**
    * Finish a job and move its request to the next state. Repeating a result changes nothing.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @param id - Local identifier of the job.
    * @param result - Reported outcome.
    * @returns A promise that resolves when the result is stored.
@@ -120,21 +115,18 @@ export class RunnerJobsService {
    * @throws ConflictException - The lease is wrong or expired, or the job was cancelled.
    * @throws BadRequestException - The result does not fit the job.
    */
-  async finish(runnerId: string, id: string, result: RunnerJobResultDto): Promise<void> {
+  async finish(runner: RunnerAccess, id: string, result: RunnerJobResultDto): Promise<void> {
     await this.prisma.$transaction(async (transaction) => {
       const visible = await transaction.updateJob.findFirst({
         select: { updateRequestId: true },
-        where: { id, updateRequest: { repository: { runnerAssignment: { runnerId } } } },
+        where: { id, updateRequest: { repository: whereRunnerRepository(runner) } },
       });
       const request = visible && (await this.transitions.lock(transaction, visible.updateRequestId));
       const job = request && (await transaction.updateJob.findUnique({ where: { id } }));
       if (!job) throw new NotFoundException('Job not found.');
 
-      if (job.leaseId !== result.leaseId || job.status === UpdateJobStatus.CANCELLED)
-        throw new ConflictException('The lease is not valid.');
-      if (job.status !== UpdateJobStatus.LEASED) return;
       const now = new Date();
-      if (!job.leaseExpiresAt || job.leaseExpiresAt <= now) throw new ConflictException('The lease is not valid.');
+      if (!assertLease(job, result.leaseId, now)) return;
       this.assertResult(job, result);
 
       await transaction.updateJob.update({

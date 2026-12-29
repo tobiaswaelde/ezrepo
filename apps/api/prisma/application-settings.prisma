@@ -8,6 +8,8 @@ model ApplicationSettings {
   issueRetentionDays       Int                   @default(90)
   pullRequestRetentionDays Int                   @default(90)
   workflowRunRetentionDays Int                   @default(90)
+  /// Label names by status. A missing status uses its default, and an empty name disables the label.
+  statusLabels             Json                  @default("{}")
 
   @@map("application_settings")
 }

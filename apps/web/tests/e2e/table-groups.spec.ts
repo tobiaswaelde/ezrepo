@@ -428,6 +428,7 @@ test('groups users by role and removes a deleted user from the group', async ({ 
     table.rows.splice(2, 1);
     return route.fulfill({ status: 204 });
   });
+  await page.route('**/api/v1/api-tokens', (route) => route.fulfill({ json: [] }));
   await page.goto('/admin/users');
   await groupBy(page, 'Role');
   await group(page, 'Viewer', 3).click();

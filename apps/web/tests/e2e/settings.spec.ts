@@ -5,12 +5,24 @@ const nonSquarePng = Buffer.from(
   'base64',
 );
 
+const statusLabels = {
+  APPROVED: 'ezrepo-approved',
+  DONE: 'ezrepo-done',
+  FAILED: 'ezrepo-failed',
+  IN_PROGRESS: 'ezrepo-in-progress',
+  IN_REVIEW: 'ezrepo-in-review',
+  NEW: '',
+  PLANNED: 'ezrepo-planned',
+  REJECTED: 'ezrepo-rejected',
+};
+
 /** Configure global defaults and apply the selected timestamp format across administration pages. */
 test('updates global retention and date-time formatting with visible request progress', async ({ page }, testInfo) => {
   let settings = {
     dateTimeFormat: 'LOCALE_MEDIUM',
     issueRetentionDays: 90,
     pullRequestRetentionDays: 90,
+    statusLabels,
     workflowRunRetentionDays: 90,
   };
   let releaseSettingsUpdate: (() => void) | undefined;
@@ -38,6 +50,7 @@ test('updates global retention and date-time formatting with visible request pro
         dateTimeFormat: 'ISO',
         issueRetentionDays: 45,
         pullRequestRetentionDays: 60,
+        statusLabels: { ...statusLabels, APPROVED: 'ezrepo-ready', DONE: '' },
         workflowRunRetentionDays: 30,
       });
       await settingsUpdateResponse;
@@ -93,6 +106,16 @@ test('updates global retention and date-time formatting with visible request pro
   await expect(page.getByText('2026-09-09 13:05', { exact: true })).toBeVisible();
 
   const saveButton = page.getByRole('button', { name: 'Save settings' });
+  const approvedLabel = page.getByRole('textbox', { exact: true, name: 'Approved' });
+  await page.getByRole('textbox', { exact: true, name: 'Done' }).fill('');
+  await approvedLabel.fill('ezrepo-failed');
+  await expect(page.getByText('Another status already uses this name.')).toHaveCount(2);
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ height: 900, width });
+    await page.screenshot({ fullPage: true, path: testInfo.outputPath(`status-labels-${width}.png`) });
+  }
+  await approvedLabel.fill('ezrepo-ready');
+  await expect(page.getByText('Another status already uses this name.')).toHaveCount(0);
   await saveButton.click();
   await expect(saveButton).toBeDisabled();
   await expect(saveButton.locator('[data-slot="leadingIcon"]')).toBeVisible();

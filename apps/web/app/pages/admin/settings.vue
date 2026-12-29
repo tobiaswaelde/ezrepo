@@ -37,6 +37,11 @@ const navigation = computed<NavigationMenuItem[][]>(() => [
       to: '/admin/settings',
     },
     {
+      icon: 'i-lucide-braces',
+      label: t('settings.tabs.apiTokens'),
+      to: '/admin/settings/api-tokens',
+    },
+    {
       icon: 'i-lucide-key-round',
       label: t('settings.tabs.mcp'),
       to: '/admin/settings/mcp',
