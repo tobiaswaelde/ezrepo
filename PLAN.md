@@ -28,6 +28,8 @@ Do not copy Machine Admin domain models or endpoints.
 
 - Use a versioned REST API under `/api/v1`, Swagger/Scalar documentation under `/docs`, and a health endpoint under `/api/health`. The health response must later report the API/database state and the last known connection or sync status for configured GitHub, GitLab, and Forgejo accounts, without exposing credentials or triggering provider requests.
 - Maintain an `apps/api/bruno` collection with documented environments and request examples for manual API verification. Keep credentials in Bruno secret variables, and update the collection as protected endpoints are added.
+- Compare the bundled migrations with the database. While one is missing, answer dependent requests with one stable
+  error, pause background jobs, and report the state in the health response.
 - Structure every feature as a Nest module with module, service, controller, DTOs/types, and tests.
 - Split Prisma schemas by domain, following the Machine Admin API layout.
 - Use `@querry-kit/nest` for:
@@ -109,6 +111,17 @@ Create these pages:
 - Permission-scoped repository synchronization jobs with administrator-only manual start actions and live progress.
 - Global notification channels with event subscriptions, and delivery history.
 - User administration for system administrators.
+
+Keep the interface consistent:
+
+- Every page shows its messages in one common area. All loading errors of a page form one message with one retry.
+- Every table uses one common wrapper around the Query Kit tables with grouping by enum values and relations with one
+  value. Tables that load pages also offer infinite scroll.
+- The navbar has one search for navigation, actions, repositories, issues, and pull requests.
+- Settings link to the matching section of the documentation.
+- Skippable guides explain the setup of the first repository and each page. They never write to a provider.
+
+See the [interface plan](specs/003-ui-consistency-guides/plan.md).
 
 All pages, navigation items, API calls, charts, and tables must respect repository-level permissions.
 

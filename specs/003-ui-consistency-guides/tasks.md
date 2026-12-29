@@ -18,7 +18,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the common page structure, the table wrapper, the single search, the check for missing migrations, and the guides to `PLAN.md`.
+- [x] T001 Add the common page structure, the table wrapper, the single search, the check for missing migrations, and the guides to `PLAN.md`.
   - Depends on: None. Requirements: FR-002, FR-005, FR-008, FR-013, FR-019.
   - Acceptance: `PLAN.md` does not contradict this plan and still describes read-only provider access.
 
