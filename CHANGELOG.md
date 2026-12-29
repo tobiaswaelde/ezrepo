@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.5.0
+
+### Minor Changes
+
+- 58d14ef: Open the matching documentation from every settings area. A book icon in the settings, in the settings of a repository,
+  and on the pages for provider accounts, users, and notifications leads to the section that describes them. The
+  documentation is revised and has new pages for settings, tables and search, and troubleshooting. It also describes how to
+  add the first repository with a webhook.
+- ed4f4ce: Learn ezRepo with short guides. A guide starts on the first visit of a page and highlights its most important functions.
+  **Help** in the user menu lists all guides for your role, plays them again, and turns the automatic start off. In an empty
+  installation, a setup guide leads system administrators from the first provider account to the first webhook delivery.
+
+  This release changes the database. Run the migrations as described in the upgrade instructions. Existing users also see the
+  guides on their next visit.
+
+- 64a3028: Find your way around the page of a repository more easily. The overview shows the synchronization and the latest activity.
+  System administrators find the settings in the tabs **General**, **Webhook**, **Updates and automation**, and **Members**.
+  The scrollbar of this and all other pages is now at the edge of the window.
+
+### Patch Changes
+
+- 4b5a9a7: Answer a malformed ID in the path of an API request with status 400 instead of an internal server error, and explain in
+  the response when a request body is too large.
+- 254b2fd: Answer requests with a duplicate value or a record that is still in use with status 409, and requests for a missing
+  record with status 404, instead of an internal server error. The API also logs unexpected errors with their type and
+  location, but without their message, because it can contain stored values.
+- c39e966: Offer the permission "Merge approved pull requests" when a system administrator creates a token for a runner.
+- 13f15d8: Stop reporting wrong credentials when signing in fails for another reason, such as a missing database update.
+- 13f15d8: Keep the browser's Back button and quick clicks working while a table is still loading.
+- 6296470: Update `node-forge` to 1.5.0 to fix known vulnerabilities in the checks of certificates.
+
 ## 1.4.0
 
 ### Minor Changes
