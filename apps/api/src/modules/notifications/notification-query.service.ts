@@ -1,13 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import {
-  QueryService,
-  createCaslAccessibleWhere,
-  type BaseDelegateTypeMap,
-  type QueryOptionsMap,
-} from '@querry-kit/nest';
+import { QueryService, type BaseDelegateTypeMap, type QueryOptionsMap } from '@querry-kit/nest';
 
 import { CaslAbilityFactory } from '../../casl/casl-ability.factory.js';
 import { CaslAction } from '../../casl/casl-action.js';
+import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -87,7 +83,7 @@ export class NotificationChannelsQueryService extends QueryService<
     super(prisma.notificationChannel, {
       preserveJsonWhereTypes: true,
       subject: CaslSubject.NotificationChannel,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.NotificationChannel, CaslAction>({
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.NotificationChannel, CaslAction>({
         action: CaslAction.Read,
       }),
     });
@@ -145,7 +141,7 @@ export class NotificationDeliveriesQueryService extends QueryService<
     super(prisma.notificationDelivery, {
       preserveJsonWhereTypes: true,
       subject: CaslSubject.NotificationDelivery,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.NotificationDelivery, CaslAction>({
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.NotificationDelivery, CaslAction>({
         action: CaslAction.Read,
       }),
     });

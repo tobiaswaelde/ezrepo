@@ -1,13 +1,9 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import {
-  QueryService,
-  createCaslAccessibleWhere,
-  type BaseDelegateTypeMap,
-  type QueryOptionsMap,
-} from '@querry-kit/nest';
+import { QueryService, type BaseDelegateTypeMap, type QueryOptionsMap } from '@querry-kit/nest';
 
 import { CaslAbilityFactory } from '../../casl/casl-ability.factory.js';
 import { CaslAction } from '../../casl/casl-action.js';
+import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -55,7 +51,7 @@ export class UsersQueryService extends QueryService<
     super(prisma.user, {
       preserveJsonWhereTypes: true,
       subject: CaslSubject.User,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.User, CaslAction>({ action: CaslAction.Read }),
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.User, CaslAction>({ action: CaslAction.Read }),
     });
   }
 
