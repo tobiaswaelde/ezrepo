@@ -761,7 +761,9 @@
       "WORKFLOW_RUN_SUCCEEDED": "Workflow succeeded",
       "PACKAGE_UPDATE_AVAILABLE": "Dostępna nowa wersja pakietu",
       "UPDATE_ACTION_REQUIRED": "Aktualizacja wymaga Twojej decyzji",
-      "UPDATE_COMPLETED": "Aktualizacja zakończona"
+      "UPDATE_COMPLETED": "Aktualizacja zakończona",
+      "WORK_ITEM_ACTION_REQUIRED": "Issue lub pull request wymaga Twojej decyzji",
+      "WORK_ITEM_STATUS_CHANGED": "Status issue lub pull requesta zmienił się automatycznie"
     },
     "historyView": {
       "attemptNumber": "Attempt {count}",

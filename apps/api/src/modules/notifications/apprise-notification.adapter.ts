@@ -71,7 +71,7 @@ export class AppriseNotificationAdapter implements NotificationChannelAdapter {
    */
   private notificationType(payload: NotificationContent): 'failure' | 'info' | 'success' | 'warning' {
     if ('events' in payload) return 'info';
-    if (payload.eventType === 'UPDATE_ACTION_REQUIRED') return 'warning';
+    if (payload.eventType.endsWith('ACTION_REQUIRED')) return 'warning';
     return payload.eventType.endsWith('FAILED') ? 'failure' : 'success';
   }
 }

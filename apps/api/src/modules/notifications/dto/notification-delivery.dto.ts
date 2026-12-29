@@ -8,7 +8,7 @@ import type {
   NotificationEventType,
   PackageUpdate,
 } from '../../../generated/prisma/client.js';
-import { packageUpdateSubject, updateRequestSubject } from '../update-subject.js';
+import { packageUpdateSubject, updateRequestSubject, workItemUrl } from '../update-subject.js';
 
 type DeliveryAttemptModel = NotificationDeliveryAttempt & {
   browserPushSubscription?: { id: string } | null;
@@ -162,6 +162,7 @@ export class NotificationDeliveryDto {
         update?.title ??
         null,
       subjectUrl:
+        (model.workItemId ? workItemUrl({ id: model.workItemId }) : undefined) ??
         model.workflowRun?.url ??
         model.pullRequest?.url ??
         model.issue?.url ??

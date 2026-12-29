@@ -26,8 +26,9 @@ model WorkItem {
   updateRequestId     String?        @db.Uuid
   updateRequest       UpdateRequest? @relation(fields: [updateRequestId], references: [id], onDelete: SetNull)
 
-  decisions   WorkItemDecision[]
-  transitions WorkItemTransition[]
+  decisions              WorkItemDecision[]
+  notificationDeliveries NotificationDelivery[]
+  transitions            WorkItemTransition[]
 
   @@index([repositoryId, state, stateChangedAt])
   @@index([state, stateChangedAt])

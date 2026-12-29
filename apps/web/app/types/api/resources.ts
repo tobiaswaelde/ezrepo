@@ -732,7 +732,9 @@ export type NotificationEventType =
   | 'SECRET_ALERT_RESOLVED'
   | 'PACKAGE_UPDATE_AVAILABLE'
   | 'UPDATE_ACTION_REQUIRED'
-  | 'UPDATE_COMPLETED';
+  | 'UPDATE_COMPLETED'
+  | 'WORK_ITEM_ACTION_REQUIRED'
+  | 'WORK_ITEM_STATUS_CHANGED';
 
 export interface NotificationEventSubscription {
   eventType: NotificationEventType;

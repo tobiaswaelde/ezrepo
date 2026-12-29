@@ -15,12 +15,14 @@ import {
   type Prisma,
   type SecurityAlertSeverity,
   type UpdateRequest,
+  type WorkItem,
   type WorkflowRunStatus,
 } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CredentialEncryptionService } from '../../security/credential-encryption.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { WorkflowFilterService } from '../repositories/workflow-filter.service.js';
+import { decisionStates } from '../work-item-workflow/work-item-view.js';
 import { BrowserPushService } from './browser-push.service.js';
 import type {
   CreateNotificationChannelDto,
@@ -80,6 +82,7 @@ interface EventSource {
   securityAlertId?: string;
   severity?: SecurityAlertSeverity;
   updateRequestId?: string;
+  workItemId?: string;
   workflowName?: string;
   workflowRunId?: string;
 }
@@ -563,6 +566,27 @@ export class NotificationsService {
   }
 
   /**
+   * Enqueue a message about an automatic status change of an issue or pull request in the inbox.
+   *
+   * @param item - Persisted item whose current status is announced.
+   * @returns A promise that resolves after matching deliveries are queued.
+   */
+  async emitWorkItemEvent(
+    item: Pick<WorkItem, 'id' | 'issueId' | 'pullRequestId' | 'repositoryId' | 'state' | 'stateChangedAt'>,
+  ): Promise<void> {
+    await this.emitEvent({
+      deduplicationKey: `work-item:${item.id}:${item.stateChangedAt.toISOString()}`,
+      eventType: decisionStates.includes(item.state)
+        ? NotificationEventType.WORK_ITEM_ACTION_REQUIRED
+        : NotificationEventType.WORK_ITEM_STATUS_CHANGED,
+      issueId: item.issueId ?? undefined,
+      pullRequestId: item.pullRequestId ?? undefined,
+      repositoryId: item.repositoryId,
+      workItemId: item.id,
+    });
+  }
+
+  /**
    * Find subscribed channels and enqueue idempotent deliveries for one domain event.
    *
    * @param source - Normalized domain event, repository scope, and idempotent delivery key.
@@ -637,6 +661,7 @@ export class NotificationsService {
         repositoryId: source.repositoryId,
         securityAlertId: source.securityAlertId,
         updateRequestId: source.updateRequestId,
+        workItemId: source.workItemId,
         workflowRunId: source.workflowRunId,
       })),
       skipDuplicates: true,

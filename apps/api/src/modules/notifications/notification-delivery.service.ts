@@ -14,7 +14,7 @@ import { AppriseNotificationAdapter } from './apprise-notification.adapter.js';
 import { BrowserPushService } from './browser-push.service.js';
 import { groupBy } from './group-by.js';
 import type { NotificationContent, NotificationPayload } from './notification-channel-adapter.js';
-import { packageUpdateSubject, updateRequestSubject } from './update-subject.js';
+import { packageUpdateSubject, updateRequestSubject, workItemUrl } from './update-subject.js';
 
 const deliveryInclude = {
   attempts: { orderBy: { createdAt: 'desc' } },
@@ -27,6 +27,7 @@ const deliveryInclude = {
   repository: { include: { providerAccount: true } },
   securityAlert: true,
   updateRequest: { include: { items: true } },
+  workItem: { select: { id: true, state: true } },
   workflowRun: true,
 } as const;
 
@@ -335,6 +336,7 @@ export class NotificationDeliveryService {
         : undefined;
     const subject = delivery.workflowRun ?? delivery.pullRequest ?? delivery.issue ?? delivery.securityAlert ?? update;
     if (!subject) throw new Error('Notification event subject is missing.');
+    const state = delivery.workItem ? ` (${delivery.workItem.state})` : '';
     return {
       eventType: delivery.eventType,
       occurredAt: delivery.workflowRun?.completedAt ?? delivery.createdAt,
@@ -342,12 +344,13 @@ export class NotificationDeliveryService {
       repository: `${delivery.repository.owner}/${delivery.repository.name}`,
       subject:
         delivery.workflowRun?.workflowName ??
-        (delivery.pullRequest ? `#${delivery.pullRequest.number} ${delivery.pullRequest.title}` : undefined) ??
-        (delivery.issue ? `#${delivery.issue.number} ${delivery.issue.title}` : undefined) ??
+        (delivery.pullRequest ? `#${delivery.pullRequest.number} ${delivery.pullRequest.title}${state}` : undefined) ??
+        (delivery.issue ? `#${delivery.issue.number} ${delivery.issue.title}${state}` : undefined) ??
         delivery.securityAlert?.title ??
         update?.title ??
         'Notification event',
       subjectUrl:
+        (delivery.workItem ? workItemUrl(delivery.workItem) : undefined) ??
         delivery.workflowRun?.url ??
         delivery.pullRequest?.url ??
         delivery.issue?.url ??

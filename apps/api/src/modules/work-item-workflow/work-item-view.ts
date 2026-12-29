@@ -6,13 +6,14 @@ export const workItemViews = ['NEEDS_DECISION', 'IN_PROGRESS', 'FINISHED'] as co
 /** View of the inbox. */
 export type WorkItemView = (typeof workItemViews)[number];
 
-const openStates: WorkItemState[] = [WorkItemState.NEW, WorkItemState.PLANNED, WorkItemState.FAILED];
+/** States in which a user has to decide. */
+export const decisionStates: WorkItemState[] = [WorkItemState.NEW, WorkItemState.PLANNED, WorkItemState.FAILED];
 const finishedStates: WorkItemState[] = [WorkItemState.DONE, WorkItemState.REJECTED];
 
 /** Items that wait for a decision of a user. Package updates are decided on their own page. */
 const needsDecision = {
   repository: { enabled: true },
-  state: { in: openStates },
+  state: { in: decisionStates },
   updateRequestId: null,
 } satisfies Prisma.WorkItemWhereInput;
 
@@ -26,7 +27,7 @@ export function whereWorkItemView(view: WorkItemView): Prisma.WorkItemWhereInput
   if (view === 'NEEDS_DECISION') return needsDecision;
   if (view === 'FINISHED') return { repository: { enabled: true }, state: { in: finishedStates } };
   return {
-    OR: [{ state: { notIn: [...openStates, ...finishedStates] } }, { updateRequestId: { not: null } }],
+    OR: [{ state: { notIn: [...decisionStates, ...finishedStates] } }, { updateRequestId: { not: null } }],
     repository: { enabled: true },
     state: { notIn: finishedStates },
   };

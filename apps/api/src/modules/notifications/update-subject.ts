@@ -1,5 +1,5 @@
 import { ENV } from '../../config/env.js';
-import type { PackageUpdate, UpdateRequest, UpdateRequestItem } from '../../generated/prisma/client.js';
+import type { PackageUpdate, UpdateRequest, UpdateRequestItem, WorkItem } from '../../generated/prisma/client.js';
 
 /**
  * Describe an available package update as the subject of a notification.
@@ -32,4 +32,14 @@ export function updateRequestSubject(
       ? `${first.packageName} ${first.fromVersion} → ${first.toVersion}`
       : `${request.items.length} package updates`;
   return { title, url: new URL(`/updates/${request.id}`, ENV.PUBLIC_URL).toString() };
+}
+
+/**
+ * Link to an issue or pull request in the inbox.
+ *
+ * @param item - Item with its identifier.
+ * @returns The absolute address of its details.
+ */
+export function workItemUrl(item: Pick<WorkItem, 'id'>): string {
+  return new URL(`/inbox/${item.id}`, ENV.PUBLIC_URL).toString();
 }
