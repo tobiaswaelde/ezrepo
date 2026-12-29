@@ -1,15 +1,10 @@
 import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import {
-  ApiErrorResponses,
-  ApiPaginatedResponse,
-  ApiResourceQuery,
-  QueryTransformPipe,
-  ResourceQuery,
-} from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
 import type { Prisma, SecurityAlertKind, SecurityAlertSeverity } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { SecurityAlertQueryDto } from './dto/security-alert-query.dto.js';
@@ -20,6 +15,36 @@ import {
   SecurityAlertSummaryDto,
 } from './dto/security-alert.dto.js';
 import { SecurityAlertsQueryService } from './security-alerts-query.service.js';
+
+/** Fields that callers may filter and sort by. */
+const securityAlertFields = [
+  'createdAt',
+  'ecosystem',
+  'fixedVersion',
+  'identifiers',
+  'kind',
+  'location',
+  'manifest',
+  'packageName',
+  'providerCreatedAt',
+  'providerUpdatedAt',
+  'repository.name',
+  'repository.owner',
+  'repository.providerAccount.providerType',
+  'repositoryId',
+  'resolution',
+  'resolvedAt',
+  'ruleId',
+  'scanner',
+  'secretProvider',
+  'secretType',
+  'severity',
+  'state',
+  'title',
+  'tool',
+  'updatedAt',
+  'vulnerableRange',
+];
 
 const securityAlertInclude = {
   repository: { select: { name: true, owner: true, providerAccount: { select: { providerType: true } } } },
@@ -55,7 +80,7 @@ export class SecurityAlertsController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid security-alert query.' })
   async query(
     @Req() request: { user: AuthenticatedUser },
-    @Query(new QueryTransformPipe()) query: SecurityAlertQueryDto,
+    @Query(new ListQueryPipe(securityAlertFields)) query: SecurityAlertQueryDto,
   ) {
     const ability = await this.alerts.getReadAbility(request.user);
     return ResourceQuery.query({
