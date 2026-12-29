@@ -23,7 +23,11 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 overflow-hidden rounded-lg sm:grid-cols-5" :aria-label="$t('jobs.summary')">
+            <div
+              class="grid grid-cols-2 overflow-hidden rounded-lg sm:grid-cols-5"
+              data-guide="jobs-summary"
+              :aria-label="$t('jobs.summary')"
+            >
               <div v-for="metric in summaryMetrics" :key="metric.key" class="bg-elevated px-4 py-3">
                 <p class="text-xs uppercase tracking-wide text-muted">{{ metric.label }}</p>
                 <p class="mt-1 text-2xl font-semibold tabular-nums">{{ metric.value }}</p>
@@ -35,6 +39,7 @@
             <UButton
               block
               class="min-h-24 rounded-none"
+              data-guide="jobs-start"
               icon="i-lucide-play"
               size="lg"
               :disabled="!summary || summary.idle + summary.failed + summary.warning === 0"

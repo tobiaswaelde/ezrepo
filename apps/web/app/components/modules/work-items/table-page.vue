@@ -12,6 +12,7 @@
       <UInput
         v-model="search"
         class="w-40 sm:w-56"
+        data-guide="work-item-search"
         icon="i-lucide-search"
         :aria-label="$t('workItems.search')"
         :placeholder="$t('workItems.searchPlaceholder')"
@@ -50,6 +51,7 @@
         @click="clearDashboardPreset"
       />
       <ModulesWorkItemsSummaryCards
+        data-guide="work-item-summary"
         :loading="summaryLoading"
         :metrics="summaryMetrics"
         :title="$t('workItems.summary')"

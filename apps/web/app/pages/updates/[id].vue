@@ -22,9 +22,9 @@
     <div v-if="request" class="grid items-start gap-6 lg:grid-cols-3">
       <div class="space-y-6 lg:col-span-2">
         <ModulesUpdatesRequestStatusCard :request="request" @refresh="load" @updated="request = $event" />
-        <ModulesUpdatesRequestItemsCard :items="request.items" />
+        <ModulesUpdatesRequestItemsCard data-guide="update-items" :items="request.items" />
       </div>
-      <ModulesUpdatesRequestHistoryCard :request="request" />
+      <ModulesUpdatesRequestHistoryCard data-guide="update-history" :request="request" />
     </div>
     <div v-else-if="loading" class="grid gap-6 lg:grid-cols-3">
       <USkeleton class="h-72 w-full lg:col-span-2" />

@@ -1701,6 +1701,116 @@
           "title": "Alles klaar",
           "description": "ezRepo volgt nu je repository en deze pagina toont de stand in één oogopslag. Geef daarna anderen toegang of stel meldingen in."
         }
+      },
+      "inbox": {
+        "views": {
+          "title": "Drie weergaven",
+          "description": "Wissel tussen items die op je wachten en items die al beslist of in behandeling zijn."
+        },
+        "filters": {
+          "title": "Lijst beperken",
+          "description": "Toon alleen issues of pull requests, of slechts één repository."
+        },
+        "row": {
+          "title": "Item openen",
+          "description": "Kies een item om alle details te zien. Met de pijltoetsen loop je door de lijst."
+        },
+        "details": {
+          "title": "Alles voor de beslissing",
+          "description": "Hier staan de beschrijving, wijzigingen en reacties. Mag je beslissen, dan vind je hier ook de knoppen."
+        }
+      },
+      "workflowRuns": {
+        "list": {
+          "title": "Alle runs op één plek",
+          "description": "De lijst bevat de workflow-runs van alle repository’s waartoe je toegang hebt."
+        },
+        "row": {
+          "title": "Een run in detail",
+          "description": "Elke rij toont status, repository en tijden. Aan het einde van de rij open je de run bij de provider."
+        }
+      },
+      "awaitingApproval": {
+        "notice": {
+          "title": "Goedkeuring bij de provider",
+          "description": "ezRepo toont wat er wacht. Goedkeuren doe je bij de provider zelf, want ezRepo wijzigt daar niets."
+        },
+        "row": {
+          "title": "Controleren en goedkeuren",
+          "description": "De links aan het einde van de rij openen de bijbehorende pagina bij de provider in een nieuw tabblad."
+        }
+      },
+      "needsAttention": {
+        "list": {
+          "title": "Wat er nu mislukt",
+          "description": "Hier staat alleen wat het laatst is mislukt. Zodra een nieuwe run slaagt, verdwijnt het item vanzelf."
+        }
+      },
+      "workItems": {
+        "summary": {
+          "title": "Issues in één oogopslag",
+          "description": "Deze kaarten tellen open, toegewezen en lang ongewijzigde issues."
+        },
+        "search": {
+          "title": "Snel vinden",
+          "description": "Zoek op titel of nummer. Daarnaast beperk je de lijst op labels en datum."
+        },
+        "row": {
+          "title": "Details openen",
+          "description": "De titel opent de details in ezRepo. Het einde van de rij leidt naar de provider."
+        }
+      },
+      "pullRequests": {
+        "summary": {
+          "title": "Pull requests in één oogopslag",
+          "description": "Deze kaarten tonen hoeveel pull requests open zijn en waar iets op je wacht."
+        }
+      },
+      "packageUpdates": {
+        "summary": {
+          "title": "Updates in één oogopslag",
+          "description": "Deze kaarten tonen hoeveel updates beschikbaar zijn en hoe belangrijk ze zijn."
+        },
+        "list": {
+          "title": "Beschikbare versies",
+          "description": "Elke rij vergelijkt de gebruikte versie met de nieuwe. Beveiligingsupdates staan bovenaan."
+        },
+        "approve": {
+          "title": "Meerdere goedkeuren",
+          "description": "Keur meerdere updates van een repository tegelijk goed. Een runner in je netwerk voert ze uit."
+        },
+        "requests": {
+          "title": "Lopende verzoeken",
+          "description": "Volg hier goedgekeurde updates. Kies een verzoek om de geschiedenis te zien."
+        }
+      },
+      "updateRequest": {
+        "status": {
+          "title": "Status van de update",
+          "description": "Zie wat er nu gebeurt en of iemand iets moet doen."
+        },
+        "items": {
+          "title": "Opgenomen pakketten",
+          "description": "De update wijzigt deze pakketten, elk met oude en nieuwe versie."
+        },
+        "history": {
+          "title": "Geschiedenis",
+          "description": "De geschiedenis toont wie de update heeft goedgekeurd en wat de runner heeft gedaan."
+        }
+      },
+      "jobs": {
+        "summary": {
+          "title": "Status van de synchronisatie",
+          "description": "Deze getallen tonen hoeveel repository’s wachten, synchroniseren of problemen hebben."
+        },
+        "start": {
+          "title": "Nu synchroniseren",
+          "description": "ezRepo synchroniseert de gegevens vanzelf. Met deze knop start je alle synchronisaties meteen."
+        },
+        "list": {
+          "title": "Taken per repository",
+          "description": "Elke rij toont de voortgang, de volgende run en de laatste fout van een repository."
+        }
       }
     },
     "help": {
@@ -1727,6 +1837,13 @@
       "repositoryDetails": {
         "title": "Repositorydetails",
         "description": "Activiteit, synchronisatie en instellingen van een repository."
+      },
+      "inbox": {
+        "description": "Issues en pull requests die op een beslissing wachten."
+      },
+      "updateRequest": {
+        "title": "Updateverzoek",
+        "description": "Status, wijzigingen en geschiedenis van een goedgekeurde update."
       }
     },
     "waitsForCompletion": "De rondleiding gaat vanzelf verder zodra je klaar bent.",

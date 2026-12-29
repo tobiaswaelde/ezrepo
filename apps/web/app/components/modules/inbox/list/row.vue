@@ -1,5 +1,9 @@
 <template>
-  <li class="flex border-b border-default" :class="active ? 'bg-primary/10' : 'hover:bg-elevated/50'">
+  <li
+    class="flex border-b border-default"
+    data-guide="inbox-row"
+    :class="active ? 'bg-primary/10' : 'hover:bg-elevated/50'"
+  >
     <label v-if="selectable" class="flex w-11 shrink-0 cursor-pointer justify-center pt-3.5">
       <UCheckbox v-model="selected" :aria-label="$t('inbox.select', { title: item.title })" />
     </label>

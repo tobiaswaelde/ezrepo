@@ -167,7 +167,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T034 [US5] Define the setup guide in `apps/web/app/guides/setup.ts`, mark its targets in `apps/web/app/components/modules/{providers,repositories}/`, and add its card to `apps/web/app/pages/admin/settings/system.vue`.
   - Depends on: T031, T033. Requirements: FR-019, FR-022, FR-024, FR-027.
   - Acceptance: A browser test runs all steps with a simulated provider and delivery. Further tests skip and continue at each step, continue without a webhook, wait longer than 60 seconds, and check that no provider write and no automatic submit happens. The card shows the progress and is visible only to administrators.
-- [ ] T035 [P] [US5] Define the page guides for the inbox, workflows, repositories, jobs, issues, pull requests, and package updates in `apps/web/app/guides/`, and mark the targets on their pages.
+- [x] T035 [P] [US5] Define the page guides for the inbox, workflows, repositories, jobs, issues, pull requests, and package updates in `apps/web/app/guides/`, and mark the targets on their pages.
   - Depends on: T022, T033. Requirements: FR-020, FR-025.
   - Acceptance: Each guide has at most 5 steps and points to existing elements for a viewer and a manager, with entries and with an empty page. Steps for actions without permission are left out.
 - [ ] T036 [P] [US5] Define the page guides for security alerts, notifications, provider accounts, users, and all settings in `apps/web/app/guides/`, and mark the targets on their pages.

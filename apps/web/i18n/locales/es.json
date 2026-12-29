@@ -1701,6 +1701,116 @@
           "title": "Todo listo",
           "description": "ezRepo ya sigue tu repositorio y esta página muestra su estado de un vistazo. Ahora puedes dar acceso a otras personas o configurar notificaciones."
         }
+      },
+      "inbox": {
+        "views": {
+          "title": "Tres vistas",
+          "description": "Cambia entre los elementos que esperan tu decisión y los que ya están decididos o en curso."
+        },
+        "filters": {
+          "title": "Acotar la lista",
+          "description": "Muestra solo issues o pull requests, o solo un repositorio."
+        },
+        "row": {
+          "title": "Abrir un elemento",
+          "description": "Selecciona un elemento para ver todos sus detalles. Las flechas recorren la lista."
+        },
+        "details": {
+          "title": "Todo para decidir",
+          "description": "Aquí están la descripción, los cambios y los comentarios. Si puedes decidir, también están aquí los botones."
+        }
+      },
+      "workflowRuns": {
+        "list": {
+          "title": "Todas las ejecuciones en un lugar",
+          "description": "La lista contiene las ejecuciones de todos los repositorios a los que tienes acceso."
+        },
+        "row": {
+          "title": "Una ejecución en detalle",
+          "description": "Cada fila muestra el estado, el repositorio y las horas. Al final de la fila se abre la ejecución en el proveedor."
+        }
+      },
+      "awaitingApproval": {
+        "notice": {
+          "title": "Aprobación en el proveedor",
+          "description": "ezRepo te muestra lo que está pendiente. La aprobación se da en el proveedor, porque ezRepo no cambia nada allí."
+        },
+        "row": {
+          "title": "Revisar y aprobar",
+          "description": "Los enlaces al final de la fila abren la página correspondiente del proveedor en una pestaña nueva."
+        }
+      },
+      "needsAttention": {
+        "list": {
+          "title": "Lo que falla ahora",
+          "description": "Aquí solo aparece lo que falló por última vez. En cuanto una nueva ejecución tenga éxito, la entrada desaparece sola."
+        }
+      },
+      "workItems": {
+        "summary": {
+          "title": "Issues de un vistazo",
+          "description": "Estas tarjetas cuentan los issues abiertos, asignados y sin cambios desde hace tiempo."
+        },
+        "search": {
+          "title": "Encontrar rápido",
+          "description": "Busca por título o número. Al lado puedes acotar la lista por etiquetas y fecha."
+        },
+        "row": {
+          "title": "Abrir los detalles",
+          "description": "El título abre los detalles en ezRepo. El final de la fila lleva al proveedor."
+        }
+      },
+      "pullRequests": {
+        "summary": {
+          "title": "Pull requests de un vistazo",
+          "description": "Estas tarjetas muestran cuántos pull requests están abiertos y dónde hay algo pendiente."
+        }
+      },
+      "packageUpdates": {
+        "summary": {
+          "title": "Actualizaciones de un vistazo",
+          "description": "Estas tarjetas muestran cuántas actualizaciones hay disponibles y su importancia."
+        },
+        "list": {
+          "title": "Versiones disponibles",
+          "description": "Cada fila compara la versión usada con la nueva. Las actualizaciones de seguridad aparecen arriba."
+        },
+        "approve": {
+          "title": "Aprobar varias",
+          "description": "Aprueba a la vez varias actualizaciones de un repositorio. Un runner de tu red las ejecuta."
+        },
+        "requests": {
+          "title": "Solicitudes en curso",
+          "description": "Sigue aquí las actualizaciones aprobadas. Selecciona una solicitud para ver su historial."
+        }
+      },
+      "updateRequest": {
+        "status": {
+          "title": "Estado de la actualización",
+          "description": "Comprueba qué ocurre ahora y si alguien debe actuar."
+        },
+        "items": {
+          "title": "Paquetes incluidos",
+          "description": "La actualización cambia estos paquetes, cada uno con su versión anterior y nueva."
+        },
+        "history": {
+          "title": "Historial",
+          "description": "El historial registra quién aprobó la actualización y qué hizo el runner."
+        }
+      },
+      "jobs": {
+        "summary": {
+          "title": "Estado de la sincronización",
+          "description": "Estas cifras muestran cuántos repositorios esperan, se sincronizan o tienen problemas."
+        },
+        "start": {
+          "title": "Sincronizar ahora",
+          "description": "ezRepo sincroniza los datos por sí solo. Este botón inicia todas las sincronizaciones al momento."
+        },
+        "list": {
+          "title": "Tareas por repositorio",
+          "description": "Cada fila muestra el progreso, la próxima ejecución y el último error de un repositorio."
+        }
       }
     },
     "help": {
@@ -1727,6 +1837,13 @@
       "repositoryDetails": {
         "title": "Detalles del repositorio",
         "description": "Actividad, sincronización y ajustes de un repositorio."
+      },
+      "inbox": {
+        "description": "Issues y pull requests que esperan una decisión."
+      },
+      "updateRequest": {
+        "title": "Solicitud de actualización",
+        "description": "Estado, cambios e historial de una actualización aprobada."
       }
     },
     "waitsForCompletion": "La guía continúa sola en cuanto termines.",

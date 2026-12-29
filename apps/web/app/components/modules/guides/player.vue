@@ -107,6 +107,23 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * Leave out all steps of a page guide that the page does not offer now, so that the progress is right from the start.
+ *
+ * @returns Whether the guide continues with another step than the first one.
+ */
+function leaveOutMissing(): boolean {
+  if (!active.value || active.value.definition.isWorkflow || isPageLoading()) return false;
+  const missing = active.value.definition.steps.flatMap(({ fallback, part, target: name }, index) =>
+    fallback === 'skip' && name && !findGuideTarget(name, part) ? [index] : [],
+  );
+  active.value = { ...active.value, missing };
+  if (!missing.includes(active.value.step)) return false;
+  frame = requestAnimationFrame(update);
+  next();
+  return true;
+}
+
 /** Look for the target of the current step. */
 function startSearch(): void {
   shownStep.value = undefined;
@@ -353,6 +370,7 @@ watch(
     if (key !== previousKey) {
       reset();
       rememberFocus();
+      if (leaveOutMissing()) return;
       frame = requestAnimationFrame(update);
     }
     startSearch();

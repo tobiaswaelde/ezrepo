@@ -1701,6 +1701,116 @@
           "title": "Alles bereit",
           "description": "ezRepo beobachtet jetzt dein Repository. Hier siehst du den Stand auf einen Blick. Lade als Nächstes andere ein oder lass dich benachrichtigen."
         }
+      },
+      "inbox": {
+        "views": {
+          "title": "Drei Ansichten",
+          "description": "Hier wechselst du zwischen Einträgen, die auf dich warten, und denen, die bereits entschieden oder in Arbeit sind."
+        },
+        "filters": {
+          "title": "Eingrenzen",
+          "description": "Zeige nur Issues oder Pull Requests, oder nur ein Repository."
+        },
+        "row": {
+          "title": "Eintrag öffnen",
+          "description": "Wähle einen Eintrag aus, um alle Einzelheiten zu sehen. Mit den Pfeiltasten springst du durch die Liste."
+        },
+        "details": {
+          "title": "Alles für die Entscheidung",
+          "description": "Hier stehen Beschreibung, Änderungen und Kommentare. Falls du entscheiden darfst, findest du hier auch die Schaltflächen dafür."
+        }
+      },
+      "workflowRuns": {
+        "list": {
+          "title": "Alle Läufe an einem Ort",
+          "description": "Die Liste enthält die Workflow-Läufe aller Repositories, auf die du zugreifen kannst."
+        },
+        "row": {
+          "title": "Lauf im Detail",
+          "description": "Jede Zeile zeigt Status, Repository und Zeiten. Am Ende der Zeile öffnest du den Lauf beim Anbieter."
+        }
+      },
+      "awaitingApproval": {
+        "notice": {
+          "title": "Freigabe beim Anbieter",
+          "description": "ezRepo zeigt dir, was wartet. Die Freigabe selbst erteilst du beim Anbieter, denn ezRepo ändert dort nichts."
+        },
+        "row": {
+          "title": "Prüfen und freigeben",
+          "description": "Über die Links am Ende der Zeile öffnest du die passende Seite beim Anbieter in einem neuen Tab."
+        }
+      },
+      "needsAttention": {
+        "list": {
+          "title": "Was gerade fehlschlägt",
+          "description": "Hier steht nur, was zuletzt fehlgeschlagen ist. Sobald ein neuer Lauf gelingt, verschwindet der Eintrag von selbst."
+        }
+      },
+      "workItems": {
+        "summary": {
+          "title": "Issues im Überblick",
+          "description": "Diese Karten zählen offene, zugewiesene und länger unveränderte Issues."
+        },
+        "search": {
+          "title": "Schnell finden",
+          "description": "Suche nach Titel oder Nummer. Daneben grenzt du die Liste nach Labels und Datum ein."
+        },
+        "row": {
+          "title": "Details öffnen",
+          "description": "Der Titel öffnet die Details in ezRepo. Am Ende der Zeile gelangst du zum Anbieter."
+        }
+      },
+      "pullRequests": {
+        "summary": {
+          "title": "Pull Requests im Überblick",
+          "description": "Diese Karten zeigen, wie viele Pull Requests offen sind und wo etwas auf dich wartet."
+        }
+      },
+      "packageUpdates": {
+        "summary": {
+          "title": "Updates im Überblick",
+          "description": "Diese Karten zeigen, wie viele Updates verfügbar sind und wie wichtig sie sind."
+        },
+        "list": {
+          "title": "Verfügbare Versionen",
+          "description": "Jede Zeile vergleicht die verwendete mit der neuen Version. Sicherheitsupdates stehen oben."
+        },
+        "approve": {
+          "title": "Mehrere freigeben",
+          "description": "Gib mehrere Updates eines Repositories auf einmal frei. Ein Runner in deinem Netzwerk führt sie aus."
+        },
+        "requests": {
+          "title": "Laufende Aufträge",
+          "description": "Hier verfolgst du freigegebene Updates. Wähle einen Auftrag aus, um seinen Verlauf zu sehen."
+        }
+      },
+      "updateRequest": {
+        "status": {
+          "title": "Stand des Updates",
+          "description": "Hier siehst du, was gerade passiert und ob jemand etwas tun muss."
+        },
+        "items": {
+          "title": "Enthaltene Pakete",
+          "description": "Diese Pakete ändert das Update, jeweils mit alter und neuer Version."
+        },
+        "history": {
+          "title": "Verlauf",
+          "description": "Der Verlauf hält fest, wer das Update freigegeben hat und was der Runner getan hat."
+        }
+      },
+      "jobs": {
+        "summary": {
+          "title": "Stand der Synchronisierung",
+          "description": "Diese Zahlen zeigen, wie viele Repositories warten, gerade abgeglichen werden oder Probleme haben."
+        },
+        "start": {
+          "title": "Jetzt abgleichen",
+          "description": "ezRepo gleicht die Daten von selbst ab. Mit dieser Schaltfläche startest du alle Abgleiche sofort."
+        },
+        "list": {
+          "title": "Aufträge je Repository",
+          "description": "Jede Zeile zeigt Fortschritt, nächsten Lauf und den letzten Fehler eines Repositories."
+        }
       }
     },
     "help": {
@@ -1727,6 +1837,13 @@
       "repositoryDetails": {
         "title": "Repository-Details",
         "description": "Aktivität, Synchronisierung und Einstellungen eines Repositories."
+      },
+      "inbox": {
+        "description": "Issues und Pull Requests, die auf eine Entscheidung warten."
+      },
+      "updateRequest": {
+        "title": "Update-Auftrag",
+        "description": "Stand, Änderungen und Verlauf eines freigegebenen Updates."
       }
     },
     "waitsForCompletion": "Es geht automatisch weiter, sobald du fertig bist.",

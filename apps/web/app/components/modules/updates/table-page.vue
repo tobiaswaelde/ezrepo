@@ -27,6 +27,7 @@
       />
       <UButton
         v-if="approvableRepositories.length > 0"
+        data-guide="update-approve"
         icon="i-lucide-list-checks"
         :label="$t('updateRequests.approveBundle')"
         @click="openApproval()"
@@ -41,11 +42,12 @@
 
     <div class="space-y-4 p-4 sm:p-6">
       <ModulesWorkItemsSummaryCards
+        data-guide="update-summary"
         :loading="overviewLoading && !overview"
         :metrics="summaryMetrics"
         :title="$t('packageUpdates.summary')"
       />
-      <ModulesUpdatesRequestList :requests="requests" />
+      <ModulesUpdatesRequestList data-guide="update-requests" :requests="requests" />
       <UButton
         v-if="repositoryId"
         color="neutral"

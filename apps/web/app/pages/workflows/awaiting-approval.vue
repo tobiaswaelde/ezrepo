@@ -32,6 +32,7 @@
     <template #alerts>
       <UAlert
         color="warning"
+        data-guide="approval-notice"
         data-provider-approval-notice
         icon="i-lucide-info"
         variant="subtle"

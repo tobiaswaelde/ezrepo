@@ -36,6 +36,7 @@
       <ModulesInboxDetailsPanel
         v-if="wide || routeId"
         class="flex-1"
+        data-guide="inbox-details"
         :autofocus="routeId !== null"
         :back-to="{ path: '/inbox', query }"
         :compact="!wide"

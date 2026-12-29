@@ -1,5 +1,5 @@
 <template>
-  <UCard :ui="{ body: 'space-y-4' }">
+  <UCard data-guide="update-status" :ui="{ body: 'space-y-4' }">
     <template #header>
       <div class="flex flex-wrap items-center gap-2">
         <h2 class="font-semibold">{{ $t('updateRequests.state') }}</h2>

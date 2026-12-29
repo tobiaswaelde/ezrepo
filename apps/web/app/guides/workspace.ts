@@ -31,3 +31,18 @@ export const repositoriesGuide: GuideDefinition = {
   title: 'layout.repositories',
   version: 1,
 };
+
+/** Guide for the synchronization jobs. */
+export const jobsGuide: GuideDefinition = {
+  description: 'jobs.description',
+  key: 'jobs',
+  route: '/jobs',
+  steps: [
+    { target: 'jobs-summary', text: 'jobs.summary' },
+    { access: 'SYSTEM_ADMIN', target: 'jobs-start', text: 'jobs.start' },
+    { part: 'header', target: 'table', text: 'jobs.list' },
+    tableToolsStep,
+  ],
+  title: 'jobs.title',
+  version: 1,
+};
