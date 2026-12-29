@@ -14,6 +14,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
   {
     text: 'User guide',
     items: [
+      { text: 'Inbox', link: '/guide/inbox' },
       { text: 'Workflow dashboard', link: '/guide/dashboard' },
       { text: 'Workflow queues', link: '/guide/workflow-queues' },
       { text: 'Repository synchronization jobs', link: '/guide/jobs' },

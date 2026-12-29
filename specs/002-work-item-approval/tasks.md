@@ -55,7 +55,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T009 [US1] Begin digests with counts of new and completed entries and open decisions in `apps/api/src/modules/notifications/notification-delivery.service.ts` and `apps/api/src/modules/notifications/notification-channel-adapter.ts`.
   - Depends on: T008. Requirements: FR-009.
   - Acceptance: Tests cover every counted type, only subscribed repositories, a shortened digest that keeps its counts, and a digest without completed entries.
-- [ ] T010 [US1] Document the inbox, the status, and the new events in `docs/guide/inbox.md` and `docs/notifications.md`, and add the page to `docs/.vitepress/config.mts`.
+- [x] T010 [US1] Document the inbox, the status, and the new events in `docs/guide/inbox.md` and `docs/notifications.md`, and add the page to `docs/.vitepress/config.mts`.
   - Depends on: T007, T009. Requirements: FR-006, FR-008.
   - Acceptance: The guide explains when an approval expires and that approvals have no further effect without automation. `pnpm docs:check` passes.
 

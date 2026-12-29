@@ -7,7 +7,8 @@ description: Browse read-only work items synchronized from tracked repositories.
 
 ezRepo synchronizes issues and pull or merge requests only for enabled tracked repositories. Repository memberships
 apply to lists, details, filter choices, and summary counts. Provider data remains read-only: use the external link to
-comment, assign, label, close, approve, or merge at the provider.
+comment, assign, label, close, approve, or merge at the provider. To decide on new entries in ezRepo, use the
+[inbox](./inbox).
 
 ## Issues
 
@@ -21,7 +22,8 @@ current filters and provider-owned state. Initial synchronization includes every
 within the preceding 90 days.
 
 If an expected issue is absent, confirm that its repository is enabled and assigned to you, clear filters, and review
-the repository's job. Comments, reactions, attachments, and code diffs are intentionally not synchronized.
+the repository's job. Comments, reactions, attachments, and code diffs are intentionally not synchronized. The
+[inbox](./inbox) reads the comments of a single entry when you open it.
 
 ## Pull requests and merge requests
 

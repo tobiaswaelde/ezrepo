@@ -22,6 +22,8 @@ Each channel subscribes to at least one event:
 - dependency, code scanning, and secret scanning alerts that are opened or resolved
 - new package versions reported by the update runner
 - approved package updates that need your decision or are completed, with a link to the update in ezRepo
+- issues and pull requests that need your decision, or whose status changed automatically, with a link to the
+  [inbox](./guide/inbox)
 
 Every event can be limited to selected repositories. Workflow events also accept workflow patterns such as `deploy-*`.
 Without filters, the subscription applies to every tracked repository and workflow. **Preview matching runs** shows
@@ -38,6 +40,10 @@ appear at the same time, so use a digest for this event.
 - **Immediately** sends one message per event. This is the default, also for existing channels.
 - **Hourly digest** collects events and sends one message at the next full hour.
 - **Daily digest** collects events and sends one message at 8:00 AM server time.
+
+A digest starts with the number of new and completed issues, pull requests, alerts, and package updates among its
+events. It also shows how many entries of the [inbox](./guide/inbox) wait for a decision in the repositories of the channel.
+Counts of zero are left out.
 
 A digest groups its events by repository and links each of them. ezRepo sends no message without new events. Long
 digests are shortened to fit every transport and link to ezRepo for the remaining events. If a digest fails, ezRepo
