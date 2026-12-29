@@ -195,3 +195,25 @@ test('opens the page of the address and keeps it after changes', async ({ page }
   await expect(page.getByRole('link', { name: 'project-030' })).toBeVisible();
   await expect(page).toHaveURL(/page=4/);
 });
+
+test('does not navigate again after loading, so that going back at once works', async ({ page }) => {
+  await mockWorkspace(page);
+  await mockTable(page, 'repositories', { rows: createRepositories(3) });
+  await page.goto('/');
+  const link = page.locator('nav').getByRole('link', { name: 'Repositories', exact: true }).first();
+  await expect(link).toBeVisible();
+  const navigations = await page.evaluateHandle(() => {
+    const app = document.querySelector('#__nuxt') as unknown as {
+      __vue_app__: { $nuxt: { $router: { afterEach(hook: (to: { fullPath: string }) => void): void } } };
+    };
+    const paths: string[] = [];
+    app.__vue_app__.$nuxt.$router.afterEach(({ fullPath }) => void paths.push(fullPath));
+    return paths;
+  });
+
+  await link.click();
+  await expect(page.getByRole('link', { name: 'project-000' })).toBeVisible();
+  await page.waitForTimeout(300);
+
+  expect(await navigations.jsonValue()).toEqual(['/repositories']);
+});

@@ -157,12 +157,17 @@ export function useDataTable<TItem extends Record<string, unknown> & { id: strin
   const totalItems = computed(() => (grouped.value ? 0 : table.getItemPage().totalItems));
   const routePage = local ? ref(1) : useRouteQuery('page', 1, { transform: Number });
 
+  /** Write a changed page to the address. Every write navigates, which would cancel a navigation of the user. */
+  function showPageInAddress(value: number): void {
+    if (value !== routePage.value) routePage.value = value;
+  }
+
   async function initialize(): Promise<void> {
     initialized = true;
     const requestedPage = routePage.value;
     await table.initialize();
     if (requestedPage > 1 && !grouped.value) await table.loadItemsPage([], requestedPage);
-    routePage.value = page.value;
+    showPageInAddress(page.value);
   }
 
   /** Load the table again for the user and keep the current view, if there is one. */
@@ -229,9 +234,7 @@ export function useDataTable<TItem extends Record<string, unknown> & { id: strin
   watch(loadingMode, (mode) => {
     savedMode.value = mode;
   });
-  watch(page, (value) => {
-    routePage.value = value;
-  });
+  watch(page, showPageInAddress);
   watch(routePage, (value) => {
     if (value !== page.value) page.value = value;
   });
