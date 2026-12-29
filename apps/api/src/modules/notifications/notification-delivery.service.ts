@@ -10,6 +10,7 @@ import {
 } from '../../generated/prisma/client.js';
 import { JobRunnerService } from '../../jobs/job-runner.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { whereWorkItemView } from '../work-item-workflow/work-item-view.js';
 import { AppriseNotificationAdapter } from './apprise-notification.adapter.js';
 import { BrowserPushService } from './browser-push.service.js';
 import { groupBy } from './group-by.js';
@@ -131,7 +132,7 @@ export class NotificationDeliveryService {
         : await this.deliverChannel(
             deliveries.map(({ id }) => id),
             channel,
-            this.createContent(deliveries),
+            await this.createContent(deliveries),
             attemptNumber,
             deliveredSubscriptionIds,
           );
@@ -304,10 +305,33 @@ export class NotificationDeliveryService {
    * @returns A digest for deliveries that share a digest, otherwise the single event.
    * @throws Error - When an event delivery lacks its repository, event type, or source work item.
    */
-  private createContent(deliveries: NotificationDeliveryModel[]): NotificationContent {
-    return deliveries[0]!.digestId
-      ? { events: deliveries.map((delivery) => this.createPayload(delivery)), overviewUrl: ENV.PUBLIC_URL }
-      : this.createPayload(deliveries[0]!);
+  private async createContent(deliveries: NotificationDeliveryModel[]): Promise<NotificationContent> {
+    const [first] = deliveries;
+    if (!first!.digestId) return this.createPayload(first!);
+    return {
+      events: deliveries.map((delivery) => this.createPayload(delivery)),
+      inboxUrl: new URL('/inbox', ENV.PUBLIC_URL).toString(),
+      openDecisions: await this.countOpenDecisions(first!.notificationChannelId),
+      overviewUrl: ENV.PUBLIC_URL,
+    };
+  }
+
+  /**
+   * Count the entries that wait for a decision in the repositories to which a channel is subscribed.
+   *
+   * @param notificationChannelId - Local identifier of the notification channel.
+   * @returns The number of entries. A subscription without a filter covers every repository.
+   */
+  private async countOpenDecisions(notificationChannelId: string): Promise<number> {
+    const subscriptions = await this.prisma.notificationEventSubscription.findMany({
+      select: { repositories: { select: { repositoryId: true } } },
+      where: { notificationChannelId },
+    });
+    const filtered = subscriptions.every(({ repositories }) => repositories.length > 0);
+    const repositoryIds = subscriptions.flatMap(({ repositories }) => repositories.map((entry) => entry.repositoryId));
+    return this.prisma.workItem.count({
+      where: { ...whereWorkItemView('NEEDS_DECISION'), ...(filtered ? { repositoryId: { in: repositoryIds } } : {}) },
+    });
   }
 
   /**

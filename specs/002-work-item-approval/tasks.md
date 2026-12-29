@@ -52,7 +52,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T008 [P] [US1] Emit `WORK_ITEM_ACTION_REQUIRED` and `WORK_ITEM_STATUS_CHANGED` through `apps/api/src/modules/notifications/notifications.service.ts`, offer them in `apps/web/app/components/modules/notifications/channel-dialog.vue`, and link to the inbox. Follow `data-model.md` for `NotificationDelivery.workItemId` and `WorkItem.announcedAt`.
   - Depends on: T004. Requirements: FR-008.
   - Acceptance: Each automatic change causes at most one of the two events, once per channel. Decisions of a user and the first import cause none.
-- [ ] T009 [US1] Begin digests with counts of new and completed entries and open decisions in `apps/api/src/modules/notifications/notification-delivery.service.ts` and `apps/api/src/modules/notifications/notification-channel-adapter.ts`.
+- [x] T009 [US1] Begin digests with counts of new and completed entries and open decisions in `apps/api/src/modules/notifications/notification-delivery.service.ts` and `apps/api/src/modules/notifications/notification-channel-adapter.ts`.
   - Depends on: T008. Requirements: FR-009.
   - Acceptance: Tests cover every counted type, only subscribed repositories, a shortened digest that keeps its counts, and a digest without completed entries.
 - [ ] T010 [US1] Document the inbox, the status, and the new events in `docs/guide/inbox.md` and `docs/notifications.md`, and add the page to `docs/.vitepress/config.mts`.

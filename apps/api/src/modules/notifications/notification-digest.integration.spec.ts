@@ -118,6 +118,37 @@ describe('notification digest integration', () => {
     expect(await prisma.notificationDeliveryAttempt.count()).toBe(5);
   });
 
+  it('counts the open decisions in the repositories of the channel', async () => {
+    const channel = await createChannel();
+    for (const number of [1, 2, 3, 4]) await openIssue(number);
+    for (const issue of await prisma.issue.findMany())
+      await prisma.workItem.create({
+        data: {
+          issueId: issue.id,
+          kind: 'ISSUE',
+          repositoryId: issue.repositoryId,
+          state: issue.number === '4' ? 'APPROVED' : 'NEW',
+        },
+      });
+    await makeDue();
+    await deliveries.deliverPending();
+    expect(send.mock.calls[0][1].openDecisions).toBe(3);
+
+    // With a filter in every subscription, other repositories do not count.
+    for (const { id } of await prisma.notificationEventSubscription.findMany())
+      await prisma.notificationEventSubscription.update({
+        data: { repositories: { create: { repositoryId: repositoryIds[0]! } } },
+        where: { id },
+      });
+    await openIssue(6);
+    await makeDue();
+    await deliveries.deliverPending();
+    expect(send.mock.calls[1]).toEqual([
+      expect.objectContaining({ id: channel.id }),
+      expect.objectContaining({ openDecisions: 1 }),
+    ]);
+  });
+
   it('retries a failed digest as a whole and stops after its successful delivery', async () => {
     await createChannel();
     await openIssue(1);
