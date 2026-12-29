@@ -1,0 +1,288 @@
+{
+  "name": "ezRepo merges",
+  "nodes": [
+    {
+      "id": "482978d1-d20a-5281-ad04-49b7f86550b5",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a204b3bf-5f62-5b3d-ae6b-972f91d6a4f6",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "url",
+              "name": "ezRepoUrl",
+              "type": "string",
+              "value": "https://ezrepo.example.com"
+            },
+            {
+              "id": "repositories",
+              "name": "repositories",
+              "type": "array",
+              "value": "[\"owner/repository\"]"
+            },
+            {
+              "id": "script",
+              "name": "workItemScript",
+              "type": "string",
+              "value": "/opt/ezrepo-runner/work-item.sh"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ddb42280-dd47-5406-92a9-f9443617602e",
+      "name": "List assigned repositories",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0],
+      "parameters": {
+        "url": "={{ $json.ezRepoUrl }}/api/v1/runner/repositories",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "waitBetweenTries": 5000,
+      "retryOnFail": true
+    },
+    {
+      "id": "53591028-6f28-5a04-8579-d09c73c80629",
+      "name": "Claim task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.ezRepoUrl }}/api/v1/runner/work-item-tasks/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ kinds: [\"MERGE\"] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "waitBetweenTries": 5000,
+      "executeOnce": true
+    },
+    {
+      "id": "eca5ed6e-9890-5059-bca0-68d44446e94e",
+      "name": "Prepare task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 0],
+      "parameters": {
+        "jsCode": "// Stop when there is no task. Refuse tasks of repositories that are not on the allowlist of this workflow.\nconst { body: task, statusCode } = $input.first().json;\nif (statusCode === 204 || !task?.id) return [];\nif (!/^[0-9a-f-]{36}$/.test(task.id)) throw new Error('The task ID is not valid.');\n\nconst found = $('List assigned repositories').all().find(({ json }) => json.id === task.repositoryId)?.json;\nconst repository = found?.providerType === 'GITHUB' ? `${found.owner}/${found.name}` : '';\nconst allowed =\n  $('Settings').first().json.repositories.includes(repository) && /^[\\w.-]+\\/[\\w.-]+$/.test(repository);\nconst result = allowed ? null : { errorCode: 'NOT_ALLOWED', leaseId: task.leaseId, outcome: 'FAILED' };\nconst encodedTask = Buffer.from(JSON.stringify(task)).toString('base64');\nreturn [{ json: { allowed, encodedTask, leaseId: task.leaseId, repository, result, taskId: task.id } }];\n"
+      }
+    },
+    {
+      "id": "4a3af764-0989-522b-862f-24f2cf5dae2f",
+      "name": "Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1100, 0],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "condition",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": "",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9b789311-9c74-5f23-9d5f-1df16af7e5b4",
+      "name": "Perform task",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [1320, -100],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ $('Settings').first().json.workItemScript }} '{{ $json.repository }}' '{{ $json.encodedTask }}'"
+      },
+      "retryOnFail": true
+    },
+    {
+      "id": "68c81ef8-c1ef-5846-9f60-d2ea8625cabf",
+      "name": "Read result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1540, -100],
+      "parameters": {
+        "jsCode": "// A task without a readable result is not reported: its lease expires and ezRepo offers it again.\nconst { code, stderr, stdout } = $input.first().json;\nif (code !== 0) throw new Error(`The task has no result: ${stderr}`);\nconst { errorCode, outcome } = JSON.parse(stdout);\nconst { leaseId } = $('Prepare task').first().json;\nreturn [{ json: { result: { errorCode, leaseId, outcome } } }];\n"
+      }
+    },
+    {
+      "id": "faf1dce2-3a01-579b-95ac-58fbdcd7b292",
+      "name": "Report result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1760, 60],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.ezRepoUrl }}/api/v1/runner/work-item-tasks/{{ $('Prepare task').first().json.taskId }}/result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.result) }}",
+        "options": {}
+      },
+      "waitBetweenTries": 5000,
+      "retryOnFail": true
+    }
+  ],
+  "connections": {
+    "Every minute": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settings",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "List assigned repositories",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "List assigned repositories": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Claim task",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Claim task": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare task",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare task": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Allowed?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Allowed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Perform task",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Report result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Perform task": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Report result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Report result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Claim task",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

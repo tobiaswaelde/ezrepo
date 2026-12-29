@@ -35,7 +35,7 @@ take it back.
 | **Planned**     | Reserved for automation                                 |
 | **In progress** | Reserved for automation                                 |
 | **In review**   | Reserved for automation                                 |
-| **Failed**      | Reserved for automation                                 |
+| **Failed**      | The automation stopped. The entry shows the reason      |
 
 An entry that is opened again at the provider becomes **New** again. When you update ezRepo or add a repository, its open
 issues and pull requests appear as **New** without a notification.
@@ -54,7 +54,8 @@ If the content changes while you read it, ezRepo refuses your decision and shows
 
 ezRepo only reads from your providers. An approval is stored in ezRepo and has no further effect without automation:
 ezRepo does not merge, close, label, or comment on anything. With the optional [automation](./automation), a runner in your
-own network shows the status as a label.
+own network shows the status as a label and merges approved pull requests after all checks have passed. The button is then
+named **Approve and merge**.
 
 Pull requests of [package updates](./package-updates) appear in the inbox with a link. You decide on them on the page of
 the update.

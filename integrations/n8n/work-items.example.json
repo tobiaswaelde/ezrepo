@@ -1,6 +1,7 @@
 {
   "owner/repository": {
-    "kinds": ["LABEL"],
-    "labelPrefixes": ["ezrepo-"]
+    "kinds": ["LABEL", "MERGE"],
+    "labelPrefixes": ["ezrepo-"],
+    "mergeMethod": "squash"
   }
 }

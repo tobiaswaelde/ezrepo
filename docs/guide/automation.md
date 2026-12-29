@@ -6,7 +6,8 @@ description: Let a runner in your own network act on the decisions that you make
 # Automation
 
 ezRepo only reads from your providers. A runner in your own network can act on your decisions in the
-[inbox](./inbox). At the moment, it can show the status of issues and pull requests as a label in GitHub repositories.
+[inbox](./inbox). In GitHub repositories, it can show the
+status of issues and pull requests as a label and merge approved pull requests.
 
 ## How it works
 
@@ -16,7 +17,7 @@ ezRepo only reads from your providers. A runner in your own network can act on y
 
 n8n opens every connection. **ezRepo needs no access to your network**, so you do not have to open a port or publish n8n.
 ezRepo also never receives the token for your provider. The runner does not receive commands from ezRepo, only data such
-as the number of an issue and the name of a label.
+as the number of an issue, the name of a label, or the approved commit.
 
 Every automation is off by default. A system administrator turns it on for each repository.
 
@@ -38,6 +39,24 @@ leaves all other labels unchanged. After several quick changes, it sets only the
 
 System administrators change the names under **Settings** > **System**. An empty name sets no label for this status. The
 labels only show the status: if you change them on GitHub, the status in ezRepo stays the same.
+
+## Merge approved pull requests
+
+After your approval, ezRepo waits until all checks of the approved commit have passed. Then the runner merges the pull
+request. In the inbox, the button is named **Approve and merge** in repositories with this automation.
+
+The runner merges only the version that you approved. Immediately before the merge, it checks again that:
+
+- the pull request still has the approved commit and target branch
+- it has no conflicts
+- every check has passed, also those that the repository does not require. At least one check must exist
+
+You cannot approve a draft or a pull request without any known check. When a check fails, or none appears within an hour,
+the entry becomes **Failed** and shows the reason. Fix the cause at the provider and select **Start again**. A new commit or
+another target branch always needs a new approval.
+
+The runner cannot bypass the protection of a branch. If GitHub requires a review, the merge fails until the review exists.
+[Package updates](./package-updates) are merged by their own workflow.
 
 ## Set up the label workflow
 
@@ -92,6 +111,38 @@ names without the prefix `ezrepo-`, add their prefix here first.
 
 Only changes from now on set a label. Existing entries receive one with their next change.
 
+## Set up the merge workflow
+
+Use the same host as for the labels. The workflow has its own tokens and its own switch.
+
+1. Create a token for ezRepo under **Settings** > **Runners** with the permission **Merge approved pull requests**.
+2. Give the token in `/opt/ezrepo-runner/work-item-token` read and write access to **Contents** and **Pull requests**, and
+   read access to **Issues**, **Actions**, and **Commit statuses**. If the host also sets labels, **Issues** needs write
+   access. **Contents** lets the token change code, so allow only the repositories that need it.
+3. In `/opt/ezrepo-runner/work-items.json`, add `MERGE` to the `kinds` of the repository. Set `mergeMethod` to `merge`,
+   `rebase`, or `squash` if you do not want the default `squash`:
+
+   ```json
+   {
+     "owner/repository": {
+       "kinds": ["LABEL", "MERGE"],
+       "mergeMethod": "squash"
+     }
+   }
+   ```
+
+4. Import `merge.json` into n8n, and set it up like [the label workflow](#_3-import-the-workflow) with the new token.
+5. In ezRepo, open the details of the repository and turn on **Merge approved pull requests**.
+
+Only approvals from now on lead to a merge. Pull requests that you approved earlier stay open. To merge one of them,
+withdraw its approval and approve it again.
+
+## If a merge fails
+
+The entry shows the reason in the inbox. **The runner does not allow this step** means that an allowlist does not contain
+the repository or `MERGE`. **The runner reported an error** usually means that the token for GitHub lacks a permission. The
+output of **Perform task** in n8n contains the details.
+
 ## If a label is missing
 
 - Check the executions of the workflow in n8n. The output of **Perform task** contains the reason for a refused task.
@@ -105,6 +156,6 @@ Only changes from now on set a label. Existing entries receive one with their ne
 
 - Use a separate token for ezRepo and for GitHub for each purpose, with only the listed permissions.
 - The token for GitHub exists only on the host. It is never sent to ezRepo or n8n.
-- A user who can start `work-item.sh` with SSH can change labels in all repositories in `work-items.json`. Protect the SSH
-  key in n8n.
+- A user who can start `work-item.sh` with SSH can perform the allowed tasks in all repositories in `work-items.json`.
+  This includes merges if `MERGE` is allowed. Protect the SSH key in n8n.
 - Revoke a token under **Settings** > **API tokens** if it may be exposed.

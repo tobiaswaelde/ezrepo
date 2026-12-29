@@ -100,7 +100,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T018 [P] [US3] Show the reasons that prevent an approval, the check status, and the activation in `apps/web/app/components/modules/inbox/` and `apps/web/app/components/modules/repositories/details/`.
   - Depends on: T017. Requirements: FR-003, FR-015, FR-017.
   - Acceptance: Browser tests cover "Approve and merge", every reason, a failed merge with retry, and a pull request of a package update with its link.
-- [ ] T019 [US3] Add the merge step to `integrations/n8n/work-item.mjs` with the workflow `integrations/n8n/merge.json`, and extend `docs/guide/automation.md`.
+- [x] T019 [US3] Add the merge step to `integrations/n8n/work-item.mjs` with the workflow `integrations/n8n/merge.json`, and extend `docs/guide/automation.md`.
   - Depends on: T016, T017. Requirements: FR-014, FR-017.
   - Acceptance: Script tests prove that a changed commit or target branch, a conflict, and missing required checks are not merged and return the matching error code. A repeated task after a merge succeeds without effect.
 

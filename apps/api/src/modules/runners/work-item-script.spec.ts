@@ -7,20 +7,37 @@ import { join, resolve } from 'node:path';
 
 const integration = resolve(process.cwd(), '../../integrations/n8n');
 const labelTask = { addLabel: 'ezrepo-approved', itemKind: 'ISSUE', kind: 'LABEL', number: 12, removeLabel: null };
+const mergeTask = {
+  expectedHeadSha: 'a'.repeat(40),
+  expectedTargetBranch: 'main',
+  itemKind: 'PULL_REQUEST',
+  kind: 'MERGE',
+  number: 12,
+};
 const succeeded = { errorCode: null, outcome: 'SUCCEEDED' };
 
 describe('runner script for work items', () => {
+  let checks: { conclusion: string | null; status: string }[] | null;
+  let commitStatus: { state: string; total_count: number };
   let directory: string;
   let itemLabels: string[];
   let itemStatus: number;
+  let mergeRequests: object[];
+  let mergeStatus: number;
+  let pull: { base: object; head: object; mergeable: boolean | null; merged: boolean; state: string };
   let pullRequest: boolean;
   let repositoryLabels: string[];
   let server: Server;
   let writes: string[];
 
   beforeEach(async () => {
+    checks = [{ conclusion: 'success', status: 'completed' }];
+    commitStatus = { state: 'pending', total_count: 0 };
     itemLabels = ['bug'];
     itemStatus = 200;
+    mergeRequests = [];
+    mergeStatus = 200;
+    pull = { base: { ref: 'main' }, head: { sha: 'a'.repeat(40) }, mergeable: true, merged: false, state: 'open' };
     pullRequest = false;
     repositoryLabels = ['bug'];
     writes = [];
@@ -50,6 +67,16 @@ describe('runner script for work items', () => {
     const input = (body ? JSON.parse(body) : {}) as { labels: string[]; name: string };
     if (method === 'GET' && path === 'issues/12')
       return [itemStatus, { labels: itemLabels.map((name) => ({ name })), ...(pullRequest && { pull_request: {} }) }];
+    if (path === 'pulls/12') return [200, pull];
+    if (path === 'pulls/12/merge') {
+      mergeRequests.push(input);
+      if (mergeStatus === 200) pull.merged = true;
+      return [mergeStatus, {}];
+    }
+    if (path.includes('/check-runs?')) return checks ? [200, { check_runs: checks }] : [403, {}];
+    if (path.startsWith('actions/runs?'))
+      return [200, { workflow_runs: [{ conclusion: 'success', status: 'completed' }] }];
+    if (path.endsWith('/status')) return [200, commitStatus];
     if (method === 'GET') return [repositoryLabels.some(equals(path.replace('labels/', ''))) ? 200 : 404, {}];
     if (path === 'labels') {
       repositoryLabels.push(input.name);
@@ -145,6 +172,65 @@ describe('runner script for work items', () => {
     expect(await perform({})).toBeNull();
   });
 
+  describe('merge', () => {
+    const merge = (task: object = {}, settings: object = {}) =>
+      perform({ ...mergeTask, ...task }, { kinds: ['MERGE'], ...settings });
+
+    beforeEach(() => (pullRequest = true));
+
+    it('merges exactly the approved commit and changes nothing when repeated', async () => {
+      expect(await merge()).toEqual(succeeded);
+      expect(await merge()).toEqual(succeeded);
+      expect(mergeRequests).toEqual([{ merge_method: 'squash', sha: 'a'.repeat(40) }]);
+      expect(writes).toEqual(['PUT pulls/12/merge']);
+    });
+
+    it('uses the configured method and accepts skipped checks and a passed commit status', async () => {
+      checks = [{ conclusion: 'skipped', status: 'completed' }];
+      commitStatus = { state: 'success', total_count: 1 };
+      expect(await merge({}, { mergeMethod: 'rebase' })).toEqual(succeeded);
+      expect(mergeRequests).toEqual([{ merge_method: 'rebase', sha: 'a'.repeat(40) }]);
+    });
+
+    it('reads the workflow runs when the token cannot read checks', async () => {
+      checks = null;
+      expect(await merge()).toEqual(succeeded);
+    });
+
+    it.each<[string, string, () => unknown]>([
+      ['a changed commit', 'HEAD_CHANGED', () => (pull.head = { sha: 'b'.repeat(40) })],
+      ['a changed target branch', 'TARGET_CHANGED', () => (pull.base = { ref: 'release' })],
+      ['a conflict', 'CONFLICT', () => (pull.mergeable = false)],
+      ['a closed pull request', 'INTERNAL', () => (pull.state = 'closed')],
+      ['a commit without checks', 'CHECKS_NOT_PASSED', () => (checks = [])],
+      ['only skipped checks', 'CHECKS_NOT_PASSED', () => (checks = [{ conclusion: 'skipped', status: 'completed' }])],
+      ['a running check', 'CHECKS_NOT_PASSED', () => checks!.push({ conclusion: null, status: 'in_progress' })],
+      ['a failed check', 'CHECKS_NOT_PASSED', () => checks!.push({ conclusion: 'failure', status: 'completed' })],
+      ['a failed status', 'CHECKS_NOT_PASSED', () => (commitStatus = { state: 'failure', total_count: 1 })],
+      ['an issue', 'NOT_ALLOWED', () => (pullRequest = false)],
+    ])('does not merge %s', async (_, errorCode, change) => {
+      change();
+      expect(await merge()).toEqual({ errorCode, outcome: 'FAILED' });
+      expect(writes).toEqual([]);
+    });
+
+    it.each([
+      [405, 'CHECKS_NOT_PASSED'],
+      [409, 'HEAD_CHANGED'],
+      [403, 'INTERNAL'],
+    ])('reports a merge that the provider refuses with %s', async (status, errorCode) => {
+      mergeStatus = status;
+      expect(await merge()).toEqual({ errorCode, outcome: 'FAILED' });
+    });
+
+    it('refuses a task without a valid commit or target branch', async () => {
+      const refused = { errorCode: 'NOT_ALLOWED', outcome: 'FAILED' };
+      expect(await merge({ expectedHeadSha: '../main' })).toEqual(refused);
+      expect(await merge({ expectedTargetBranch: null })).toEqual(refused);
+      expect(writes).toEqual([]);
+    });
+  });
+
   it('starts the container with the token in the environment and refuses unsafe arguments', () => {
     writeFileSync(join(directory, 'docker'), '#!/bin/sh\necho "$WORK_ITEM_TOKEN" >&2\nprintf "%s\\n" "$@"\n');
     chmodSync(join(directory, 'docker'), 0o755);
@@ -164,8 +250,11 @@ describe('runner script for work items', () => {
   });
 });
 
-describe('n8n label workflow', () => {
-  const workflow = JSON.parse(readFileSync(join(integration, 'labels.json'), 'utf8')) as {
+describe.each([
+  ['labels.json', 'LABEL'],
+  ['merge.json', 'MERGE'],
+])('n8n workflow %s', (file, kind) => {
+  const workflow = JSON.parse(readFileSync(join(integration, file), 'utf8')) as {
     nodes: { credentials?: unknown; name: string; parameters: { jsCode?: string; jsonBody?: string } }[];
   };
   const task = { id: '0b8e0a52-54f3-4c57-9c8b-3f6f5f7a9d10', leaseId: 'lease', repositoryId: 'repository-id' };
@@ -216,9 +305,9 @@ describe('n8n label workflow', () => {
     expect(() => runCode('Read result', { code: 1, stderr: 'not available' }, outputs)).toThrow('not available');
   });
 
-  it('claims only label tasks and contains no credentials', () => {
+  it('claims only its own kind of task and contains no credentials', () => {
     const claim = workflow.nodes.find(({ name }) => name === 'Claim task')!;
-    expect(claim.parameters.jsonBody).toContain('{ kinds: ["LABEL"] }');
+    expect(claim.parameters.jsonBody).toContain(`{ kinds: ["${kind}"] }`);
     expect(workflow.nodes.filter((node) => node.credentials)).toEqual([]);
   });
 });

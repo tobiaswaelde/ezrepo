@@ -88,7 +88,71 @@ async function updateLabels() {
   if (adding) await expect([200], 'POST', `issues/${task.number}/labels`, { labels: [addLabel] });
 }
 
-const actions = { LABEL: updateLabels };
+/** Load all checks of a commit. */
+async function getChecks(sha) {
+  const checks = [];
+  let path = `commits/${sha}/check-runs?`;
+  for (let page = 1; ; page += 1) {
+    const { body, status } = await expect([200, 403], 'GET', `${path}per_page=100&page=${page}`);
+    if (status === 403) {
+      if (!path.startsWith('commits/')) throw new TaskError('INTERNAL', 'The token cannot read the checks.');
+      // GitHub does not let fine-grained tokens read the checks of private repositories. Use the workflow runs instead.
+      path = `actions/runs?head_sha=${sha}&`;
+      page = 0;
+      continue;
+    }
+    const found = body.check_runs ?? body.workflow_runs;
+    checks.push(...found);
+    if (found.length < 100) return checks;
+  }
+}
+
+/** Require that every check of a commit passed, also checks that the repository does not require. */
+async function assertChecksPassed(sha) {
+  const conclusions = (await getChecks(sha)).map((check) =>
+    check.status === 'completed' ? check.conclusion : check.status,
+  );
+  const { body: status } = await expect([200], 'GET', `commits/${sha}/status`);
+  const passed =
+    conclusions.every((conclusion) => ['neutral', 'skipped', 'success'].includes(conclusion)) &&
+    (status.total_count === 0 || status.state === 'success') &&
+    (conclusions.includes('success') || status.total_count > 0);
+  if (!passed) throw new TaskError('CHECKS_NOT_PASSED', `Checks: ${conclusions.join(', ')}; status: ${status.state}.`);
+}
+
+/** Load the pull request and require the approved commit and target branch. */
+async function getApprovedPullRequest() {
+  const { expectedHeadSha, expectedTargetBranch } = task;
+  if (task.itemKind !== 'PULL_REQUEST' || !/^[0-9a-f]{40,64}$/.test(expectedHeadSha) || !expectedTargetBranch)
+    throw new TaskError('NOT_ALLOWED', 'The task does not describe an approved pull request.');
+  const { body } = await expect([200], 'GET', `pulls/${task.number}`);
+  if (body.merged) return body;
+  if (body.state !== 'open') throw new TaskError('INTERNAL', 'The pull request is closed.');
+  if (body.head.sha !== expectedHeadSha) throw new TaskError('HEAD_CHANGED', 'The pull request has another commit.');
+  if (body.base.ref !== expectedTargetBranch)
+    throw new TaskError('TARGET_CHANGED', 'The pull request has another target branch.');
+  if (body.mergeable === false) throw new TaskError('CONFLICT', 'The pull request has conflicts.');
+  return body;
+}
+
+/** Merge exactly the approved commit after all checks passed. A repeated task finds the merged pull request. */
+async function merge() {
+  await getItem();
+  if ((await getApprovedPullRequest()).merged) return;
+  await assertChecksPassed(task.expectedHeadSha);
+  const { body, status } = await expect([200, 405, 409], 'PUT', `pulls/${task.number}/merge`, {
+    merge_method: settings.mergeMethod ?? 'squash',
+    sha: task.expectedHeadSha,
+  });
+  if (status === 200) return;
+  // GitHub calculates conflicts in the background, so the first look may not have shown them.
+  if ((await getApprovedPullRequest()).merged) return;
+  if (status === 409) throw new TaskError('HEAD_CHANGED', body?.message);
+  // GitHub refuses the merge, for example because a required check or review is missing.
+  throw new TaskError('CHECKS_NOT_PASSED', body?.message);
+}
+
+const actions = { LABEL: updateLabels, MERGE: merge };
 
 /** Check the allowlist of this host and perform the task. */
 async function perform() {
