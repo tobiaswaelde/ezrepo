@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+### Minor Changes
+
+- d5cbef3: Show one message with a retry for everything that failed to load on a page, without horizontal scrolling, and no longer
+  present failed lists as empty. Detect missing database migrations: ezRepo explains the problem in one banner, pauses
+  background jobs, and continues without a restart after the update. Error responses no longer contain database details.
+
+### Patch Changes
+
+- 0da41f6: Accept only documented fields and options for filters and sort orders in lists.
+
 ## 1.2.0
 
 ### Minor Changes
