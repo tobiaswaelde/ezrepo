@@ -55,6 +55,7 @@ overrides:
   ws@>=8.0.0 <8.23.0: 8.23.0
 
 patchedDependencies:
+  '@querry-kit/nuxt-ui@4.3.1': 47d5db3ec1f04adfdf287114f56a5fada7196a86f2442413072cda204170011f
   braces@3.0.3: ee0582ef188bcf5aca45b88775cbc0308f5c50c9164d72f4035dfdce2b8fa16a
 
 importers:
@@ -158,8 +159,8 @@ importers:
         specifier: ^7.10.1
         version: 7.10.1(@typescript/typescript6@6.0.2)(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(magicast@0.5.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
       '@querry-kit/nest':
-        specifier: ^1.1.2
-        version: 1.1.2(@casl/ability@7.1.1)(@casl/prisma@2.2.0(@casl/ability@7.1.1)(@prisma/client@7.10.1(@typescript/typescript6@6.0.2)(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(magicast@0.5.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))))(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.3.3)(@nestjs/swagger@12.1.0(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.3.3)(@typescript/typescript6@6.0.2)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2))(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(zod@4.6.7)
+        specifier: ^2.1.2
+        version: 2.1.2(@casl/ability@7.1.1)(@casl/prisma@2.2.0(@casl/ability@7.1.1)(@prisma/client@7.10.1(@typescript/typescript6@6.0.2)(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(magicast@0.5.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))))(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.3.3)(@nestjs/swagger@12.1.0(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.3.3)(@typescript/typescript6@6.0.2)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2))(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(zod@4.6.7)
       '@scalar/nestjs-api-reference':
         specifier: ^1.2.34
         version: 1.2.34
@@ -199,6 +200,9 @@ importers:
       prisma:
         specifier: ^7.10.1
         version: 7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(magicast@0.5.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      qs:
+        specifier: ^6.17.1
+        version: 6.17.1
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -257,6 +261,9 @@ importers:
       '@types/picomatch':
         specifier: ^4.0.3
         version: 4.0.3
+      '@types/qs':
+        specifier: ^6.15.1
+        version: 6.15.1
       '@types/semver':
         specifier: ^7.8.0
         version: 7.8.0
@@ -309,11 +316,11 @@ importers:
         specifier: ^1.0.3
         version: 1.0.3(@nuxt/schema@4.6.4)(confbox@0.2.4)(dotenv@18.0.9)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.141.0)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1)))
       '@querry-kit/nuxt':
-        specifier: ^0.2.10
-        version: 0.2.10(@vueuse/core@15.0.0(vue@3.5.44(@typescript/typescript6@6.0.2)))(@vueuse/router@15.0.0(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2)))(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2))
+        specifier: ^1.1.2
+        version: 1.1.2(@vueuse/core@15.0.0(vue@3.5.44(@typescript/typescript6@6.0.2)))(@vueuse/router@15.0.0(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2)))(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2))
       '@querry-kit/nuxt-ui':
-        specifier: ^3.3.10
-        version: 3.3.10(66a7113e650f9995362a9ebc50205a13)
+        specifier: ^4.3.1
+        version: 4.3.1(patch_hash=47d5db3ec1f04adfdf287114f56a5fada7196a86f2442413072cda204170011f)(84b31f170f554f3a2510521ede50b7b1)
       '@tanstack/table-core':
         specifier: ^9.3.1
         version: 9.3.1
@@ -3395,9 +3402,9 @@ packages:
   '@quansync/fs@1.1.0':
     resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
 
-  '@querry-kit/nest@1.1.2':
-    resolution: {integrity: sha512-ZCwEUyuzHD8uuVGKpAT/wvVTUos3tDaKXzO5pK7rY8OZtqaOrNmbs4e4PmUkAap882eBa8R4Oyp84+5X0cTMhg==}
-    engines: {node: '>=24'}
+  '@querry-kit/nest@2.1.2':
+    resolution: {integrity: sha512-7b0zRRa0tWH4qAtf+WPyFqi9v9QPSvillO0JpM57QwJgGZIwAfW8vxV+uPkumNaUu5IsZK/uCQdtQZagyDag7w==}
+    engines: {node: '>=26.13.0'}
     peerDependencies:
       '@casl/ability': ^6.7.3 || ^7.0.0
       '@casl/prisma': ^1.5.2 || ^2.0.0
@@ -3420,19 +3427,19 @@ packages:
       zod:
         optional: true
 
-  '@querry-kit/nuxt-ui@3.3.10':
-    resolution: {integrity: sha512-QEinJK2aAAyyCNTfZRZgDTsX+6CvqX2aB0cYPQm0L5E5kiY0yM3hcWfjFx8gXowOxTGZSJPzyn4bc9u/BJ7YEw==}
-    engines: {node: '>=24'}
+  '@querry-kit/nuxt-ui@4.3.1':
+    resolution: {integrity: sha512-zoR8a2NJmB1gaew9bs2NHdiKguWDSh1/wVL6mH3qogodE8BZN+FMu+0VvgmnouqSA8DVWKQ+lfJ6aPvYGBDmOg==}
+    engines: {node: '>=26.13.0'}
     peerDependencies:
       '@nuxt/ui': ^4.0.0
-      '@querry-kit/nuxt': ^0.2.0
+      '@querry-kit/nuxt': ^0.2.0 || ^1.0.0
       '@vueuse/core': ^14.4.0 || ^15.0.0
       nuxt: ^4.0.0
       vue: ^3.5.0
 
-  '@querry-kit/nuxt@0.2.10':
-    resolution: {integrity: sha512-1PSNFnpVaTvvsHhZdB8a3s8TTGBGf81ghLussGYV/VC5v+XlmMnHA/WqbP3Qzv1XRR+yxFk9MvgoNEPzfxqsfQ==}
-    engines: {node: '>=24'}
+  '@querry-kit/nuxt@1.1.2':
+    resolution: {integrity: sha512-FgpbPKcp4bVK39xuREKCpzyL+wlKHbgKFDd5yPpzEVAG8Ynbw2JcwCKdTf3iGoM5azggUeJt+9Fz+/IZ4kaleg==}
+    engines: {node: '>=26.13.0'}
     peerDependencies:
       '@vueuse/core': ^14.3.0 || ^15.0.0
       '@vueuse/router': ^14.3.0 || ^15.0.0
@@ -14743,7 +14750,7 @@ snapshots:
     dependencies:
       quansync: 1.0.0
 
-  '@querry-kit/nest@1.1.2(@casl/ability@7.1.1)(@casl/prisma@2.2.0(@casl/ability@7.1.1)(@prisma/client@7.10.1(@typescript/typescript6@6.0.2)(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(magicast@0.5.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))))(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.3.3)(@nestjs/swagger@12.1.0(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.3.3)(@typescript/typescript6@6.0.2)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2))(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(zod@4.6.7)':
+  '@querry-kit/nest@2.1.2(@casl/ability@7.1.1)(@casl/prisma@2.2.0(@casl/ability@7.1.1)(@prisma/client@7.10.1(@typescript/typescript6@6.0.2)(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(magicast@0.5.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))))(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.3.3)(@nestjs/swagger@12.1.0(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.3.3)(@typescript/typescript6@6.0.2)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2))(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(zod@4.6.7)':
     dependencies:
       '@nestjs/common': 12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
       '@nestjs/core': 12.3.3(@nestjs/common@12.3.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/platform-express@12.3.3)(@nestjs/websockets@12.3.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -14757,10 +14764,10 @@ snapshots:
       class-validator: 0.15.1
       zod: 4.6.7
 
-  '@querry-kit/nuxt-ui@3.3.10(66a7113e650f9995362a9ebc50205a13)':
+  '@querry-kit/nuxt-ui@4.3.1(patch_hash=47d5db3ec1f04adfdf287114f56a5fada7196a86f2442413072cda204170011f)(84b31f170f554f3a2510521ede50b7b1)':
     dependencies:
       '@nuxt/ui': 4.12.0(92fd3a54a91e4308e21978696ce9bccf)
-      '@querry-kit/nuxt': 0.2.10(@vueuse/core@15.0.0(vue@3.5.44(@typescript/typescript6@6.0.2)))(@vueuse/router@15.0.0(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2)))(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2))
+      '@querry-kit/nuxt': 1.1.2(@vueuse/core@15.0.0(vue@3.5.44(@typescript/typescript6@6.0.2)))(@vueuse/router@15.0.0(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2)))(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2))
       '@vueuse/core': 15.0.0(vue@3.5.44(@typescript/typescript6@6.0.2))
       nuxt: 4.6.4(775e4a737f0cebabc8943c70cf5a9d74)
       vue: 3.5.44(@typescript/typescript6@6.0.2)
@@ -14769,7 +14776,7 @@ snapshots:
       - '@types/sortablejs'
       - '@vue/composition-api'
 
-  '@querry-kit/nuxt@0.2.10(@vueuse/core@15.0.0(vue@3.5.44(@typescript/typescript6@6.0.2)))(@vueuse/router@15.0.0(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2)))(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2))':
+  '@querry-kit/nuxt@1.1.2(@vueuse/core@15.0.0(vue@3.5.44(@typescript/typescript6@6.0.2)))(@vueuse/router@15.0.0(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2)))(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2))':
     dependencies:
       '@vueuse/core': 15.0.0(vue@3.5.44(@typescript/typescript6@6.0.2))
       '@vueuse/router': 15.0.0(vue-router@5.4.0(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@4.1.0(@typescript/typescript6@6.0.2)(@vue/devtools-api@8.2.1)(vue@3.5.44(@typescript/typescript6@6.0.2)))(rolldown@1.2.19)(rollup@4.71.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.44(@typescript/typescript6@6.0.2)))(vue@3.5.44(@typescript/typescript6@6.0.2))

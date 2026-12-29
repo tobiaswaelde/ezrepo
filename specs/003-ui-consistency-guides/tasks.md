@@ -62,46 +62,46 @@ No common blocking tasks. The foundations of a story are its first tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 2.
 
-- [ ] T009 [US2] Upgrade `@querry-kit/nest`, `@querry-kit/nuxt`, and `@querry-kit/nuxt-ui` to the versions in `research.md` R4 in `apps/api/package.json`, `apps/web/package.json`, and `pnpm-lock.yaml`, without new functions.
+- [x] T009 [US2] Upgrade `@querry-kit/nest`, `@querry-kit/nuxt`, and `@querry-kit/nuxt-ui` to the versions in `research.md` R4 in `apps/api/package.json`, `apps/web/package.json`, and `pnpm-lock.yaml`, without new functions.
   - Depends on: T001. Requirements: FR-012.
   - Acceptance: All tests, type checks, and builds pass without weaker expectations. Saved table settings stay valid. `?` opens only the shortcut window.
-- [ ] T010 [US2] Add the grouping foundation in `apps/api/src/grouping/` with the kinds `scalar`, `foreignKey`, and `relationEnum`, set the query parser in `apps/api/src/main.ts`, and add `group-by` to `repositories` as the first resource.
+- [x] T010 [US2] Add the grouping foundation in `apps/api/src/grouping/` with the kinds `scalar`, `foreignKey`, and `relationEnum`, set the query parser in `apps/api/src/main.ts`, and add `group-by` to `repositories` as the first resource.
   - Depends on: T009. Requirements: FR-008, FR-009.
   - Acceptance: Tests fix the response of the contract and cover all three kinds, names, empty values, filters, search, paging, unknown fields, and fields without permission. Two users with different repositories see different groups. The counts add up to the list total. Existing requests work with the new query parser.
-- [ ] T011 [US2] Add the common table in `apps/web/app/components/common/data-table/` with toolbar, footer, group names, loading mode, empty text, and errors, extend `apps/web/app/composables/api/table.ts`, and use it in `apps/web/app/pages/repositories/index.vue`.
+- [x] T011 [US2] Add the common table in `apps/web/app/components/common/data-table/` with toolbar, footer, group names, loading mode, empty text, and errors, extend `apps/web/app/composables/api/table.ts`, and use it in `apps/web/app/pages/repositories/index.vue`.
   - Depends on: T004, T010. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Browser tests cover two levels, translated enum values, infinite scroll in and outside of groups, a failed request for more rows, "Load more" with the keyboard, saved settings, row actions, and filter options. Existing tests for repositories pass.
-- [ ] T012 [P] [US2] Add `group-by` with the fields of the contract to `apps/api/src/modules/{issues,pull-requests,workflow-runs}/`, including `needs-attention`.
+- [x] T012 [P] [US2] Add `group-by` with the fields of the contract to `apps/api/src/modules/{issues,pull-requests,workflow-runs}/`, including `needs-attention`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Tests for every field check the total and two users. The definition of the latest run per workflow also applies to groups of `needs-attention`.
-- [ ] T013 [P] [US2] Add `group-by` to `apps/api/src/modules/package-updates/` and `apps/api/src/modules/security-alerts/`.
+- [x] T013 [P] [US2] Add `group-by` to `apps/api/src/modules/package-updates/` and `apps/api/src/modules/security-alerts/`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Users without access to alerts get 400 for `fixesSecurityAlert` and no groups of alerts. The kind of a page limits its groups. Security updates stay first in the default order.
-- [ ] T014 [P] [US2] Add `group-by` to `apps/api/src/modules/notifications/`, `apps/api/src/modules/auth/users.controller.ts`, and `apps/api/src/modules/providers/provider-accounts.controller.ts`.
+- [x] T014 [P] [US2] Add `group-by` to `apps/api/src/modules/notifications/`, `apps/api/src/modules/auth/users.controller.ts`, and `apps/api/src/modules/providers/provider-accounts.controller.ts`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Tests for every field check the total and the access rules of the lists. No response contains addresses or credentials of a channel or account.
-- [ ] T015 [P] [US2] Use the common table for issues and pull requests in `apps/web/app/components/modules/work-items/table-page.vue`.
+- [x] T015 [P] [US2] Use the common table for issues and pull requests in `apps/web/app/components/modules/work-items/table-page.vue`.
   - Depends on: T011, T012. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Summary cards, filters in the address, labels, and links to details work with and without grouping. Browser tests group by status, repository, author, and provider.
-- [ ] T016 [P] [US2] Use the common table for workflow runs and runs that need attention in `apps/web/app/components/modules/workflow-runs/table-page.vue`.
+- [x] T016 [P] [US2] Use the common table for workflow runs and runs that need attention in `apps/web/app/components/modules/workflow-runs/table-page.vue`.
   - Depends on: T011, T012. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Live updates change loaded rows and counts without a duplicate and without moving the view. Browser tests group by status, workflow, and repository.
-- [ ] T017 [P] [US2] Use the common table for package updates and security alerts in `apps/web/app/components/modules/updates/table-page.vue` and `apps/web/app/components/modules/security-alerts/table-page.vue`.
+- [x] T017 [P] [US2] Use the common table for package updates and security alerts in `apps/web/app/components/modules/updates/table-page.vue` and `apps/web/app/components/modules/security-alerts/table-page.vue`.
   - Depends on: T011, T013. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: The selection for an approval stays correct over groups and loaded batches and keeps its limits. Viewers without access to alerts are not offered the security field.
-- [ ] T018 [P] [US2] Use the common table for channels, delivery history, users, and provider accounts in `apps/web/app/pages/notifications/` and `apps/web/app/pages/admin/`.
+- [x] T018 [P] [US2] Use the common table for channels, delivery history, users, and provider accounts in `apps/web/app/pages/notifications/` and `apps/web/app/pages/admin/`.
   - Depends on: T011, T014. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Dialogs, tests of a channel, and row actions update the right group. Existing browser tests pass.
-- [ ] T019 [US2] Add the resource `workflow-runs/awaiting-approval` with list and `group-by` in `apps/api/src/modules/workflow-runs/`, and use the common table in `apps/web/app/pages/workflows/awaiting-approval.vue`.
+- [x] T019 [US2] Add the resource `workflow-runs/awaiting-approval` with list and `group-by` in `apps/api/src/modules/workflow-runs/`, and use the common table in `apps/web/app/pages/workflows/awaiting-approval.vue`.
   - Depends on: T011, T012. Requirements: FR-008, FR-009, FR-010, FR-012.
   - Acceptance: The page shows the same entries as before for two users. Search, sorting, and paging run in the API. The dashboard is unchanged.
-- [ ] T020 [US2] Change repository jobs to a Query Kit resource with `group-by` in `apps/api/src/modules/providers/repository-sync-jobs.service.ts`, and use the common table in `apps/web/app/pages/jobs.vue`.
+- [x] T020 [US2] Change repository jobs to a Query Kit resource with `group-by` in `apps/api/src/modules/providers/repository-sync-jobs.service.ts`, and use the common table in `apps/web/app/pages/jobs.vue`.
   - Depends on: T011. Requirements: FR-008, FR-009, FR-010, FR-012.
   - Acceptance: Repositories without a job have their own group. The refresh every 5 seconds keeps scroll position, open groups, and loaded rows. Existing access rules and actions stay.
-- [ ] T021 [P] [US2] Add the adapter for loaded rows in `apps/web/app/components/common/data-table/local-table.ts`, and use it in `apps/web/app/components/modules/repositories/details/{members-card,workflow-filters-card}.vue` and `apps/web/app/components/modules/repositories/repository-selection-table.vue`.
+- [x] T021 [P] [US2] Add the adapter for loaded rows in `apps/web/app/composables/api/local-table.ts`, and use it in `apps/web/app/components/modules/repositories/details/{members-card,workflow-filters-card}.vue` and `apps/web/app/components/modules/repositories/repository-selection-table.vue`.
   - Depends on: T011. Requirements: FR-008, FR-012.
   - Acceptance: Tests cover groups, search, sorting, and the selection inside the dialog. These tables do not offer infinite scroll.
-- [ ] T022 [US2] Measure lists and groups with 100 repositories and 10,000 entries in `apps/api/src/scripts/`, and add indexes in `apps/api/prisma/` only where a measurement needs them.
+- [x] T022 [US2] Measure lists and groups with 100 repositories and 10,000 entries in `apps/api/src/scripts/`, and add indexes in `apps/api/prisma/` only where a measurement needs them.
   - Depends on: T015, T016, T017, T018, T019, T020. Requirements: FR-008, FR-010.
   - Acceptance: Every group request and every batch takes less than 1 second. A browser test loads 1,000 rows without a duplicate or gap. The measured values are in the pull request.
 

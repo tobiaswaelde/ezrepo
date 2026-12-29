@@ -9,19 +9,21 @@
         :disabled="loading"
         :placeholder="$t('repositories.repositorySearchPlaceholder')"
       />
-      <p class="shrink-0 text-sm text-muted" aria-live="polite">
-        {{ $t('repositories.selectedCount', { count: selectedRepositoryIds.length }) }}
-      </p>
+      <div class="flex shrink-0 items-center gap-2">
+        <p class="text-sm text-muted" aria-live="polite">
+          {{ $t('repositories.selectedCount', { count: selectedRepositoryIds.length }) }}
+        </p>
+        <CommonDataTableToolbar :sort-fields="sortableFields" :table="table" />
+      </div>
     </div>
-    <div class="max-h-80 overflow-auto rounded-md border border-default">
-      <UTable
-        sticky
-        :columns="columns"
-        :data="filteredRepositories"
+    <div class="flex max-h-80 flex-col overflow-hidden rounded-md border border-default">
+      <CommonDataTable
+        flexible-column="name"
         :empty="$t('repositories.noMatchingRepositories')"
-        :loading="loading"
+        :label="$t('repositories.addSteps.repository')"
+        :table="table"
       >
-        <template #select-header>
+        <template #leading-header>
           <UCheckbox
             :aria-label="$t('repositories.selectAllRepositories')"
             :disabled="visibleSelectableRepositories.length === 0"
@@ -30,35 +32,41 @@
             @update:model-value="toggleVisibleRepositories($event === true)"
           />
         </template>
-        <template #select-cell="{ row }">
+        <template #leading="{ item }">
           <UCheckbox
+            v-if="item"
             :aria-label="
               $t('repositories.selectRepository', {
-                repository: `${row.original.owner}/${row.original.name}`,
+                repository: `${item.owner}/${item.name}`,
               })
             "
-            :disabled="row.original.tracked"
-            :model-value="selectedRepositoryIds.includes(row.original.providerRepositoryId)"
+            :disabled="item.tracked"
+            :model-value="selectedRepositoryIds.includes(item.providerRepositoryId)"
             @click.stop
-            @update:model-value="setRepositorySelected(row.original.providerRepositoryId, $event === true)"
+            @update:model-value="setRepositorySelected(item.providerRepositoryId, $event === true)"
           />
         </template>
-        <template #tracked-cell="{ row }">
-          <UBadge variant="subtle" :color="row.original.tracked ? 'neutral' : 'success'">
-            {{ row.original.tracked ? $t('repositories.alreadyTracked') : $t('repositories.available') }}
+        <template #tracked-cell="{ item }">
+          <UBadge variant="subtle" :color="item.tracked ? 'neutral' : 'success'">
+            {{ item.tracked ? $t('repositories.alreadyTracked') : $t('repositories.available') }}
           </UBadge>
         </template>
-      </UTable>
+      </CommonDataTable>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { TableColumn } from '#ui/types';
-import { computed, ref } from 'vue';
+import type { SortingField } from '@querry-kit/nuxt-ui/types';
+import { computed, ref, toRef } from 'vue';
 
 import { defineModel, defineProps } from 'vue';
+import type { DataTableGroupField } from '~/composables/api/data-table';
+import { useLocalTable } from '~/composables/api/local-table';
 import type { ProviderRepository } from '~/types/api/resources';
+import type { ColumnDefinition } from '~/types/table';
+
+type RepositoryRow = ProviderRepository & Record<string, unknown> & { id: string };
 
 const props = defineProps<{
   loading: boolean;
@@ -67,12 +75,6 @@ const props = defineProps<{
 const selectedRepositoryIds = defineModel<string[]>('selectedRepositoryIds', { required: true });
 const { t } = useI18n();
 const search = ref('');
-const columns = computed<TableColumn<ProviderRepository>[]>(() => [
-  { id: 'select' },
-  { accessorKey: 'owner', header: t('repositories.columns.owner'), id: 'owner' },
-  { accessorKey: 'name', header: t('repositories.columns.name'), id: 'name' },
-  { accessorKey: 'tracked', header: t('repositories.columns.status'), id: 'tracked' },
-]);
 const filteredRepositories = computed(() => {
   const normalizedSearch = search.value.trim().toLocaleLowerCase();
   if (!normalizedSearch) return props.repositories;
@@ -81,6 +83,27 @@ const filteredRepositories = computed(() => {
       value.toLocaleLowerCase().includes(normalizedSearch),
     ),
   );
+});
+const rows = computed<RepositoryRow[]>(() =>
+  filteredRepositories.value.map((repository) => ({ ...repository, id: repository.providerRepositoryId })),
+);
+const columnDefinition = computed<ColumnDefinition<RepositoryRow>[]>(() => [
+  { accessorKey: 'owner', header: t('repositories.columns.owner'), id: 'owner' },
+  { accessorKey: 'name', header: t('repositories.columns.name'), id: 'name' },
+  { accessorKey: 'tracked', header: t('repositories.columns.status'), id: 'tracked' },
+]);
+const sortableFields = computed<SortingField[]>(() => [
+  { label: t('repositories.columns.owner'), value: 'owner' },
+  { label: t('repositories.columns.name'), value: 'name' },
+  { label: t('repositories.columns.status'), value: 'tracked' },
+]);
+const groupFields = computed<DataTableGroupField[]>(() => [{ label: t('repositories.columns.owner'), value: 'owner' }]);
+const table = useLocalTable<RepositoryRow>({
+  columnDefinition,
+  groupFields,
+  loading: toRef(() => props.loading),
+  name: 'repository-selection',
+  rows,
 });
 const visibleSelectableRepositories = computed(() =>
   filteredRepositories.value.filter((repository) => !repository.tracked),

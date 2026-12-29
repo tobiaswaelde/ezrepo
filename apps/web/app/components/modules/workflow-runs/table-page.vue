@@ -14,18 +14,10 @@
         icon="i-lucide-refresh-cw"
         variant="soft"
         :aria-label="$t('dashboard.refresh')"
-        :loading="loading"
+        :loading="loading || refreshing"
         @click="refresh"
       />
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="toolbarTable" />
     </template>
 
     <div v-if="activeDashboardPreset" class="p-4 sm:px-6">
@@ -39,52 +31,37 @@
         @click="clearDashboardPreset"
       />
     </div>
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1 overflow-x-auto"
-      :columns="columns"
-      :data="items"
-      :empty="tableError ? $t('pageErrors.unavailable') : empty"
-      :loading="loading"
-      :ui="{
-        th: 'first:pl-6 whitespace-nowrap bg-neutral-100 data-[pinned=right]:bg-neutral-100 dark:bg-neutral-950/20 dark:data-[pinned=right]:bg-neutral-950',
-        td: 'first:pl-6 whitespace-nowrap',
-      }"
-    >
-      <template #displayTitle-cell="{ row }">
-        <span class="font-medium">{{ row.original.displayTitle }}</span>
+    <CommonDataTable flexible-column="displayTitle" :empty="empty" :label="title" :table="table">
+      <template #displayTitle-cell="{ item }">
+        <span class="font-medium">{{ item.displayTitle }}</span>
       </template>
-      <template #workflowName-cell="{ row }">
-        <span class="text-sm text-muted">{{ row.original.workflowName }}</span>
+      <template #workflowName-cell="{ item }">
+        <span class="text-sm text-muted">{{ item.workflowName }}</span>
       </template>
-      <template #repositoryName-cell="{ row }">
-        <span>{{ row.original.repositoryOwner }}/{{ row.original.repositoryName }}</span>
+      <template #repositoryName-cell="{ item }">
+        <span>{{ item.repositoryOwner }}/{{ item.repositoryName }}</span>
       </template>
-      <template #providerType-cell="{ row }">
-        <EnumsProviderTypeBadge variant="subtle" :value="row.original.providerType" />
+      <template #providerType-cell="{ item }">
+        <EnumsProviderTypeBadge variant="subtle" :value="item.providerType" />
       </template>
-      <template #status-cell="{ row }">
-        <UBadge variant="subtle" :color="statusColor(row.original.status)">
-          {{ $t(`workflowStatus.${row.original.status}`) }}
+      <template #status-cell="{ item }">
+        <UBadge variant="subtle" :color="statusColor(item.status)">
+          {{ $t(`workflowStatus.${item.status}`) }}
         </UBadge>
       </template>
-      <template #providerCreatedAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(row.original.providerCreatedAt) }}</span>
+      <template #providerCreatedAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(item.providerCreatedAt) }}</span>
       </template>
-      <template #startedAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(row.original.startedAt) }}</span>
+      <template #startedAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(item.startedAt) }}</span>
       </template>
-      <template #completedAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(row.original.completedAt) }}</span>
+      <template #completedAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(item.completedAt) }}</span>
       </template>
-      <template #durationMs-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatDuration(row.original.durationMs) }}</span>
+      <template #durationMs-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatDuration(item.durationMs) }}</span>
       </template>
-      <template #actions-header="{ column }">
-        <span class="flex justify-end">{{ column.columnDef.header }}</span>
-      </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end">
           <UTooltip :text="$t('dashboard.openProvider')">
             <UButton
@@ -94,19 +71,12 @@
               target="_blank"
               variant="ghost"
               :aria-label="$t('dashboard.openProvider')"
-              :to="row.original.url"
+              :to="item.url"
             />
           </UTooltip>
         </div>
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
   </LayoutPage>
 </template>
 
@@ -116,10 +86,11 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { FilterFieldType, type FilterField, type Filtering, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { refDebounced } from '@vueuse/core';
 import { defineProps } from 'vue';
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useSystemStatusState } from '~/composables/api/system-status';
-import { useTable } from '~/composables/api/table';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useTableGroups } from '~/composables/app/table-groups';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import { providerTypes, type WorkflowRun, type WorkflowRunStatus } from '~/types/api/resources';
@@ -161,6 +132,7 @@ const router = useRouter();
 const { formatDateTime } = useDateTime();
 const api = useEzRepoApi();
 const { snapshot: systemStatus } = useSystemStatusState();
+const { commonFields, enumField, workflowRunFields } = useTableGroups();
 const { getLabel: getProviderTypeLabel } = useProviderType();
 const search = ref('');
 const debouncedSearch = refDebounced(search, 250);
@@ -245,28 +217,21 @@ const staticFilter = computed(() => {
     ],
   };
 });
-const workflowRunTable = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  enumField('status', t('workflowRuns.columns.status'), 'workflowStatus'),
+  ...commonFields.value,
+  ...workflowRunFields.value,
+]);
+const table = useDataTable<WorkflowRunRow>({
   columnDefinition,
   defaultItemsPerPage: 25,
   endpoint: props.endpoint,
+  groupFields,
   name: props.name,
   staticFields: ['id', 'repositoryOwner', 'url'],
   staticFilter,
 });
-const {
-  columnOrder,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering: queryFiltering,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  refresh,
-  sorting,
-  totalItems,
-} = workflowRunTable;
+const { error: tableError, filtering: queryFiltering, loading, page, refresh, refreshing } = table;
 if (initialDashboardPreset) {
   queryFiltering.value = initialDashboardPreset.filtering;
   page.value = 1;
@@ -277,12 +242,7 @@ const filtering = computed<Filtering>({
     queryFiltering.value = durationFilteringToMilliseconds(value);
   },
 });
-const columnPinning = computed({
-  get: () => ({ left: workflowRunTable.columnPinning.value.left, right: workflowRunTable.columnPinning.value.right }),
-  set: (value: { left?: string[]; right?: string[] }) => {
-    workflowRunTable.columnPinning.value = value;
-  },
-});
+const toolbarTable = { ...table, filtering };
 const repositoryFilterError = ref(false);
 usePageErrors([
   { failed: () => Boolean(tableError.value), label: () => props.title, retry: refresh },
@@ -295,17 +255,7 @@ usePageErrors([
 let observedProviderSync = false;
 let refreshAfterSyncTimer: ReturnType<typeof setTimeout> | undefined;
 
-watch(debouncedSearch, () => {
-  page.value = 1;
-});
-watch(
-  queryFiltering,
-  () => {
-    page.value = 1;
-    releaseDashboardPreset();
-  },
-  { deep: true },
-);
+watch(queryFiltering, releaseDashboardPreset, { deep: true });
 watch(search, releaseDashboardPreset);
 watch(
   () => systemStatus.value.activity,
@@ -320,7 +270,7 @@ watch(
     observedProviderSync = false;
     refreshAfterSyncTimer = setTimeout(() => {
       refreshAfterSyncTimer = undefined;
-      void refresh();
+      void table.reload();
     }, 500);
   },
 );
@@ -347,7 +297,6 @@ function clearDashboardPreset(): void {
   activeDashboardPreset.value = null;
   queryFiltering.value = emptyDashboardFiltering();
   search.value = '';
-  page.value = 1;
   removeDashboardPresetQuery();
 }
 
@@ -388,7 +337,7 @@ function statusColor(status: WorkflowRunStatus): 'error' | 'info' | 'neutral' | 
 }
 
 onMounted(() => {
-  void workflowRunTable.initialize();
+  void table.initialize();
   void loadRepositoryFilterOptions();
 });
 onBeforeUnmount(() => {

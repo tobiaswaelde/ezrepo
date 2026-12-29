@@ -1,9 +1,14 @@
 <template>
   <UCard :ui="{ body: 'space-y-4' }">
     <template #header>
-      <div>
-        <h2 class="font-semibold">{{ $t('repositoryDetails.workflowFilters') }}</h2>
-        <p class="text-sm text-muted">{{ $t('repositoryDetails.workflowFiltersDescription') }}</p>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-semibold">{{ $t('repositoryDetails.workflowFilters') }}</h2>
+          <p class="text-sm text-muted">{{ $t('repositoryDetails.workflowFiltersDescription') }}</p>
+        </div>
+        <div class="flex shrink-0">
+          <CommonDataTableToolbar :sort-fields="sortableFields" :table="table" />
+        </div>
       </div>
     </template>
 
@@ -26,23 +31,18 @@
       />
     </div>
 
-    <UTable
-      sticky
-      :column-pinning="{ right: ['actions'] }"
-      :columns="columns"
-      :data="filters"
-      :empty="$t(loadError ? 'pageErrors.unavailable' : 'repositoryDetails.noWorkflowFilters')"
-      :loading="loading"
+    <CommonDataTable
+      flexible-column="pattern"
+      :empty="$t('repositoryDetails.noWorkflowFilters')"
+      :label="$t('repositoryDetails.workflowFilters')"
+      :table="table"
     >
-      <template #mode-cell="{ row }">
-        <UBadge variant="subtle" :color="row.original.mode === 'DENY' ? 'error' : 'success'">
-          {{ row.original.mode === 'DENY' ? $t('repositoryDetails.deny') : $t('repositoryDetails.allow') }}
+      <template #mode-cell="{ item }">
+        <UBadge variant="subtle" :color="item.mode === 'DENY' ? 'error' : 'success'">
+          {{ item.mode === 'DENY' ? $t('repositoryDetails.deny') : $t('repositoryDetails.allow') }}
         </UBadge>
       </template>
-      <template #actions-header="{ column }">
-        <span class="flex justify-end">{{ column.columnDef.header }}</span>
-      </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end">
           <UTooltip :portal="false" :text="$t('repositoryDetails.delete')">
             <span class="inline-flex">
@@ -51,26 +51,32 @@
                 icon="i-lucide-trash-2"
                 variant="ghost"
                 :aria-label="$t('repositoryDetails.delete')"
-                :disabled="isPending(row.original.id)"
-                :loading="isPending(row.original.id)"
-                @click="removeWorkflowFilter(row.original.id)"
+                :disabled="isPending(item.id)"
+                :loading="isPending(item.id)"
+                @click="removeWorkflowFilter(item.id)"
               />
             </span>
           </UTooltip>
         </div>
       </template>
-    </UTable>
+    </CommonDataTable>
   </UCard>
 </template>
 
 <script setup lang="ts">
+import type { SortingField } from '@querry-kit/nuxt-ui/types';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import { defineProps } from 'vue';
+import type { DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { useLocalTable } from '~/composables/api/local-table';
 import { usePageErrors } from '~/composables/app/page-errors';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import type { WorkflowFilter } from '~/types/api/resources';
+import type { ColumnDefinition } from '~/types/table';
+
+type FilterRow = WorkflowFilter & Record<string, unknown>;
 
 const props = defineProps<{
   repositoryId: string;
@@ -89,11 +95,31 @@ const filterModeOptions = computed(() => [
   { label: t('repositoryDetails.allow'), value: 'ALLOW' },
   { label: t('repositoryDetails.deny'), value: 'DENY' },
 ]);
-const columns = computed(() => [
-  { accessorKey: 'mode', header: t('repositoryDetails.mode') },
-  { accessorKey: 'pattern', header: t('repositoryDetails.pattern') },
-  { id: 'actions', header: t('repositoryDetails.actions') },
+const rows = computed<FilterRow[]>(() => filters.value.map((filter) => ({ ...filter })));
+const columnDefinition = computed<ColumnDefinition<FilterRow>[]>(() => [
+  { accessorKey: 'mode', header: t('repositoryDetails.mode'), id: 'mode' },
+  { accessorKey: 'pattern', header: t('repositoryDetails.pattern'), id: 'pattern' },
+  { header: t('repositoryDetails.actions'), id: 'actions', width: 120 },
 ]);
+const sortableFields = computed<SortingField[]>(() => [
+  { label: t('repositoryDetails.mode'), value: 'mode' },
+  { label: t('repositoryDetails.pattern'), value: 'pattern' },
+]);
+const groupFields = computed<DataTableGroupField[]>(() => [
+  {
+    format: (value) => t(value === 'DENY' ? 'repositoryDetails.deny' : 'repositoryDetails.allow'),
+    label: t('repositoryDetails.mode'),
+    value: 'mode',
+  },
+]);
+const table = useLocalTable<FilterRow>({
+  columnDefinition,
+  failed: loadError,
+  groupFields,
+  loading,
+  name: 'repository-workflow-filters',
+  rows,
+});
 
 /** Load filters attached to the displayed repository. */
 async function load(): Promise<void> {

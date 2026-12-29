@@ -7,10 +7,11 @@ describe('RepositorySyncJobsService', () => {
   const user = { authProvider: 'LOCAL' as const, id: 'viewer', role: 'VIEWER' as const, username: 'viewer' };
 
   it('returns idle repositories as permanently available jobs', async () => {
-    const prisma = {
-      repository: {
-        count: jest.fn().mockResolvedValue(1),
-        findMany: jest.fn().mockResolvedValue([
+    const ability = {};
+    const repositories = {
+      getReadAbility: jest.fn().mockResolvedValue(ability),
+      query: jest.fn().mockResolvedValue({
+        items: [
           {
             id: 'repository-id',
             name: 'ezrepo',
@@ -18,14 +19,11 @@ describe('RepositorySyncJobsService', () => {
             providerAccount: { displayName: 'GitHub', providerType: 'GITHUB' },
             syncRequest: null,
           },
-        ]),
-      },
+        ],
+        pageMeta: { itemCount: 1 },
+      }),
     };
-    const repositories = {
-      getReadAbility: jest.fn().mockResolvedValue({}),
-      visibleWhere: jest.fn().mockReturnValue({ id: { in: ['repository-id'] } }),
-    };
-    const service = createService(prisma, repositories);
+    const service = createService({}, repositories);
 
     await expect(service.query(user, { page: 1, perPage: 10 } as never)).resolves.toMatchObject({
       items: [
@@ -37,7 +35,10 @@ describe('RepositorySyncJobsService', () => {
       ],
       meta: { itemCount: 1 },
     });
-    expect(repositories.visibleWhere).toHaveBeenCalled();
+    expect(repositories.query).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { AND: [{ enabled: true }, {}, {}] } }),
+      ability,
+    );
   });
 
   it('derives summary counts from the permission-scoped repository set', async () => {

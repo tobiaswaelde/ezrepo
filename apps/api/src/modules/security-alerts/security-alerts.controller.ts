@@ -3,8 +3,9 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
 import type { Prisma, SecurityAlertKind, SecurityAlertSeverity } from '../../generated/prisma/client.js';
+import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { ListQueryPipe } from '../../query/list-query.pipe.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
@@ -15,7 +16,7 @@ import {
   type SecurityAlertResourceModel,
   SecurityAlertSummaryDto,
 } from './dto/security-alert.dto.js';
-import { SecurityAlertsQueryService } from './security-alerts-query.service.js';
+import { securityAlertGroupFields, SecurityAlertsQueryService } from './security-alerts-query.service.js';
 
 /** Fields that callers may filter and sort by. */
 const securityAlertFields = [
@@ -82,7 +83,7 @@ export class SecurityAlertsController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid security-alert query.' })
   async query(
     @Req() request: { user: AuthenticatedUser },
-    @Query(new ListQueryPipe(securityAlertFields)) query: SecurityAlertQueryDto,
+    @Query(new ListQueryPipe(securityAlertFields, securityAlertGroupFields)) query: SecurityAlertQueryDto,
   ) {
     const ability = await this.alerts.getReadAbility(request.user);
     return ResourceQuery.query({
@@ -93,6 +94,25 @@ export class SecurityAlertsController {
       schema: SecurityAlertDto,
       service: this.alerts,
     });
+  }
+
+  /**
+   * Group the visible security alerts by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of security alerts.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('group-by')
+  @ApiOperation({ summary: 'Group visible security alerts' })
+  @ApiOkResponse({ description: 'Groups of visible security alerts.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new GroupQueryPipe(securityAlertFields, securityAlertGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.alerts.queryGroups(query, await this.alerts.getReadAbility(request.user));
   }
 
   /**

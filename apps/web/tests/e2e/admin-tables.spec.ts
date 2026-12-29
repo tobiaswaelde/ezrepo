@@ -133,7 +133,7 @@ test('repository and user administration render full-page Query Kit tables', asy
   await expect(toggleRepositoryButton.locator('[data-slot="leadingIcon"]')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('repository-action-loading.png'), fullPage: true });
   releaseRepositoryUpdate?.();
-  await expect(toggleRepositoryButton).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeEnabled();
   await page.keyboard.press('Shift+O');
   await expect(page.getByText('Table options', { exact: true })).toBeVisible();
   await page.keyboard.press('Shift+O');
@@ -576,7 +576,7 @@ test('workflow runs render in a filterable and sortable full-page table', async 
     )
     .toBe(120_000);
   await page.keyboard.press('Shift+F');
-  await page.locator('footer').getByRole('combobox').click();
+  await page.locator('footer').getByRole('combobox').first().click();
   await page.getByRole('option', { name: '100', exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => window.localStorage.getItem('table:workflow-runs:items-per-page')))

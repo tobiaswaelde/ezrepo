@@ -2,6 +2,8 @@ import { resolve } from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { group, mockTable, scrollToEnd, type TableRow } from './tables.fixture';
+
 const jobs = [
   {
     attempt: 1,
@@ -162,7 +164,7 @@ test('restores the selected page size across visits', async ({ page }) => {
   await page.goto('/jobs');
   await expect.poll(() => requestedUrls.some((url) => new URL(url).searchParams.get('perPage') === '25')).toBe(true);
 
-  await page.locator('footer').getByRole('combobox').click();
+  await page.locator('footer').getByRole('combobox').first().click();
   await page.getByRole('option', { name: '50', exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem('table:jobs:items-per-page'))).toBe('50');
 
@@ -170,4 +172,48 @@ test('restores the selected page size across visits', async ({ page }) => {
   await page.reload();
   await expect.poll(() => requestedUrls.length).toBeGreaterThan(requestCountBeforeReload);
   await expect.poll(() => new URL(requestedUrls.at(-1)!).searchParams.get('perPage')).toBe('50');
+});
+
+test('keeps groups, rows, and the scroll position while the queue updates', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('table:jobs:loading-mode', 'infinite');
+    localStorage.setItem('table:jobs:grouping', '["status"]');
+  });
+  await mockJobsPage(page);
+  const rows: TableRow[] = Array.from({ length: 60 }, (_, index) => ({
+    ...jobs[1],
+    id: `repository-${index}`,
+    repositoryName: `project-${String(index).padStart(2, '0')}`,
+    // The API reports a repository without a job as idle, but groups it as empty.
+    status: index < 5 ? 'FAILED' : null,
+  }));
+  const table = await mockTable(page, 'jobs/repository-sync', { rows });
+  await page.goto('/jobs');
+  await expect(group(page, 'Failed', 5)).toHaveAttribute('aria-expanded', 'false');
+  await group(page, 'Without job', 55).click();
+  const names = page.getByText(/^team\/project-\d+$/);
+  await expect(names.first()).toBeVisible();
+  await expect
+    .poll(async () => {
+      await scrollToEnd(page);
+      return names.count();
+    })
+    .toBe(55);
+  const visibleName = page.getByText('team/project-14', { exact: true });
+  await visibleName.scrollIntoViewIfNeeded();
+  const position = await visibleName.boundingBox();
+
+  const requestCount = table.requests.length;
+  table.rows[20]!.attempt = 7;
+  await expect.poll(() => table.requests.length, { timeout: 7_000 }).toBeGreaterThan(requestCount);
+  await expect(
+    page.getByRole('row').filter({ hasText: 'team/project-20' }).getByText('7', { exact: true }),
+  ).toBeAttached();
+  await expect(names).toHaveCount(55);
+  expect(await visibleName.boundingBox()).toEqual(position);
+
+  table.rows[20]!.status = 'FAILED';
+  await expect(group(page, 'Failed', 6)).toBeAttached({ timeout: 7_000 });
+  await expect(page.getByText('team/project-20', { exact: true })).toHaveCount(0);
+  await expect(group(page, 'Without job', 54)).toHaveAttribute('aria-expanded', 'true');
 });

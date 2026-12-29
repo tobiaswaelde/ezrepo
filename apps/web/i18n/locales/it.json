@@ -63,7 +63,9 @@
     "title": "Palette dei comandi"
   },
   "common": {
-    "save": "Salva"
+    "save": "Salva",
+    "yes": "Sì",
+    "no": "No"
   },
   "dashboard": {
     "activeRuns": "Esecuzioni attive",
@@ -193,7 +195,8 @@
       "runAfter": "Pianificato",
       "scopes": "Ambiti",
       "startedAt": "Avviato",
-      "status": "Stato"
+      "status": "Stato",
+      "phase": "Fase"
     },
     "description": "Sincronizza workflow, issue e pull request dai provider configurati.",
     "empty": "Non sono disponibili job di sincronizzazione abilitati.",
@@ -538,7 +541,31 @@
         "field": "Seleziona campo",
         "mode": "Cambia modalità filtro",
         "remove": "Rimuovi filtro",
-        "title": "Filtra"
+        "title": "Filtra",
+        "lookupPlaceholder": "Seleziona valori",
+        "lookupError": "Impossibile caricare i valori.",
+        "operatorField": "Operatore per {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "È uno di",
+          "notIn": "Non è uno di",
+          "equals": "È uguale a",
+          "not": "Non è uguale a",
+          "gt": "Maggiore di",
+          "gte": "Maggiore o uguale a",
+          "lt": "Minore di",
+          "lte": "Minore o uguale a"
+        }
       },
       "options": {
         "center": "Sblocca",
@@ -546,10 +573,20 @@
         "pin": "Blocca colonna",
         "right": "Destra",
         "title": "Opzioni tabella",
-        "visibility": "Cambia visibilità colonna"
+        "visibility": "Cambia visibilità colonna",
+        "reset": "Ripristina layout"
       },
       "pagination": {
-        "summary": "Visualizzazione di {start}–{end} di {total}"
+        "summary": "Visualizzazione di {start}–{end} di {total}",
+        "pageSize": "Voci per pagina",
+        "mode": "Modalità di caricamento",
+        "paginated": "Pagine",
+        "infinite": "Scorrimento infinito",
+        "loaded": "{count} di {total} caricate",
+        "loadMore": "Carica altro",
+        "loading": "Caricamento di altre voci…",
+        "error": "Impossibile caricare altre voci.",
+        "retry": "Riprova"
       },
       "search": {
         "placeholder": "Cerca"
@@ -561,6 +598,36 @@
         "remove": "Rimuovi ordinamento",
         "title": "Ordina",
         "toggle": "Cambia direzione ordinamento"
+      },
+      "grouping": {
+        "title": "Raggruppa",
+        "field": "Seleziona campo",
+        "noFields": "Nessun altro campo",
+        "add": "Aggiungi raggruppamento",
+        "remove": "Rimuovi raggruppamento",
+        "clear": "Cancella raggruppamento",
+        "reorder": "Riordina {field}",
+        "moveUp": "Sposta su",
+        "moveDown": "Sposta giù",
+        "count": "{formattedCount} voce | {formattedCount} voci",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "Caricamento dei gruppi…",
+        "itemsLoading": "Caricamento delle voci…",
+        "error": "Impossibile caricare il gruppo.",
+        "retry": "Riprova",
+        "loadMore": "Carica altro",
+        "empty": "Nessuna voce",
+        "null": "Senza valore",
+        "noGroups": "Nessun gruppo corrispondente",
+        "rootError": "Impossibile caricare i gruppi.",
+        "itemsError": "Impossibile caricare le voci.",
+        "expandAll": "Espandi tutti i gruppi",
+        "collapseAll": "Comprimi tutti i gruppi"
+      },
+      "toolbar": {
+        "close": "Chiudi",
+        "selection": "Selezione",
+        "selectedCount": "{count} selezionati"
       }
     }
   },
@@ -633,7 +700,13 @@
     },
     "notAvailable": "—",
     "search": "Cerca esecuzioni workflow",
-    "searchPlaceholder": "Cerca workflow o repository"
+    "searchPlaceholder": "Cerca workflow o repository",
+    "trigger": "Evento scatenante",
+    "branch": "Branch",
+    "changeRequestState": "Stato della pull request",
+    "changeRequestStates": {
+      "UNKNOWN": "Sconosciuto"
+    }
   },
   "notifications": {
     "attempts": "{count} tentativi",
@@ -1023,7 +1096,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Strumento"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1113,12 +1187,17 @@
       "package": "Pacchetto",
       "repository": "Repository",
       "found": "Rilevato",
-      "updateType": "Tipo"
+      "updateType": "Tipo",
+      "state": "Stato"
     },
     "types": {
       "MAJOR": "Maggiore",
       "MINOR": "Minore",
       "PATCH": "Patch"
+    },
+    "states": {
+      "AVAILABLE": "Disponibile",
+      "GONE": "Non più disponibile"
     }
   },
   "runners": {
@@ -1431,5 +1510,18 @@
     "revoke": "Revoca",
     "revokeConfirm": "Revocare il token «{name}»? I programmi che lo usano perdono subito l’accesso.",
     "revokeError": "Impossibile revocare il token."
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Senza autore",
+      "channel": "Senza canale",
+      "event": "Senza evento",
+      "job": "Senza processo",
+      "milestone": "Senza milestone",
+      "repository": "Senza repository",
+      "user": "Senza utente"
+    },
+    "notInInbox": "Non nella posta in arrivo",
+    "approvalStatus": "Stato di approvazione"
   }
 }

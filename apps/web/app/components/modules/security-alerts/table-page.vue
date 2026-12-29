@@ -32,18 +32,10 @@
         icon="i-lucide-refresh-cw"
         variant="soft"
         :aria-label="$t('dashboard.refresh')"
-        :loading="loading || supportingLoading"
+        :loading="loading || refreshing || supportingLoading"
         @click="refreshAll"
       />
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
     </template>
 
     <template #alerts>
@@ -65,39 +57,28 @@
       />
     </div>
 
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1 overflow-x-auto"
-      :columns="columns"
-      :data="items"
-      :empty="$t(tableError ? 'pageErrors.unavailable' : 'securityAlerts.empty')"
-      :loading="loading"
-      :ui="{ th: 'first:pl-6 whitespace-nowrap bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-6 align-top' }"
-    >
-      <template #title-cell="{ row }">
-        <NuxtLink class="font-medium hover:underline" :to="`/alerts/${row.original.id}`">
-          {{ row.original.title }}
+    <CommonDataTable flexible-column="title" :empty="$t('securityAlerts.empty')" :label="pageTitle" :table="table">
+      <template #title-cell="{ item }">
+        <NuxtLink class="font-medium hover:underline" :to="`/alerts/${item.id}`">
+          {{ item.title }}
         </NuxtLink>
       </template>
-      <template #repositoryName-cell="{ row }">
-        {{ row.original.repositoryOwner }}/{{ row.original.repositoryName }}
+      <template #repositoryName-cell="{ item }">{{ item.repositoryOwner }}/{{ item.repositoryName }}</template>
+      <template #providerType-cell="{ item }">
+        <EnumsProviderTypeBadge variant="subtle" :value="item.providerType" />
       </template>
-      <template #providerType-cell="{ row }">
-        <EnumsProviderTypeBadge variant="subtle" :value="row.original.providerType" />
-      </template>
-      <template #severity-cell="{ row }">
-        <UBadge variant="subtle" :color="severityColor(row.original.severity)">
-          {{ $t(`securityAlerts.severities.${row.original.severity}`) }}
+      <template #severity-cell="{ item }">
+        <UBadge variant="subtle" :color="severityColor(item.severity)">
+          {{ $t(`securityAlerts.severities.${item.severity}`) }}
         </UBadge>
       </template>
-      <template #state-cell="{ row }">
-        <UBadge color="neutral" variant="subtle">{{ $t(`securityAlerts.states.${row.original.state}`) }}</UBadge>
+      <template #state-cell="{ item }">
+        <UBadge color="neutral" variant="subtle">{{ $t(`securityAlerts.states.${item.state}`) }}</UBadge>
       </template>
-      <template #providerUpdatedAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(row.original.providerUpdatedAt) }}</span>
+      <template #providerUpdatedAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(item.providerUpdatedAt) }}</span>
       </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end">
           <UButton
             color="neutral"
@@ -106,18 +87,11 @@
             target="_blank"
             variant="ghost"
             :aria-label="$t('dashboard.openProvider')"
-            :to="row.original.providerUrl"
+            :to="item.providerUrl"
           />
         </div>
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
   </LayoutPage>
 </template>
 
@@ -126,9 +100,10 @@ import { FilterFieldType, type FilterField, type SortingField } from '@querry-ki
 import { refDebounced } from '@vueuse/core';
 
 import { defineProps } from 'vue';
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import { useTable } from '~/composables/api/table';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useTableGroups } from '~/composables/app/table-groups';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import type {
@@ -149,6 +124,7 @@ const { t } = useI18n();
 const api = useEzRepoApi();
 const route = useRoute();
 const { formatDateTime } = useDateTime();
+const { commonFields, enumField } = useTableGroups();
 const { getLabel: getProviderTypeLabel } = useProviderType();
 const search = ref('');
 const selectedPath = ref<string>();
@@ -311,30 +287,34 @@ const staticFilter = computed(() => ({
       : []),
   ],
 }));
-const table = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  enumField('severity', t('securityAlerts.columns.severity'), 'securityAlerts.severities'),
+  enumField('state', t('securityAlerts.columns.state'), 'securityAlerts.states'),
+  ...commonFields.value,
+  ...(props.kind === 'DEPENDENCY'
+    ? [
+        { label: t('securityAlerts.columns.package'), value: 'packageName' },
+        { label: t('securityAlerts.columns.ecosystem'), value: 'ecosystem' },
+      ]
+    : []),
+  ...(props.kind === 'CODE'
+    ? [
+        { label: t('securityAlerts.columns.tool'), value: 'tool' },
+        { label: t('securityAlerts.columns.rule'), value: 'ruleId' },
+      ]
+    : []),
+  ...(props.kind === 'SECRET' ? [{ label: t('securityAlerts.columns.secretType'), value: 'secretType' }] : []),
+]);
+const table = useDataTable<AlertRow>({
   columnDefinition,
   defaultItemsPerPage: 25,
   endpoint: 'security-alerts',
+  groupFields,
   name: `security-alerts-${props.kind.toLocaleLowerCase()}`,
   staticFields: ['id', 'repositoryOwner', 'providerUrl'],
   staticFilter,
 });
-const {
-  columnOrder,
-  columnPinning,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering,
-  initialize,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  refresh,
-  sorting,
-  totalItems,
-} = table;
+const { error: tableError, initialize, loading, refresh, refreshing } = table;
 const summaryMetrics = computed(() => [
   { icon: kindIcon.value, label: t('securityAlerts.open'), value: String(summary.value?.open[props.kind] ?? '—') },
   {

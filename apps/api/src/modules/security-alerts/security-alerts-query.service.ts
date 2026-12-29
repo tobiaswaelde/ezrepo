@@ -1,17 +1,22 @@
 import { accessibleBy } from '@casl/prisma';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import {
-  createCaslAccessibleWhere,
-  QueryService,
-  type BaseDelegateTypeMap,
-  type QueryOptionsMap,
-} from '@querry-kit/nest';
+import { QueryService, type BaseDelegateTypeMap, type QueryOptionsMap } from '@querry-kit/nest';
 
 import { CaslAbilityFactory } from '../../casl/casl-ability.factory.js';
 import { CaslAction } from '../../casl/casl-action.js';
+import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import {
+  nullableField,
+  repositoryField,
+  repositoryProviderTypeField,
+  scalarField,
+  type GroupFields,
+} from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { SecurityAlertQueryDto } from './dto/security-alert-query.dto.js';
@@ -31,6 +36,19 @@ export interface SecurityAlertTypeMap extends BaseDelegateTypeMap {
   uncheckedUpdateInput: Prisma.SecurityAlertUncheckedUpdateInput;
   aggregateInputType: Prisma.SecurityAlertAggregateArgs;
 }
+
+/** Fields that can group security alerts. The kind of alert decides which of them have values. */
+export const securityAlertGroupFields: GroupFields = {
+  ecosystem: nullableField,
+  packageName: nullableField,
+  providerType: repositoryProviderTypeField,
+  repositoryId: repositoryField,
+  ruleId: nullableField,
+  secretType: nullableField,
+  severity: scalarField,
+  state: scalarField,
+  tool: nullableField,
+};
 
 /** Query Kit security-alert service with manager-only repository restrictions. */
 @Injectable()
@@ -53,8 +71,9 @@ export class SecurityAlertsQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.securityAlert, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.SecurityAlert,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.SecurityAlert, CaslAction>({
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.SecurityAlert, CaslAction>({
         action: CaslAction.Read,
       }),
     });
@@ -106,20 +125,53 @@ export class SecurityAlertsQueryService extends QueryService<
    */
   toQueryOptions(query: SecurityAlertQueryDto): QueryOptionsMap<SecurityAlertTypeMap>['query'] {
     const { search, where, ...options } = query;
-    const searchWhere: Prisma.SecurityAlertWhereInput | undefined = search
-      ? {
+    return {
+      ...options,
+      orderBy: query.orderBy ?? [{ providerUpdatedAt: 'desc' }, { id: 'desc' }],
+      where: this.toWhere(where, search),
+    };
+  }
+
+  /**
+   * Count the visible security alerts for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: securityAlertGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query.where, query.search),
+    });
+  }
+
+  /**
+   * Combine the filters of a request with its text search.
+   *
+   * @param where - Checked filters of the request.
+   * @param search - Case-insensitive search text.
+   * @returns The combined condition, or nothing without filters and search.
+   */
+  private toWhere(where: unknown, search: string | undefined): Prisma.SecurityAlertWhereInput | undefined {
+    const condition = where as Prisma.SecurityAlertWhereInput | undefined;
+    if (!search) return condition;
+    return {
+      AND: [
+        condition ?? {},
+        {
           OR: [
             { title: { contains: search, mode: 'insensitive' } },
             { packageName: { contains: search, mode: 'insensitive' } },
             { ruleId: { contains: search, mode: 'insensitive' } },
             { secretType: { contains: search, mode: 'insensitive' } },
           ],
-        }
-      : undefined;
-    return {
-      ...options,
-      orderBy: query.orderBy ?? [{ providerUpdatedAt: 'desc' }, { id: 'desc' }],
-      where: searchWhere ? { AND: [where ?? {}, searchWhere] } : where,
+        },
+      ],
     };
   }
 

@@ -1,15 +1,11 @@
 import { subject } from '@casl/ability';
 import { accessibleBy } from '@casl/prisma';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import {
-  type BaseDelegateTypeMap,
-  createCaslAccessibleWhere,
-  type QueryOptionsMap,
-  QueryService,
-} from '@querry-kit/nest';
+import { type BaseDelegateTypeMap, type QueryOptionsMap, QueryService } from '@querry-kit/nest';
 
 import { CaslAbilityFactory } from '../../casl/casl-ability.factory.js';
 import { CaslAction } from '../../casl/casl-action.js';
+import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -62,7 +58,7 @@ export class UpdateRequestsQueryService extends QueryService<
   ) {
     super(prisma.updateRequest, {
       subject: CaslSubject.UpdateRequest,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.UpdateRequest, CaslAction>({
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.UpdateRequest, CaslAction>({
         action: CaslAction.Read,
       }),
     });

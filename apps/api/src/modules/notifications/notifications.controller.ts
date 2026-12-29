@@ -1,11 +1,12 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
 import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { Prisma } from '../../generated/prisma/client.js';
-import { ListQueryPipe } from '../../query/list-query.pipe.js';
+import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import {
@@ -17,7 +18,7 @@ import {
 } from './dto/notification-channel.dto.js';
 import { NotificationDeliveryDto } from './dto/notification-delivery.dto.js';
 import { NotificationChannelQueryDto } from './dto/notification-query.dto.js';
-import { NotificationChannelsQueryService } from './notification-query.service.js';
+import { notificationChannelGroupFields, NotificationChannelsQueryService } from './notification-query.service.js';
 import { NotificationsService } from './notifications.service.js';
 
 /** Fields that callers may filter and sort by. */
@@ -86,7 +87,7 @@ export class NotificationsController {
   @ApiPaginatedResponse({ description: 'Visible notification channels.', model: NotificationChannelDto })
   async query(
     @Req() request: AuthenticatedRequest,
-    @Query(new ListQueryPipe(channelFields)) query: NotificationChannelQueryDto,
+    @Query(new ListQueryPipe(channelFields, notificationChannelGroupFields)) query: NotificationChannelQueryDto,
   ) {
     const ability = await this.channelQueries.getReadAbility(request.user);
     return ResourceQuery.query({
@@ -126,6 +127,25 @@ export class NotificationsController {
       },
       service: this.channelQueries,
     });
+  }
+
+  /**
+   * Group the visible notification channels by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of notification channels.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('query/group-by')
+  @ApiOperation({ summary: 'Group visible notification channels' })
+  @ApiOkResponse({ description: 'Groups of visible notification channels.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() request: AuthenticatedRequest,
+    @Query(new GroupQueryPipe(channelFields, notificationChannelGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.channelQueries.queryGroups(query, await this.channelQueries.getReadAbility(request.user));
   }
 
   /**

@@ -1,4 +1,5 @@
 import type { ValidationPipeOptions } from '@nestjs/common';
+import { parse } from 'qs';
 
 /** Nest validation settings used for every request DTO. */
 export const validationOptions: ValidationPipeOptions = {
@@ -28,3 +29,15 @@ export function getCorsOrigins(corsOrigin: string): true | string[] {
 
 /** Largest accepted JSON body; package inventories of large repositories exceed Express's default of 100 kB. */
 export const jsonBodyLimit = '1mb';
+
+/**
+ * Parse the query of a request, including nested parameters such as `orderBy[name]=asc`.
+ *
+ * The limits keep long lists of repeated parameters intact and stop a request from creating deep objects.
+ *
+ * @param query - Query text of the URL without the question mark.
+ * @returns Parameters by name.
+ */
+export function parseQueryString(query: string): Record<string, unknown> {
+  return parse(query, { arrayLimit: 1_000, depth: 5, parameterLimit: 1_000 });
+}

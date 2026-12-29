@@ -11,19 +11,21 @@ import {
   Res,
   StreamableFile,
 } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 import bcrypt from 'bcrypt';
 import { IsEnum, IsString, MaxLength, MinLength } from 'class-validator';
 import type { Response } from 'express';
 
+import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { ListQueryPipe } from '../../query/list-query.pipe.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from './authenticated.decorator.js';
 import { AvatarService } from './avatar.service.js';
 import { UserQueryDto } from './dto/user-query.dto.js';
 import { UserDto, type UserWithAvatar } from './dto/user.dto.js';
 import type { AuthenticatedUser } from './types.js';
-import { UsersQueryService } from './users-query.service.js';
+import { userGroupFields, UsersQueryService } from './users-query.service.js';
 
 /** Fields that callers may filter and sort by. */
 const userFields = ['authProvider', 'createdAt', 'firstName', 'lastName', 'role', 'updatedAt', 'username'];
@@ -63,7 +65,10 @@ export class UsersController {
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'System users.', model: UserDto })
   @ApiErrorResponses({ badRequestDescription: 'Invalid user query.' })
-  async query(@Req() request: { user: AuthenticatedUser }, @Query(new ListQueryPipe(userFields)) query: UserQueryDto) {
+  async query(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new ListQueryPipe(userFields, userGroupFields)) query: UserQueryDto,
+  ) {
     const ability = this.users.getReadAbility(request.user);
     return ResourceQuery.query({
       ability,
@@ -74,6 +79,27 @@ export class UsersController {
       service: this.users,
     });
   }
+
+  /**
+   * Group the visible users by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of users.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   * @throws ForbiddenException - System administrator access is required.
+   */
+  @Get('group-by')
+  @ApiOperation({ summary: 'Group visible users' })
+  @ApiOkResponse({ description: 'Groups of visible users.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new GroupQueryPipe(userFields, userGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.users.queryGroups(query, this.users.getReadAbility(request.user));
+  }
+
   /**
    * Return one normalized avatar to authenticated users without exposing its database record.
    *

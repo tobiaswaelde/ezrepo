@@ -41,15 +41,7 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-2 border-b border-default p-3 sm:px-4">
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
       <UButton
         v-if="auth.user?.role === 'SYSTEM_ADMIN'"
         icon="i-lucide-plus"
@@ -58,106 +50,82 @@
       />
     </div>
 
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1"
-      :columns="columns"
-      :data="items"
-      :empty="$t(tableError ? 'pageErrors.unavailable' : 'notifications.channels.empty')"
-      :loading="loading"
-      :ui="{
-        th: 'first:pl-8 bg-neutral-100 data-[pinned=right]:bg-neutral-100 dark:bg-neutral-950/20 dark:data-[pinned=right]:bg-neutral-950',
-        td: 'first:pl-8 data-[pinned=right]:bg-default',
-      }"
+    <CommonDataTable
+      flexible-column="name"
+      :empty="$t('notifications.channels.empty')"
+      :label="$t('notifications.title')"
+      :table="table"
     >
-      <template #type-cell="{ row }">
-        <UBadge color="neutral" variant="subtle">{{ typeLabel(row.original.type) }}</UBadge>
+      <template #type-cell="{ item }">
+        <UBadge color="neutral" variant="subtle">{{ typeLabel(item.type) }}</UBadge>
       </template>
-      <template #urlScheme-cell="{ row }">
+      <template #urlScheme-cell="{ item }">
         <span class="text-sm text-muted">
           {{
-            row.original.browserRecipients.length > 0
-              ? row.original.browserRecipients.map(({ username }) => `@${username}`).join(', ')
-              : row.original.urlScheme
+            item.browserRecipients.length > 0
+              ? item.browserRecipients.map(({ username }) => `@${username}`).join(', ')
+              : item.urlScheme
           }}
         </span>
       </template>
-      <template #deliveryMode-cell="{ row }">
+      <template #deliveryMode-cell="{ item }">
         <span class="whitespace-nowrap text-sm">
-          {{ $t(`notifications.deliveryModes.${row.original.deliveryMode}`) }}
+          {{ $t(`notifications.deliveryModes.${item.deliveryMode}`) }}
         </span>
       </template>
-      <template #eventSubscriptions-cell="{ row }">
+      <template #eventSubscriptions-cell="{ item }">
         <div class="flex max-w-96 flex-wrap gap-1">
-          <UBadge
-            v-for="event in row.original.eventSubscriptions"
-            :key="event.eventType"
-            color="neutral"
-            variant="outline"
-          >
+          <UBadge v-for="event in item.eventSubscriptions" :key="event.eventType" color="neutral" variant="outline">
             {{ $t(`notifications.events.${event.eventType}`) }}
           </UBadge>
         </div>
       </template>
-      <template #enabled-cell="{ row }">
-        <UBadge variant="subtle" :color="row.original.enabled ? 'success' : 'neutral'">
-          {{ row.original.enabled ? $t('notifications.enabled') : $t('notifications.disabled') }}
+      <template #enabled-cell="{ item }">
+        <UBadge variant="subtle" :color="item.enabled ? 'success' : 'neutral'">
+          {{ item.enabled ? $t('notifications.enabled') : $t('notifications.disabled') }}
         </UBadge>
       </template>
-      <template #updatedAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(row.original.updatedAt) }}</span>
+      <template #updatedAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(item.updatedAt) }}</span>
       </template>
-      <template #actions-header="{ column }">
-        <span class="flex justify-end">{{ column.columnDef.header }}</span>
-      </template>
-      <template #actions-cell="{ row }">
-        <div v-if="row.original.canManage" class="flex justify-end gap-1">
+      <template #actions-cell="{ item }">
+        <div v-if="item.canManage" class="flex justify-end gap-1">
           <UButton
             color="neutral"
             icon="i-lucide-send"
             variant="ghost"
             :aria-label="$t('notifications.channels.test')"
-            :disabled="isPending(row.original.id) || !canTest()"
-            :loading="isPending(`test:${row.original.id}`)"
-            @click="testChannel(row.original)"
+            :disabled="isPending(item.id) || !canTest()"
+            :loading="isPending(`test:${item.id}`)"
+            @click="testChannel(item)"
           />
           <UButton
             color="neutral"
             icon="i-lucide-pencil"
             variant="ghost"
             :aria-label="$t('notifications.channels.edit')"
-            :disabled="isPending(row.original.id)"
-            @click="openEdit(row.original)"
+            :disabled="isPending(item.id)"
+            @click="openEdit(item)"
           />
           <UButton
             color="neutral"
             variant="ghost"
-            :aria-label="
-              row.original.enabled ? $t('notifications.channels.disable') : $t('notifications.channels.enable')
-            "
-            :icon="row.original.enabled ? 'i-lucide-pause' : 'i-lucide-play'"
-            :loading="isPending(`toggle:${row.original.id}`)"
-            @click="toggle(row.original)"
+            :aria-label="item.enabled ? $t('notifications.channels.disable') : $t('notifications.channels.enable')"
+            :icon="item.enabled ? 'i-lucide-pause' : 'i-lucide-play'"
+            :loading="isPending(`toggle:${item.id}`)"
+            @click="toggle(item)"
           />
           <UButton
             color="error"
             icon="i-lucide-trash-2"
             variant="ghost"
             :aria-label="$t('notifications.channels.delete')"
-            :loading="isPending(`delete:${row.original.id}`)"
-            @click="remove(row.original.id)"
+            :loading="isPending(`delete:${item.id}`)"
+            @click="remove(item.id)"
           />
         </div>
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
 
     <ModulesNotificationsChannelDialog
       v-model:open="dialogOpen"
@@ -174,10 +142,11 @@
 import { computed, onMounted, ref } from 'vue';
 
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import { useTable } from '~/composables/api/table';
 import { useBrowserPush } from '~/composables/app/browser-push';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useTableGroups } from '~/composables/app/table-groups';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
@@ -193,6 +162,7 @@ const api = useEzRepoApi();
 const auth = useAuthStore();
 const push = useBrowserPush();
 const { formatDateTime } = useDateTime();
+const { enumField } = useTableGroups();
 const { isPending, run: runPendingAction } = usePendingActions();
 const dialogOpen = ref(false);
 const selectedChannel = ref<NotificationChannel | null>(null);
@@ -212,10 +182,10 @@ const columnDefinition = computed<ChannelColumn[]>(() => [
   { accessorKey: 'type', header: t('notifications.columns.type'), id: 'type' },
   { header: t('notifications.columns.target'), id: 'urlScheme' },
   { accessorKey: 'deliveryMode', header: t('notifications.columns.deliveryMode'), id: 'deliveryMode' },
-  { header: t('notifications.columns.events'), id: 'eventSubscriptions' },
+  { header: t('notifications.columns.events'), id: 'eventSubscriptions', width: 300 },
   { accessorKey: 'enabled', header: t('notifications.columns.status'), id: 'enabled' },
   { accessorKey: 'updatedAt', header: t('notifications.columns.updatedAt'), id: 'updatedAt' },
-  { enableHiding: false, header: t('notifications.columns.actions'), id: 'actions' },
+  { enableHiding: false, header: t('notifications.columns.actions'), id: 'actions', width: 200 },
 ]);
 const sortableFields = computed<SortingField[]>(() => [
   { label: t('notifications.columns.name'), value: 'name' },
@@ -232,10 +202,21 @@ const filterFields = computed<FilterField[]>(() => [
   },
   { label: t('notifications.columns.status'), type: FilterFieldType.Boolean, value: 'enabled' },
 ]);
-const channelTable = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  enumField('type', t('notifications.columns.type'), 'notifications.channelTypes'),
+  {
+    format: (value) => t(value ? 'notifications.enabled' : 'notifications.disabled'),
+    label: t('notifications.columns.status'),
+    value: 'enabled',
+  },
+  enumField('deliveryMode', t('notifications.columns.deliveryMode'), 'notifications.deliveryModes'),
+  enumField('urgentSeverity', t('notifications.fields.urgentSeverity'), 'notifications.urgentSeverities'),
+]);
+const table = useDataTable<ChannelRow>({
   columnDefinition,
   defaultItemsPerPage: 10,
   endpoint: 'notification-channels/query',
+  groupFields,
   name: 'notification-channels',
   staticFields: [
     'id',
@@ -249,25 +230,7 @@ const channelTable = useTable({
     'canManage',
   ],
 });
-const {
-  columnOrder,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  sorting,
-  totalItems,
-} = channelTable;
-const columnPinning = computed({
-  get: () => ({ left: channelTable.columnPinning.value.left, right: channelTable.columnPinning.value.right }),
-  set: (value: { left?: string[]; right?: string[] }) => {
-    channelTable.columnPinning.value = value;
-  },
-});
+const { error: tableError } = table;
 
 function typeLabel(type: NotificationChannelType): string {
   return t(`notifications.channelTypes.${type}`);
@@ -288,20 +251,20 @@ function openEdit(channel: NotificationChannel): void {
 }
 
 async function handleSaved(): Promise<void> {
-  await channelTable.refresh();
+  await table.reload();
 }
 
 async function toggle(channel: NotificationChannel): Promise<void> {
   await runPendingAction(`toggle:${channel.id}`, async () => {
     await api.notificationChannels.update(channel.id, { enabled: !channel.enabled });
-    await channelTable.refresh();
+    await table.reload();
   });
 }
 
 async function remove(id: string): Promise<void> {
   await runPendingAction(`delete:${id}`, async () => {
     await api.notificationChannels.delete(id);
-    await channelTable.refresh();
+    await table.reload();
   });
 }
 
@@ -335,11 +298,11 @@ async function loadChannelOptions(): Promise<void> {
 
 const channelOptionsError = ref(false);
 usePageErrors([
-  { failed: () => Boolean(tableError.value), label: () => t('notifications.title'), retry: channelTable.refresh },
+  { failed: () => Boolean(tableError.value), label: () => t('notifications.title'), retry: table.refresh },
   { failed: push.loadError, label: () => t('notifications.push.title'), retry: push.refresh },
   { failed: channelOptionsError, label: () => t('pageErrors.parts.channelOptions'), retry: loadChannelOptions },
 ]);
 onMounted(async () => {
-  await Promise.all([channelTable.initialize(), push.refresh(), loadChannelOptions()]);
+  await Promise.all([table.initialize(), push.refresh(), loadChannelOptions()]);
 });
 </script>

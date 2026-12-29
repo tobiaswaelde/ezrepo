@@ -63,7 +63,9 @@
     "title": "Command palette"
   },
   "common": {
-    "save": "Save"
+    "save": "Save",
+    "yes": "Yes",
+    "no": "No"
   },
   "dashboard": {
     "activeRuns": "Active runs",
@@ -193,7 +195,8 @@
       "runAfter": "Scheduled",
       "scopes": "Scopes",
       "startedAt": "Started",
-      "status": "Status"
+      "status": "Status",
+      "phase": "Phase"
     },
     "description": "Synchronize workflows, issues, pull requests, and security alerts from configured providers.",
     "empty": "No enabled repository synchronization jobs are available.",
@@ -538,7 +541,31 @@
         "field": "Select field",
         "mode": "Toggle filter mode",
         "remove": "Remove filter",
-        "title": "Filter"
+        "title": "Filter",
+        "lookupPlaceholder": "Select values",
+        "lookupError": "The values could not be loaded.",
+        "operatorField": "Operator for {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "Is one of",
+          "notIn": "Is not one of",
+          "equals": "Equals",
+          "not": "Does not equal",
+          "gt": "Greater than",
+          "gte": "Greater than or equal to",
+          "lt": "Less than",
+          "lte": "Less than or equal to"
+        }
       },
       "options": {
         "center": "Unpin",
@@ -546,10 +573,20 @@
         "pin": "Pin column",
         "right": "Right",
         "title": "Table options",
-        "visibility": "Toggle column visibility"
+        "visibility": "Toggle column visibility",
+        "reset": "Reset layout"
       },
       "pagination": {
-        "summary": "Showing {start}–{end} of {total}"
+        "summary": "Showing {start}–{end} of {total}",
+        "pageSize": "Entries per page",
+        "mode": "Loading mode",
+        "paginated": "Pages",
+        "infinite": "Infinite scroll",
+        "loaded": "{count} of {total} loaded",
+        "loadMore": "Load more",
+        "loading": "Loading more entries…",
+        "error": "More entries could not be loaded.",
+        "retry": "Retry"
       },
       "search": {
         "placeholder": "Search"
@@ -561,6 +598,36 @@
         "remove": "Remove sort",
         "title": "Sort",
         "toggle": "Toggle sort direction"
+      },
+      "grouping": {
+        "title": "Group by",
+        "field": "Select field",
+        "noFields": "No more fields",
+        "add": "Add grouping",
+        "remove": "Remove grouping",
+        "clear": "Clear grouping",
+        "reorder": "Reorder {field}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "count": "{formattedCount} entry | {formattedCount} entries",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "Loading groups…",
+        "itemsLoading": "Loading entries…",
+        "error": "The group could not be loaded.",
+        "retry": "Retry",
+        "loadMore": "Load more",
+        "empty": "No entries",
+        "null": "Without value",
+        "noGroups": "No matching groups",
+        "rootError": "The groups could not be loaded.",
+        "itemsError": "The entries could not be loaded.",
+        "expandAll": "Expand all groups",
+        "collapseAll": "Collapse all groups"
+      },
+      "toolbar": {
+        "close": "Close",
+        "selection": "Selection",
+        "selectedCount": "{count} selected"
       }
     }
   },
@@ -633,7 +700,13 @@
     "notAvailable": "—",
     "search": "Search workflow runs",
     "searchPlaceholder": "Search workflows or repositories",
-    "title": "Workflow runs"
+    "title": "Workflow runs",
+    "trigger": "Trigger",
+    "branch": "Branch",
+    "changeRequestState": "Pull request state",
+    "changeRequestStates": {
+      "UNKNOWN": "Unknown"
+    }
   },
   "notifications": {
     "attempts": "{count} attempts",
@@ -1023,7 +1096,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Tool"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1113,12 +1187,17 @@
       "package": "Package",
       "repository": "Repository",
       "found": "Found",
-      "updateType": "Type"
+      "updateType": "Type",
+      "state": "State"
     },
     "types": {
       "MAJOR": "Major",
       "MINOR": "Minor",
       "PATCH": "Patch"
+    },
+    "states": {
+      "AVAILABLE": "Available",
+      "GONE": "No longer available"
     }
   },
   "runners": {
@@ -1431,5 +1510,18 @@
     "revoke": "Revoke",
     "revokeConfirm": "Revoke the token ‘{name}’? Programs that use it lose access immediately.",
     "revokeError": "The token could not be revoked."
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Without author",
+      "channel": "Without channel",
+      "event": "Without event",
+      "job": "Without job",
+      "milestone": "Without milestone",
+      "repository": "Without repository",
+      "user": "Without user"
+    },
+    "notInInbox": "Not in the inbox",
+    "approvalStatus": "Approval status"
   }
 }

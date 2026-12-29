@@ -1,16 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import {
-  QueryService,
-  createCaslAccessibleWhere,
-  type BaseDelegateTypeMap,
-  type QueryOptionsMap,
-} from '@querry-kit/nest';
+import { QueryService, type BaseDelegateTypeMap, type QueryOptionsMap } from '@querry-kit/nest';
 
 import { CaslAbilityFactory } from '../../casl/casl-ability.factory.js';
 import { CaslAction } from '../../casl/casl-action.js';
+import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { nullableField, repositoryField, scalarField, type GroupFields } from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { NotificationChannelQueryDto, NotificationDeliveryQueryDto } from './dto/notification-query.dto.js';
@@ -64,6 +63,24 @@ async function buildAbility(
   return abilityFactory.createForUser(user, memberships);
 }
 
+/** Fields that can group notification channels. */
+export const notificationChannelGroupFields: GroupFields = {
+  deliveryMode: scalarField,
+  enabled: scalarField,
+  type: scalarField,
+  urgentSeverity: nullableField,
+};
+
+/** Fields that can group the delivery history. */
+export const notificationDeliveryGroupFields: GroupFields = {
+  eventType: nullableField,
+  kind: scalarField,
+  notificationChannelId: { kind: 'foreignKey', label: 'notificationChannel' },
+  repositoryId: repositoryField,
+  requestedByUserId: { kind: 'foreignKey', label: 'user' },
+  status: scalarField,
+};
+
 /** Query Kit adapter for global notification channels. */
 @Injectable()
 export class NotificationChannelsQueryService extends QueryService<
@@ -85,8 +102,9 @@ export class NotificationChannelsQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.notificationChannel, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.NotificationChannel,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.NotificationChannel, CaslAction>({
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.NotificationChannel, CaslAction>({
         action: CaslAction.Read,
       }),
     });
@@ -110,14 +128,42 @@ export class NotificationChannelsQueryService extends QueryService<
    */
   toQueryOptions(query: NotificationChannelQueryDto): QueryOptionsMap<NotificationChannelTypeMap>['query'] {
     const { search, where, ...options } = query;
-    const searchWhere: Prisma.NotificationChannelWhereInput | undefined = search
-      ? { name: { contains: search, mode: 'insensitive' } }
-      : undefined;
     return {
       ...options,
-      where: searchWhere ? { AND: [where ?? {}, searchWhere] } : where,
+      where: this.toWhere(where, search),
       orderBy: query.orderBy ?? [{ name: 'asc' }, { id: 'asc' }],
     };
+  }
+
+  /**
+   * Count the visible notification channels for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: notificationChannelGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query.where, query.search),
+    });
+  }
+
+  /**
+   * Combine the filters of a request with its text search.
+   *
+   * @param where - Checked filters of the request.
+   * @param search - Case-insensitive search text.
+   * @returns The combined condition, or nothing without filters and search.
+   */
+  private toWhere(where: unknown, search: string | undefined): Prisma.NotificationChannelWhereInput | undefined {
+    const condition = where as Prisma.NotificationChannelWhereInput | undefined;
+    if (!search) return condition;
+    return { AND: [condition ?? {}, { name: { contains: search, mode: 'insensitive' } }] };
   }
 }
 
@@ -142,8 +188,9 @@ export class NotificationDeliveriesQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.notificationDelivery, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.NotificationDelivery,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.NotificationDelivery, CaslAction>({
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.NotificationDelivery, CaslAction>({
         action: CaslAction.Read,
       }),
     });
@@ -167,8 +214,45 @@ export class NotificationDeliveriesQueryService extends QueryService<
    */
   toQueryOptions(query: NotificationDeliveryQueryDto): QueryOptionsMap<NotificationDeliveryTypeMap>['query'] {
     const { search, where, ...options } = query;
-    const searchWhere: Prisma.NotificationDeliveryWhereInput | undefined = search
-      ? {
+    return {
+      ...options,
+      where: this.toWhere(where, search),
+      orderBy: query.orderBy ?? [{ createdAt: 'desc' }, { id: 'desc' }],
+    };
+  }
+
+  /**
+   * Count the visible notification deliveries for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: notificationDeliveryGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query.where, query.search),
+    });
+  }
+
+  /**
+   * Combine the filters of a request with its text search.
+   *
+   * @param where - Checked filters of the request.
+   * @param search - Case-insensitive search text.
+   * @returns The combined condition, or nothing without filters and search.
+   */
+  private toWhere(where: unknown, search: string | undefined): Prisma.NotificationDeliveryWhereInput | undefined {
+    const condition = where as Prisma.NotificationDeliveryWhereInput | undefined;
+    if (!search) return condition;
+    return {
+      AND: [
+        condition ?? {},
+        {
           OR: [
             { workflowRun: { workflowName: { contains: search, mode: 'insensitive' } } },
             { pullRequest: { title: { contains: search, mode: 'insensitive' } } },
@@ -176,12 +260,8 @@ export class NotificationDeliveriesQueryService extends QueryService<
             { repository: { name: { contains: search, mode: 'insensitive' } } },
             { notificationChannel: { name: { contains: search, mode: 'insensitive' } } },
           ],
-        }
-      : undefined;
-    return {
-      ...options,
-      where: searchWhere ? { AND: [where ?? {}, searchWhere] } : where,
-      orderBy: query.orderBy ?? [{ createdAt: 'desc' }, { id: 'desc' }],
+        },
+      ],
     };
   }
 }

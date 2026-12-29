@@ -63,7 +63,9 @@
     "title": "Paleta de comandos"
   },
   "common": {
-    "save": "Guardar"
+    "save": "Guardar",
+    "yes": "Sim",
+    "no": "Não"
   },
   "dashboard": {
     "activeRuns": "Execuções ativas",
@@ -193,7 +195,8 @@
       "startedAt": "Iniciado",
       "repository": "Repositório",
       "scopes": "Âmbitos",
-      "status": "Estado"
+      "status": "Estado",
+      "phase": "Fase"
     },
     "description": "Sincroniza workflows, problemas e pull requests dos fornecedores configurados.",
     "empty": "Não existem tarefas de sincronização de repositórios ativadas.",
@@ -538,7 +541,31 @@
         "field": "Selecionar campo",
         "mode": "Alternar modo de filtro",
         "remove": "Remover filtro",
-        "title": "Filtrar"
+        "title": "Filtrar",
+        "lookupPlaceholder": "Selecionar valores",
+        "lookupError": "Não foi possível carregar os valores.",
+        "operatorField": "Operador para {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "É um de",
+          "notIn": "Não é um de",
+          "equals": "É igual a",
+          "not": "Não é igual a",
+          "gt": "Maior que",
+          "gte": "Maior ou igual a",
+          "lt": "Menor que",
+          "lte": "Menor ou igual a"
+        }
       },
       "options": {
         "center": "Desafixar",
@@ -546,10 +573,20 @@
         "pin": "Fixar coluna",
         "right": "Direita",
         "title": "Opções da tabela",
-        "visibility": "Alternar visibilidade da coluna"
+        "visibility": "Alternar visibilidade da coluna",
+        "reset": "Repor disposição"
       },
       "pagination": {
-        "summary": "A mostrar {start}–{end} de {total}"
+        "summary": "A mostrar {start}–{end} de {total}",
+        "pageSize": "Entradas por página",
+        "mode": "Modo de carregamento",
+        "paginated": "Páginas",
+        "infinite": "Deslocamento infinito",
+        "loaded": "{count} de {total} carregadas",
+        "loadMore": "Carregar mais",
+        "loading": "A carregar mais entradas…",
+        "error": "Não foi possível carregar mais entradas.",
+        "retry": "Tentar novamente"
       },
       "search": {
         "placeholder": "Pesquisar"
@@ -561,6 +598,36 @@
         "remove": "Remover ordenação",
         "title": "Ordenar",
         "toggle": "Alternar direção de ordenação"
+      },
+      "grouping": {
+        "title": "Agrupar",
+        "field": "Selecionar campo",
+        "noFields": "Sem mais campos",
+        "add": "Adicionar agrupamento",
+        "remove": "Remover agrupamento",
+        "clear": "Limpar agrupamento",
+        "reorder": "Reordenar {field}",
+        "moveUp": "Mover para cima",
+        "moveDown": "Mover para baixo",
+        "count": "{formattedCount} entrada | {formattedCount} entradas",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "A carregar grupos…",
+        "itemsLoading": "A carregar entradas…",
+        "error": "Não foi possível carregar o grupo.",
+        "retry": "Tentar novamente",
+        "loadMore": "Carregar mais",
+        "empty": "Sem entradas",
+        "null": "Sem valor",
+        "noGroups": "Sem grupos correspondentes",
+        "rootError": "Não foi possível carregar os grupos.",
+        "itemsError": "Não foi possível carregar as entradas.",
+        "expandAll": "Expandir todos os grupos",
+        "collapseAll": "Recolher todos os grupos"
+      },
+      "toolbar": {
+        "close": "Fechar",
+        "selection": "Seleção",
+        "selectedCount": "{count} selecionados"
       }
     }
   },
@@ -633,7 +700,13 @@
     },
     "notAvailable": "—",
     "search": "Pesquisar execuções de workflow",
-    "searchPlaceholder": "Pesquisar workflows ou repositórios"
+    "searchPlaceholder": "Pesquisar workflows ou repositórios",
+    "trigger": "Acionador",
+    "branch": "Ramo",
+    "changeRequestState": "Estado do pull request",
+    "changeRequestStates": {
+      "UNKNOWN": "Desconhecido"
+    }
   },
   "notifications": {
     "attempts": "{count} tentativas",
@@ -1023,7 +1096,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Ferramenta"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1113,12 +1187,17 @@
       "package": "Pacote",
       "repository": "Repositório",
       "found": "Detetado",
-      "updateType": "Tipo"
+      "updateType": "Tipo",
+      "state": "Estado"
     },
     "types": {
       "MAJOR": "Principal",
       "MINOR": "Secundária",
       "PATCH": "Correção"
+    },
+    "states": {
+      "AVAILABLE": "Disponível",
+      "GONE": "Já não disponível"
     }
   },
   "runners": {
@@ -1431,5 +1510,18 @@
     "revoke": "Revogar",
     "revokeConfirm": "Revogar o token «{name}»? Os programas que o utilizam perdem imediatamente o acesso.",
     "revokeError": "Não foi possível revogar o token."
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Sem autor",
+      "channel": "Sem canal",
+      "event": "Sem evento",
+      "job": "Sem tarefa",
+      "milestone": "Sem marco",
+      "repository": "Sem repositório",
+      "user": "Sem utilizador"
+    },
+    "notInInbox": "Fora da caixa de entrada",
+    "approvalStatus": "Estado de aprovação"
   }
 }

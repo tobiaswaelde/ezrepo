@@ -1,0 +1,13 @@
+diff --git a/dist/runtime/components/table/grouped/index.vue b/dist/runtime/components/table/grouped/index.vue
+index 571469a956ff6e46928535127585172ffc2c8cd6..cdde799af390e88c2f37feacc096337a723deee0 100644
+--- a/dist/runtime/components/table/grouped/index.vue
++++ b/dist/runtime/components/table/grouped/index.vue
+@@ -145,6 +145,8 @@
+           >
+             {{ row.original.item[column.id] }}
+           </slot>
++          <!-- Without an element, UTable shows the raw value of the grouping field. -->
++          <span v-else aria-hidden="true" />
+         </template>
+       </UTable>
+     </div>

@@ -1,17 +1,22 @@
 import { accessibleBy } from '@casl/prisma';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import {
-  type BaseDelegateTypeMap,
-  createCaslAccessibleWhere,
-  type QueryOptionsMap,
-  QueryService,
-} from '@querry-kit/nest';
+import { type BaseDelegateTypeMap, type QueryOptionsMap, QueryService } from '@querry-kit/nest';
 
 import { CaslAbilityFactory } from '../../casl/casl-ability.factory.js';
 import { CaslAction } from '../../casl/casl-action.js';
+import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import {
+  type GroupFields,
+  repositoryField,
+  repositoryProviderTypeField,
+  scalarField,
+  withoutFields,
+} from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { PackageUpdateQueryDto } from './dto/package-update-query.dto.js';
@@ -35,8 +40,8 @@ export interface PackageUpdateTypeMap extends BaseDelegateTypeMap {
 
 type QueryOptions = QueryOptionsMap<PackageUpdateTypeMap>['query'];
 
-/** Fields that callers may filter and sort by. Others could reveal data of security alerts. */
-const publicFields = new Set([
+/** Fields that callers may sort by. Others could reveal data of security alerts. */
+export const packageUpdateFields = [
   'createdAt',
   'currentVersion',
   'manager',
@@ -44,8 +49,21 @@ const publicFields = new Set([
   'newVersion',
   'packageName',
   'repositoryId',
+  'state',
   'updateType',
-]);
+];
+
+/** Fields that can group package updates. The service replaces the security field by the access of the caller. */
+export const packageUpdateGroupFields: GroupFields = {
+  fixesSecurityAlert: scalarField,
+  manager: scalarField,
+  packageName: scalarField,
+  providerType: repositoryProviderTypeField,
+  repositoryId: repositoryField,
+  state: scalarField,
+  updateType: scalarField,
+};
+
 const currentUpdates = { repository: { enabled: true }, state: 'AVAILABLE' } satisfies Prisma.PackageUpdateWhereInput;
 const defaultOrder: Prisma.PackageUpdateOrderByWithRelationInput[] = [
   { packageName: 'asc' },
@@ -75,8 +93,9 @@ export class PackageUpdatesQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.packageUpdate, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.PackageUpdate,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.PackageUpdate, CaslAction>({
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.PackageUpdate, CaslAction>({
         action: CaslAction.Read,
       }),
     });
@@ -105,7 +124,7 @@ export class PackageUpdatesQueryService extends QueryService<
    * @param query - Validated pagination, filters, sorting, and field selection.
    * @param ability - Caller ability that limits the security filter.
    * @returns Query Kit options without unsupported or revealing predicates.
-   * @throws BadRequestException - The query filters or sorts by an unsupported field.
+   * @throws BadRequestException - The query sorts by an unsupported field or has an invalid security filter.
    */
   toQueryOptions(query: PackageUpdateQueryDto, ability: AppAbility): QueryOptions {
     return {
@@ -113,8 +132,43 @@ export class PackageUpdatesQueryService extends QueryService<
       orderBy: query.orderBy && this.checkOrder(query.orderBy),
       page: query.page,
       perPage: query.perPage,
-      where: { AND: [currentUpdates, this.restrictWhere(query.where ?? {}, this.securityWhere(ability))] },
+      where: this.toWhere(query.where, ability),
     } as QueryOptions;
+  }
+
+  /**
+   * Count the available updates for every value of one grouping field.
+   *
+   * Updates in repositories whose alerts the caller may not read have no security value. Callers without access to any
+   * alert cannot group by it.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - Caller ability that restricts the counted updates.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    const fields: GroupFields = ability.can(CaslAction.Read, CaslSubject.SecurityAlert)
+      ? {
+          ...packageUpdateGroupFields,
+          fixesSecurityAlert: {
+            groups: [true, false, null].map((value) => ({
+              value,
+              where: this.securityValueWhere(value, ability) as Record<string, unknown>,
+            })),
+            kind: 'condition',
+          },
+        }
+      : withoutFields(packageUpdateGroupFields, 'fixesSecurityAlert');
+    const { search } = query;
+    if (search) throw new BadRequestException('Package updates have no text search.');
+    return queryGroups(this.prisma, {
+      ability,
+      fields,
+      query,
+      service: this,
+      where: this.toWhere(query.where, ability),
+    });
   }
 
   /**
@@ -222,43 +276,64 @@ export class PackageUpdatesQueryService extends QueryService<
   /**
    * Select security updates in repositories whose alerts the caller may read.
    *
-   * Alert rules only use the repository identifier, so their restriction also applies to package updates.
-   *
    * @param ability - Caller ability used to derive the database restriction.
    * @returns Prisma where input for visible security updates.
    */
   private securityWhere(ability: AppAbility): Prisma.PackageUpdateWhereInput {
+    return this.securityValueWhere(true, ability);
+  }
+
+  /**
+   * Select updates by the security value that the caller sees.
+   *
+   * Alert rules only use the repository identifier, so their restriction also applies to package updates.
+   *
+   * @param value - Visible security value, or null for updates in repositories whose alerts the caller may not read.
+   * @param ability - Caller ability used to derive the database restriction.
+   * @returns Prisma where input for these updates.
+   */
+  private securityValueWhere(value: boolean | null, ability: AppAbility): Prisma.PackageUpdateWhereInput {
     const alertAccess = ability.can(CaslAction.Read, CaslSubject.SecurityAlert)
       ? (accessibleBy(ability, CaslAction.Read).ofType(
           CaslSubject.SecurityAlert as never,
         ) as Prisma.PackageUpdateWhereInput)
       : { id: { in: [] } };
-    return { AND: [{ fixesSecurityAlert: true }, alertAccess] };
+    // Unrestricted access is an empty condition, and Prisma ignores a negated empty condition.
+    if (value === null) return { NOT: { AND: [alertAccess, { id: { notIn: [] } }] } };
+    return { AND: [{ fixesSecurityAlert: value }, alertAccess] };
   }
 
   /**
-   * Rebuild a caller filter from supported fields and limit its security predicate to readable alerts.
+   * Limit a caller filter to available updates and to security values that the caller may see.
    *
-   * @param where - Untrusted filter object.
-   * @param security - Restriction that selects visible security updates.
+   * @param where - Filter whose fields the request pipe has checked.
+   * @param ability - Caller ability used to derive the database restriction.
    * @returns A filter that cannot reveal hidden data.
-   * @throws BadRequestException - The filter uses an unsupported field.
+   * @throws BadRequestException - The security filter is invalid.
    */
-  private restrictWhere(where: unknown, security: Prisma.PackageUpdateWhereInput): Prisma.PackageUpdateWhereInput {
-    if (typeof where !== 'object' || where === null || Array.isArray(where))
-      throw new BadRequestException('Invalid package-update filter.');
-    const conditions = Object.entries(where).map(([field, value]): Prisma.PackageUpdateWhereInput => {
+  private toWhere(where: unknown, ability: AppAbility): Prisma.PackageUpdateWhereInput {
+    return { AND: [currentUpdates, this.restrictSecurityFilter(where ?? {}, ability)] };
+  }
+
+  /**
+   * Replace security predicates at every level of a filter.
+   *
+   * @param where - Filter or part of it.
+   * @param ability - Caller ability used to derive the database restriction.
+   * @returns The filter with predicates limited to readable alerts.
+   * @throws BadRequestException - The security filter is invalid.
+   */
+  private restrictSecurityFilter(where: unknown, ability: AppAbility): Prisma.PackageUpdateWhereInput {
+    const conditions = Object.entries(where as object).map(([field, value]): Prisma.PackageUpdateWhereInput => {
       if (field === 'AND' || field === 'OR' || field === 'NOT') {
-        const nested = Array.isArray(value) ? value : [value];
-        return { [field]: nested.map((condition) => this.restrictWhere(condition, security)) };
+        const nested = (Array.isArray(value) ? value : [value]) as unknown[];
+        return { [field]: nested.map((condition) => this.restrictSecurityFilter(condition, ability)) };
       }
-      if (field === 'fixesSecurityAlert') {
-        const expected: unknown = typeof value === 'object' && value !== null ? value.equals : value;
-        if (typeof expected !== 'boolean') throw new BadRequestException('Invalid security filter.');
-        return expected ? security : { NOT: security };
-      }
-      if (!publicFields.has(field)) throw new BadRequestException(`Filtering by ${field} is not supported.`);
-      return { [field]: value as unknown };
+      if (field !== 'fixesSecurityAlert') return { [field]: value as unknown };
+      const expected: unknown =
+        typeof value === 'object' && value !== null ? (value as { equals?: unknown }).equals : value;
+      if (typeof expected !== 'boolean' && expected !== null) throw new BadRequestException('Invalid security filter.');
+      return this.securityValueWhere(expected, ability);
     });
     return { AND: conditions };
   }
@@ -273,7 +348,7 @@ export class PackageUpdatesQueryService extends QueryService<
   private checkOrder(orderBy: unknown): Prisma.PackageUpdateOrderByWithRelationInput[] {
     const orders = (Array.isArray(orderBy) ? orderBy : [orderBy]) as Prisma.PackageUpdateOrderByWithRelationInput[];
     for (const field of orders.flatMap((order) => Object.keys(order)))
-      if (field !== 'id' && !publicFields.has(field))
+      if (field !== 'id' && !packageUpdateFields.includes(field))
         throw new BadRequestException(`Sorting by ${field} is not supported.`);
     return [...orders, { id: 'asc' }];
   }

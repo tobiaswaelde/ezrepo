@@ -22,7 +22,7 @@
         icon="i-lucide-refresh-cw"
         variant="soft"
         :aria-label="$t('dashboard.refresh')"
-        :loading="loading || overviewLoading"
+        :loading="loading || refreshing || overviewLoading"
         @click="refreshAll"
       />
       <UButton
@@ -31,15 +31,7 @@
         :label="$t('updateRequests.approveBundle')"
         @click="openApproval()"
       />
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
     </template>
 
     <template #alerts>
@@ -66,21 +58,17 @@
       />
     </div>
 
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1 overflow-x-auto"
-      :columns="columns"
-      :data="items"
-      :empty="$t(tableError ? 'pageErrors.unavailable' : 'packageUpdates.empty')"
-      :loading="loading"
-      :ui="{ th: 'first:pl-6 whitespace-nowrap bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-6' }"
+    <CommonDataTable
+      flexible-column="packageName"
+      :empty="$t('packageUpdates.empty')"
+      :label="$t('packageUpdates.title')"
+      :table="table"
     >
-      <template #packageName-cell="{ row }">
+      <template #packageName-cell="{ item }">
         <div class="flex items-center gap-2">
-          <span class="font-medium text-highlighted">{{ row.original.packageName }}</span>
+          <span class="font-medium text-highlighted">{{ item.packageName }}</span>
           <UBadge
-            v-if="row.original.fixesSecurityAlert"
+            v-if="item.fixesSecurityAlert"
             color="error"
             icon="i-lucide-shield-alert"
             variant="subtle"
@@ -90,53 +78,44 @@
           </UBadge>
         </div>
       </template>
-      <template #currentVersion-cell="{ row }">
-        <span class="font-mono text-xs">{{ row.original.currentVersion }}</span>
+      <template #currentVersion-cell="{ item }">
+        <span class="font-mono text-xs">{{ item.currentVersion }}</span>
       </template>
-      <template #newVersion-cell="{ row }">
-        <span class="font-mono text-xs text-highlighted">{{ row.original.newVersion }}</span>
+      <template #newVersion-cell="{ item }">
+        <span class="font-mono text-xs text-highlighted">{{ item.newVersion }}</span>
       </template>
-      <template #updateType-cell="{ row }">
-        <UBadge variant="subtle" :color="row.original.updateType === 'MAJOR' ? 'warning' : 'neutral'">
-          {{ $t(`packageUpdates.types.${row.original.updateType}`) }}
+      <template #updateType-cell="{ item }">
+        <UBadge variant="subtle" :color="item.updateType === 'MAJOR' ? 'warning' : 'neutral'">
+          {{ $t(`packageUpdates.types.${item.updateType}`) }}
         </UBadge>
       </template>
-      <template #repositoryName-cell="{ row }">
-        {{ row.original.repositoryOwner }}/{{ row.original.repositoryName }}
+      <template #repositoryName-cell="{ item }">{{ item.repositoryOwner }}/{{ item.repositoryName }}</template>
+      <template #manifest-cell="{ item }">
+        <span class="font-mono text-xs">{{ item.manifest }}</span>
       </template>
-      <template #manifest-cell="{ row }">
-        <span class="font-mono text-xs">{{ row.original.manifest }}</span>
+      <template #createdAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(item.createdAt) }}</span>
       </template>
-      <template #createdAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(row.original.createdAt) }}</span>
-      </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <UButton
-          v-if="row.original.activeRequestId"
+          v-if="item.activeRequestId"
           color="neutral"
           size="sm"
           variant="soft"
           :label="$t('updateRequests.inProgress')"
-          :to="`/updates/${row.original.activeRequestId}`"
+          :to="`/updates/${item.activeRequestId}`"
         />
         <UButton
-          v-else-if="approvableIds.has(row.original.repositoryId)"
+          v-else-if="approvableIds.has(item.repositoryId)"
           icon="i-lucide-check"
           size="sm"
           variant="soft"
-          :aria-label="`${$t('updateRequests.approve')} ${row.original.packageName} ${row.original.newVersion}`"
+          :aria-label="`${$t('updateRequests.approve')} ${item.packageName} ${item.newVersion}`"
           :label="$t('updateRequests.approve')"
-          @click="openApproval(row.original)"
+          @click="openApproval(item)"
         />
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
   </LayoutPage>
 
   <ModulesUpdatesApprovalDialog
@@ -152,9 +131,10 @@
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { refDebounced } from '@vueuse/core';
 
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import { useTable } from '~/composables/api/table';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useTableGroups } from '~/composables/app/table-groups';
 import { useDateTime } from '~/composables/use-date-time';
 import type {
   PackageUpdate,
@@ -170,6 +150,7 @@ const { t } = useI18n();
 const api = useEzRepoApi();
 const route = useRoute();
 const { formatDateTime } = useDateTime();
+const { commonFields, enumField } = useTableGroups();
 const search = ref('');
 const debouncedSearch = refDebounced(search, 250);
 const securityOnly = ref(false);
@@ -241,29 +222,24 @@ const staticFilter = computed(() => ({
       : []),
   ],
 }));
-const {
-  columnOrder,
-  columnPinning,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering,
-  initialize,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  refresh,
-  sorting,
-  totalItems,
-} = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  enumField('updateType', t('packageUpdates.columns.updateType'), 'packageUpdates.types'),
+  ...commonFields.value,
+  { label: t('packageUpdates.columns.manager'), value: 'manager' },
+  { label: t('packageUpdates.columns.package'), value: 'packageName' },
+  enumField('state', t('packageUpdates.columns.state'), 'packageUpdates.states'),
+  { hidden: !canReadSecurity.value, label: t('packageUpdates.security'), value: 'fixesSecurityAlert' },
+]);
+const table = useDataTable<UpdateRow>({
   columnDefinition,
   defaultItemsPerPage: 25,
   endpoint: 'package-updates',
+  groupFields,
   name: 'package-updates',
   staticFields: ['id', 'repositoryId', 'repositoryOwner', 'fixesSecurityAlert', 'activeRequestId'],
   staticFilter,
 });
+const { error: tableError, grouping, initialize, loading, refresh, refreshing } = table;
 const summaryMetrics = computed(() => [
   {
     icon: 'i-lucide-package-open',
@@ -298,6 +274,8 @@ async function loadOverview(): Promise<void> {
   try {
     overview.value = (await api.packageUpdates.overview()).data;
     overviewError.value = false;
+    // Users can lose the access to alerts after they grouped by them.
+    if (!canReadSecurity.value && grouping.value.includes('fixesSecurityAlert')) grouping.value = [];
   } catch {
     overviewError.value = true;
   } finally {

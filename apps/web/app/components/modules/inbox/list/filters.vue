@@ -1,13 +1,25 @@
 <template>
   <div class="shrink-0 border-b border-default">
     <UTabs
-      variant="link"
+      class="px-3 pt-3"
+      variant="pill"
       :content="false"
       :items="tabs"
       :model-value="filters.view"
-      :ui="{ list: 'overflow-x-auto', trigger: 'min-h-11 grow' }"
+      :ui="{
+        indicator: 'bg-primary/10 shadow-none ring-1 ring-inset ring-primary',
+        list: 'grid grid-cols-3',
+        trigger: 'min-h-14 px-1 data-[state=active]:text-primary focus-visible:outline-2 focus-visible:outline-primary',
+      }"
       @update:model-value="emit('change', { view: $event as WorkItemView })"
-    />
+    >
+      <template #default="{ item }">
+        <span class="flex flex-col items-center">
+          <span class="max-w-full truncate">{{ item.label }}</span>
+          <span class="text-xs tabular-nums">{{ item.count ?? '–' }}</span>
+        </span>
+      </template>
+    </UTabs>
     <div class="grid grid-cols-2 gap-2 p-3">
       <USelect
         size="lg"
@@ -43,12 +55,12 @@ const api = useEzRepoApi();
 const repositories = ref<Array<{ label: string; value: string }>>([]);
 const tabs = computed(() => {
   const counts: Record<WorkItemView, number | undefined> = {
-    FINISHED: undefined,
+    FINISHED: props.summary?.finished,
     IN_PROGRESS: props.summary?.inProgress,
     NEEDS_DECISION: props.summary?.needsDecision,
   };
   return workItemViews.map((view) => ({
-    badge: counts[view] ? { color: 'neutral' as const, label: counts[view], variant: 'soft' as const } : undefined,
+    count: counts[view],
     label: t(`inbox.views.${view}`),
     value: view,
   }));

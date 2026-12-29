@@ -1,16 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import {
-  QueryService,
-  createCaslAccessibleWhere,
-  type BaseDelegateTypeMap,
-  type QueryOptionsMap,
-} from '@querry-kit/nest';
+import { QueryService, type BaseDelegateTypeMap, type QueryOptionsMap } from '@querry-kit/nest';
 
 import { CaslAbilityFactory } from '../../casl/casl-ability.factory.js';
 import { CaslAction } from '../../casl/casl-action.js';
+import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma, WorkflowRun } from '../../generated/prisma/client.js';
+import { ProviderType } from '../../generated/prisma/enums.js';
+import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import {
+  nullableField,
+  repositoryField,
+  repositoryProviderTypeField,
+  scalarField,
+  withoutFields,
+  type GroupFields,
+} from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { WorkflowRunQueryDto } from './dto/workflow-run-query.dto.js';
@@ -55,6 +62,20 @@ export interface WorkflowRunTypeMap extends BaseDelegateTypeMap {
   aggregateInputType: Prisma.WorkflowRunAggregateArgs;
 }
 
+/** Fields that can group workflow runs. */
+export const workflowRunGroupFields: GroupFields = {
+  changeRequestState: scalarField,
+  event: nullableField,
+  headBranch: nullableField,
+  providerType: repositoryProviderTypeField,
+  repositoryId: repositoryField,
+  status: scalarField,
+  workflowId: { kind: 'foreignKey', label: 'workflow' },
+};
+
+/** Fields that can group runs that wait for an approval. Their status is always the same. */
+export const awaitingApprovalGroupFields = withoutFields(workflowRunGroupFields, 'status');
+
 /** Query Kit service that restricts every workflow-run query to visible repositories. */
 @Injectable()
 export class WorkflowRunsQueryService extends QueryService<
@@ -76,8 +97,9 @@ export class WorkflowRunsQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.workflowRun, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.WorkflowRun,
-      accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.WorkflowRun, CaslAction>({
+      accessibleWhere: createAccessibleWhere<AppAbility, CaslSubject.WorkflowRun, CaslAction>({
         action: CaslAction.Read,
       }),
     });
@@ -105,23 +127,78 @@ export class WorkflowRunsQueryService extends QueryService<
    */
   toQueryOptions(query: WorkflowRunQueryDto): QueryOptionsMap<WorkflowRunTypeMap>['query'] {
     const { search, where, ...options } = query;
-    const searchWhere: Prisma.WorkflowRunWhereInput | undefined = search
-      ? {
-          OR: [
-            { displayTitle: { contains: search, mode: 'insensitive' } },
-            { providerRunId: { contains: search, mode: 'insensitive' } },
-            { repository: { name: { contains: search, mode: 'insensitive' } } },
-            { repository: { owner: { contains: search, mode: 'insensitive' } } },
-            { workflowName: { contains: search, mode: 'insensitive' } },
-          ],
-        }
-      : undefined;
-
     return {
       ...options,
-      where: searchWhere ? { AND: [where ?? {}, searchWhere] } : where,
+      where: this.toWhere(where, search),
       orderBy: query.orderBy ?? [{ providerCreatedAt: 'desc' }, { id: 'desc' }],
     };
+  }
+
+  /**
+   * Count the visible workflow runs for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: workflowRunGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query.where, query.search),
+    });
+  }
+
+  /**
+   * Count the runs that need attention for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted runs.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  async queryNeedsAttentionGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: workflowRunGroupFields,
+      query,
+      service: this,
+      where: this.combineWhere(await this.getNeedsAttentionWhere(ability), this.toWhere(query.where, query.search)),
+    });
+  }
+
+  /**
+   * Count the runs that wait for an approval for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted runs.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  async queryAwaitingApprovalGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    const where = this.combineWhere(
+      await this.getAwaitingApprovalWhere(ability),
+      this.toWhere(query.where, query.search),
+    );
+    return queryGroups(this.prisma, { ability, fields: awaitingApprovalGroupFields, query, service: this, where });
+  }
+
+  /**
+   * Build a Query Kit query for the current runs that wait for an approval.
+   *
+   * @param query - Parsed public Query Kit request.
+   * @param ability - Repository-scoped read ability.
+   * @returns Query options constrained to the approval queue.
+   */
+  async toAwaitingApprovalQueryOptions(
+    query: WorkflowRunQueryDto,
+    ability: AppAbility,
+  ): Promise<QueryOptionsMap<WorkflowRunTypeMap>['query']> {
+    const options = this.toQueryOptions(query);
+    return { ...options, where: this.combineWhere(await this.getAwaitingApprovalWhere(ability), options.where) };
   }
 
   /**
@@ -229,6 +306,47 @@ export class WorkflowRunsQueryService extends QueryService<
       },
       ability,
     );
+  }
+
+  /**
+   * Combine the filters of a request with its text search.
+   *
+   * @param where - Checked filters of the request.
+   * @param search - Text that the title, provider identifier, repository, or workflow must contain.
+   * @returns The combined condition, or nothing without filters and search.
+   */
+  private toWhere(where: unknown, search: string | undefined): Prisma.WorkflowRunWhereInput | undefined {
+    const condition = where as Prisma.WorkflowRunWhereInput | undefined;
+    if (!search) return condition;
+    const providerTypes = Object.values(ProviderType).filter((type) => type.includes(search.toUpperCase()));
+    return {
+      AND: [
+        condition ?? {},
+        {
+          OR: [
+            { displayTitle: { contains: search, mode: 'insensitive' } },
+            { providerRunId: { contains: search, mode: 'insensitive' } },
+            { repository: { name: { contains: search, mode: 'insensitive' } } },
+            { repository: { owner: { contains: search, mode: 'insensitive' } } },
+            { repository: { providerAccount: { displayName: { contains: search, mode: 'insensitive' } } } },
+            { workflowName: { contains: search, mode: 'insensitive' } },
+            ...(providerTypes.length
+              ? [{ repository: { providerAccount: { providerType: { in: providerTypes } } } }]
+              : []),
+          ],
+        },
+      ],
+    };
+  }
+
+  /**
+   * Select the current runs that wait for an approval and whose change request can still be acted upon.
+   *
+   * @param ability - Repository-scoped read ability.
+   * @returns A predicate for the approval queue of the caller.
+   */
+  private async getAwaitingApprovalWhere(ability: AppAbility): Promise<Prisma.WorkflowRunWhereInput> {
+    return this.combineWhere(await this.getCurrentWhere(ability), awaitingApprovalWhere);
   }
 
   /**

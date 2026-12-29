@@ -143,7 +143,7 @@ test('browses, searches, sorts, filters, refreshes, and paginates the complete n
   await expect(page.getByText('Showing 1–25 of 26')).toBeVisible();
   const initialUrl = new URL(requestedUrls.at(-1)!);
   expect(initialUrl.searchParams.get('fields')).toContain('workflowName');
-  expect(initialUrl.searchParams.get('orderBy')).toBe(JSON.stringify([{ completedAt: 'asc' }]));
+  expect(initialUrl.searchParams.get('orderBy[0][completedAt]')).toBe('asc');
   expect(initialUrl.searchParams.get('where')).toContain('"repositoryId":{"in":["repository-1"]}');
   expect(initialUrl.searchParams.get('where')).toContain(
     '"repository":{"providerAccount":{"providerType":{"in":["GITHUB"]}}}',

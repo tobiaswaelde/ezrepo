@@ -63,7 +63,9 @@
     "title": "Paleta poleceń"
   },
   "common": {
-    "save": "Zapisz"
+    "save": "Zapisz",
+    "yes": "Tak",
+    "no": "Nie"
   },
   "dashboard": {
     "activeRuns": "Aktywne uruchomienia",
@@ -193,7 +195,8 @@
       "runAfter": "Zaplanowano",
       "scopes": "Zakresy",
       "startedAt": "Uruchomiono",
-      "status": "Status"
+      "status": "Status",
+      "phase": "Faza"
     },
     "description": "Synchronizuje workflow, zgłoszenia i pull requesty ze skonfigurowanych dostawców.",
     "empty": "Brak dostępnych aktywnych zadań synchronizacji repozytoriów.",
@@ -538,7 +541,31 @@
         "field": "Wybierz pole",
         "mode": "Przełącz tryb filtra",
         "remove": "Usuń filtr",
-        "title": "Filtruj"
+        "title": "Filtruj",
+        "lookupPlaceholder": "Wybierz wartości",
+        "lookupError": "Nie udało się wczytać wartości.",
+        "operatorField": "Operator dla: {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "Jest jednym z",
+          "notIn": "Nie jest żadnym z",
+          "equals": "Jest równe",
+          "not": "Nie jest równe",
+          "gt": "Większe niż",
+          "gte": "Większe lub równe",
+          "lt": "Mniejsze niż",
+          "lte": "Mniejsze lub równe"
+        }
       },
       "options": {
         "center": "Odepnij",
@@ -546,10 +573,20 @@
         "pin": "Przypnij kolumnę",
         "right": "Prawo",
         "title": "Opcje tabeli",
-        "visibility": "Przełącz widoczność kolumny"
+        "visibility": "Przełącz widoczność kolumny",
+        "reset": "Przywróć układ"
       },
       "pagination": {
-        "summary": "Wyświetlanie {start}–{end} z {total}"
+        "summary": "Wyświetlanie {start}–{end} z {total}",
+        "pageSize": "Wpisy na stronę",
+        "mode": "Tryb wczytywania",
+        "paginated": "Strony",
+        "infinite": "Nieskończone przewijanie",
+        "loaded": "Wczytano {count} z {total}",
+        "loadMore": "Wczytaj więcej",
+        "loading": "Wczytywanie kolejnych wpisów…",
+        "error": "Nie udało się wczytać kolejnych wpisów.",
+        "retry": "Ponów"
       },
       "search": {
         "placeholder": "Szukaj"
@@ -561,6 +598,36 @@
         "remove": "Usuń sortowanie",
         "title": "Sortuj",
         "toggle": "Przełącz kierunek sortowania"
+      },
+      "grouping": {
+        "title": "Grupuj",
+        "field": "Wybierz pole",
+        "noFields": "Brak kolejnych pól",
+        "add": "Dodaj grupowanie",
+        "remove": "Usuń grupowanie",
+        "clear": "Wyczyść grupowanie",
+        "reorder": "Zmień kolejność: {field}",
+        "moveUp": "Przesuń w górę",
+        "moveDown": "Przesuń w dół",
+        "count": "{formattedCount} wpis | wpisy: {formattedCount}",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "Ładowanie grup…",
+        "itemsLoading": "Ładowanie wpisów…",
+        "error": "Nie udało się wczytać grupy.",
+        "retry": "Ponów",
+        "loadMore": "Wczytaj więcej",
+        "empty": "Brak wpisów",
+        "null": "Bez wartości",
+        "noGroups": "Brak pasujących grup",
+        "rootError": "Nie udało się wczytać grup.",
+        "itemsError": "Nie udało się wczytać wpisów.",
+        "expandAll": "Rozwiń wszystkie grupy",
+        "collapseAll": "Zwiń wszystkie grupy"
+      },
+      "toolbar": {
+        "close": "Zamknij",
+        "selection": "Wybór",
+        "selectedCount": "Wybrano: {count}"
       }
     }
   },
@@ -633,7 +700,13 @@
     },
     "notAvailable": "—",
     "search": "Szukaj wykonań workflow",
-    "searchPlaceholder": "Szukaj przepływów lub repozytoriów"
+    "searchPlaceholder": "Szukaj przepływów lub repozytoriów",
+    "trigger": "Wyzwalacz",
+    "branch": "Gałąź",
+    "changeRequestState": "Status pull requesta",
+    "changeRequestStates": {
+      "UNKNOWN": "Nieznany"
+    }
   },
   "notifications": {
     "attempts": "{count} prób",
@@ -1023,7 +1096,8 @@
       "severity": "Severity",
       "state": "State",
       "title": "Alert",
-      "updated": "Updated"
+      "updated": "Updated",
+      "tool": "Narzędzie"
     },
     "dependencies": "Dependencies",
     "description": "Review normalized provider security findings without exposing secret values.",
@@ -1113,12 +1187,17 @@
       "package": "Pakiet",
       "repository": "Repozytorium",
       "found": "Wykryto",
-      "updateType": "Typ"
+      "updateType": "Typ",
+      "state": "Status"
     },
     "types": {
       "MAJOR": "Główna",
       "MINOR": "Mniejsza",
       "PATCH": "Poprawka"
+    },
+    "states": {
+      "AVAILABLE": "Dostępna",
+      "GONE": "Już niedostępna"
     }
   },
   "runners": {
@@ -1431,5 +1510,18 @@
     "revoke": "Unieważnij",
     "revokeConfirm": "Unieważnić token „{name}”? Programy, które go używają, natychmiast stracą dostęp.",
     "revokeError": "Nie udało się unieważnić tokenu."
+  },
+  "tableGroups": {
+    "without": {
+      "author": "Bez autora",
+      "channel": "Bez kanału",
+      "event": "Bez zdarzenia",
+      "job": "Bez zadania",
+      "milestone": "Bez kamienia milowego",
+      "repository": "Bez repozytorium",
+      "user": "Bez użytkownika"
+    },
+    "notInInbox": "Nie ma w skrzynce odbiorczej",
+    "approvalStatus": "Status zatwierdzenia"
   }
 }

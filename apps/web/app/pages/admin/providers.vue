@@ -9,15 +9,7 @@
     :title="$t('providers.title')"
   >
     <template #actions>
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
       <UButton icon="i-lucide-plus" :aria-label="$t('providers.add')" @click="openAddDialog">
         <span class="hidden sm:inline">{{ $t('providers.add') }}</span>
       </UButton>
@@ -40,48 +32,38 @@
       />
     </template>
 
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1"
-      :columns="columns"
-      :data="items"
-      :empty="$t(tableError ? 'pageErrors.unavailable' : 'providers.empty')"
-      :loading="loading"
-      :ui="{
-        th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20',
-        td: 'first:pl-8',
-      }"
+    <CommonDataTable
+      flexible-column="displayName"
+      :empty="$t('providers.empty')"
+      :label="$t('providers.title')"
+      :table="table"
     >
-      <template #providerType-cell="{ row }">
-        <EnumsProviderTypeBadge variant="subtle" :value="row.original.providerType" />
+      <template #providerType-cell="{ item }">
+        <EnumsProviderTypeBadge variant="subtle" :value="item.providerType" />
       </template>
-      <template #baseUrl-cell="{ row }">
-        <span class="break-all text-sm text-muted">{{ row.original.baseUrl ?? $t('providers.defaultUrl') }}</span>
+      <template #baseUrl-cell="{ item }">
+        <span class="break-all text-sm text-muted">{{ item.baseUrl ?? $t('providers.defaultUrl') }}</span>
       </template>
-      <template #enabled-cell="{ row }">
-        <UBadge variant="subtle" :color="row.original.enabled ? 'success' : 'neutral'">
-          {{ row.original.enabled ? $t('providers.enabled') : $t('providers.disabled') }}
+      <template #enabled-cell="{ item }">
+        <UBadge variant="subtle" :color="item.enabled ? 'success' : 'neutral'">
+          {{ item.enabled ? $t('providers.enabled') : $t('providers.disabled') }}
         </UBadge>
       </template>
-      <template #lastSyncAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatLastSync(row.original.lastSyncAt) }}</span>
+      <template #lastSyncAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatLastSync(item.lastSyncAt) }}</span>
       </template>
-      <template #actions-header="{ column }">
-        <span class="flex justify-end">{{ column.columnDef.header }}</span>
-      </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end gap-1">
-          <UTooltip :text="row.original.enabled ? $t('providers.disable') : $t('providers.enable')">
+          <UTooltip :text="item.enabled ? $t('providers.disable') : $t('providers.enable')">
             <span class="inline-flex">
               <UButton
                 color="neutral"
                 variant="ghost"
-                :aria-label="row.original.enabled ? $t('providers.disable') : $t('providers.enable')"
-                :disabled="isProviderPending(row.original.id)"
-                :icon="row.original.enabled ? 'i-lucide-pause' : 'i-lucide-play'"
-                :loading="isPending(providerActionKey('toggle', row.original.id))"
-                @click="toggle(row.original)"
+                :aria-label="item.enabled ? $t('providers.disable') : $t('providers.enable')"
+                :disabled="isProviderPending(item.id)"
+                :icon="item.enabled ? 'i-lucide-pause' : 'i-lucide-play'"
+                :loading="isPending(providerActionKey('toggle', item.id))"
+                @click="toggle(item)"
               />
             </span>
           </UTooltip>
@@ -92,22 +74,15 @@
                 icon="i-lucide-trash-2"
                 variant="ghost"
                 :aria-label="$t('providers.delete')"
-                :disabled="isProviderPending(row.original.id)"
-                :loading="isPending(providerActionKey('delete', row.original.id))"
-                @click="remove(row.original.id)"
+                :disabled="isProviderPending(item.id)"
+                :loading="isPending(providerActionKey('delete', item.id))"
+                @click="remove(item.id)"
               />
             </span>
           </UTooltip>
         </div>
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
     <ModulesProvidersAddDialog v-model:open="dialogOpen" @created="handleProviderCreated" />
   </LayoutPage>
 </template>
@@ -117,13 +92,13 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import { useTable } from '~/composables/api/table';
 import { usePageErrors } from '~/composables/app/page-errors';
 import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
-import { providerTypes, type ProviderAccount } from '~/types/api/resources';
+import { providerTypes, type ProviderAccount, type ProviderType } from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
 
 type ProviderAccountRow = ProviderAccount & Record<string, unknown>;
@@ -165,32 +140,27 @@ const filterFields = computed<FilterField[]>(() => [
   },
   { label: t('providers.columns.status'), type: FilterFieldType.Boolean, value: 'enabled' },
 ]);
-const providerTable = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  {
+    format: (value) => getProviderTypeLabel(value as ProviderType),
+    label: t('providers.columns.type'),
+    value: 'providerType',
+  },
+  {
+    format: (value) => t(value ? 'providers.enabled' : 'providers.disabled'),
+    label: t('providers.columns.status'),
+    value: 'enabled',
+  },
+]);
+const table = useDataTable<ProviderAccountRow>({
   columnDefinition,
   defaultItemsPerPage: 10,
   endpoint: 'provider-accounts',
+  groupFields,
   name: 'provider-accounts',
   staticFields: ['id', 'enabled'],
 });
-const {
-  columnOrder,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  sorting,
-  totalItems,
-} = providerTable;
-const columnPinning = computed({
-  get: () => ({ left: providerTable.columnPinning.value.left, right: providerTable.columnPinning.value.right }),
-  set: (value: { left?: string[]; right?: string[] }) => {
-    providerTable.columnPinning.value = value;
-  },
-});
+const { error: tableError, page } = table;
 
 useHead({ title: computed(() => t('providers.title')) });
 
@@ -221,14 +191,14 @@ defineShortcuts({
 /** Refresh the list from its first page after the dialog creates an account. */
 async function handleProviderCreated(): Promise<void> {
   page.value = 1;
-  await providerTable.refresh();
+  await table.reload();
 }
 
 /** Remove a provider account and refresh the current Query Kit page. */
 async function remove(id: string): Promise<void> {
   await runPendingAction(providerActionKey('delete', id), async () => {
     await api.providerAccounts.delete(id);
-    await providerTable.refresh();
+    await table.reload();
   });
 }
 
@@ -236,12 +206,10 @@ async function remove(id: string): Promise<void> {
 async function toggle(provider: ProviderAccount): Promise<void> {
   await runPendingAction(providerActionKey('toggle', provider.id), async () => {
     await api.providerAccounts.update(provider.id, { enabled: !provider.enabled });
-    await providerTable.refresh();
+    await table.reload();
   });
 }
 
-usePageErrors([
-  { failed: () => Boolean(tableError.value), label: () => t('providers.title'), retry: providerTable.refresh },
-]);
-onMounted(() => void providerTable.initialize());
+usePageErrors([{ failed: () => Boolean(tableError.value), label: () => t('providers.title'), retry: table.refresh }]);
+onMounted(() => void table.initialize());
 </script>

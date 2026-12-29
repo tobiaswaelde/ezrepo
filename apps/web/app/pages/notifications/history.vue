@@ -1,96 +1,72 @@
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <div class="flex flex-wrap items-center justify-end gap-2 border-b border-default p-3 sm:px-4">
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
     </div>
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1"
-      :columns="columns"
-      :data="items"
-      :empty="$t(tableError ? 'pageErrors.unavailable' : 'notifications.historyView.empty')"
-      :loading="loading"
-      :ui="{ th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-8' }"
+    <CommonDataTable
+      flexible-column="subjectTitle"
+      :empty="$t('notifications.historyView.empty')"
+      :label="$t('notifications.tabs.history')"
+      :table="table"
     >
-      <template #createdAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm">{{ formatDateTime(row.original.createdAt) }}</span>
+      <template #createdAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm">{{ formatDateTime(item.createdAt) }}</span>
       </template>
-      <template #kind-cell="{ row }">
-        <UBadge color="neutral" variant="outline">{{ $t(`notifications.deliveryKinds.${row.original.kind}`) }}</UBadge>
+      <template #kind-cell="{ item }">
+        <UBadge color="neutral" variant="outline">{{ $t(`notifications.deliveryKinds.${item.kind}`) }}</UBadge>
       </template>
-      <template #eventType-cell="{ row }">
-        <span>{{ row.original.eventType ? $t(`notifications.events.${row.original.eventType}`) : '—' }}</span>
+      <template #eventType-cell="{ item }">
+        <span>{{ item.eventType ? $t(`notifications.events.${item.eventType}`) : '—' }}</span>
       </template>
-      <template #repositoryName-cell="{ row }">
-        <span v-if="row.original.repositoryName" class="font-medium">
-          {{ row.original.repositoryOwner }}/{{ row.original.repositoryName }}
-        </span>
+      <template #repositoryName-cell="{ item }">
+        <span v-if="item.repositoryName" class="font-medium">{{ item.repositoryOwner }}/{{ item.repositoryName }}</span>
         <span v-else>—</span>
       </template>
-      <template #subjectTitle-cell="{ row }">
+      <template #subjectTitle-cell="{ item }">
         <UButton
-          v-if="row.original.subjectUrl"
+          v-if="item.subjectUrl"
           color="neutral"
           trailing-icon="i-lucide-external-link"
           variant="link"
           target="_blank"
-          :label="row.original.subjectTitle ?? '—'"
-          :to="row.original.subjectUrl"
+          :label="item.subjectTitle ?? '—'"
+          :to="item.subjectUrl"
         />
-        <span v-else>{{ row.original.subjectTitle ?? '—' }}</span>
+        <span v-else>{{ item.subjectTitle ?? '—' }}</span>
       </template>
-      <template #status-cell="{ row }">
-        <UBadge variant="subtle" :color="statusColor(row.original.status)">
-          {{ $t(`notificationDeliveryStatus.${row.original.status}`) }}
+      <template #status-cell="{ item }">
+        <UBadge variant="subtle" :color="statusColor(item.status)">
+          {{ $t(`notificationDeliveryStatus.${item.status}`) }}
         </UBadge>
       </template>
-      <template #dueAt-cell="{ row }">
+      <template #dueAt-cell="{ item }">
         <span class="whitespace-nowrap text-sm text-muted">
-          {{ row.original.dueAt ? formatDateTime(row.original.dueAt) : '—' }}
+          {{ item.dueAt ? formatDateTime(item.dueAt) : '—' }}
         </span>
       </template>
-      <template #attempts-cell="{ row }">
-        <span class="tabular-nums">{{ row.original.attempts.length }}</span>
+      <template #attempts-cell="{ item }">
+        <span class="tabular-nums">{{ item.attempts.length }}</span>
       </template>
-      <template #nextAttemptAt-cell="{ row }">
+      <template #nextAttemptAt-cell="{ item }">
         <span class="whitespace-nowrap text-sm text-muted">
-          {{ row.original.nextAttemptAt ? formatDateTime(row.original.nextAttemptAt) : '—' }}
+          {{ item.nextAttemptAt ? formatDateTime(item.nextAttemptAt) : '—' }}
         </span>
       </template>
-      <template #finalError-cell="{ row }">
-        <span class="line-clamp-2 max-w-72 text-sm text-error">{{ row.original.finalError ?? '—' }}</span>
+      <template #finalError-cell="{ item }">
+        <span class="line-clamp-2 max-w-72 text-sm text-error">{{ item.finalError ?? '—' }}</span>
       </template>
-      <template #actions-header="{ column }">
-        <span class="flex justify-end">{{ column.columnDef.header }}</span>
-      </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end">
           <UButton
             color="neutral"
             icon="i-lucide-eye"
             variant="ghost"
             :aria-label="$t('notifications.historyView.details')"
-            @click="openDetails(row.original)"
+            @click="openDetails(item)"
           />
         </div>
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
     <ModulesNotificationsDeliveryDetailsDialog v-model:open="detailsOpen" :delivery="selectedDelivery" />
   </div>
 </template>
@@ -98,8 +74,9 @@
 <script setup lang="ts">
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { computed, onMounted, ref } from 'vue';
-import { useTable } from '~/composables/api/table';
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useTableGroups } from '~/composables/app/table-groups';
 import { useDateTime } from '~/composables/use-date-time';
 import type { NotificationDelivery, NotificationDeliveryStatus } from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
@@ -110,6 +87,7 @@ type DeliveryRow = NotificationDelivery & Record<string, unknown>;
 type DeliveryColumn = ColumnDefinition<DeliveryRow> & { header: string; id: string };
 const { t } = useI18n();
 const { formatDateTime } = useDateTime();
+const { enumField } = useTableGroups();
 const detailsOpen = ref(false);
 const selectedDelivery = ref<NotificationDelivery | null>(null);
 const columnDefinition = computed<DeliveryColumn[]>(() => [
@@ -150,10 +128,27 @@ const filterFields = computed<FilterField[]>(() => [
     })),
   },
 ]);
-const deliveryTable = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  enumField('status', t('notifications.columns.status'), 'notificationDeliveryStatus'),
+  enumField('kind', t('notifications.columns.kind'), 'notifications.deliveryKinds'),
+  enumField('eventType', t('notifications.columns.event'), 'notifications.events', t('tableGroups.without.event')),
+  {
+    empty: t('tableGroups.without.channel'),
+    label: t('notifications.columns.channel'),
+    value: 'notificationChannelId',
+  },
+  { empty: t('tableGroups.without.repository'), label: t('notifications.columns.repository'), value: 'repositoryId' },
+  {
+    empty: t('tableGroups.without.user'),
+    label: t('notifications.historyView.requestedBy'),
+    value: 'requestedByUserId',
+  },
+]);
+const table = useDataTable<DeliveryRow>({
   columnDefinition,
   defaultItemsPerPage: 10,
   endpoint: 'notification-deliveries/query',
+  groupFields,
   name: 'notification-deliveries',
   staticFields: [
     'id',
@@ -174,25 +169,7 @@ const deliveryTable = useTable({
     'finalError',
   ],
 });
-const {
-  columnOrder,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  sorting,
-  totalItems,
-} = deliveryTable;
-const columnPinning = computed({
-  get: () => ({ left: deliveryTable.columnPinning.value.left, right: deliveryTable.columnPinning.value.right }),
-  set: (value: { left?: string[]; right?: string[] }) => {
-    deliveryTable.columnPinning.value = value;
-  },
-});
+const { error: tableError } = table;
 function statusColor(status: NotificationDeliveryStatus): 'info' | 'success' | 'error' {
   return status === 'DELIVERED' ? 'success' : status === 'FAILED' ? 'error' : 'info';
 }
@@ -204,8 +181,8 @@ usePageErrors([
   {
     failed: () => Boolean(tableError.value),
     label: () => t('notifications.tabs.history'),
-    retry: deliveryTable.refresh,
+    retry: table.refresh,
   },
 ]);
-onMounted(() => void deliveryTable.initialize());
+onMounted(() => void table.initialize());
 </script>

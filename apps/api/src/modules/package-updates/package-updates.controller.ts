@@ -1,13 +1,9 @@
 import { Controller, Get, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import {
-  ApiErrorResponses,
-  ApiPaginatedResponse,
-  ApiResourceQuery,
-  QueryTransformPipe,
-  ResourceQuery,
-} from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
+import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
@@ -17,7 +13,11 @@ import {
   PackageUpdateOverviewDto,
   type PackageUpdateResourceModel,
 } from './dto/package-update.dto.js';
-import { PackageUpdatesQueryService } from './package-updates-query.service.js';
+import {
+  packageUpdateFields,
+  packageUpdateGroupFields,
+  PackageUpdatesQueryService,
+} from './package-updates-query.service.js';
 
 /** Provides the permission-aware overview of available package updates. */
 @ApiTags('package-updates')
@@ -47,7 +47,7 @@ export class PackageUpdatesController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid package-update query.' })
   async query(
     @Req() request: { user: AuthenticatedUser },
-    @Query(new QueryTransformPipe()) query: PackageUpdateQueryDto,
+    @Query(new ListQueryPipe(packageUpdateFields, packageUpdateGroupFields)) query: PackageUpdateQueryDto,
   ) {
     const ability = await this.updates.getReadAbility(request.user);
     return ResourceQuery.query({
@@ -61,6 +61,25 @@ export class PackageUpdatesController {
       schema: PackageUpdateDto,
       service: this.updates,
     });
+  }
+
+  /**
+   * Group the visible package updates by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of package updates.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('group-by')
+  @ApiOperation({ summary: 'Group visible package updates' })
+  @ApiOkResponse({ description: 'Groups of visible package updates.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new GroupQueryPipe(packageUpdateFields, packageUpdateGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.updates.queryGroups(query, await this.updates.getReadAbility(request.user));
   }
 
   /**

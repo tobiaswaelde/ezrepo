@@ -137,7 +137,7 @@ describe('resource DTO mappings', () => {
 
     expect(
       Fields.parseAndValidate(
-        'id,url,workflowName,displayTitle,status,completedAt,durationMs,repositoryName,repositoryOwner,providerType',
+        'id,url,workflowName,displayTitle,status,completedAt,durationMs,repositoryName,repositoryOwner,providerType,reviewUrl',
         schema,
       ),
     ).toEqual({
@@ -148,6 +148,7 @@ describe('resource DTO mappings', () => {
       providerType: true,
       repositoryName: true,
       repositoryOwner: true,
+      reviewUrl: true,
       status: true,
       url: true,
       workflowName: true,
