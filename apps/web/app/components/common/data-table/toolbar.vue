@@ -1,7 +1,18 @@
 <template>
-  <QTableSorting v-if="sortFields.length" v-model:sorting="sorting" :fields="sortFields" shortcuts />
-  <QTableFiltering v-if="filterFields.length" v-model:filtering="filtering" :fields="filterFields" shortcuts />
-  <QTableGrouping v-if="groupFields.length" v-model:grouping="grouping" :fields="availableGroupFields" shortcuts />
+  <!-- A page can contain several local tables, so they do not react to shortcuts. -->
+  <QTableSorting v-if="sortFields.length" v-model:sorting="sorting" :fields="sortFields" :shortcuts="!table.local" />
+  <QTableFiltering
+    v-if="filterFields.length"
+    v-model:filtering="filtering"
+    :fields="filterFields"
+    :shortcuts="!table.local"
+  />
+  <QTableGrouping
+    v-if="groupFields.length"
+    v-model:grouping="grouping"
+    :fields="availableGroupFields"
+    :shortcuts="!table.local"
+  />
   <QTableOptions
     v-if="!table.local"
     v-model:column-order="columnOrder"

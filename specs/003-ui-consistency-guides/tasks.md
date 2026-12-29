@@ -98,7 +98,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T020 [US2] Change repository jobs to a Query Kit resource with `group-by` in `apps/api/src/modules/providers/repository-sync-jobs.service.ts`, and use the common table in `apps/web/app/pages/jobs.vue`.
   - Depends on: T011. Requirements: FR-008, FR-009, FR-010, FR-012.
   - Acceptance: Repositories without a job have their own group. The refresh every 5 seconds keeps scroll position, open groups, and loaded rows. Existing access rules and actions stay.
-- [ ] T021 [P] [US2] Add the adapter for loaded rows in `apps/web/app/components/common/data-table/local-table.ts`, and use it in `apps/web/app/components/modules/repositories/details/{members-card,workflow-filters-card}.vue` and `apps/web/app/components/modules/repositories/repository-selection-table.vue`.
+- [x] T021 [P] [US2] Add the adapter for loaded rows in `apps/web/app/composables/api/local-table.ts`, and use it in `apps/web/app/components/modules/repositories/details/{members-card,workflow-filters-card}.vue` and `apps/web/app/components/modules/repositories/repository-selection-table.vue`.
   - Depends on: T011. Requirements: FR-008, FR-012.
   - Acceptance: Tests cover groups, search, sorting, and the selection inside the dialog. These tables do not offer infinite scroll.
 - [ ] T022 [US2] Measure lists and groups with 100 repositories and 10,000 entries in `apps/api/src/scripts/`, and add indexes in `apps/api/prisma/` only where a measurement needs them.

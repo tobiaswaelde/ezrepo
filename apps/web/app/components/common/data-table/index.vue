@@ -22,7 +22,8 @@
         </slot>
       </template>
       <template #cell="{ field, item }">
-        <slot :item="item" :name="`${field}-cell`">{{ item[field] }}</slot>
+        <CellContent v-if="slots[`${field}-cell`]" :item="item" :render="slots[`${field}-cell`]!" />
+        <template v-else>{{ item[field] }}</template>
       </template>
       <template #group-toggle="{ node, triggerProps }">
         <button
@@ -54,11 +55,14 @@
         <p class="py-6 text-center text-sm text-muted">{{ error ? $t('pageErrors.unavailable') : empty }}</p>
       </template>
       <template #pagination="pagination">
-        <CommonDataTableGroupFooter v-if="pagination.path.length" :pagination="pagination" />
-        <CommonDataTableFooter v-else-if="!table.local" :table="table" />
+        <!-- An empty slot would show the default pagination. -->
+        <span v-if="table.local" hidden />
+        <CommonDataTableGroupFooter v-else-if="pagination.path.length" :pagination="pagination" />
+        <CommonDataTableFooter v-else :table="table" />
       </template>
       <template #group-footer>
-        <CommonDataTableFooter v-if="!table.local" :table="table" />
+        <span v-if="table.local" hidden />
+        <CommonDataTableFooter v-else :table="table" />
       </template>
     </QTableGrouped>
   </div>
@@ -66,7 +70,7 @@
 
 <script setup lang="ts" generic="TItem extends Record<string, unknown> & { id: string }">
 import type { GroupedTableColumn } from '@querry-kit/nuxt-ui/types';
-import { computed } from 'vue';
+import { computed, defineComponent, type PropType, type VNode } from 'vue';
 
 import type { DataTable } from '~/composables/api/data-table';
 
@@ -78,6 +82,21 @@ const { table } = defineProps<{
   table: DataTable<TItem>;
   ui?: Record<string, string>;
 }>();
+
+const slots = defineSlots<{
+  [name: `${string}-cell`]: (props: { item: TItem }) => VNode[];
+  [name: `${string}-header`]: (props: { items?: unknown; label?: string }) => VNode[];
+  leading?: (props: { item?: TItem; node?: unknown }) => VNode[];
+}>();
+
+/** Content of one cell. As a component, it stays as it is while further rows load. */
+const CellContent = defineComponent({
+  props: {
+    item: { required: true, type: Object as PropType<TItem> },
+    render: { required: true, type: Function as PropType<(props: { item: TItem }) => VNode[]> },
+  },
+  setup: (props) => () => props.render({ item: props.item }),
+});
 
 const { n } = useI18n();
 const { columnDefinition, columns, error, groupFields } = table;

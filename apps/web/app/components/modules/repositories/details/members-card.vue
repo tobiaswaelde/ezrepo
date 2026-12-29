@@ -1,9 +1,14 @@
 <template>
   <UCard :ui="{ body: 'space-y-4' }">
     <template #header>
-      <div>
-        <h2 class="font-semibold">{{ $t('repositoryDetails.members') }}</h2>
-        <p class="text-sm text-muted">{{ $t('repositoryDetails.membersDescription') }}</p>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-semibold">{{ $t('repositoryDetails.members') }}</h2>
+          <p class="text-sm text-muted">{{ $t('repositoryDetails.membersDescription') }}</p>
+        </div>
+        <div class="flex shrink-0">
+          <CommonDataTableToolbar :sort-fields="sortableFields" :table="table" />
+        </div>
       </div>
     </template>
 
@@ -44,49 +49,41 @@
       />
     </div>
 
-    <UTable
-      sticky
-      :column-pinning="{ right: ['actions'] }"
-      :columns="columns"
-      :data="memberships"
-      :empty="$t(loadError ? 'pageErrors.unavailable' : 'repositoryDetails.noMembers')"
-      :loading="loading"
+    <CommonDataTable
+      flexible-column="username"
+      :empty="$t('repositoryDetails.noMembers')"
+      :label="$t('repositoryDetails.members')"
+      :table="table"
     >
-      <template #user-cell="{ row }">
+      <template #username-cell="{ item }">
         <div class="flex items-center gap-2">
           <CommonUserAvatar
             size="xs"
-            :avatar-updated-at="row.original.user.avatarUpdatedAt"
-            :first-name="row.original.user.firstName"
-            :last-name="row.original.user.lastName"
-            :user-id="row.original.user.id"
-            :username="row.original.user.username"
+            :avatar-updated-at="item.user.avatarUpdatedAt"
+            :first-name="item.user.firstName"
+            :last-name="item.user.lastName"
+            :user-id="item.user.id"
+            :username="item.user.username"
           />
           <div class="min-w-0">
-            <p class="truncate">{{ getUserDisplayName(row.original.user) }}</p>
-            <p
-              v-if="getUserDisplayName(row.original.user) !== row.original.user.username"
-              class="truncate text-xs text-muted"
-            >
-              @{{ row.original.user.username }}
+            <p class="truncate">{{ getUserDisplayName(item.user) }}</p>
+            <p v-if="getUserDisplayName(item.user) !== item.user.username" class="truncate text-xs text-muted">
+              @{{ item.user.username }}
             </p>
           </div>
         </div>
       </template>
-      <template #role-cell="{ row }">
+      <template #access-cell="{ item }">
         <USelect
           class="w-44"
           :items="membershipRoleOptions"
-          :disabled="isMembershipPending(row.original.userId)"
-          :loading="isPending(memberActionKey('role', row.original.userId))"
-          :model-value="row.original.role"
-          @update:model-value="updateMemberRole(row.original, $event as RepositoryRole)"
+          :disabled="isMembershipPending(item.userId)"
+          :loading="isPending(memberActionKey('role', item.userId))"
+          :model-value="item.role"
+          @update:model-value="updateMemberRole(item, $event as RepositoryRole)"
         />
       </template>
-      <template #actions-header="{ column }">
-        <span class="flex justify-end">{{ column.columnDef.header }}</span>
-      </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end">
           <UTooltip :portal="false" :text="$t('repositoryDetails.removeMember')">
             <span class="inline-flex">
@@ -95,27 +92,33 @@
                 icon="i-lucide-user-minus"
                 variant="ghost"
                 :aria-label="$t('repositoryDetails.removeMember')"
-                :disabled="isMembershipPending(row.original.userId)"
-                :loading="isPending(memberActionKey('remove', row.original.userId))"
-                @click="removeMember(row.original.userId)"
+                :disabled="isMembershipPending(item.userId)"
+                :loading="isPending(memberActionKey('remove', item.userId))"
+                @click="removeMember(item.userId)"
               />
             </span>
           </UTooltip>
         </div>
       </template>
-    </UTable>
+    </CommonDataTable>
   </UCard>
 </template>
 
 <script setup lang="ts">
+import type { SortingField } from '@querry-kit/nuxt-ui/types';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import { defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { useLocalTable } from '~/composables/api/local-table';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useTableGroups } from '~/composables/app/table-groups';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import type { RepositoryMembership, RepositoryRole, User } from '~/types/api/resources';
+import type { ColumnDefinition } from '~/types/table';
 import { getUserDisplayName, getUserIdentityLabel } from '~/utils/user-identity';
+
+type MemberRow = RepositoryMembership & Record<string, unknown> & { username: string };
 
 const props = defineProps<{
   repositoryId: string;
@@ -123,6 +126,7 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const api = useEzRepoApi();
+const { enumField } = useTableGroups();
 const { isPending, run: runPendingAction } = usePendingActions();
 const memberships = ref<RepositoryMembership[]>([]);
 const users = ref<User[]>([]);
@@ -149,11 +153,27 @@ const availableUserOptions = computed(() => {
       value: user.id,
     }));
 });
-const columns = computed(() => [
-  { accessorKey: 'user.username', header: t('repositoryDetails.user'), id: 'user' },
-  { accessorKey: 'role', header: t('repositoryDetails.role') },
-  { id: 'actions', header: t('repositoryDetails.actions') },
+const rows = computed<MemberRow[]>(() =>
+  memberships.value.map((membership) => ({ ...membership, username: membership.user.username })),
+);
+const columnDefinition = computed<ColumnDefinition<MemberRow>[]>(() => [
+  { accessorKey: 'username', header: t('repositoryDetails.user'), id: 'username' },
+  // Its own identifier keeps the role editable while the table is grouped by role.
+  { header: t('repositoryDetails.role'), id: 'access', width: 208 },
+  { header: t('repositoryDetails.actions'), id: 'actions', width: 100 },
 ]);
+const sortableFields = computed<SortingField[]>(() => [
+  { label: t('repositoryDetails.user'), value: 'username' },
+  { label: t('repositoryDetails.role'), value: 'role' },
+]);
+const table = useLocalTable<MemberRow>({
+  columnDefinition,
+  failed: loadError,
+  groupFields: computed(() => [enumField('role', t('repositoryDetails.role'), 'roles')]),
+  loading,
+  name: 'repository-members',
+  rows,
+});
 
 /** Build a unique pending-state key for one membership action. */
 function memberActionKey(action: 'remove' | 'role', userId: string): string {
