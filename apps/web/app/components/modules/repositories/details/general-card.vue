@@ -1,9 +1,11 @@
 <template>
-  <UCard class="lg:col-span-2" :ui="{ body: 'space-y-4' }">
+  <UCard :ui="{ body: 'space-y-4' }">
     <template #header>
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h2 class="font-semibold">{{ repository.owner }}/{{ repository.name }}</h2>
+          <h2 class="font-semibold">
+            {{ editable ? $t('repositoryDetails.settings') : `${repository.owner}/${repository.name}` }}
+          </h2>
           <p class="text-sm text-muted">
             {{ editable ? $t('repositoryDetails.generalDescription') : $t('repositories.description') }}
           </p>
@@ -56,18 +58,41 @@
       variant="subtle"
       :title="$t('repositoryDetails.saveError')"
     />
-    <div v-if="editable" class="grid gap-4 lg:grid-cols-3">
-      <UFormField :help="$t('repositoryDetails.retentionHelp')" :label="$t('repositoryDetails.retention')">
-        <UInput v-model="retentionDays.workflowRuns" max="3650" min="1" type="number" :disabled="saving" />
-      </UFormField>
-      <UFormField :help="$t('repositoryDetails.retentionHelp')" :label="$t('repositoryDetails.issueRetention')">
-        <UInput v-model="retentionDays.issues" max="3650" min="1" type="number" :disabled="saving" />
-      </UFormField>
-      <UFormField :help="$t('repositoryDetails.retentionHelp')" :label="$t('repositoryDetails.pullRequestRetention')">
-        <UInput v-model="retentionDays.pullRequests" max="3650" min="1" type="number" :disabled="saving" />
-      </UFormField>
-      <div class="flex justify-end lg:col-span-3">
-        <UButton :disabled="saving" :label="$t('repositoryDetails.save')" :loading="saving" @click="saveRetention" />
+    <div v-if="editable" class="@container">
+      <div class="grid gap-4 @4xl:grid-cols-3">
+        <UFormField :help="$t('repositoryDetails.retentionHelp')" :label="$t('repositoryDetails.retention')">
+          <UInput
+            v-model="retentionDays.workflowRuns"
+            class="w-full sm:max-w-48"
+            max="3650"
+            min="1"
+            type="number"
+            :disabled="saving"
+          />
+        </UFormField>
+        <UFormField :help="$t('repositoryDetails.retentionHelp')" :label="$t('repositoryDetails.issueRetention')">
+          <UInput
+            v-model="retentionDays.issues"
+            class="w-full sm:max-w-48"
+            max="3650"
+            min="1"
+            type="number"
+            :disabled="saving"
+          />
+        </UFormField>
+        <UFormField :help="$t('repositoryDetails.retentionHelp')" :label="$t('repositoryDetails.pullRequestRetention')">
+          <UInput
+            v-model="retentionDays.pullRequests"
+            class="w-full sm:max-w-48"
+            max="3650"
+            min="1"
+            type="number"
+            :disabled="saving"
+          />
+        </UFormField>
+        <div class="flex justify-end @4xl:col-span-3">
+          <UButton :disabled="saving" :label="$t('repositoryDetails.save')" :loading="saving" @click="saveRetention" />
+        </div>
       </div>
     </div>
   </UCard>
@@ -79,6 +104,7 @@ import { reactive, ref, watch } from 'vue';
 import { defineEmits, defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useDateTime } from '~/composables/use-date-time';
+import { useUnsavedChangesGuard } from '~/composables/use-unsaved-changes-guard';
 import type { Repository } from '~/types/api/resources';
 
 const props = defineProps<{
@@ -93,6 +119,7 @@ const { t } = useI18n();
 const api = useEzRepoApi();
 const { formatDateTime } = useDateTime();
 const retentionDays = reactive({ issues: '', pullRequests: '', workflowRuns: '' });
+const { reset: resetDirtyState } = useUnsavedChangesGuard(retentionDays);
 const saving = ref(false);
 const saveError = ref(false);
 
@@ -102,6 +129,7 @@ watch(
     retentionDays.issues = repository.issueRetentionDays?.toString() ?? '';
     retentionDays.pullRequests = repository.pullRequestRetentionDays?.toString() ?? '';
     retentionDays.workflowRuns = repository.workflowRunRetentionDays?.toString() ?? '';
+    resetDirtyState();
   },
   { immediate: true },
 );

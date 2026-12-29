@@ -1010,6 +1010,13 @@
     }
   },
   "repositoryDetails": {
+    "tabs": {
+      "overview": "Overzicht",
+      "general": "Algemeen",
+      "webhook": "Webhook",
+      "automation": "Updates en automatisering",
+      "members": "Leden"
+    },
     "activity": {
       "issues": "Issues",
       "pullRequests": "Pull requests",

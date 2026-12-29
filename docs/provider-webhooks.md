@@ -9,7 +9,7 @@ ezRepo can receive signed webhooks to synchronize a tracked repository sooner th
 never creates, updates, deletes, or tests webhooks through provider APIs. An administrator configures every repository
 webhook manually in GitHub, GitLab, Forgejo, or Gitea.
 
-Open **Repositories**, select the name of a repository, and go to its **Repository webhook** card. The card shows the
+Open **Repositories**, select the name of a repository, and open the tab **Webhook**. It shows the
 repository-specific callback URL, generates or accepts a signing secret, and reports the last accepted delivery. ezRepo
 never sends that configuration to the provider.
 
@@ -20,7 +20,7 @@ polling interval is 30 minutes.
 
 ## Configure a repository webhook
 
-1. Add the repository to ezRepo and open its **Repository webhook** card.
+1. Add the repository to ezRepo and open its tab **Webhook**.
 2. Copy the callback URL.
 3. Generate a unique, high-entropy signing secret or paste the exact signing token supplied by the provider. Never
    reuse an access token or another repository's secret.

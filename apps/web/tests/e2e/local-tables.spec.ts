@@ -45,7 +45,7 @@ test('groups members by role and moves a changed member to its new group', async
   await page.route('**/api/v1/repositories/repository-1/memberships/user-2', (route) =>
     route.fulfill({ json: { ...members[2], role: 'MANAGER' } }),
   );
-  await page.goto('/repositories/repository-1');
+  await page.goto('/repositories/repository-1/members');
   const scope = card(page, 'Members');
   await expect(scope.getByText(/^(?:adam|mia|zoe)$/)).toHaveCount(3);
   await expect(scope.getByText(/^Showing/)).toHaveCount(0);
@@ -76,7 +76,7 @@ test('groups workflow filters by mode and counts a new filter', async ({ page })
           ],
         }),
   );
-  await page.goto('/repositories/repository-1');
+  await page.goto('/repositories/repository-1/settings');
   const scope = card(page, 'Workflow filters');
   await chooseField(page, scope, 'Group by', 'Mode');
   await group(page, 'Allow', 1).click();

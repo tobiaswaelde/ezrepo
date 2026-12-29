@@ -283,6 +283,11 @@ const routes: Record<string, { path: string; reportsErrors: boolean }> = {
   'pull-requests/[id].vue': { path: '/pull-requests/pull-request-1', reportsErrors: true },
   'pull-requests/index.vue': { path: '/pull-requests', reportsErrors: true },
   'repositories/[id].vue': { path: '/repositories/repository-1', reportsErrors: true },
+  'repositories/[id]/automation.vue': { path: '/repositories/repository-1/automation', reportsErrors: true },
+  'repositories/[id]/index.vue': { path: '/repositories/repository-1', reportsErrors: true },
+  'repositories/[id]/members.vue': { path: '/repositories/repository-1/members', reportsErrors: true },
+  'repositories/[id]/settings.vue': { path: '/repositories/repository-1/settings', reportsErrors: true },
+  'repositories/[id]/webhook.vue': { path: '/repositories/repository-1/webhook', reportsErrors: true },
   'repositories/index.vue': { path: '/repositories', reportsErrors: true },
   'updates/[id].vue': { path: '/updates/request-1', reportsErrors: true },
   'updates/index.vue': { path: '/updates', reportsErrors: true },
@@ -338,3 +343,20 @@ test('keeps equal space above and below the notice on workflows that await appro
   // The area ends with a border of one pixel.
   expect(Math.abs(below - above)).toBeLessThanOrEqual(1);
 });
+
+for (const path of ['/repositories/repository-1', '/issues/issue-1']) {
+  test(`keeps the scrollbar at the edge of the window on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ height: 900, width: 1920 });
+    await mockWorkspace(page);
+    await page.goto(path);
+    const content = page.locator('[data-page-content]');
+    await expect(content).toBeVisible();
+    const { right, width } = await content.evaluate((element) => {
+      const { paddingLeft, paddingRight } = getComputedStyle(element);
+      const inner = element.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      return { right: element.getBoundingClientRect().right, width: inner };
+    });
+    expect(right).toBeGreaterThanOrEqual(1919);
+    if (path.startsWith('/issues')) expect(width).toBeLessThanOrEqual(1216);
+  });
+}

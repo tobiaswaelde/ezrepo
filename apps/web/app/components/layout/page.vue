@@ -60,7 +60,8 @@ const contentClasses = computed(() => {
 
   return [
     'min-h-0 w-full flex-1 space-y-6 overflow-y-auto p-4 sm:p-6 lg:p-8',
-    props.fullWidth ? undefined : 'mx-auto max-w-7xl',
+    // Padding instead of a maximum width keeps the scrollbar at the edge of the window.
+    props.fullWidth ? undefined : 'lg:px-[max(2rem,calc(50%-38rem))]',
   ];
 });
 </script>

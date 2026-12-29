@@ -108,7 +108,8 @@ allowlist which repositories it changes.
 ### Prepare the repository
 
 The repository needs at least one GitHub Actions workflow that runs for pull requests. Without successful checks, the
-runner never merges. In ezRepo, a system administrator turns on **Allow updates for this repository** on the page of the repository.
+runner never merges. In ezRepo, a system administrator turns on **Allow updates for this repository** in the tab
+**Updates and automation** of the repository.
 
 Turn off version updates of other tools such as Dependabot, or both create pull requests for the same packages.
 
@@ -222,8 +223,8 @@ This step requires OpenCode 2 with a configured model provider. Prepare the host
 
    `url` defaults to the value shown. Without `model`, OpenCode uses its default model.
 
-5. In the settings of the repository in ezRepo, enter the name of the project, here `project`, as **Coding project**, and
-   set the time limit.
+5. In ezRepo, open the tab **Updates and automation** of the repository, enter the name of the project, here `project`,
+   as **Coding project**, and set the time limit.
 6. Import `ai-repair.json` into n8n and configure it like `apply.json`. Select the **SSH Private Key** credential for the
    host where OpenCode runs. It may be another host than the one for `apply.json`.
 

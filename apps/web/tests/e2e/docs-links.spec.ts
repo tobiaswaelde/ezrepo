@@ -15,15 +15,14 @@ const areasByPage: Record<string, Partial<Record<DocsArea, string>>> = {
   '/admin/settings/system': { statusLabels: 'status labels', systemSettings: 'system settings' },
   '/admin/users': { users: 'users and roles' },
   '/notifications': { browserPush: 'browser notifications', notificationChannels: 'notification channels' },
-  '/repositories/repository-1': {
+  '/repositories/repository-1/automation': {
     aiRepair: 'AI repair',
     automation: 'automation',
-    members: 'repository members',
     packageUpdates: 'package updates',
-    repository: 'repository settings',
-    webhook: 'webhook',
-    workflowFilters: 'workflow filters',
   },
+  '/repositories/repository-1/members': { members: 'repository members' },
+  '/repositories/repository-1/settings': { repository: 'repository settings', workflowFilters: 'workflow filters' },
+  '/repositories/repository-1/webhook': { webhook: 'webhook' },
 };
 const dialogAreas: Partial<Record<DocsArea, string>> = {
   guides: 'help and guides',
@@ -99,7 +98,7 @@ test('opens a new tab from the keyboard and does not submit the form', async ({ 
   page.on('request', (request) => {
     if (request.method() !== 'GET') writes.push(request.url());
   });
-  await page.goto('/repositories/repository-1');
+  await page.goto('/repositories/repository-1/automation');
   const link = docsLink(page, 'AI repair');
   await link.focus();
   await expect(page.getByRole('tooltip')).toContainText('Open documentation for AI repair');
@@ -108,6 +107,6 @@ test('opens a new tab from the keyboard and does not submit the form', async ({ 
   const documentation = await opened;
   await expect(documentation).toHaveTitle('Documentation');
   expect(documentation.url()).toBe(docsUrl('aiRepair'));
-  expect(new URL(page.url()).pathname).toBe('/repositories/repository-1');
+  expect(new URL(page.url()).pathname).toBe('/repositories/repository-1/automation');
   expect(writes).toEqual([]);
 });

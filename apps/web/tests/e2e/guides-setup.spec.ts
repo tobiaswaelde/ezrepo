@@ -109,7 +109,7 @@ test('leads from an empty installation to the first delivery', async ({ page }, 
   expect(writes).toEqual(['POST provider-accounts']);
   await repositoryDialog.getByRole('button', { name: /^Add/u }).click();
 
-  await expect(page).toHaveURL(`/repositories/${repository.id}`);
+  await expect(page).toHaveURL(`/repositories/${repository.id}/webhook`);
   await expect(step(page, 'Save a webhook secret')).toBeVisible();
   const card = page.locator('[data-guide="repository-webhook"]');
   await card.getByRole('button', { name: 'Generate' }).click();
@@ -143,12 +143,12 @@ const steps: { path: string; progress: Partial<Progress>; title: string }[] = [
   { path: '/', progress: {}, title: 'Welcome to ezRepo' },
   { path: '/repositories', progress: { providerAccount: true }, title: 'Add a repository' },
   {
-    path: `/repositories/${repository.id}`,
+    path: `/repositories/${repository.id}/webhook`,
     progress: { providerAccount: true, repository: true },
     title: 'Save a webhook secret',
   },
   {
-    path: `/repositories/${repository.id}`,
+    path: `/repositories/${repository.id}/webhook`,
     progress: { providerAccount: true, repository: true, webhookConfigured: true },
     title: 'Create the webhook at the provider',
   },

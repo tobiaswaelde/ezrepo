@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { mockWorkspace } from './workspace.fixture';
+
 const emptyPage = {
   items: [],
   meta: { hasNextPage: false, hasPrevPage: false, itemCount: 0, page: 1, pageCount: 0, perPage: 5 },
@@ -174,7 +176,7 @@ test('updates repository-specific retention overrides', async ({ page }, testInf
     route.fulfill({ json: emptyPage }),
   );
 
-  await page.goto('/repositories/repository-1');
+  await page.goto('/repositories/repository-1/settings');
   await expect(page.getByRole('heading', { name: 'Repository settings' })).toBeVisible();
   await expect(page.getByRole('spinbutton', { name: 'Workflow-run retention (days)' })).toHaveValue('30');
   await expect(page.getByRole('spinbutton', { name: 'Closed issue retention (days)' })).toHaveValue('14');
@@ -215,7 +217,7 @@ test('turns on package updates and names the remaining obstacle', async ({ page 
   await page.route(/\/api\/v1\/(?:workflow-runs|issues|pull-requests|security-alerts)\?.*$/, (route) =>
     route.fulfill({ json: emptyPage }),
   );
-  await page.goto('/repositories/repository-1');
+  await page.goto('/repositories/repository-1/automation');
 
   const setting = page.getByRole('switch', { name: 'Allow updates for this repository' });
   await expect(setting).not.toBeChecked();
@@ -244,7 +246,7 @@ test('turns on status labels and keeps the switch off after an error', async ({ 
     if (changes.length === 1) return route.fulfill({ status: 500 });
     return route.fulfill({ json: { ...repository, labelsEnabledAt: '2026-12-29T08:00:00.000Z' } });
   });
-  await page.goto('/repositories/repository-1');
+  await page.goto('/repositories/repository-1/automation');
   const labels = page.getByRole('switch', { name: 'Show the status as a label' });
   await expect(labels).not.toBeChecked();
   await labels.click();
@@ -270,7 +272,7 @@ test('turns on merges of approved pull requests', async ({ page }, testInfo) => 
     changes.push(route.request().postDataJSON());
     return route.fulfill({ json: { ...repository, mergesEnabledAt: '2026-12-29T08:00:00.000Z' } });
   });
-  await page.goto('/repositories/repository-1');
+  await page.goto('/repositories/repository-1/automation');
   const merges = page.getByRole('switch', { name: 'Freigegebene Pull Requests mergen' });
   await merges.click();
   await expect(merges).toBeChecked();
@@ -298,3 +300,70 @@ test('shows the permission error without loading repository activity', async ({ 
   await expect(page.getByText('This repository was not found or is not available to you.')).toBeVisible();
   expect(activityRequests).toBe(0);
 });
+
+test('separates the overview from the settings with tabs', async ({ page }, testInfo) => {
+  await mockWorkspace(page);
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  await page.goto('/repositories/repository-1');
+
+  const tabs = page.locator('[data-guide="repository-tabs"]');
+  await expect(tabs.getByRole('link')).toHaveText([
+    'Overview',
+    'General',
+    'Webhook',
+    'Updates and automation',
+    'Members',
+  ]);
+  await expect(page.getByRole('heading', { name: 'Synchronization' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Repository settings' })).toHaveCount(0);
+  expect(requests.filter((path) => path.endsWith('/webhook-configurations'))).toEqual([]);
+
+  for (const [tab, path, headings] of [
+    ['General', 'settings', ['Repository settings', 'Workflow filters']],
+    ['Webhook', 'webhook', ['Repository webhook']],
+    ['Updates and automation', 'automation', ['Package updates', 'Automation']],
+    ['Members', 'members', ['Members']],
+  ] as const) {
+    await tabs.getByRole('link', { name: tab }).click();
+    await expect(page).toHaveURL(`/repositories/repository-1/${path}`);
+    await expect(tabs.locator('[aria-current="page"]')).toHaveText(tab);
+    for (const name of headings) await expect(page.getByRole('heading', { exact: true, name })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Synchronization' })).toHaveCount(0);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ height: 900, width });
+      await page.screenshot({ animations: 'disabled', path: testInfo.outputPath(`${path}-${width}.png`) });
+    }
+  }
+  // The tabs share the repository instead of loading it again.
+  expect(requests.filter((path) => path.endsWith('/v1/repositories/repository-1'))).toHaveLength(1);
+});
+
+test('asks before it leaves a tab with unsaved changes', async ({ page }) => {
+  await mockWorkspace(page);
+  await page.goto('/repositories/repository-1/settings');
+  const retention = page.getByRole('spinbutton', { name: 'Workflow-run retention (days)' });
+  await retention.fill('45');
+
+  page.once('dialog', (dialog) => void dialog.dismiss());
+  await page.locator('[data-guide="repository-tabs"]').getByRole('link', { name: 'Members' }).click();
+  await expect(page).toHaveURL('/repositories/repository-1/settings');
+  await expect(retention).toHaveValue('45');
+
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.locator('[data-guide="repository-tabs"]').getByRole('link', { name: 'Members' }).click();
+  await expect(page).toHaveURL('/repositories/repository-1/members');
+});
+
+for (const role of ['MANAGER', 'VIEWER'] as const) {
+  test(`keeps the settings of a repository away from a ${role}`, async ({ page }) => {
+    await mockWorkspace(page, { role });
+    await page.goto('/repositories/repository-1');
+    await expect(page.getByRole('heading', { name: 'Synchronization' })).toBeVisible();
+    await expect(page.locator('[data-guide="repository-tabs"]')).toHaveCount(0);
+    for (const tab of ['automation', 'members', 'settings', 'webhook']) {
+      await page.goto(`/repositories/repository-1/${tab}`);
+      await expect(page).toHaveURL('/');
+    }
+  });
+}

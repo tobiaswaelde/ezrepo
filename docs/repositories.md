@@ -24,7 +24,7 @@ The repository table shows the users with explicit access as a compact avatar gr
 the remaining count is summarized when a repository has more members. Member identities are returned only together
 with repositories the signed-in user is allowed to read.
 
-Under **Members** on the page of a repository, a system administrator selects a user and a repository role:
+In the tab **Members** of a repository, a system administrator selects a user and a repository role:
 
 - **Viewer** reads the repository.
 - **Manager** also sees its security alerts, decides in the [inbox](./guide/inbox), and approves
@@ -39,8 +39,8 @@ by initials derived from their personal name or username.
 
 ## Workflow filters
 
-By default, ezRepo reads all workflows of a repository. **Workflow filters** on the page of the repository limit them by
-their name:
+By default, ezRepo reads all workflows of a repository. **Workflow filters** in the tab **General** of the repository limit
+them by their name:
 
 - **Allow** reads only workflows whose name matches at least one allowed pattern.
 - **Deny** leaves out matching workflows, also when an allowed pattern matches.

@@ -37,7 +37,7 @@ Webhooks belong to a repository, not to an account. See [Repository webhook setu
 apply to the whole installation. Viewers and repository managers also need access to each repository:
 
 1. Open **Repositories** and select the name of the repository.
-2. Under **Members**, select the user and the repository role **Viewer** or **Manager**.
+2. In the tab **Members**, select the user and the repository role **Viewer** or **Manager**.
 
 A user can manage a repository only with the role **Repository manager** and the repository role **Manager**.
 

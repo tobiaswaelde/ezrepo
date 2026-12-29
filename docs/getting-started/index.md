@@ -47,7 +47,7 @@ repositories, and confirm with **Add selected**. ezRepo starts to read them imme
 Without a webhook, ezRepo looks for changes every 30 minutes by default. With a webhook, a change usually appears within a
 minute.
 
-1. In **Repositories**, select the name of the repository and go to **Repository webhook**.
+1. In **Repositories**, select the name of the repository and open the tab **Webhook**.
 2. Copy the **Callback URL**.
 3. Select **Generate secret**, copy the secret, and select **Save secret**. ezRepo cannot show it again later. GitLab
    creates the signing token itself, so paste that token here instead.
@@ -55,18 +55,18 @@ minute.
    content type `application/json` and the event **Workflow runs**.
    [Repository webhook setup](../provider-webhooks) lists the steps for each provider.
 
-The provider must be able to reach ezRepo. If the card warns that the callback URL is not public, set `PUBLIC_URL` as
+The provider must be able to reach ezRepo. If the page warns that the callback URL is not public, set `PUBLIC_URL` as
 described in [Deployment](../deployment#first-deployment).
 
 ### 4. Check the result
 
-Run a workflow at the provider. **Last accepted delivery** in the webhook card shows the time of the delivery, and the
+Run a workflow at the provider. **Last accepted delivery** in the tab **Webhook** shows the time of the delivery, and the
 run appears under **Workflow runs**. If nothing arrives, see
 [Webhook troubleshooting](../provider-webhooks#troubleshooting).
 
 ### 5. Give others access
 
-Users who are not system administrators see a repository only after you add them under **Members** on the page of the
+Users who are not system administrators see a repository only after you add them in the tab **Members** of the
 repository. See [Users, roles, and repository access](../guide/administration#users-roles-and-repository-access).
 
 ## Recommended first session

@@ -9,12 +9,17 @@ export const repositoryDetailsGuide: GuideDefinition = {
   steps: [
     { target: 'repository-sync', text: 'repositoryDetails.sync' },
     { target: 'repository-activity', text: 'repositoryDetails.activity' },
-    { access: 'SYSTEM_ADMIN', docs: 'webhook', target: 'repository-webhook', text: 'repositoryDetails.webhook' },
-    { access: 'SYSTEM_ADMIN', docs: 'packageUpdates', target: 'repository-updates', text: 'repositoryDetails.updates' },
-    { access: 'SYSTEM_ADMIN', docs: 'members', target: 'repository-members', text: 'repositoryDetails.members' },
+    { access: 'SYSTEM_ADMIN', docs: 'webhook', target: 'repository-webhook-tab', text: 'repositoryDetails.webhook' },
+    {
+      access: 'SYSTEM_ADMIN',
+      docs: 'packageUpdates',
+      target: 'repository-automation-tab',
+      text: 'repositoryDetails.updates',
+    },
+    { access: 'SYSTEM_ADMIN', docs: 'members', target: 'repository-members-tab', text: 'repositoryDetails.members' },
   ],
   title: 'guides.pages.repositoryDetails.title',
-  version: 1,
+  version: 2,
 };
 
 /** Guide for the list of repositories. */

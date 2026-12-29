@@ -19,7 +19,7 @@ or change repositories and channels and open the delivery history.
 The table shows the state, members, number of stored runs, retention, last synchronization, and webhook of each
 repository. Filter, sort, or group it as described in [Tables and search](./tables-search).
 
-Select the name of a repository to open its page. It shows how current the data is, and the latest workflow runs, issues,
+Select the name of a repository to open its page. The overview shows how current the data is, and the latest workflow runs, issues,
 pull requests, and alerts.
 
 ## Configure repositories
@@ -28,16 +28,14 @@ System administrators can:
 
 - add repositories with **Add repository**, see [Add the first repository](../getting-started/#add-the-first-repository)
 - pause a repository in the table. It keeps its data but is no longer synchronized
-- change the settings on the page of the repository:
+- change the settings in the tabs on the page of the repository:
 
-| Section                | Purpose                                                                                                                |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Retention              | Keep data for a different time than the [system settings](./settings#system-settings) define                           |
-| **Repository webhook** | Receive changes immediately, see [Configure a repository webhook](../provider-webhooks#configure-a-repository-webhook) |
-| **Updates**            | Allow approved updates and an AI repair, see [Prepare the repository](./package-updates#prepare-the-repository)        |
-| **Automation**         | Set labels and merge approved pull requests, see [Automation](./automation)                                            |
-| **Workflow filters**   | Choose the workflows that ezRepo reads, see [Workflow filters](../repositories#workflow-filters)                       |
-| **Members**            | Give users access, see [Members and profile pictures](../repositories#members-and-profile-pictures)                    |
+| Tab                        | Settings                                                                                                                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **General**                | Keep data for a different time than the [system settings](./settings#system-settings) define, and choose the workflows that ezRepo reads, see [Workflow filters](../repositories#workflow-filters) |
+| **Webhook**                | Receive changes immediately, see [Configure a repository webhook](../provider-webhooks#configure-a-repository-webhook)                                                                             |
+| **Updates and automation** | Allow approved updates and an AI repair, see [Prepare the repository](./package-updates#prepare-the-repository). Set labels and merge approved pull requests, see [Automation](./automation)       |
+| **Members**                | Give users access, see [Members and profile pictures](../repositories#members-and-profile-pictures)                                                                                                |
 
 **Refresh provider data** reads the name and address of the repository again. **Fetch workflow runs** starts a
 synchronization.
