@@ -1353,5 +1353,12 @@
       "channelOptions": "Odbiorcy i repozytoria",
       "entry": "Wybrany wpis"
     }
+  },
+  "databaseUpdate": {
+    "title": "Brak aktualizacji bazy danych",
+    "description": "ezRepo nie może wczytać danych, dopóki baza danych nie zostanie zaktualizowana. Skontaktuj się z administratorem.",
+    "administratorDescription": "ezRepo zostało zaktualizowane, ale jego baza danych nie. Danych nie można wczytać, dopóki oczekująca aktualizacja nie zostanie zastosowana.",
+    "retry": "Sprawdź ponownie",
+    "documentation": "Jak to naprawić"
   }
 }

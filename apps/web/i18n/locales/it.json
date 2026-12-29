@@ -1353,5 +1353,12 @@
       "channelOptions": "Destinatari e repository",
       "entry": "Voce selezionata"
     }
+  },
+  "databaseUpdate": {
+    "title": "Aggiornamento del database mancante",
+    "description": "ezRepo non può caricare i dati finché il database non viene aggiornato. Contatta un amministratore.",
+    "administratorDescription": "ezRepo è stato aggiornato, ma il suo database no. I dati non possono essere caricati finché non viene applicato l’aggiornamento in sospeso.",
+    "retry": "Controlla di nuovo",
+    "documentation": "Come risolvere"
   }
 }

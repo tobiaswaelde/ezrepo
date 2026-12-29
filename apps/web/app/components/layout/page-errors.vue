@@ -1,6 +1,6 @@
 <template>
   <UAlert
-    v-if="labels.length > 0"
+    v-if="labels.length > 0 && !isDatabaseOutdated"
     color="error"
     data-page-error
     icon="i-lucide-circle-alert"
@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import { isDatabaseOutdated } from '~/composables/app/database-schema';
 import { usePageErrorScope, type PageErrorScope } from '~/composables/app/page-errors';
 
 const props = defineProps<{

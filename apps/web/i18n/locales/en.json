@@ -1353,5 +1353,12 @@
       "channelOptions": "Recipients and repositories",
       "entry": "Selected entry"
     }
+  },
+  "databaseUpdate": {
+    "title": "Database update missing",
+    "description": "ezRepo cannot load data until its database is updated. Please contact an administrator.",
+    "administratorDescription": "ezRepo was updated, but its database was not. Data cannot be loaded until the pending update is applied.",
+    "retry": "Check again",
+    "documentation": "How to fix this"
   }
 }

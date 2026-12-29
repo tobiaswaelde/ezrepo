@@ -47,7 +47,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T006 [P] [US1] Replace database details in converted Query Kit errors in `apps/api/src/prisma/prisma-exception.filter.ts` and `apps/api/src/filters/http-exception.filter.ts`.
   - Depends on: T001. Requirements: FR-007.
   - Acceptance: Tests with a missing column and an invalid filter return no table or column name. The details are in the log, without secrets. Validation messages for wrong fields stay helpful.
-- [ ] T007 [US1] Show the missing database update as one banner in `apps/web/app/layouts/` and in `apps/web/app/components/layout/api-status-bar.vue`, and recognize the code in `apps/web/app/composables/api/api.ts`.
+- [x] T007 [US1] Show the missing database update as one banner in `apps/web/app/layouts/` and in `apps/web/app/components/layout/api-status-bar.vue`, and recognize the code in `apps/web/app/composables/api/api.ts`.
   - Depends on: T002, T005. Requirements: FR-005, FR-006.
   - Acceptance: Browser tests show one banner on every page and on the sign-in page, no additional page errors, the link only for administrators, and normal pages after a retry.
 - [ ] T008 [US1] Add the section "Database update missing" to `docs/deployment.md` with symptoms, `docker compose logs migrate`, and the solution.

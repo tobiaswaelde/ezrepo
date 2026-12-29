@@ -1353,5 +1353,12 @@
       "channelOptions": "Destinataires et dépôts",
       "entry": "Entrée sélectionnée"
     }
+  },
+  "databaseUpdate": {
+    "title": "Mise à jour de la base de données manquante",
+    "description": "ezRepo ne peut pas charger de données tant que la base de données n’est pas à jour. Contactez un administrateur.",
+    "administratorDescription": "ezRepo a été mis à jour, mais pas sa base de données. Aucune donnée ne peut être chargée tant que la mise à jour en attente n’est pas appliquée.",
+    "retry": "Vérifier à nouveau",
+    "documentation": "Comment résoudre le problème"
   }
 }

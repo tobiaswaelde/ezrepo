@@ -17,6 +17,7 @@
       >
         <template #header>
           <LayoutNavbar />
+          <div class="shrink-0 border-b border-default p-4 empty:hidden sm:px-6"><LayoutDatabaseUpdateBanner /></div>
         </template>
 
         <template #body>

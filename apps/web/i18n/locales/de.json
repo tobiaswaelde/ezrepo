@@ -1353,5 +1353,12 @@
       "channelOptions": "Empfänger und Repositories",
       "entry": "Ausgewählter Eintrag"
     }
+  },
+  "databaseUpdate": {
+    "title": "Datenbank-Update fehlt",
+    "description": "ezRepo kann keine Daten laden, bis die Datenbank aktualisiert ist. Bitte wende dich an die Administration.",
+    "administratorDescription": "ezRepo wurde aktualisiert, die Datenbank aber nicht. Daten können erst geladen werden, wenn das ausstehende Update ausgeführt wurde.",
+    "retry": "Erneut prüfen",
+    "documentation": "So behebst du das"
   }
 }

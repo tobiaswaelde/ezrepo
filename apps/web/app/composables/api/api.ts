@@ -1,5 +1,7 @@
 import axios, { type AxiosInstance } from 'axios';
 
+import { reportDatabaseError } from '../app/database-schema';
+
 /** Local-storage key shared by the API client and the future auth store. */
 export const accessTokenStorageKey = 'ezrepo.access-token';
 
@@ -11,6 +13,10 @@ export function createApiClient(baseUrl: string, accessToken?: string | null): A
     request.headers.set('Request-Source', 'web');
     if (accessToken) request.headers.set('Authorization', `Bearer ${accessToken}`);
     return request;
+  });
+  client.interceptors.response.use(undefined, (error: unknown) => {
+    reportDatabaseError(error);
+    return Promise.reject(error);
   });
   return client;
 }

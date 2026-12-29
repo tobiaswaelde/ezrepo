@@ -12,6 +12,8 @@
       </span>
     </NuxtLink>
 
+    <div class="w-full max-w-md empty:hidden"><LayoutDatabaseUpdateBanner /></div>
+
     <UPageCard class="w-full max-w-md">
       <slot />
     </UPageCard>

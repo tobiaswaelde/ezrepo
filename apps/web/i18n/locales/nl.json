@@ -1353,5 +1353,12 @@
       "channelOptions": "Ontvangers en repositories",
       "entry": "Geselecteerd item"
     }
+  },
+  "databaseUpdate": {
+    "title": "Database-update ontbreekt",
+    "description": "ezRepo kan geen gegevens laden totdat de database is bijgewerkt. Neem contact op met een beheerder.",
+    "administratorDescription": "ezRepo is bijgewerkt, maar de database niet. Gegevens kunnen pas worden geladen als de openstaande update is uitgevoerd.",
+    "retry": "Opnieuw controleren",
+    "documentation": "Zo los je dit op"
   }
 }

@@ -187,12 +187,21 @@ const shellResponses: Record<string, unknown> = {
   },
 };
 
+/** Response of an API whose database misses migrations. */
+export const outdatedResponse = { json: { code: 'DATABASE_SCHEMA_OUTDATED', statusCode: 503 }, status: 503 };
+
 /** Changes to an otherwise empty workspace. */
 export interface WorkspaceOptions {
   /** Decide for each path below the API version whether its request fails. */
   fail?: (path: string) => boolean;
   /** Whether requests of the application shell can also fail. Without the user, no page opens. */
   failSettings?: boolean;
+  /** Response of failing requests. */
+  failure?: { json: object; status: number };
+  /** Role of the signed-in user. */
+  role?: string;
+  /** State of the database schema in the health endpoint. */
+  schema?: () => string;
   /** Whether the first administrator exists. */
   initialized?: boolean;
   /** Whether a user is signed in. */
@@ -203,11 +212,21 @@ export interface WorkspaceOptions {
 export async function mockWorkspace(page: Page, options: WorkspaceOptions = {}): Promise<void> {
   if (options.signedIn !== false)
     await page.addInitScript(() => window.localStorage.setItem('ezrepo.access-token', 'playwright-access-token'));
+  await page.route('**/api/health', (route) =>
+    route.fulfill({
+      json: { api: 'ok', database: 'ok', providers: [], schema: options.schema?.() ?? 'ok', status: 'ok' },
+    }),
+  );
   await page.route('**/api/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace(/^.*\/api\/v1\//, '');
     const isShell = path.startsWith('auth/') ? path in shellResponses : path === 'settings' && !options.failSettings;
     if (!isShell && options.fail?.(path)) {
-      return route.fulfill({ json: { message: 'Internal server error', statusCode: 500 }, status: 500 });
+      return route.fulfill(
+        options.failure ?? { json: { message: 'Internal server error', statusCode: 500 }, status: 500 },
+      );
+    }
+    if (path === 'auth/me' && options.role) {
+      return route.fulfill({ json: { ...(shellResponses[path] as object), role: options.role } });
     }
     if (path === 'auth/setup-status') return route.fulfill({ json: { initialized: options.initialized ?? true } });
     return route.fulfill({ json: shellResponses[path] ?? responses[path] ?? emptyPage });

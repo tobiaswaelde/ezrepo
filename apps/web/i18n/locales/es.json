@@ -1353,5 +1353,12 @@
       "channelOptions": "Destinatarios y repositorios",
       "entry": "Entrada seleccionada"
     }
+  },
+  "databaseUpdate": {
+    "title": "Falta la actualización de la base de datos",
+    "description": "ezRepo no puede cargar datos hasta que se actualice la base de datos. Ponte en contacto con un administrador.",
+    "administratorDescription": "ezRepo se actualizó, pero su base de datos no. No se pueden cargar datos hasta que se aplique la actualización pendiente.",
+    "retry": "Comprobar de nuevo",
+    "documentation": "Cómo solucionarlo"
   }
 }
