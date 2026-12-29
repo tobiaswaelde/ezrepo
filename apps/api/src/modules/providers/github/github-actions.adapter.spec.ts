@@ -333,6 +333,36 @@ describe('GitHubActionsAdapter change requests', () => {
   });
 });
 
+describe('GitHubActionsAdapter comments', () => {
+  const context = { accessToken: 'token', baseUrl: null, providerAccountId: 'account' };
+  const repository = { name: 'ezrepo', owner: 'octo', providerRepositoryId: '1' };
+  const comment = { body: 'Text', created_at: '2026-01-01T00:00:00Z', html_url: 'https://github.test/c', id: 1 };
+
+  it('reads and normalizes all comments', async () => {
+    const fetchFn = jest
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(Array.from({ length: 100 }, () => comment))))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ ...comment, body: null, user: { id: 5, login: 'octo' } }])),
+      );
+    const result = await new GitHubActionsAdapter(fetchFn).listComments(context, repository, '7');
+    expect(result.truncated).toBe(false);
+    expect(result.comments).toHaveLength(101);
+    expect(result.comments[0]).toMatchObject({ author: null, body: 'Text', providerCommentId: '1' });
+    expect(result.comments[100]).toMatchObject({ author: { username: 'octo' }, body: '' });
+    expect(fetchFn.mock.calls[0]?.[0]).toContain('/repos/octo/ezrepo/issues/7/comments?page=1&per_page=100');
+  });
+
+  it('limits the requests for long discussions', async () => {
+    const fetchFn = jest.fn(() =>
+      Promise.resolve(new Response(JSON.stringify(Array.from({ length: 100 }, () => comment)))),
+    );
+    const result = await new GitHubActionsAdapter(fetchFn).listComments(context, repository, '7');
+    expect(result).toMatchObject({ truncated: true });
+    expect(fetchFn).toHaveBeenCalledTimes(3);
+  });
+});
+
 describe('GitHubActionsAdapter security alerts', () => {
   const context = { accessToken: 'token', baseUrl: null, providerAccountId: 'account' };
   const repository = { name: 'ezrepo', owner: 'octo', providerRepositoryId: '1' };

@@ -8,6 +8,8 @@ import type {
   ProviderActor,
   ProviderAdapter,
   ProviderChangeRequestState,
+  ProviderComment,
+  ProviderCommentResult,
   ProviderIssue,
   ProviderPullRequest,
   ProviderRepository,
@@ -85,6 +87,13 @@ interface GitHubIssueResponse {
   updated_at: string;
   user?: GitHubActorResponse | null;
 }
+interface GitHubCommentResponse {
+  body?: string | null;
+  created_at: string;
+  html_url: string;
+  id: number;
+  user?: GitHubActorResponse | null;
+}
 interface GitHubPullResponse extends GitHubIssueResponse {
   base: { ref: string };
   draft?: boolean;
@@ -137,6 +146,8 @@ interface GitHubSecretScanningAlert {
   updated_at: string;
 }
 
+/** Limits the requests for long discussions, which stay readable at GitHub. */
+const maximumCommentPages = 3;
 const dependabotWorkflowPath = 'dynamic/dependabot/dependabot-updates';
 
 /** GitHub Actions adapter that only reads repositories, runs, and webhook metadata. */
@@ -345,6 +356,40 @@ export class GitHubActionsAdapter implements ProviderAdapter {
       ? await this.listPages<GitHubPullResponse>(context, path, { direction: 'desc', sort: 'updated', state: 'open' })
       : [];
     return this.uniqueById([...recent, ...open]).map((pullRequest) => this.toPullRequest(pullRequest));
+  }
+
+  /**
+   * Read the oldest comments of one issue or pull request without review comments on code lines.
+   *
+   * @param context - Provider account credentials and instance configuration for this request.
+   * @param repository - Repository identity and metadata required by the operation.
+   * @param number - Provider-local issue or pull request number.
+   * @returns At most 300 normalized comments, oldest first.
+   * @throws ProviderRequestError - When a provider read fails, including rate limiting; status and retry metadata are
+   * preserved.
+   * @throws TypeError - When the provider request fails at the network layer.
+   */
+  async listComments(
+    context: ProviderAccountContext,
+    repository: ProviderRepositoryReference,
+    number: string,
+  ): Promise<ProviderCommentResult> {
+    const path = `/repos/${repository.owner}/${repository.name}/issues/${number}/comments`;
+    const comments: ProviderComment[] = [];
+    for (let page = 1; page <= maximumCommentPages; page += 1) {
+      const result = await this.request<GitHubCommentResponse[]>(context, `${path}?page=${page}&per_page=100`);
+      comments.push(
+        ...result.map((comment) => ({
+          author: this.toActor(comment.user),
+          body: comment.body ?? '',
+          createdAt: new Date(comment.created_at),
+          providerCommentId: String(comment.id),
+          url: comment.html_url,
+        })),
+      );
+      if (result.length < 100) return { comments, truncated: false };
+    }
+    return { comments, truncated: true };
   }
 
   /**

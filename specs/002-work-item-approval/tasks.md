@@ -40,7 +40,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T004 [US1] Add permission-aware list, details, counts, and decisions in `apps/api/src/modules/work-item-workflow/` and `apps/api/src/casl/casl-ability.factory.ts`. Exclude pull requests of package updates from decisions.
   - Depends on: T003. Requirements: FR-002, FR-005, FR-006, FR-007.
   - Acceptance: Integration tests cover viewers, managers of other repositories, an outdated fingerprint with `409`, two decisions at the same time, rejecting several items, and an approval by a user who loses access.
-- [ ] T005 [P] [US1] Read comments on demand through `apps/api/src/modules/providers/provider-adapter.ts` and `apps/api/src/modules/providers/github/github-actions.adapter.ts`, with a route in `apps/api/src/modules/work-item-workflow/`.
+- [x] T005 [P] [US1] Read comments on demand through `apps/api/src/modules/providers/provider-adapter.ts` and `apps/api/src/modules/providers/github/github-actions.adapter.ts`, with a route in `apps/api/src/modules/work-item-workflow/`.
   - Depends on: T004. Requirements: FR-003.
   - Acceptance: Only users with access to the item can read its comments. Nothing is stored. Provider errors, rate limits, and unsupported providers return a clear state instead of failing the page.
 - [ ] T006 [US1] Add the inbox list in `apps/web/app/pages/inbox.vue` and `apps/web/app/components/modules/inbox/list/`, with views, repository groups, filters in the address, multiple rejection, and the counter in `apps/web/app/composables/app/navigation-items.ts`.

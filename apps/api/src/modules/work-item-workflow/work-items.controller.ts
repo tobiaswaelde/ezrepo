@@ -10,6 +10,7 @@ import {
 
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
+import { WorkItemCommentsDto } from './dto/work-item-comments.dto.js';
 import { WorkItemQueryDto } from './dto/work-item-query.dto.js';
 import {
   DecideWorkItemDto,
@@ -21,6 +22,7 @@ import {
   type WorkItemListModel,
   WorkItemSummaryDto,
 } from './dto/work-item.dto.js';
+import { WorkItemCommentsService } from './work-item-comments.service.js';
 import { WorkItemDecisionsService } from './work-item-decisions.service.js';
 import { WorkItemsQueryService } from './work-items-query.service.js';
 
@@ -34,10 +36,12 @@ export class WorkItemsController {
    *
    * @param queries - Permission-aware work-item query service.
    * @param decisions - Service recording the decisions of users.
+   * @param comments - Service reading comments from the provider.
    */
   constructor(
     private readonly queries: WorkItemsQueryService,
     private readonly decisions: WorkItemDecisionsService,
+    private readonly comments: WorkItemCommentsService,
   ) {}
 
   /**
@@ -93,6 +97,24 @@ export class WorkItemsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<WorkItemDetailDto> {
     return this.queries.findDetail(id, await this.queries.getAbility(request.user));
+  }
+
+  /**
+   * Read the comments of one visible item from its provider.
+   *
+   * @param request - Authenticated request.
+   * @param id - Local identifier of the work item.
+   * @returns The comments, or the reason why they cannot be shown.
+   * @throws NotFoundException - The item does not exist or is not visible.
+   */
+  @Get(':id/comments')
+  @ApiOperation({ summary: 'Read the comments of a work item' })
+  @ApiOkResponse({ type: WorkItemCommentsDto })
+  async findComments(
+    @Req() request: { user: AuthenticatedUser },
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<WorkItemCommentsDto> {
+    return this.comments.read(id, await this.queries.getAbility(request.user));
   }
 
   /**

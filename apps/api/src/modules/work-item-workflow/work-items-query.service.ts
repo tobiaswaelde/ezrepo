@@ -162,7 +162,7 @@ export class WorkItemsQueryService extends QueryService<
    * @param ability - CASL ability used to restrict resource access.
    * @returns A Prisma predicate limiting results to readable items.
    */
-  private visibleWhere(ability: AppAbility): Prisma.WorkItemWhereInput {
+  visibleWhere(ability: AppAbility): Prisma.WorkItemWhereInput {
     return accessibleBy(ability, CaslAction.Read).ofType(CaslSubject.WorkItem as never) as Prisma.WorkItemWhereInput;
   }
 }
