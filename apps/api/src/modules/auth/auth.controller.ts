@@ -16,6 +16,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 
+import { AllowOutdatedSchema } from '../health/schema-state.guard.js';
 import { AuthService } from './auth.service.js';
 import { Authenticated } from './authenticated.decorator.js';
 import { AvatarService } from './avatar.service.js';
@@ -48,6 +49,7 @@ export class AuthController {
    * @throws UnauthorizedException - Invalid credentials.
    */
   @Post('signin')
+  @AllowOutdatedSchema()
   @HttpCode(200)
   signIn(@Body() body: SignInDto) {
     return this.auth.signIn(body.username, body.password);
@@ -59,6 +61,7 @@ export class AuthController {
    * @returns Whether first-user setup has already completed.
    */
   @Get('setup-status')
+  @AllowOutdatedSchema()
   setupStatus(): Promise<{ initialized: boolean }> {
     return this.auth.getSetupStatus();
   }
@@ -83,6 +86,7 @@ export class AuthController {
    * @returns The safe identity of the authenticated user.
    */
   @Get('me')
+  @AllowOutdatedSchema()
   @Authenticated()
   me(@Req() request: { user: AuthenticatedUser }) {
     return request.user;
@@ -167,6 +171,7 @@ export class AuthController {
    * @returns No return value.
    */
   @Post('signout')
+  @AllowOutdatedSchema()
   @HttpCode(204)
   @Authenticated()
   signOut(): void {}

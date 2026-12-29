@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { ENV } from '../config/env.js';
+import { SchemaStateService } from '../modules/health/schema-state.service.js';
 
 export interface JobExecutionConfiguration {
   SCHEDULER_ENABLED: boolean;
@@ -23,7 +24,14 @@ export class JobRunnerService {
   private readonly logger = new Logger(JobRunnerService.name);
 
   /**
-   * Execute a background job when scheduling is enabled outside tests.
+   * Initialize JobRunnerService with its required dependencies.
+   *
+   * @param schema - Service comparing bundled and applied migrations.
+   */
+  constructor(private readonly schema: SchemaStateService) {}
+
+  /**
+   * Execute a background job when scheduling is enabled outside tests and the database has every migration.
    *
    * @param name - Stable job name used in logs.
    * @param callback - Asynchronous work to perform.
@@ -32,6 +40,11 @@ export class JobRunnerService {
   async run(name: string, callback: () => Promise<void>): Promise<boolean> {
     if (!isJobExecutionEnabled(ENV)) {
       this.logger.debug(`Skipping ${name} because scheduling is disabled.`);
+      return false;
+    }
+
+    if ((await this.schema.getState()) === 'outdated') {
+      this.logger.debug(`Skipping ${name} because the database schema is outdated.`);
       return false;
     }
 

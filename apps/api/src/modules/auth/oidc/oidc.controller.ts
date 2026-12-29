@@ -15,6 +15,7 @@ import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 
 import { ENV } from '../../../config/env.js';
+import { AllowOutdatedSchema } from '../../health/schema-state.guard.js';
 import { Authenticated } from '../authenticated.decorator.js';
 import { OidcCheckDto, OidcConfigDto, OidcExchangeDto, OidcStatusDto, UpdateOidcConfigDto } from '../dto/oidc.dto.js';
 import type { AuthenticatedUser } from '../types.js';
@@ -40,6 +41,7 @@ export class OidcController {
    * @returns Public effective OIDC availability.
    */
   @Get('status')
+  @AllowOutdatedSchema()
   status(): Promise<OidcStatusDto> {
     return this.oidc.status();
   }
@@ -54,6 +56,7 @@ export class OidcController {
    * @throws HttpException - When the browser has too many pending login transactions.
    */
   @Get('start')
+  @AllowOutdatedSchema()
   async start(
     @Req() request: Request,
     @Res() response: Response,
@@ -86,6 +89,7 @@ export class OidcController {
    * @returns Nothing after sending the redirect.
    */
   @Get('callback')
+  @AllowOutdatedSchema()
   async callback(@Req() request: Request, @Res() response: Response): Promise<void> {
     response.setHeader('Cache-Control', 'no-store');
     const url = new URL(request.originalUrl, ENV.OIDC_CALLBACK_URL);
@@ -114,6 +118,7 @@ export class OidcController {
    * @returns The normal authentication result and internal return path.
    */
   @Post('exchange')
+  @AllowOutdatedSchema()
   @HttpCode(200)
   exchange(@Body() input: OidcExchangeDto): Promise<OidcExchangeResult> {
     return this.oidc.exchange(input.code);

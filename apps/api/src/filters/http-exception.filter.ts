@@ -18,7 +18,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const message =
       typeof payload === 'object' && payload && 'message' in payload ? payload.message : 'Internal server error';
 
+    const code = typeof payload === 'object' && 'code' in payload ? payload.code : undefined;
+
     response.status(status).json({
+      ...(typeof code === 'string' ? { code } : {}),
       error: HttpStatus[status] ?? 'Error',
       message,
       statusCode: status,
