@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.4.0
+
+### Minor Changes
+
+- 69302bf: Create API tokens with selected permissions and repositories, for example for a runner in your own network. New runners use
+  such a token; tokens of existing runners still work for package updates. Show the status of issues and pull requests as
+  configurable labels in GitHub repositories with the new n8n workflow. Labels are off by default for each repository.
+- 431f0b1: Group every table by status, repository, provider, and further fields, with up to two levels and the number of entries
+  per group. Tables switch between pages and infinite scroll, and ezRepo remembers the choice. The pages for approvals and
+  jobs are now tables with search, sorting, and filters. Restrict the notification delivery history to users who may read
+  it: before, every signed-in user could request it from the API.
+- 5cebd09: Merge approved GitHub pull requests with a runner in your own network. After your approval, the runner merges exactly the approved commit once all checks have passed. The inbox shows why a pull request cannot be approved or was not merged. The automation is off by default for each repository.
+- 0894f7a: Combine search and command palette. The search in the app bar opens with a click, Ctrl+K, Cmd+K, or `/`, and finds
+  pages, actions, repositories, issues, pull requests, workflow runs, and provider accounts. A number such as `#264` shows
+  the matching issues and pull requests first. When one kind of result cannot be loaded, the others stay and you can try
+  again. New actions add a notification channel, change the color mode or language, open the documentation, and sign out.
+  The user menu button shows only the profile picture and the full name.
+
+### Patch Changes
+
+- 5dbf3c6: Show collapsible sections and other safe HTML in descriptions and comments, make the inbox views easier to tell apart, and find numbers and words like "true" in the search and filters of lists.
+
 ## 1.3.0
 
 ### Minor Changes
