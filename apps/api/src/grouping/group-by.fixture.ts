@@ -147,6 +147,54 @@ export class GroupByFixture {
   }
 
   /**
+   * Create package updates and security alerts of every kind.
+   *
+   * @returns No return value.
+   */
+  async createUpdatesAndAlerts(): Promise<void> {
+    const now = new Date();
+    for (const repositoryId of Object.values(this.ids.repositories)) {
+      for (const [packageName, updateType, fixesSecurityAlert] of [
+        ['2026', 'MAJOR', true],
+        ['alpha', 'PATCH', false],
+        ['zeta', 'PATCH', true],
+      ] as const)
+        await this.prisma.packageUpdate.create({
+          data: {
+            currentVersion: '1.0.0',
+            engineBranch: `renovate/${packageName}`,
+            fixesSecurityAlert,
+            manager: 'npm',
+            manifest: 'package.json',
+            newVersion: '2.0.0',
+            packageName,
+            repositoryId,
+            updateType,
+          },
+        });
+      for (const [kind, severity, values] of [
+        ['DEPENDENCY', 'HIGH', { ecosystem: 'npm', packageName: '2026' }],
+        ['CODE', 'LOW', { ruleId: 'true', tool: 'CodeQL' }],
+        ['SECRET', 'CRITICAL', { secretType: 'token' }],
+      ] as const)
+        await this.prisma.securityAlert.create({
+          data: {
+            ...values,
+            kind,
+            providerAlertId: '1',
+            providerCreatedAt: now,
+            providerUpdatedAt: now,
+            providerUrl: 'https://provider.test/alerts/1',
+            repositoryId,
+            severity,
+            state: kind === 'SECRET' ? 'RESOLVED' : 'OPEN',
+            title: `${kind} alert`,
+          },
+        });
+    }
+  }
+
+  /**
    * Create a user with memberships and a session.
    *
    * @param username - Unique username.

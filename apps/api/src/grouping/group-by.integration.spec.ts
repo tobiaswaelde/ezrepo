@@ -21,6 +21,15 @@ const workflowRunFields = [
 ];
 const resources: Record<string, string[]> = {
   issues: ['authorId', 'milestone', 'providerType', 'repositoryId', 'state', 'workItemState'],
+  'package-updates': [
+    'fixesSecurityAlert',
+    'manager',
+    'packageName',
+    'providerType',
+    'repositoryId',
+    'state',
+    'updateType',
+  ],
   'pull-requests': [
     'authorId',
     'draft',
@@ -32,6 +41,17 @@ const resources: Record<string, string[]> = {
     'workItemState',
   ],
   repositories: ['enabled', 'owner', 'providerAccountId', 'providerType', 'updatesEnabled'],
+  'security-alerts': [
+    'ecosystem',
+    'packageName',
+    'providerType',
+    'repositoryId',
+    'ruleId',
+    'secretType',
+    'severity',
+    'state',
+    'tool',
+  ],
   'workflow-runs': workflowRunFields,
   'workflow-runs/needs-attention': workflowRunFields,
 };
@@ -42,6 +62,7 @@ describe('group-by', () => {
   let fixture: GroupByFixture;
   let prisma: PrismaService;
   let admin: string;
+  let manager: string;
   let viewer: string;
 
   beforeAll(async () => {
@@ -57,7 +78,12 @@ describe('group-by', () => {
     fixture = new GroupByFixture(prisma, app.get(AuthService), await app.getUrl());
     await fixture.createRepositories();
     await fixture.createWorkItems();
+    await fixture.createUpdatesAndAlerts();
     admin = await fixture.createSession('admin', 'SYSTEM_ADMIN');
+    manager = await fixture.createSession('manager', 'MANAGER', [
+      fixture.ids.repositories.beta,
+      fixture.ids.repositories.numeric,
+    ]);
     viewer = await fixture.createSession('viewer', 'VIEWER', [fixture.ids.repositories.alpha]);
   });
   afterAll(async () => {
@@ -66,13 +92,13 @@ describe('group-by', () => {
   });
 
   describe.each(fields)('%s by %s', (resource, field) => {
-    it.each(['admin', 'viewer'])('counts and selects the same entries as the list for %s', async (user) => {
-      const token = user === 'admin' ? admin : viewer;
+    it.each(['admin', 'manager'])('counts and selects the same entries as the list for %s', async (user) => {
+      const token = user === 'admin' ? admin : manager;
       const { body, status } = await fixture.groupBy(token, resource, field);
       expect(status).toBe(200);
       const total = await fixture.total(token, resource);
       expect(body.items.reduce((sum, item) => sum + item._count._all, 0)).toBe(total);
-      if (user === 'admin') expect(total).toBeGreaterThan(0);
+      expect(total).toBeGreaterThan(0);
 
       for (const item of body.items) {
         const where = { AND: [{}, { [field]: { equals: item[field] } }] };
@@ -83,7 +109,7 @@ describe('group-by', () => {
     it('names related records and nothing else', async () => {
       const { body } = await fixture.groupBy(admin, resource, field);
       const values = body.items.map((item) => item[field]).filter((value) => value !== null);
-      if (!field.endsWith('Id')) expect(body).not.toHaveProperty('labels');
+      if (!field.endsWith('Id') || field === 'ruleId') expect(body).not.toHaveProperty('labels');
       else expect(Object.keys(body.labels?.[field] ?? {}).sort()).toEqual([...values].sort());
     });
   });
@@ -159,6 +185,32 @@ describe('group-by', () => {
       body: { items: [] },
       status: 200,
     });
+  });
+
+  it('limits the groups of alerts to the kind of the page and to users with access', async () => {
+    const where = { kind: { equals: 'CODE' } };
+    const { body } = await fixture.groupBy(manager, 'security-alerts', 'tool', { where });
+    expect(body.items).toEqual([{ _count: { _all: 2 }, tool: 'CodeQL' }]);
+    expect((await fixture.groupBy(viewer, 'security-alerts', 'severity')).status).toBe(403);
+  });
+
+  it('offers the security value of updates only to users with access to alerts', async () => {
+    const denied = await fixture.groupBy(viewer, 'package-updates', 'fixesSecurityAlert');
+    const unknown = await fixture.groupBy(viewer, 'package-updates', 'unknown');
+    expect(denied).toEqual(unknown);
+    expect(denied.status).toBe(400);
+
+    const membership = { repositoryId: fixture.ids.repositories.alpha, role: 'VIEWER' as const };
+    const { id } = await prisma.user.findUniqueOrThrow({ where: { username: 'manager' } });
+    await prisma.repositoryMembership.create({ data: { ...membership, userId: id } });
+    const { body } = await fixture.groupBy(manager, 'package-updates', 'fixesSecurityAlert', {
+      'orderBy[_count][_all]': 'asc',
+    });
+    expect(body.items).toEqual([
+      { _count: { _all: 1 }, fixesSecurityAlert: false },
+      { _count: { _all: 2 }, fixesSecurityAlert: true },
+      { _count: { _all: 3 }, fixesSecurityAlert: null },
+    ]);
   });
 
   it('does not reveal groups of repositories without access', async () => {

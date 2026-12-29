@@ -74,7 +74,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T012 [P] [US2] Add `group-by` with the fields of the contract to `apps/api/src/modules/{issues,pull-requests,workflow-runs}/`, including `needs-attention`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Tests for every field check the total and two users. The definition of the latest run per workflow also applies to groups of `needs-attention`.
-- [ ] T013 [P] [US2] Add `group-by` to `apps/api/src/modules/package-updates/` and `apps/api/src/modules/security-alerts/`.
+- [x] T013 [P] [US2] Add `group-by` to `apps/api/src/modules/package-updates/` and `apps/api/src/modules/security-alerts/`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Users without access to alerts get 400 for `fixesSecurityAlert` and no groups of alerts. The kind of a page limits its groups. Security updates stay first in the default order.
 - [ ] T014 [P] [US2] Add `group-by` to `apps/api/src/modules/notifications/`, `apps/api/src/modules/auth/users.controller.ts`, and `apps/api/src/modules/providers/provider-accounts.controller.ts`.

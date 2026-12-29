@@ -30,7 +30,7 @@ export interface RelationEnumGroupField {
 
 /** Value whose entries depend on the access of the caller, so the service supplies one condition per group. */
 export interface ConditionGroupField {
-  groups: readonly { value: boolean | string; where: Record<string, unknown> }[];
+  groups: readonly { value: boolean | string | null; where: Record<string, unknown> }[];
   kind: 'condition';
 }
 
