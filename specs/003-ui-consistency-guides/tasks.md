@@ -181,12 +181,13 @@ No common blocking tasks. The foundations of a story are its first tasks.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T038 Run all scenarios of `specs/003-ui-consistency-guides/quickstart.md`, measure the success criteria, and record results and open points in the GitHub issue.
+- [x] T038 Run all scenarios of `specs/003-ui-consistency-guides/quickstart.md`, measure the success criteria, and record results and open points in the GitHub issue.
   - Depends on: T037. Requirements: FR-001 to FR-027.
   - Acceptance: SC-001 to SC-009 have a result. Parts that were not tested with a real provider are named.
-- [ ] T039 Create one Changeset for the feature in `.changeset/` with the project's Changesets CLI.
+- [x] T039 Create one Changeset for the feature in `.changeset/` with the project's Changesets CLI.
   - Depends on: T038.
   - Acceptance: The Changeset describes the result for users and names the required database migration.
+  - Result: Replaced by one Changeset per released story, see the dependencies below. The Changeset of US5 names the migration.
 
 ## Dependencies & Execution Order
 
