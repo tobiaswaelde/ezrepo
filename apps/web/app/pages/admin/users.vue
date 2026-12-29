@@ -20,21 +20,13 @@
       />
     </template>
 
-    <UAlert
-      v-if="tableError"
-      class="m-4"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('users.loadError')"
-    />
     <UTable
       sticky
       v-model:column-pinning="columnPinning"
       class="min-h-0 flex-1"
       :columns="columns"
       :data="items"
-      :empty="$t('users.empty')"
+      :empty="$t(tableError ? 'pageErrors.unavailable' : 'users.empty')"
       :loading="loading"
       :ui="{
         th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20',
@@ -121,6 +113,7 @@ import { computed, onMounted, ref } from 'vue';
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useTable } from '~/composables/api/table';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
@@ -214,5 +207,6 @@ async function remove(id: string): Promise<void> {
   });
 }
 
+usePageErrors([{ failed: () => Boolean(tableError.value), label: () => t('users.title'), retry: userTable.refresh }]);
 onMounted(() => void userTable.initialize());
 </script>

@@ -592,7 +592,7 @@ test('workflow runs render in a filterable and sortable full-page table', async 
   repositoryFilterRequestFails = true;
   const requestCountBeforeReload = workflowRunRequestUrls.length;
   await page.reload();
-  await expect(page.getByText('Repository filter options could not be loaded.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Could not load: Repository filter', { exact: true })).toBeVisible();
   await expect(page.getByText('twaelde/ezrepo', { exact: true })).toBeVisible();
   await expect.poll(() => workflowRunRequestUrls.length).toBeGreaterThan(requestCountBeforeReload);
   await expect.poll(() => new URL(workflowRunRequestUrls.at(-1)!).searchParams.get('perPage')).toBe('100');

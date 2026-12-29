@@ -200,5 +200,5 @@ test('shows empty and request-error states', async ({ page }) => {
 
   failList = true;
   await page.getByRole('button', { name: 'Refresh' }).click();
-  await expect(page.getByText('Security alerts could not be loaded.')).toBeVisible();
+  await expect(page.getByText('Could not load: Alerts', { exact: true })).toBeVisible();
 });

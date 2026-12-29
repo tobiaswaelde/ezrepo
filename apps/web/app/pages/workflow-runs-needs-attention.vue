@@ -11,7 +11,6 @@
     ]"
     :description="$t('needsAttention.description')"
     :empty="$t('needsAttention.empty')"
-    :load-error="$t('needsAttention.loadError')"
     :title="$t('needsAttention.title')"
   />
 </template>

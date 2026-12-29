@@ -42,22 +42,18 @@
       />
     </template>
 
-    <div class="space-y-4 p-4 sm:p-6">
+    <template #alerts>
       <ModulesUpdatesInventoryAlert v-if="overview" :inventories="overview.inventories" />
       <ModulesUpdatesAvailabilityAlert :repositories="repositoryStatuses" />
-      <UAlert
-        v-if="tableError || overviewError"
-        color="error"
-        icon="i-lucide-circle-alert"
-        variant="subtle"
-        :title="$t('packageUpdates.loadError')"
-      />
+    </template>
+
+    <div class="space-y-4 p-4 sm:p-6">
       <ModulesWorkItemsSummaryCards
         :loading="overviewLoading && !overview"
         :metrics="summaryMetrics"
         :title="$t('packageUpdates.summary')"
       />
-      <ModulesUpdatesRequestList :error="requestsError" :requests="requests" />
+      <ModulesUpdatesRequestList :requests="requests" />
       <UButton
         v-if="repositoryId"
         color="neutral"
@@ -76,7 +72,7 @@
       class="min-h-0 flex-1 overflow-x-auto"
       :columns="columns"
       :data="items"
-      :empty="$t('packageUpdates.empty')"
+      :empty="$t(tableError ? 'pageErrors.unavailable' : 'packageUpdates.empty')"
       :loading="loading"
       :ui="{ th: 'first:pl-6 whitespace-nowrap bg-neutral-100 dark:bg-neutral-950/20', td: 'first:pl-6' }"
     >
@@ -158,6 +154,7 @@ import { refDebounced } from '@vueuse/core';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useTable } from '~/composables/api/table';
+import { usePageErrors } from '~/composables/app/page-errors';
 import { useDateTime } from '~/composables/use-date-time';
 import type {
   PackageUpdate,
@@ -290,11 +287,17 @@ const summaryMetrics = computed(() => [
   },
 ]);
 
+usePageErrors([
+  { failed: () => Boolean(tableError.value), label: () => t('packageUpdates.title'), retry: refresh },
+  { failed: overviewError, label: () => t('pageErrors.parts.summary'), retry: loadOverview },
+  { failed: requestsError, label: () => t('updateRequests.listTitle'), retry: loadRequests },
+]);
+
 async function loadOverview(): Promise<void> {
   overviewLoading.value = true;
-  overviewError.value = false;
   try {
     overview.value = (await api.packageUpdates.overview()).data;
+    overviewError.value = false;
   } catch {
     overviewError.value = true;
   } finally {
@@ -304,7 +307,6 @@ async function loadOverview(): Promise<void> {
 
 /** Load the latest approvals and the repositories in which the user can approve updates. */
 async function loadRequests(): Promise<void> {
-  requestsError.value = false;
   try {
     const [recent, repositoriesResponse] = await Promise.all([
       api.updateRequests.listRecent(repositoryId.value),
@@ -312,6 +314,7 @@ async function loadRequests(): Promise<void> {
     ]);
     requests.value = recent.data.items;
     repositoryStatuses.value = repositoriesResponse.data;
+    requestsError.value = false;
   } catch {
     requestsError.value = true;
   }

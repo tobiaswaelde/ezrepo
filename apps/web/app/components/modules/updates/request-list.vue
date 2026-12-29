@@ -1,17 +1,10 @@
 <template>
-  <UCard v-if="requests.length > 0 || error" :ui="{ body: 'p-0 sm:p-0' }">
+  <UCard v-if="requests.length > 0" :ui="{ body: 'p-0 sm:p-0' }">
     <template #header>
       <h2 class="font-semibold">{{ $t('updateRequests.listTitle') }}</h2>
       <p class="text-sm text-muted">{{ $t('updateRequests.listDescription') }}</p>
     </template>
-    <UAlert
-      v-if="error"
-      color="error"
-      icon="i-lucide-circle-alert"
-      variant="subtle"
-      :title="$t('updateRequests.listError')"
-    />
-    <ul v-else class="divide-y divide-default" :aria-label="$t('updateRequests.listTitle')">
+    <ul class="divide-y divide-default" :aria-label="$t('updateRequests.listTitle')">
       <li v-for="request in requests" :key="request.id">
         <NuxtLink
           class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-elevated/50 sm:px-6"
@@ -41,8 +34,6 @@ import type { UpdateRequest } from '~/types/api/resources';
 import { updateRequestTitle } from '~/util/update-request-title';
 
 defineProps<{
-  /** Whether loading the requests failed. */
-  error: boolean;
   /** Latest approvals, newest first. */
   requests: UpdateRequest[];
 }>();
