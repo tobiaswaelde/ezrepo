@@ -53,6 +53,7 @@ export class UsersQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.user, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.User,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.User, CaslAction>({ action: CaslAction.Read }),
     });

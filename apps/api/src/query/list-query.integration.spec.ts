@@ -92,6 +92,22 @@ describe('list queries', () => {
     expect(await query(path, options)).toBe(200);
   });
 
+  it.each(['issues', 'pull-requests'])('supports texts that look like numbers or booleans for %s', async (path) => {
+    for (const text of ['42', 'true', 'null']) {
+      const condition = {
+        AND: [
+          { OR: [{ number: { contains: text } }, { title: { contains: text, mode: 'insensitive' } }] },
+          { labels: { some: { label: { normalizedName: text } } } },
+        ],
+      };
+      expect(await query(path, { where: condition })).toBe(200);
+      const response = await fetch(`${await app.getUrl()}/api/v1/${path}?search=${text}&labels=${text}`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      expect(response.status).toBe(200);
+    }
+  });
+
   it.each([...Object.keys(lists), 'package-updates', 'update-requests', 'work-items'])(
     'refuses fields that are not part of %s',
     async (path) => {

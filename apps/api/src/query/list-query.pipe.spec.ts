@@ -31,6 +31,25 @@ describe('ListQueryPipe', () => {
     expect(transform({ where: JSON.stringify(where) })).toEqual({ where });
   });
 
+  it('keeps the types of condition values and texts', () => {
+    const where = { AND: [{ title: { equals: '2026' } }, { title: 'true' }, { title: { in: ['null', '007'] } }] };
+    expect(transform({ labels: ['1', 'true'], search: '2026', where: JSON.stringify(where) })).toEqual({
+      labels: ['1', 'true'],
+      search: '2026',
+      where,
+    });
+  });
+
+  it('expands dotted names in JSON conditions', () => {
+    expect(transform({ where: '{"repository.name":{"contains":"1"},"repository.providerAccount":{}}' })).toEqual({
+      where: { repository: { name: { contains: '1' }, providerAccount: {} } },
+    });
+  });
+
+  it('refuses conditions with invalid JSON', () => {
+    expect(() => transform({ where: '{"title":' })).toThrow(BadRequestException);
+  });
+
   it('accepts dotted parameters, sort orders, and other options', () => {
     expect(
       transform({

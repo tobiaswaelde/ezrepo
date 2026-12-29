@@ -54,6 +54,7 @@ export class RepositoriesQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.repository, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.Repository,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.Repository, CaslAction>({
         action: CaslAction.Read,

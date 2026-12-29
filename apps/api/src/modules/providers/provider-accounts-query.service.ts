@@ -53,6 +53,7 @@ export class ProviderAccountsQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.providerAccount, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.ProviderAccount,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.ProviderAccount, CaslAction>({
         action: CaslAction.Read,

@@ -53,6 +53,7 @@ export class IssuesQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.issue, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.Issue,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.Issue, CaslAction>({
         action: CaslAction.Read,
