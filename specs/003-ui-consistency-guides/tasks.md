@@ -113,7 +113,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 3.
 
-- [ ] T023 [US3] Merge the search into `apps/web/app/components/layout/command-palette.vue`, change `apps/web/app/components/layout/global-search.vue` to the button in the look of a search field, remove the palette button from `apps/web/app/components/layout/navbar-controls.vue`, and add issues and pull requests to `apps/web/app/composables/app/global-search.ts`.
+- [x] T023 [US3] Merge the search into `apps/web/app/components/layout/command-palette.vue`, change `apps/web/app/components/layout/global-search.vue` to the button in the look of a search field, remove the palette button from `apps/web/app/components/layout/navbar-controls.vue`, and add issues and pull requests to `apps/web/app/composables/app/global-search.ts`.
   - Depends on: T001. Requirements: FR-013, FR-014, FR-015.
   - Acceptance: Tests cover the order and limits of the contract, `#264` and `264`, aborted requests, one failed group with a retry, access of two users, and the shortcuts Ctrl+K, Cmd+K, `/`, and `?`. The tests in `global-search.spec.ts` and `command-palette.spec.ts` are merged without losing a case. On 390 pixels, the button is an icon.
 - [ ] T024 [US3] Add the actions of the search contract in `apps/web/app/composables/app/command-palette.ts`, and open dialogs through a query parameter in the pages for repositories, provider accounts, and notification channels.

@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, type Ref } from 'vue';
 import { useCommandPalette } from '~/composables/app/command-palette';
 import { useShortcuts } from '~/composables/app/shortcuts';
 import { useSettingsStore } from '~/store/settings';
@@ -61,14 +61,16 @@ const changelogOpen = useState('changelog-open', () => false);
 const { open: paletteOpen } = useCommandPalette();
 const { open: shortcutsOpen } = useShortcuts();
 
+/** Open or close a window with its shortcut, unless another dialog is open. */
+function toggleWindow(isOpen: Ref<boolean>): void {
+  if (isOpen.value || !document.querySelector('[role="dialog"], [role="alertdialog"]')) isOpen.value = !isOpen.value;
+}
+
 defineShortcuts(
   createShortcutBindings({
-    palette: () => {
-      if (!shortcutsOpen.value) paletteOpen.value = !paletteOpen.value;
-    },
-    shortcuts: () => {
-      if (!paletteOpen.value) shortcutsOpen.value = !shortcutsOpen.value;
-    },
+    palette: { handler: () => toggleWindow(paletteOpen), usingInput: true },
+    search: () => toggleWindow(paletteOpen),
+    shortcuts: () => toggleWindow(shortcutsOpen),
   }),
 );
 

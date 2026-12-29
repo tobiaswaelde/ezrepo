@@ -121,8 +121,9 @@ test('browses, searches, sorts, filters, refreshes, and paginates the complete n
   await expect(needsAttentionLink).toHaveAttribute('aria-current', 'page');
   await expect(needsAttentionLink.locator('[data-slot="linkTrailingBadge"]')).toHaveText('26');
   await expect(needsAttentionLink.locator('[data-slot="linkTrailingBadge"]')).toHaveClass(/text-error/);
-  await page.getByPlaceholder('Search ezRepo').fill('approval');
-  await expect(page.getByRole('link', { name: 'Awaiting approval' }).last()).toHaveAttribute(
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByPlaceholder('Enter a name, title, or #number').fill('approval');
+  await expect(page.getByRole('option', { name: 'Awaiting approval' })).toHaveAttribute(
     'href',
     '/workflows/awaiting-approval',
   );

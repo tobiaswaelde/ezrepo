@@ -1,4 +1,4 @@
-const maximumGroupResults = 6;
+const maximumGroupResults = 5;
 
 /** Rank exact and prefix matches ahead of other matches with a stable label/id tie-breaker. */
 export function rankSearchResults<T>(

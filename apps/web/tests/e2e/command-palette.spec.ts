@@ -1,4 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
+
+import { createItem } from './inbox.fixture';
+import { expectNoHorizontalOverflow, mockWorkspace } from './workspace.fixture';
 
 const emptyPage = {
   items: [],
@@ -39,93 +42,81 @@ const workflowRun = {
   workflowName: 'ezRepo deployment',
 };
 
-/** Mock the authenticated shell and empty resource endpoints used by command-palette scenarios. */
-async function mockCommandPaletteShell(page: Page, role: 'SYSTEM_ADMIN' | 'VIEWER'): Promise<void> {
-  await page.addInitScript(() => window.localStorage.setItem('ezrepo.access-token', 'playwright-access-token'));
-  await page.route('**/api/v1/auth/me', (route) =>
-    route.fulfill({ json: { id: `playwright-${role.toLowerCase()}`, role, username: 'playwright' } }),
-  );
-  await page.route('**/api/v1/settings', (route) =>
-    route.fulfill({ json: { dateTimeFormat: 'LOCALE_MEDIUM', workflowRunRetentionDays: 30 } }),
-  );
-  await page.route('**/api/v1/dashboard/awaiting-approval', (route) => route.fulfill({ json: [] }));
-  await page.route('**/api/v1/dashboard/failures', (route) => route.fulfill({ json: [] }));
-  await page.route('**/api/v1/dashboard/latest-runs', (route) => route.fulfill({ json: [] }));
-  await page.route('**/api/v1/dashboard/repositories**', (route) => route.fulfill({ json: [] }));
-  await page.route('**/api/v1/dashboard/trend**', (route) => route.fulfill({ json: [] }));
-  await page.route('**/api/v1/dashboard/summary**', (route) =>
-    route.fulfill({
-      json: {
-        awaitingApprovalCount: 0,
-        completedCount: 0,
-        medianDurationMs: null,
-        queuedCount: 0,
-        runningCount: 0,
-        statuses: { cancelled: 0, failed: 0, skipped: 0, success: 0, unknown: 0 },
-        successRate: 0,
-      },
-    }),
-  );
-  await page.route('**/api/v1/workflow-runs/needs-attention**', (route) => route.fulfill({ json: emptyPage }));
-  await page.route(/\/api\/v1\/workflow-runs(?:\?.*)?$/, (route) => {
-    const search = new URL(route.request().url()).searchParams.get('search');
-    return route.fulfill({ json: { ...emptyPage, items: search === 'flow' ? [workflowRun] : [] } });
-  });
-  await page.route(/\/api\/v1\/repositories(?:\?.*)?$/, (route) => {
-    const search = new URL(route.request().url()).searchParams.get('search');
-    return route.fulfill({ json: { ...emptyPage, items: search === 'flow' ? [repository] : [] } });
-  });
-  await page.route(/\/api\/v1\/provider-accounts(?:\?.*)?$/, (route) => {
-    const search = new URL(route.request().url()).searchParams.get('search');
-    return route.fulfill({ json: { ...emptyPage, items: search === 'flow' ? [providerAccount] : [] } });
-  });
-  await page.route('**/api/v1/provider-accounts/authentication-options', (route) =>
-    route.fulfill({ json: { oauthProviderTypes: [] } }),
-  );
-  await page.route('**/api/v1/repositories/repository-1', (route) => route.fulfill({ json: repository }));
-  await page.route('**/api/v1/repositories/repository-1/workflow-filters', (route) => route.fulfill({ json: [] }));
-  await page.route('**/api/v1/repositories/repository-1/memberships', (route) => route.fulfill({ json: [] }));
-  await page.route(/\/api\/v1\/users(?:\?.*)?$/, (route) => route.fulfill({ json: emptyPage }));
+const issue = { ...createItem('item-1').issue, number: '264', state: 'OPEN', title: 'Workflow table is empty' };
+const pullRequest = {
+  ...createItem('item-2', { kind: 'PULL_REQUEST' }).pullRequest,
+  number: '7',
+  state: 'MERGED',
+  title: 'Speed up the flow',
+};
+
+/** Resource lists of the search with the entry that each of them finds. */
+const resources: Record<string, object> = {
+  issues: { ...issue, id: 'issue-1' },
+  'provider-accounts': providerAccount,
+  'pull-requests': { ...pullRequest, id: 'pull-request-1' },
+  repositories: repository,
+  'workflow-runs': workflowRun,
+};
+
+/** Answer the search requests of all lists, and return the requested addresses. */
+async function mockSearch(page: Page, answer?: (route: Route, name: string, url: URL) => Promise<boolean>) {
+  const requests: URL[] = [];
+  for (const [name, item] of Object.entries(resources)) {
+    await page.route(new RegExp(`/api/v1/${name}(?:\\?.*)?$`), async (route) => {
+      const url = new URL(route.request().url());
+      if (!url.searchParams.has('search') && !url.searchParams.has('where')) return route.fallback();
+      requests.push(url);
+      if (await answer?.(route, name, url)) return;
+      const found = ['flow', 'repositories'].includes(url.searchParams.get('search') ?? '');
+      return route.fulfill({ json: { ...emptyPage, items: found ? [item] : [] } });
+    });
+  }
+  return requests;
 }
 
 /** Return the platform shortcut rendered by Nuxt UI's meta key. */
-async function commandPaletteShortcut(page: Page): Promise<'Meta+K' | 'Control+K'> {
+async function searchShortcut(page: Page): Promise<'Meta+K' | 'Control+K'> {
   return (await page.evaluate(() => /Macintosh|Mac OS X/.test(navigator.userAgent))) ? 'Meta+K' : 'Control+K';
 }
 
-test('opens globally, restores focus, supports keyboard navigation, and opens resource results', async ({
-  page,
-}, testInfo) => {
-  await mockCommandPaletteShell(page, 'SYSTEM_ADMIN');
+/** Find the parts of the search. */
+function searchParts(page: Page) {
+  const palette = page.getByRole('dialog', { name: 'Search' });
+  return {
+    input: page.getByPlaceholder('Enter a name, title, or #number'),
+    labels: palette.locator('[data-slot="label"]'),
+    palette,
+    trigger: page.getByRole('button', { name: 'Search', exact: true }),
+  };
+}
+
+test('opens globally, restores focus, and supports keyboard navigation', async ({ page }, testInfo) => {
+  await mockWorkspace(page);
+  await mockSearch(page);
   await page.goto('/');
+  const { input, labels, palette, trigger } = searchParts(page);
+  const shortcut = await searchShortcut(page);
 
-  const trigger = page.getByRole('button', { name: 'Open command palette' });
-  const globalSearch = page.getByRole('combobox', { name: 'Search' });
-  const palette = page.getByRole('dialog', { name: 'Command palette' });
-  const paletteSearch = page.getByPlaceholder('Search or type a command');
-  const shortcut = await commandPaletteShortcut(page);
-
+  await expect(trigger).toContainText('Search');
+  await expect(trigger).toContainText('K');
+  await expect(page.getByRole('banner').or(page.locator('header')).getByRole('combobox')).toHaveCount(0);
   await trigger.click();
   await expect(palette).toBeVisible();
-  await expect(paletteSearch).toBeFocused();
-  await page.screenshot({
-    animations: 'disabled',
-    path: testInfo.outputPath('command-palette-desktop.png'),
-    fullPage: true,
-  });
+  await expect(input).toBeFocused();
+  await expect(labels).toHaveText(['Navigation', 'Actions']);
+  await expect(palette.getByRole('option', { name: 'Settings', exact: true })).toBeVisible();
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('search-desktop.png') });
   await page.keyboard.press('Escape');
-  await expect(palette).not.toBeVisible();
+  await expect(palette).toHaveCount(0);
   await expect(trigger).toBeFocused();
 
-  await globalSearch.focus();
   await page.keyboard.press(shortcut);
-  await expect(palette).not.toBeVisible();
-  await globalSearch.press('Escape');
+  await expect(input).toBeFocused();
+  await page.keyboard.press(shortcut);
+  await expect(palette).toHaveCount(0);
 
-  await page.keyboard.press('Tab');
   await page.keyboard.press(shortcut);
-  await expect(palette).toBeVisible();
-  await expect(paletteSearch).toBeFocused();
   await expect(palette.getByRole('option', { name: 'Dashboard', exact: true })).toHaveAttribute('data-highlighted');
   await page.keyboard.press('ArrowDown');
   await expect.poll(() => palette.locator('[data-highlighted]').allTextContents()).toEqual(['Inbox']);
@@ -133,41 +124,183 @@ test('opens globally, restores focus, supports keyboard navigation, and opens re
   await expect.poll(() => palette.locator('[data-highlighted]').allTextContents()).toEqual(['All runs']);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/workflow-runs$/);
+  await expect(palette).toHaveCount(0);
+});
 
-  await page.keyboard.press(shortcut);
-  await paletteSearch.fill('flow');
-  await expect(palette.getByRole('option', { name: /ezRepo GitHub/ })).toBeVisible();
-  await expect(palette.getByRole('option', { name: /ezRepo deployment/ })).toBeVisible();
-  await palette
-    .getByRole('option', { name: /tobiaswaelde\/ezrepo/ })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/repositories\?repository=repository-1$/);
-  const repositoryDialog = page.getByRole('dialog', { name: 'tobiaswaelde/ezrepo' });
-  await expect(repositoryDialog).toBeVisible();
-  await repositoryDialog.getByRole('button', { name: 'Close' }).click();
-  await expect(repositoryDialog).not.toBeVisible();
+test('shows all kinds of results in order and ignores outdated answers', async ({ page }, testInfo) => {
+  await mockWorkspace(page);
+  const requests = await mockSearch(page, async (route, _name, url) => {
+    if (url.searchParams.get('search') !== 'obsolete') return false;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    // The browser may already have aborted the outdated request, which is the desired outcome.
+    await route
+      .fulfill({ json: { ...emptyPage, items: [{ ...repository, name: 'obsolete' }] } })
+      .catch(() => undefined);
+    return true;
+  });
+  const aborted: string[] = [];
+  page.on('requestfailed', (request) => aborted.push(request.url()));
+  const byTerm = (term: string) => requests.filter(({ searchParams }) => searchParams.get('search') === term);
+  await page.goto('/');
+  const { input, labels, palette, trigger } = searchParts(page);
+  await trigger.click();
+  await input.fill('f');
+  await expect(palette.getByRole('status').or(palette.getByRole('option')).first()).toBeVisible();
+  await input.fill('obsolete');
+  await expect.poll(() => byTerm('obsolete').length).toBe(5);
+  await input.fill('repositories');
+  await expect(labels).toHaveText([
+    'Navigation',
+    'Actions',
+    'Repositories',
+    'Issues',
+    'Pull requests',
+    'Workflow runs',
+    'Provider accounts',
+  ]);
+  await input.fill('flow');
+  await expect(labels).toHaveText([
+    'Actions',
+    'Repositories',
+    'Issues',
+    'Pull requests',
+    'Workflow runs',
+    'Provider accounts',
+  ]);
+  await expect(palette.getByRole('option', { name: /tobiaswaelde\/ezrepo/ }).first()).toHaveAttribute(
+    'href',
+    '/repositories/repository-1',
+  );
+  const issueOption = palette.getByRole('option', { name: /#264 Workflow table is empty/ });
+  await expect(issueOption).toContainText('Open');
+  await expect(issueOption).toHaveAttribute('href', '/issues/issue-1');
+  const pullRequestOption = palette.getByRole('option', { name: /#7 Speed up the flow/ });
+  await expect(pullRequestOption).toContainText('Merged');
+  await expect(pullRequestOption).toHaveAttribute('href', '/pull-requests/pull-request-1');
+  await expect(palette.getByRole('option', { name: /ezRepo deployment/ })).toHaveAttribute('href', workflowRun.url);
+  await expect(palette.getByRole('option', { name: /ezRepo GitHub/ })).toHaveAttribute('href', '/admin/providers');
+  await expect(palette).not.toContainText('obsolete');
+  expect(byTerm('flow')).toHaveLength(5);
+  expect(byTerm('f')).toHaveLength(0);
+  expect(aborted.filter((url) => url.includes('search=obsolete'))).toHaveLength(5);
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('search-results.png') });
 
   await page.setViewportSize({ height: 844, width: 390 });
-  await page.keyboard.press(shortcut);
   await expect(palette).toBeVisible();
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
-    .toBe(true);
-  await page.screenshot({
-    animations: 'disabled',
-    path: testInfo.outputPath('command-palette-mobile.png'),
-    fullPage: true,
+  await expectNoHorizontalOverflow(page);
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('search-mobile.png') });
+  await issueOption.click();
+  await expect(page).toHaveURL(/\/issues\/issue-1$/);
+  await expect(palette).toHaveCount(0);
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveText('', { useInnerText: true });
+});
+
+for (const input of ['#264', '264', '4']) {
+  test(`puts issues and pull requests first for ${input}`, async ({ page }) => {
+    await mockWorkspace(page);
+    const number = input.replace('#', '');
+    const requests = await mockSearch(page, async (route, name, url) => {
+      if (!['issues', 'pull-requests'].includes(name)) return false;
+      const where = url.searchParams.get('where');
+      if (where) expect(JSON.parse(where)).toEqual({ number: { equals: number } });
+      const items = where
+        ? [{ ...issue, id: 'exact', number, title: 'Exact entry' }]
+        : Array.from({ length: 9 }, (_, index) => ({ ...issue, id: `other-${index}`, number: `${number}${index}` }));
+      await route.fulfill({ json: { ...emptyPage, items } });
+      return true;
+    });
+    await page.goto('/');
+    const { input: field, labels, palette, trigger } = searchParts(page);
+    await trigger.click();
+    await field.fill(input);
+    await expect(labels.first()).toHaveText('Issues');
+    await expect(labels.nth(1)).toHaveText('Pull requests');
+    await expect(palette.getByRole('option').first()).toContainText(`#${number} Exact entry`);
+    await expect(palette.getByRole('option', { name: /^#/ })).toHaveCount(10);
+    const names = new Set(requests.map(({ pathname }) => pathname.split('/').at(-1)));
+    expect(names.size).toBe(number.length > 1 ? 5 : 2);
   });
+}
+
+test('keeps other results when one kind fails, and retries it', async ({ page }) => {
+  await mockWorkspace(page);
+  let failing = true;
+  const requests = await mockSearch(page, async (route, name) => {
+    if (name !== 'issues' || !failing) return false;
+    await route.fulfill({ status: 503 });
+    return true;
+  });
+  await page.goto('/');
+  const { input, palette, trigger } = searchParts(page);
+  await trigger.click();
+  await input.fill('flow');
+  await expect(palette.getByRole('option', { name: /#7 Speed up the flow/ })).toBeVisible();
+  const failure = palette.getByRole('option', { name: /Issues could not be loaded/ });
+  await expect(failure).toContainText('Try again');
+  const count = requests.length;
+  failing = false;
+  await failure.click();
+  await expect(palette.getByRole('option', { name: /#264 Workflow table is empty/ })).toBeVisible();
+  await expect(failure).toHaveCount(0);
+  await expect(input).toHaveValue('flow');
+  expect(requests).toHaveLength(count + 1);
+});
+
+test('hides administrative results and actions from viewers', async ({ page }) => {
+  await mockWorkspace(page, { role: 'VIEWER' });
+  const requests = await mockSearch(page);
+  await page.goto('/');
+  const { input, palette, trigger } = searchParts(page);
+  await trigger.click();
+  await expect(palette.getByRole('option', { name: 'Dashboard', exact: true })).toBeVisible();
+  await expect(palette.getByText('Provider accounts', { exact: true })).toHaveCount(0);
+  await expect(palette.getByText('Add provider account', { exact: true })).toHaveCount(0);
+  await expect(palette.getByText('Add repositories', { exact: true })).toHaveCount(0);
+
+  await input.fill('provider');
+  await expect(palette.getByText('No results found.')).toBeVisible();
+  expect(requests).toHaveLength(4);
+  expect(requests.some(({ pathname }) => pathname.endsWith('/provider-accounts'))).toBe(false);
+});
+
+test('keeps the shortcuts quiet in inputs and while another dialog is open', async ({ page }) => {
+  await mockWorkspace(page);
+  await page.goto('/issues');
+  const { input, palette } = searchParts(page);
+  const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  const field = page.getByPlaceholder('Search number or title');
+  await field.focus();
+  await page.keyboard.type('/?');
+  await expect(field).toHaveValue('/?');
+  await expect(palette).toHaveCount(0);
+  await expect(shortcuts).toHaveCount(0);
+
+  await page.keyboard.press(await searchShortcut(page));
+  await expect(input).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(palette).toHaveCount(0);
+
+  await field.blur();
+  await page.keyboard.press('?');
+  await expect(shortcuts).toBeVisible();
+  await page.keyboard.press('/');
+  await page.keyboard.press(await searchShortcut(page));
+  await expect(palette).toHaveCount(0);
+  await page.keyboard.press('?');
+  await expect(shortcuts).toHaveCount(0);
+  await page.keyboard.press('/');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
 });
 
 test('starts the existing provider creation dialog from an administrative command', async ({ page }) => {
-  await mockCommandPaletteShell(page, 'SYSTEM_ADMIN');
+  await mockWorkspace(page);
   await page.goto('/');
 
-  await page.getByRole('button', { name: 'Open command palette' }).click();
-  const palette = page.getByRole('dialog', { name: 'Command palette' });
-  await page.getByPlaceholder('Search or type a command').fill('Add provider account');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const palette = page.getByRole('dialog', { name: 'Search' });
+  await page.getByPlaceholder('Enter a name, title, or #number').fill('Add provider account');
   await palette.getByRole('option', { name: /Add provider account/ }).click();
 
   const providerDialog = page.getByRole('dialog', { name: 'Add provider account' });
@@ -176,12 +309,12 @@ test('starts the existing provider creation dialog from an administrative comman
 });
 
 test('starts the existing repository creation dialog from an administrative command', async ({ page }) => {
-  await mockCommandPaletteShell(page, 'SYSTEM_ADMIN');
+  await mockWorkspace(page);
   await page.goto('/');
 
-  await page.getByRole('button', { name: 'Open command palette' }).click();
-  const palette = page.getByRole('dialog', { name: 'Command palette' });
-  await page.getByPlaceholder('Search or type a command').fill('Add repositories');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const palette = page.getByRole('dialog', { name: 'Search' });
+  await page.getByPlaceholder('Enter a name, title, or #number').fill('Add repositories');
   await palette.getByRole('option', { name: /Add repositories/ }).click();
 
   const repositoryDialog = page.getByRole('dialog', { name: 'Add repositories' });
@@ -191,33 +324,11 @@ test('starts the existing repository creation dialog from an administrative comm
   ).toBeVisible();
 });
 
-test('hides administrative navigation and creation actions from viewers', async ({ page }) => {
-  await mockCommandPaletteShell(page, 'VIEWER');
-  let providerSearchRequests = 0;
-  await page.unroute(/\/api\/v1\/provider-accounts(?:\?.*)?$/);
-  await page.route(/\/api\/v1\/provider-accounts(?:\?.*)?$/, (route) => {
-    providerSearchRequests += 1;
-    return route.fulfill({ status: 403 });
-  });
-
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Open command palette' }).click();
-  const palette = page.getByRole('dialog', { name: 'Command palette' });
-  await expect(palette).toBeVisible();
-  await expect(palette.getByText('Provider accounts', { exact: true })).toHaveCount(0);
-  await expect(palette.getByText('Add provider account', { exact: true })).toHaveCount(0);
-  await expect(palette.getByText('Add repositories', { exact: true })).toHaveCount(0);
-
-  await page.getByPlaceholder('Search or type a command').fill('provider');
-  await expect(palette.getByText('No matching commands or resources found.')).toBeVisible();
-  expect(providerSearchRequests).toBe(0);
-});
-
 for (const role of ['SYSTEM_ADMIN', 'VIEWER'] as const) {
   test(`shortcut dialog supports menu, focus, keyboard, and themes for ${role}`, async ({ page }, testInfo) => {
-    await mockCommandPaletteShell(page, role);
+    await mockWorkspace(page, { role });
     await page.goto('/');
-    const userMenu = page.getByRole('button', { name: 'playwright', exact: true });
+    const userMenu = page.getByRole('button', { name: /Vera Admin/ });
     const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
     await userMenu.click();
     const menuItem = page.getByRole('menuitem', { name: 'Keyboard shortcuts' });
@@ -225,7 +336,7 @@ for (const role of ['SYSTEM_ADMIN', 'VIEWER'] as const) {
     await page.keyboard.press('Enter');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('row')).toHaveCount(4);
-    await expect(dialog.getByText('Open command palette')).toBeVisible();
+    await expect(dialog.getByText('Open search')).toHaveCount(2);
     const close = dialog.getByRole('button', { name: 'Close', exact: true });
     await expect(close).toBeFocused();
     await page.keyboard.press('Tab');
@@ -241,11 +352,6 @@ for (const role of ['SYSTEM_ADMIN', 'VIEWER'] as const) {
     await page.keyboard.press('?');
     await expect(dialog).not.toBeVisible();
     await expect(userMenu).toBeFocused();
-    await page.getByRole('combobox', { name: 'Search' }).focus();
-    await page.keyboard.press('?');
-    await expect(dialog).not.toBeVisible();
-    await page.keyboard.press('Escape');
-    await userMenu.focus();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => {
       document.documentElement.classList.remove('dark');
@@ -262,26 +368,26 @@ for (const role of ['SYSTEM_ADMIN', 'VIEWER'] as const) {
 }
 
 test('documents and runs Command+K on macOS and slash after navigation', async ({ page }) => {
-  await mockCommandPaletteShell(page, 'VIEWER');
+  await mockWorkspace(page, { role: 'VIEWER' });
   await page.addInitScript(() =>
     Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' }),
   );
   await page.goto('/');
-  const menu = page.getByRole('button', { name: 'playwright', exact: true });
+  const menu = page.getByRole('button', { name: /Vera Admin/ });
   await menu.click();
   await page.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click();
   const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
-  await expect(dialog.getByRole('row').filter({ hasText: 'Open command palette' })).toContainText('⌘');
+  await expect(dialog.getByRole('row').filter({ hasText: '⌘' })).toContainText('Open search');
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
   await page.keyboard.press('Meta+K');
-  const palette = page.getByRole('dialog', { name: 'Command palette' });
+  const palette = page.getByRole('dialog', { name: 'Search' });
   await expect(palette).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'All runs', exact: true }).click();
-  await page.getByRole('button', { name: 'Open command palette' }).focus();
+  await page.getByRole('button', { name: 'Search', exact: true }).focus();
   await page.keyboard.press('/');
-  await expect(page.getByRole('combobox', { name: 'Search' })).toBeFocused();
+  await expect(page.getByPlaceholder('Enter a name, title, or #number')).toBeFocused();
   await page.keyboard.press('Escape');
   await menu.focus();
   await page.keyboard.press('?');

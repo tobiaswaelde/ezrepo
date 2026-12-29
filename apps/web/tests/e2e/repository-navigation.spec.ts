@@ -110,8 +110,9 @@ test('viewer browses assigned repositories without administration actions', asyn
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(brandLink).toHaveText('ezRepo');
 
-  await page.getByPlaceholder('Search ezRepo').fill('repositories');
-  await expect(page.getByRole('link', { name: 'Repositories' }).last()).toHaveAttribute('href', '/repositories');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByPlaceholder('Enter a name, title, or #number').fill('repositories');
+  await expect(page.getByRole('option', { name: 'Repositories' })).toHaveAttribute('href', '/repositories');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Open repository' }).click();
 

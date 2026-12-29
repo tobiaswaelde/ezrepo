@@ -6,7 +6,7 @@
     </template>
 
     <template #right>
-      <LayoutNavbarControls />
+      <LayoutUserMenu />
     </template>
   </UDashboardNavbar>
 </template>
