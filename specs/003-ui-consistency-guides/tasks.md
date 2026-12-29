@@ -50,7 +50,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T007 [US1] Show the missing database update as one banner in `apps/web/app/layouts/` and in `apps/web/app/components/layout/api-status-bar.vue`, and recognize the code in `apps/web/app/composables/api/api.ts`.
   - Depends on: T002, T005. Requirements: FR-005, FR-006.
   - Acceptance: Browser tests show one banner on every page and on the sign-in page, no additional page errors, the link only for administrators, and normal pages after a retry.
-- [ ] T008 [US1] Add the section "Database update missing" to `docs/deployment.md` with symptoms, `docker compose logs migrate`, and the solution.
+- [x] T008 [US1] Add the section "Database update missing" to `docs/deployment.md` with symptoms, `docker compose logs migrate`, and the solution.
   - Depends on: T007. Requirements: FR-006, FR-018.
   - Acceptance: The section covers a failed migration and an API that was updated without the `migrate` service. `pnpm docs:check` passes.
 
