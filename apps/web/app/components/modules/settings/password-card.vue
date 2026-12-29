@@ -1,7 +1,7 @@
 <template>
   <UCard :ui="{ body: 'space-y-5' }">
     <template #header>
-      <div class="flex items-start justify-between gap-3">
+      <div class="flex items-start justify-between gap-3" data-guide="settings-password">
         <div>
           <h2 class="font-semibold">{{ $t('settings.passwordChange') }}</h2>
           <p class="text-sm text-muted">{{ $t('settings.passwordChangeDescription') }}</p>

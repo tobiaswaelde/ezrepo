@@ -158,7 +158,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T031 [P] [US5] Calculate the setup progress in `apps/api/src/modules/guides/setup-progress.service.ts`. Follow `data-model.md` for `SetupProgress.providerAccount`, `SetupProgress.repository`, `SetupProgress.webhookConfigured`, `SetupProgress.webhookReceived`, and `SetupProgress.targetRepositoryId`.
   - Depends on: T001. Requirements: FR-019, FR-025.
   - Acceptance: Tests cover each step, several repositories, a disabled account and repository, and an existing installation. Other roles get 403. The response contains no secret.
-- [ ] T032 [US5] Run guides in `apps/web/app/composables/app/guides.ts`, and move the access rules of navigation, middleware, and guides to `apps/web/app/util/access.ts`.
+- [x] T032 [US5] Run guides in `apps/web/app/composables/app/guides.ts`, and move the access rules of navigation, middleware, and guides to `apps/web/app/util/access.ts`.
   - Depends on: T029, T030. Requirements: FR-021, FR-022, FR-025.
   - Acceptance: Tests cover the first and second visit, only one guide at a time, an open dialog, an unsaved form, leaving the page, a failed request for states, and the turned-off automatic start. Navigation and middleware behave as before. The common browser test fixture turns automatic guides off.
 - [ ] T033 [US5] Add the help window in `apps/web/app/components/modules/guides/help-dialog.vue`, open it from `apps/web/app/components/layout/user-menu.vue` and the search, and define the guide for the dashboard in `apps/web/app/guides/`.

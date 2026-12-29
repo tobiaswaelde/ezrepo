@@ -1580,6 +1580,66 @@
     "skip": "Overslaan",
     "finish": "Voltooien",
     "progress": "{current} van {total}",
-    "selectTarget": "Selecteer het gemarkeerde element om door te gaan."
+    "selectTarget": "Selecteer het gemarkeerde element om door te gaan.",
+    "turnOff": "Rondleidingen niet automatisch tonen",
+    "saveError": "De instelling kon niet worden opgeslagen.",
+    "steps": {
+      "dashboard": {
+        "navigation": {
+          "title": "Navigatie",
+          "description": "Hier bereik je alle onderdelen. Getallen tonen waar iets op je wacht."
+        },
+        "search": {
+          "title": "Zoeken",
+          "description": "Vind pagina’s, acties, repository’s, issues en pull requests op één plek. Ctrl+K opent het zoeken overal."
+        },
+        "summary": {
+          "title": "Het belangrijkste eerst",
+          "description": "Deze kaarten tonen de huidige stand van je workflows. Veel ervan openen de bijbehorende lijst."
+        },
+        "period": {
+          "title": "Periode",
+          "description": "Kies de periode voor kerncijfers en grafieken."
+        },
+        "help": {
+          "title": "Hulp en instellingen",
+          "description": "Het gebruikersmenu bevat je instellingen en onder ‘Hulp’ alle rondleidingen om opnieuw af te spelen."
+        }
+      },
+      "table": {
+        "tools": {
+          "title": "Tabel aanpassen",
+          "description": "Sorteer, filter en groepeer de rijen en kies de kolommen. Het adres van de pagina bevat je selectie."
+        }
+      },
+      "repositories": {
+        "list": {
+          "title": "Je repository’s",
+          "description": "Deze lijst bevat alle repository’s waartoe je toegang hebt, met status en laatste synchronisatie."
+        },
+        "add": {
+          "title": "Repository toevoegen",
+          "description": "Kies een provideraccount en de repository’s die ezRepo moet volgen. ezRepo wijzigt niets bij de provider."
+        },
+        "row": {
+          "title": "Details openen",
+          "description": "Aan het einde van de rij open je de repository met activiteit, webhook en overige instellingen."
+        }
+      },
+      "settings": {
+        "tabs": {
+          "title": "Onderdelen van de instellingen",
+          "description": "Wissel tussen je profiel, je toegangstokens en andere onderdelen die voor je rol beschikbaar zijn."
+        },
+        "profile": {
+          "title": "Je profiel",
+          "description": "Wijzig de naam die anderen in ezRepo zien en de gebruikersnaam waarmee je je aanmeldt."
+        },
+        "password": {
+          "title": "Wachtwoord",
+          "description": "Na het wijzigen van het wachtwoord eindigen alle andere sessies."
+        }
+      }
+    }
   }
 }

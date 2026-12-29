@@ -2,6 +2,7 @@ import type { NavigationMenuItem } from '#ui/types';
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 
 import { useAuthStore } from '~/store/auth';
+import { canOpenPage, hasAccess } from '~/util/access';
 
 /** Optional attention counters displayed only by the sidebar. */
 export interface NavigationAttentionCounts {
@@ -32,6 +33,11 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
   const { t } = useI18n();
   const route = useRoute();
   const auth = useAuthStore();
+
+  /** Keep the destinations that the current user can open. */
+  function filterAccessible(items: AppNavigationItem[]): AppNavigationItem[] {
+    return items.filter(({ to }) => canOpenPage(auth.user?.role, to));
+  }
 
   /** Match an exact route or its nested details without also selecting sibling workflow-run routes. */
   function isActive(path: string, exact = false): boolean {
@@ -112,9 +118,8 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
     label: t('packageUpdates.title'),
     to: '/updates',
   }));
-  const alerts = computed<AppNavigationItem[]>(() => {
-    if (!['MANAGER', 'SYSTEM_ADMIN'].includes(auth.user?.role ?? '')) return [];
-    return [
+  const alerts = computed<AppNavigationItem[]>(() =>
+    filterAccessible([
       {
         active: isActive('/alerts/dependencies'),
         icon: 'i-lucide-package-search',
@@ -133,28 +138,27 @@ export function useNavigationItems(attentionCounts: NavigationAttentionCounts = 
         label: t('securityAlerts.secrets'),
         to: '/alerts/secrets',
       },
-    ];
-  });
-  const notifications = computed<AppNavigationItem[]>(() => [
-    {
-      active: isActive('/notifications', true),
-      icon: 'i-lucide-radio-tower',
-      label: t('notifications.tabs.channels'),
-      to: '/notifications',
-    },
-    ...(auth.user?.role === 'SYSTEM_ADMIN'
-      ? [
-          {
-            active: isActive('/notifications/history'),
-            icon: 'i-lucide-history',
-            label: t('notifications.tabs.history'),
-            to: '/notifications/history',
-          },
-        ]
-      : []),
-  ]);
+    ]),
+  );
+  const notifications = computed<AppNavigationItem[]>(() =>
+    filterAccessible([
+      {
+        active: isActive('/notifications', true),
+        icon: 'i-lucide-radio-tower',
+        label: t('notifications.tabs.channels'),
+        to: '/notifications',
+      },
+      {
+        active: isActive('/notifications/history'),
+        icon: 'i-lucide-history',
+        label: t('notifications.tabs.history'),
+        to: '/notifications/history',
+      },
+    ]),
+  );
   const administration = computed<AppNavigationItem[]>(() => {
-    if (auth.user?.role !== 'SYSTEM_ADMIN') return [];
+    // Other users reach their own settings through the user menu.
+    if (!hasAccess(auth.user?.role, 'SYSTEM_ADMIN')) return [];
     return [
       {
         active: isActive('/admin/providers'),

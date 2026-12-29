@@ -9,13 +9,15 @@
       :current="current"
       :description="t(`guides.steps.${shownStep.text}.description`)"
       :docs="shownStep.docs"
+      :offers-to-turn-off="active.offersToTurnOff"
       :sheet="sheet"
       :title="t(`guides.steps.${shownStep.text}.title`)"
       :total="total"
       :waits-for-target="waitsForClick"
       @back="back"
       @next="next"
-      @skip="stop"
+      @skip="skip"
+      @turn-off="turnOff"
     />
   </template>
 </template>
@@ -24,7 +26,7 @@
 import { useEventListener } from '@vueuse/core';
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 
-import { useGuidePlayer } from '~/composables/app/guides';
+import { useAutomaticGuides, useGuidePlayer, useGuides } from '~/composables/app/guides';
 import type { GuideStep } from '~/guides/types';
 import {
   getHighlight,
@@ -50,7 +52,9 @@ const loadingTimeout = 15_000;
 const movementDuration = 250;
 
 const { t } = useI18n();
-const { active, back, leaveOut, next, step, stop } = useGuidePlayer();
+const toast = useToast();
+const { active, back, leaveOut, next, skip, step } = useGuidePlayer();
+const { setAutoStart } = useGuides();
 const target = shallowRef<HTMLElement>();
 /** Step in the bubble. It is empty while the guide looks for the next target. */
 const shownStep = shallowRef<GuideStep>();
@@ -92,8 +96,8 @@ function startSearch(): void {
 /** Show the current step as soon as its target exists, or use its fallback. */
 function search(now: number): void {
   if (!step.value) return;
-  const { fallback, target: name } = step.value;
-  const element = name ? findGuideTarget(name) : undefined;
+  const { fallback, part, target: name } = step.value;
+  const element = name ? findGuideTarget(name, part) : undefined;
   if (name && !element) {
     const elapsed = now - searchStart;
     if (elapsed < targetTimeout || (isPageLoading() && elapsed < loadingTimeout)) return;
@@ -117,7 +121,8 @@ function show(element: HTMLElement | undefined): void {
     updateSheetHeight();
     // The sheet covers a part of narrow screens, so the target moves above it at once.
     const behavior = isNarrow() || prefersReducedMotion() ? 'instant' : 'smooth';
-    element?.scrollIntoView({ behavior, block: 'center', inline: 'nearest' });
+    const isTall = element !== undefined && element.offsetHeight > viewport.value.height - getSheetHeight();
+    element?.scrollIntoView({ behavior, block: isTall ? 'start' : 'center', inline: 'nearest' });
     follow(performance.now());
   });
 }
@@ -132,6 +137,11 @@ function updateViewport(): void {
 /** Tell whether the bubble is a sheet. */
 function isNarrow(): boolean {
   return viewport.value.width < guideSheetBreakpoint;
+}
+
+/** Return the height that the sheet covers at the lower edge. */
+function getSheetHeight(): number {
+  return sheet.value === 'bottom' ? (findGuideBubble()?.offsetHeight ?? 0) : 0;
 }
 
 /** Reserve the space of the sheet, so that every target can be scrolled above it. */
@@ -152,6 +162,9 @@ function follow(now: number): void {
 
   const progress = prefersReducedMotion() ? 1 : (now - movementStart) / movementDuration;
   const goal = target.value && getHighlight(target.value.getBoundingClientRect(), viewport.value);
+  // A target that is taller than the free space continues below the sheet.
+  if (goal && goal.top < viewport.value.height - getSheetHeight())
+    goal.height = Math.min(goal.height, viewport.value.height - getSheetHeight() - goal.top);
   const moved = goal && movementFrom ? interpolateRect(movementFrom, goal, progress) : goal;
   if (JSON.stringify(moved) !== JSON.stringify(highlight.value)) highlight.value = moved;
 
@@ -236,7 +249,7 @@ useEventListener(
     if (!active.value) return;
     if (event.key === 'Tab') moveFocus(event);
     // The bubble handles Escape itself. Without it, the guide still looks for a target.
-    else if (event.key === 'Escape' && !shownStep.value) stop();
+    else if (event.key === 'Escape' && !shownStep.value) skip();
   },
   { capture: true },
 );
@@ -268,8 +281,15 @@ watch(
   { flush: 'post' },
 );
 
+/** End the guide and stop starting others by themselves. */
+function turnOff(): void {
+  skip();
+  void setAutoStart(false).catch(() => toast.add({ color: 'error', title: t('guides.saveError') }));
+}
+
 onBeforeUnmount(() => {
-  stop();
+  active.value = null;
   reset();
 });
+useAutomaticGuides();
 </script>

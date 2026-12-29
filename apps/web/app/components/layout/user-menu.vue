@@ -9,6 +9,7 @@
       ref="menuTrigger"
       class="gap-2"
       color="neutral"
+      data-guide="user-menu"
       variant="ghost"
       :aria-label="name"
       :disabled="signingOut"

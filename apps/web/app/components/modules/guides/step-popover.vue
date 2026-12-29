@@ -25,6 +25,15 @@
           </div>
         </div>
         <CommonDocsLink v-if="docs" :area="docs" />
+        <UButton
+          v-if="offersToTurnOff"
+          class="-mx-2.5"
+          color="neutral"
+          size="sm"
+          variant="link"
+          :label="t('guides.turnOff')"
+          @click="emit('turnOff')"
+        />
         <div class="flex items-center gap-2">
           <UButton color="neutral" size="sm" variant="ghost" :label="t('guides.skip')" @click="emit('skip')" />
           <span class="flex-1" />
@@ -58,6 +67,7 @@ const props = defineProps<{
   current: number;
   description: string;
   docs?: Exclude<DocsArea, 'databaseUpdate'>;
+  offersToTurnOff?: boolean;
   /** Edge of the screen where the bubble is a sheet. */
   sheet?: 'bottom' | 'top';
   title: string;
@@ -69,6 +79,7 @@ const emit = defineEmits<{
   back: [];
   next: [];
   skip: [];
+  turnOff: [];
 }>();
 
 const { t } = useI18n();

@@ -1,26 +1,28 @@
 <template>
   <!-- A page can contain several local tables, so they do not react to shortcuts. -->
-  <QTableSorting v-if="sortFields.length" v-model:sorting="sorting" :fields="sortFields" :shortcuts="!table.local" />
-  <QTableFiltering
-    v-if="filterFields.length"
-    v-model:filtering="filtering"
-    :fields="filterFields"
-    :shortcuts="!table.local"
-  />
-  <QTableGrouping
-    v-if="groupFields.length"
-    v-model:grouping="grouping"
-    :fields="availableGroupFields"
-    :shortcuts="!table.local"
-  />
-  <QTableOptions
-    v-if="!table.local"
-    v-model:column-order="columnOrder"
-    v-model:column-pinning="pinning"
-    v-model:invisible-columns="columnVisibility"
-    :columns="columns"
-    shortcuts
-  />
+  <div class="flex items-center gap-1.5" data-guide="table-tools">
+    <QTableSorting v-if="sortFields.length" v-model:sorting="sorting" :fields="sortFields" :shortcuts="!table.local" />
+    <QTableFiltering
+      v-if="filterFields.length"
+      v-model:filtering="filtering"
+      :fields="filterFields"
+      :shortcuts="!table.local"
+    />
+    <QTableGrouping
+      v-if="groupFields.length"
+      v-model:grouping="grouping"
+      :fields="availableGroupFields"
+      :shortcuts="!table.local"
+    />
+    <QTableOptions
+      v-if="!table.local"
+      v-model:column-order="columnOrder"
+      v-model:column-pinning="pinning"
+      v-model:invisible-columns="columnVisibility"
+      :columns="columns"
+      shortcuts
+    />
+  </div>
 </template>
 
 <script setup lang="ts" generic="TItem extends Record<string, unknown> & { id: string }">

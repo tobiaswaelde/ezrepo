@@ -20,6 +20,7 @@ import type {
 export const apiEndpoints = {
   auth: {
     currentUser: '/auth/me',
+    guides: '/auth/me/guides',
     password: '/auth/password',
     setup: '/auth/setup',
     setupStatus: '/auth/setup-status',
@@ -56,6 +57,7 @@ export const apiEndpoints = {
   repositorySyncJobs: '/jobs/repository-sync',
   runners: '/runners',
   settings: { base: '/settings' },
+  setupProgress: '/setup-progress',
   users: '/users',
   version: '/version/latest',
   workflowRuns: 'workflow-runs',

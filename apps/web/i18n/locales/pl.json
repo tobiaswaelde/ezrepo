@@ -1580,6 +1580,66 @@
     "skip": "Pomiń",
     "finish": "Zakończ",
     "progress": "{current} z {total}",
-    "selectTarget": "Wybierz wyróżniony element, aby kontynuować."
+    "selectTarget": "Wybierz wyróżniony element, aby kontynuować.",
+    "turnOff": "Nie pokazuj przewodników automatycznie",
+    "saveError": "Nie udało się zapisać ustawienia.",
+    "steps": {
+      "dashboard": {
+        "navigation": {
+          "title": "Nawigacja",
+          "description": "Stąd przejdziesz do wszystkich obszarów. Liczby pokazują, gdzie coś na Ciebie czeka."
+        },
+        "search": {
+          "title": "Wyszukiwanie",
+          "description": "Znajdź strony, akcje, repozytoria, issues i pull requesty w jednym miejscu. Ctrl+K otwiera wyszukiwanie wszędzie."
+        },
+        "summary": {
+          "title": "Najważniejsze na początku",
+          "description": "Te karty pokazują bieżący stan workflow. Wiele z nich otwiera odpowiednią listę."
+        },
+        "period": {
+          "title": "Okres",
+          "description": "Wybierz okres dla wskaźników i wykresów."
+        },
+        "help": {
+          "title": "Pomoc i ustawienia",
+          "description": "Menu użytkownika zawiera ustawienia, a w sekcji „Pomoc” wszystkie przewodniki do ponownego odtworzenia."
+        }
+      },
+      "table": {
+        "tools": {
+          "title": "Dostosuj tabelę",
+          "description": "Sortuj, filtruj i grupuj wiersze oraz wybieraj kolumny. Adres strony zawiera Twój wybór."
+        }
+      },
+      "repositories": {
+        "list": {
+          "title": "Twoje repozytoria",
+          "description": "Ta lista zawiera wszystkie repozytoria, do których masz dostęp, wraz ze statusem i ostatnią synchronizacją."
+        },
+        "add": {
+          "title": "Dodaj repozytorium",
+          "description": "Wybierz konto dostawcy i repozytoria, które ezRepo ma śledzić. ezRepo niczego nie zmienia u dostawcy."
+        },
+        "row": {
+          "title": "Otwórz szczegóły",
+          "description": "Na końcu wiersza otworzysz repozytorium z aktywnością, webhookiem i innymi ustawieniami."
+        }
+      },
+      "settings": {
+        "tabs": {
+          "title": "Obszary ustawień",
+          "description": "Przełączaj się między profilem, tokenami dostępu i innymi obszarami dostępnymi dla Twojej roli."
+        },
+        "profile": {
+          "title": "Twój profil",
+          "description": "Zmień nazwę widoczną dla innych w ezRepo oraz nazwę użytkownika do logowania."
+        },
+        "password": {
+          "title": "Hasło",
+          "description": "Po zmianie hasła wszystkie inne sesje się kończą."
+        }
+      }
+    }
   }
 }

@@ -1,6 +1,12 @@
 <template>
   <!-- Long content above the rows scrolls with the page instead of hiding the rows. -->
-  <div data-table class="flex min-w-0 flex-1 flex-col" :class="table.local ? 'min-h-0' : 'min-h-80'">
+  <div
+    data-table
+    data-guide="table"
+    class="flex min-w-0 flex-1 flex-col"
+    :aria-busy="loading"
+    :class="table.local ? 'min-h-0' : 'min-h-80'"
+  >
     <QTableGrouped
       :available-columns="availableColumns"
       :columns="visibleColumns"
@@ -99,7 +105,7 @@ const CellContent = defineComponent({
 });
 
 const { n } = useI18n();
-const { columnDefinition, columns, error, groupFields } = table;
+const { columnDefinition, columns, error, groupFields, loading } = table;
 const view = {
   ...table,
   // Pages show their failures in one common message, so the table only stops loading.

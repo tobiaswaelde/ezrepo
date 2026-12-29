@@ -1580,6 +1580,66 @@
     "skip": "Skip",
     "finish": "Finish",
     "progress": "{current} of {total}",
-    "selectTarget": "Select the highlighted element to continue."
+    "selectTarget": "Select the highlighted element to continue.",
+    "turnOff": "Do not show guides automatically",
+    "saveError": "The setting could not be saved.",
+    "steps": {
+      "dashboard": {
+        "navigation": {
+          "title": "Navigation",
+          "description": "Reach every area here. Numbers show where something is waiting for you."
+        },
+        "search": {
+          "title": "Search",
+          "description": "Find pages, actions, repositories, issues, and pull requests in one place. Ctrl+K opens the search anywhere."
+        },
+        "summary": {
+          "title": "The essentials first",
+          "description": "These cards show the current state of your workflows. Many of them open the matching list."
+        },
+        "period": {
+          "title": "Period",
+          "description": "Choose the period for key figures and charts."
+        },
+        "help": {
+          "title": "Help and settings",
+          "description": "The user menu contains your settings and, under “Help”, all guides to play again."
+        }
+      },
+      "table": {
+        "tools": {
+          "title": "Adjust the table",
+          "description": "Sort, filter, and group the rows, and choose the columns. The address of the page contains your selection."
+        }
+      },
+      "repositories": {
+        "list": {
+          "title": "Your repositories",
+          "description": "This list contains every repository that you can access, with its status and last sync."
+        },
+        "add": {
+          "title": "Add a repository",
+          "description": "Choose a provider account and the repositories that ezRepo should track. ezRepo changes nothing at the provider."
+        },
+        "row": {
+          "title": "Open the details",
+          "description": "The end of the row opens the repository with its activity, webhook, and further settings."
+        }
+      },
+      "settings": {
+        "tabs": {
+          "title": "Settings areas",
+          "description": "Switch between your profile, your access tokens, and further areas that are available for your role."
+        },
+        "profile": {
+          "title": "Your profile",
+          "description": "Change the name that others see in ezRepo, and the username that you sign in with."
+        },
+        "password": {
+          "title": "Password",
+          "description": "After you change the password, every other session ends."
+        }
+      }
+    }
   }
 }

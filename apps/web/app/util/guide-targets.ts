@@ -16,10 +16,13 @@ export function isVisibleElement(element: Element): boolean {
  * Find the visible element that a guide explains.
  *
  * @param name - Value of `data-guide` on the element.
+ * @param part - Part of a table instead of the whole table.
  * @returns The first visible element, or nothing if the page does not show it.
  */
-export function findGuideTarget(name: string): HTMLElement | undefined {
-  const elements = document.querySelectorAll<HTMLElement>(`[data-guide="${CSS.escape(name)}"]`);
+export function findGuideTarget(name: string, part?: 'header' | 'row'): HTMLElement | undefined {
+  // The message of an empty table is a row with a single cell.
+  const suffix = part === 'header' ? ' thead' : part === 'row' ? ' tbody tr:has(> td + td)' : '';
+  const elements = document.querySelectorAll<HTMLElement>(`[data-guide="${CSS.escape(name)}"]${suffix}`);
   return [...elements].find(isVisibleElement);
 }
 
@@ -31,6 +34,28 @@ export function findGuideBubble(): HTMLElement | null {
 /** Tell whether the page still shows placeholders for data that it loads. */
 export function isPageLoading(): boolean {
   return document.querySelector('[data-page-content] [aria-busy="true"]') !== null;
+}
+
+/** Tell whether a dialog other than the bubble of a guide is open. */
+export function isDialogOpen(): boolean {
+  return document.querySelector('[role="dialog"]:not([data-guide-bubble]), [role="alertdialog"]') !== null;
+}
+
+/**
+ * Wait until a page has loaded its data. A page that takes too long is not waited for any longer.
+ *
+ * @param isCurrent - Whether the user is still on the page.
+ * @returns A promise that resolves when a guide can start.
+ */
+export async function waitForPage(isCurrent: () => boolean = () => true): Promise<void> {
+  const checkInterval = 100;
+  const maximumChecks = 150;
+  let readyChecks = 0;
+  // Pages show their placeholders shortly after the change of the address, so one check is not enough.
+  for (let check = 0; check < maximumChecks && readyChecks < 4 && isCurrent(); check += 1) {
+    await new Promise((resolve) => setTimeout(resolve, checkInterval));
+    readyChecks = document.querySelector('[data-page-content]') && !isPageLoading() ? readyChecks + 1 : 0;
+  }
 }
 
 /** List the elements of an area that the Tab key can reach, including the area itself. */

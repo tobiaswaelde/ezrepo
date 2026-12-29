@@ -1580,6 +1580,66 @@
     "skip": "Ignorer",
     "finish": "Terminer",
     "progress": "{current} sur {total}",
-    "selectTarget": "Sélectionnez l’élément mis en évidence pour continuer."
+    "selectTarget": "Sélectionnez l’élément mis en évidence pour continuer.",
+    "turnOff": "Ne pas afficher les guides automatiquement",
+    "saveError": "Le réglage n’a pas pu être enregistré.",
+    "steps": {
+      "dashboard": {
+        "navigation": {
+          "title": "Navigation",
+          "description": "Accédez ici à toutes les sections. Les nombres indiquent où quelque chose vous attend."
+        },
+        "search": {
+          "title": "Recherche",
+          "description": "Trouvez pages, actions, dépôts, issues et pull requests au même endroit. Ctrl+K ouvre la recherche partout."
+        },
+        "summary": {
+          "title": "L’essentiel d’abord",
+          "description": "Ces cartes montrent l’état actuel de vos workflows. Beaucoup ouvrent la liste correspondante."
+        },
+        "period": {
+          "title": "Période",
+          "description": "Choisissez la période des chiffres clés et des graphiques."
+        },
+        "help": {
+          "title": "Aide et réglages",
+          "description": "Le menu utilisateur contient vos réglages et, sous « Aide », tous les guides à rejouer."
+        }
+      },
+      "table": {
+        "tools": {
+          "title": "Adapter le tableau",
+          "description": "Triez, filtrez et groupez les lignes, et choisissez les colonnes. L’adresse de la page contient votre sélection."
+        }
+      },
+      "repositories": {
+        "list": {
+          "title": "Vos dépôts",
+          "description": "Cette liste contient tous les dépôts auxquels vous avez accès, avec leur statut et la dernière synchronisation."
+        },
+        "add": {
+          "title": "Ajouter un dépôt",
+          "description": "Choisissez un compte fournisseur et les dépôts qu’ezRepo doit suivre. ezRepo ne modifie rien chez le fournisseur."
+        },
+        "row": {
+          "title": "Ouvrir les détails",
+          "description": "La fin de la ligne ouvre le dépôt avec son activité, son webhook et d’autres réglages."
+        }
+      },
+      "settings": {
+        "tabs": {
+          "title": "Sections des réglages",
+          "description": "Passez de votre profil à vos jetons d’accès et aux autres sections disponibles pour votre rôle."
+        },
+        "profile": {
+          "title": "Votre profil",
+          "description": "Modifiez le nom que les autres voient dans ezRepo et l’identifiant avec lequel vous vous connectez."
+        },
+        "password": {
+          "title": "Mot de passe",
+          "description": "Après la modification du mot de passe, toutes les autres sessions se terminent."
+        }
+      }
+    }
   }
 }

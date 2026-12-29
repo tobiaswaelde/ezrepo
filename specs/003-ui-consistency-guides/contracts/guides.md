@@ -16,7 +16,8 @@ If a request for the state fails, no guide starts by itself. The help window sti
 
 ## Definition
 
-A guide has `key`, `version`, `route`, `access`, and `steps`. A step has:
+A guide has `key`, `version`, `route`, `title`, `description`, and `steps`. The rule for its page in `util/access.ts` also
+decides who can use it. A step has:
 
 | Property   | Meaning                                                                                                 |
 | ---------- | ------------------------------------------------------------------------------------------------------- |
@@ -24,6 +25,8 @@ A guide has `key`, `version`, `route`, `access`, and `steps`. A step has:
 | `text`     | Key of title and description in the locale files                                                        |
 | `advance`  | `button` (default), `click` on the target, or `condition`, for example an open dialog or setup progress |
 | `fallback` | `center` (default) or `skip` if the target is missing after 3 seconds                                   |
+| `part`     | Optional part of a table: `header`, or `row` for the first entry                                        |
+| `access`   | Lowest role that sees the step. Everyone with access to the page by default                             |
 | `docs`     | Optional key of the documentation links                                                                 |
 
 ## Setup guide `setup`

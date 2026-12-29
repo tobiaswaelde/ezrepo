@@ -2,6 +2,7 @@ import type { AxiosResponse } from 'axios';
 
 import type { OidcCheckResult, OidcConfig, UpdateOidcConfig } from '~/types/api/auth';
 import { apiEndpoints } from '~/types/api/endpoints';
+import type { Guides, GuideState, SaveGuideState, SetupProgress } from '~/types/api/guides';
 import type {
   ApiToken,
   ApplicationSettings,
@@ -83,6 +84,15 @@ export function useEzRepoApi() {
         api.get(apiEndpoints.dashboard.summary, { params: query }),
       getTrend: (query: WorkflowRunTrendQuery): Promise<AxiosResponse<WorkflowRunTrendBucket[]>> =>
         api.get(apiEndpoints.dashboard.trend, { params: query }),
+    },
+    guides: {
+      get: (): Promise<AxiosResponse<Guides>> => api.get(apiEndpoints.auth.guides),
+      reset: (): Promise<AxiosResponse<void>> => api.delete(apiEndpoints.auth.guides),
+      save: (key: string, input: SaveGuideState): Promise<AxiosResponse<GuideState>> =>
+        api.put(`${apiEndpoints.auth.guides}/${key}`, input),
+      setupProgress: (): Promise<AxiosResponse<SetupProgress>> => api.get(apiEndpoints.setupProgress),
+      update: (autoStart: boolean): Promise<AxiosResponse<Guides>> =>
+        api.patch(apiEndpoints.auth.guides, { autoStart }),
     },
     health: (): Promise<AxiosResponse<HealthResponse>> => api.get(apiEndpoints.health, { baseURL: unversionedApiUrl }),
     issues: {

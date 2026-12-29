@@ -115,6 +115,8 @@ const responses: Record<string, unknown> = {
     updatedAt: timestamp,
     viewerGroups: [],
   },
+  // Automatic guides would cover the pages of other tests.
+  'auth/me/guides': { autoStart: false, states: [] },
   'browser-push': { available: false, publicKey: null, subscriptionCount: 0 },
   'dashboard/awaiting-approval': [],
   'dashboard/failures': [],
@@ -160,6 +162,13 @@ const responses: Record<string, unknown> = {
     open: { CODE: 0, DEPENDENCY: 0, SECRET: 0 },
     severity: { CRITICAL: 0, HIGH: 0, INFO: 0, LOW: 0, MEDIUM: 0, UNKNOWN: 0 },
     unavailableRepositories: 1,
+  },
+  'setup-progress': {
+    providerAccount: true,
+    repository: true,
+    targetRepositoryId: null,
+    webhookConfigured: true,
+    webhookReceived: true,
   },
   'update-requests/repositories': [],
   'update-requests/request-1': updateRequest,

@@ -3,6 +3,7 @@
     aria-keyshortcuts="Control+K Meta+K /"
     class="sm:w-72 sm:justify-start"
     color="neutral"
+    data-guide="search"
     icon="i-lucide-search"
     variant="outline"
     :aria-label="$t('layout.search')"

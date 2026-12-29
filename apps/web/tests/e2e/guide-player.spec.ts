@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { mockWorkspace } from './workspace.fixture';
 
 interface Step {
-  advance?: 'button' | 'click' | 'condition';
+  advance?: 'button' | 'click';
   fallback?: 'center' | 'skip';
   target?: string;
   text: string;
@@ -16,9 +16,13 @@ async function play(page: Page, steps: Step[]): Promise<void> {
       const root = document.querySelector('#__nuxt') as unknown as {
         __vue_app__: { $nuxt: { payload: { state: Record<string, unknown> } } };
       };
-      root.__vue_app__.$nuxt.payload.state['$sezrepo.guides.active'] = { definition, missing: [], step: 0 };
+      root.__vue_app__.$nuxt.payload.state['$sezrepo.guides.active'] = {
+        definition: { ...definition, route: location.pathname },
+        missing: [],
+        step: 0,
+      };
     },
-    { key: 'test', steps },
+    { description: 'test', key: 'test', steps, title: 'test', version: 1 },
   );
 }
 
