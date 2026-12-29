@@ -12,6 +12,8 @@ model Repository {
   updatesEnabled           Boolean   @default(false)
   /// Null while status labels are disabled.
   labelsEnabledAt          DateTime?
+  /// Null while merges are disabled. Only later approvals start a merge.
+  mergesEnabledAt          DateTime?
   codingProjectKey         String?
   aiTimeLimitMinutes       Int       @default(30)
   encryptedWebhookSecret   String?   @db.Text

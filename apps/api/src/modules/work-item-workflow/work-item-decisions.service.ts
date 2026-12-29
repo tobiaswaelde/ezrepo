@@ -4,12 +4,13 @@ import { ConflictException, ForbiddenException, Injectable, NotFoundException } 
 import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { Prisma, WorkItemState } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { AvailableDecision } from './dto/work-item.dto.js';
+import { findApprovalBlocker, startsWork } from './work-item-approval.js';
 import { fingerprintWorkItem } from './work-item-fingerprint.js';
-import { nextWorkItemState } from './work-item-state.js';
+import { lastFailure, nextWorkItemState, toDecisionEvent } from './work-item-state.js';
 import { WorkItemTransitionService } from './work-item-transition.service.js';
 
 /** Records the decisions of users about issues and pull requests. */
@@ -95,25 +96,45 @@ export class WorkItemDecisionsService {
     const item = await this.transitions.lock(transaction, id);
     if (!item) return 'The work item does not exist anymore.';
     const content = await transaction.workItem.findUniqueOrThrow({
-      select: { issue: true, pullRequest: true, repository: { select: { enabled: true } } },
+      select: { issue: true, pullRequest: true, repository: { select: { enabled: true, mergesEnabledAt: true } } },
       where: { id },
     });
     if (!content.repository.enabled) return 'The repository is disabled.';
     if (item.updateRequestId) return 'This pull request is decided as a package update.';
     const current = fingerprintWorkItem(content);
     if (fingerprint !== undefined && fingerprint !== current) return 'The content changed after it was displayed.';
-    if (!nextWorkItemState(item.kind, item.state, { type: kind }))
+    const event = toDecisionEvent(kind, await this.findFailedState(transaction, id));
+    if (!event || !nextWorkItemState(item.kind, item.state, event))
       return 'This decision is not possible in the current status.';
+    if (startsWork(kind) && (await findApprovalBlocker(transaction, content)))
+      return 'This pull request cannot be merged at the moment.';
     const decision = await transaction.workItemDecision.create({
       data: { fingerprint: current, kind, userId: user.id, username: user.username, workItemId: id },
     });
-    await this.transitions.apply(
-      transaction,
-      item,
-      { type: kind },
-      { approvedFingerprint: current, decisionId: decision.id },
-    );
+    await this.transitions.apply(transaction, item, event, {
+      approved: {
+        approvedFingerprint: current,
+        approvedHeadSha: content.pullRequest?.headSha ?? null,
+        approvedTargetBranch: content.pullRequest?.targetBranch ?? null,
+      },
+      decisionId: decision.id,
+    });
     return null;
+  }
+
+  /**
+   * Find the status before the last failure of an item.
+   *
+   * @param transaction - Transaction that holds the lock of the item.
+   * @param id - Local identifier of the work item.
+   * @returns The status to which a retry returns, or null when the item never failed.
+   */
+  private async findFailedState(transaction: Prisma.TransactionClient, id: string): Promise<WorkItemState | null> {
+    const failure = await transaction.workItemTransition.findFirst({
+      ...lastFailure,
+      where: { ...lastFailure.where, workItemId: id },
+    });
+    return failure?.fromState ?? null;
   }
 
   /**

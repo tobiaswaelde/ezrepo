@@ -10,7 +10,9 @@ import {
 } from '../../../generated/prisma/client.js';
 import { IssueDto, PullRequestDto, workItemInclude } from '../../work-items/dto.js';
 import { createMarkdownExcerpt } from '../markdown-excerpt.js';
+import { type ApprovalBlocker, approvalBlockers } from '../work-item-approval.js';
 import { fingerprintWorkItem } from '../work-item-fingerprint.js';
+import { lastFailure } from '../work-item-state.js';
 
 const subjectSelect = { body: true, number: true, providerCreatedAt: true, title: true } as const;
 
@@ -19,13 +21,14 @@ export const workItemListInclude = {
   issue: { select: subjectSelect },
   pullRequest: { select: subjectSelect },
   repository: { select: { enabled: true, name: true, owner: true } },
+  transitions: lastFailure,
 } satisfies Prisma.WorkItemInclude;
 
 /** Relations required to describe an item with its content and history. */
 export const workItemDetailInclude = {
   issue: { include: workItemInclude },
   pullRequest: { include: workItemInclude },
-  repository: { select: { enabled: true, name: true, owner: true } },
+  repository: { select: { enabled: true, mergesEnabledAt: true, name: true, owner: true } },
   transitions: { include: { decision: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
 } satisfies Prisma.WorkItemInclude;
 
@@ -35,15 +38,16 @@ export type WorkItemListModel = Prisma.WorkItemGetPayload<{ include: typeof work
 /** Persisted item with the relations of `workItemDetailInclude`. */
 export type WorkItemDetailModel = Prisma.WorkItemGetPayload<{ include: typeof workItemDetailInclude }>;
 
-/** Decisions that are available without automation. */
+/** Decisions that are available without agent tasks. */
 export const availableDecisions = [
   WorkItemDecisionKind.APPROVE,
   WorkItemDecisionKind.REJECT,
   WorkItemDecisionKind.WITHDRAW,
   WorkItemDecisionKind.RECONSIDER,
+  WorkItemDecisionKind.RETRY,
 ] as const;
 
-/** Decision that is available without automation. */
+/** Decision that is available without agent tasks. */
 export type AvailableDecision = (typeof availableDecisions)[number];
 
 /** Decision about exactly the content that the user has seen. */
@@ -156,6 +160,14 @@ export class WorkItemDetailDto extends WorkItemDto {
   @ApiProperty({ description: 'Fingerprint of the displayed content, required for decisions.' }) fingerprint!: string;
   @ApiPropertyOptional({ nullable: true, type: IssueDto }) issue!: IssueDto | null;
   @ApiPropertyOptional({ nullable: true, type: PullRequestDto }) pullRequest!: PullRequestDto | null;
+  @ApiProperty({ description: 'Whether the runner merges the pull request after an approval and passed checks.' })
+  mergesAfterApproval!: boolean;
+  @ApiPropertyOptional({
+    description: 'Reason why the pull request cannot be approved at the moment.',
+    enum: approvalBlockers,
+    nullable: true,
+  })
+  approvalBlocker!: ApprovalBlocker | null;
   @ApiProperty({ type: [WorkItemTransitionDto] }) history!: WorkItemTransitionDto[];
 
   /**
@@ -163,12 +175,18 @@ export class WorkItemDetailDto extends WorkItemDto {
    *
    * @param model - Persisted item with its content and history.
    * @param decisions - Decisions that the caller can make now.
+   * @param approvalBlocker - Reason why the pull request cannot be approved, or null.
    * @returns The public representation with the full description.
    * @throws Error - The item has neither an issue nor a pull request.
    */
-  static fromDetailModel(model: WorkItemDetailModel, decisions: AvailableDecision[]): WorkItemDetailDto {
+  static fromDetailModel(
+    model: WorkItemDetailModel,
+    decisions: AvailableDecision[],
+    approvalBlocker: ApprovalBlocker | null,
+  ): WorkItemDetailDto {
     return {
       ...WorkItemDto.fromModel(model, decisions),
+      approvalBlocker,
       fingerprint: fingerprintWorkItem(model),
       history: model.transitions.map((transition) => ({
         createdAt: transition.createdAt,
@@ -180,6 +198,8 @@ export class WorkItemDetailDto extends WorkItemDto {
         username: transition.decision?.username ?? null,
       })),
       issue: model.issue && IssueDto.fromModel(model.issue, true),
+      mergesAfterApproval:
+        model.pullRequest !== null && !model.updateRequestId && model.repository.mergesEnabledAt !== null,
       pullRequest: model.pullRequest && PullRequestDto.fromModel(model.pullRequest, true),
     };
   }

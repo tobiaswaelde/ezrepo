@@ -1,4 +1,4 @@
-/// Cause of an automatic status change. Decisions of users have no reason.
+/// Cause of an automatic status change. Decisions of users have no reason. It includes every WorkItemTaskErrorCode.
 enum WorkItemStateReason {
   FOUND
   CONTENT_CHANGED
@@ -6,4 +6,15 @@ enum WorkItemStateReason {
   CLOSED
   MERGED
   REOPENED
+  CHECKS_FAILED
+  CHECKS_MISSING
+  HEAD_CHANGED
+  TARGET_CHANGED
+  CONFLICT
+  CHECKS_NOT_PASSED
+  NO_CHANGE
+  NOT_ALLOWED
+  SESSION_FAILED
+  TIME_LIMIT
+  INTERNAL
 }

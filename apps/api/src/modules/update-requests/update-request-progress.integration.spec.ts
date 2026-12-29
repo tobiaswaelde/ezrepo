@@ -5,7 +5,8 @@ import { AppModule } from '../../app.module.js';
 import type { Prisma, UpdateRequestState, WorkflowRunStatus } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { TestDatabaseService } from '../../prisma/test-database.service.js';
-import { evaluateChecks, UpdateRequestProgressService } from './update-request-progress.service.js';
+import { evaluateChecks } from '../workflow-runs/commit-checks.js';
+import { UpdateRequestProgressService } from './update-request-progress.service.js';
 import { UpdateRequestFixture } from './update-request.fixture.js';
 
 const oldHead = 'b'.repeat(40);

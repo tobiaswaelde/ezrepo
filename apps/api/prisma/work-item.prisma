@@ -4,16 +4,20 @@ model WorkItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  kind                WorkItemKind
-  state               WorkItemState        @default(NEW)
-  stateReason         WorkItemStateReason?
-  stateChangedAt      DateTime             @default(now())
+  kind                 WorkItemKind
+  state                WorkItemState        @default(NEW)
+  stateReason          WorkItemStateReason?
+  stateChangedAt       DateTime             @default(now())
   /// SHA-256 hash of the approved content, or null without a valid approval.
-  approvedFingerprint String?              @db.Char(64)
+  approvedFingerprint  String?              @db.Char(64)
+  /// Approved head commit of a pull request, if the provider reports it.
+  approvedHeadSha      String?              @db.VarChar(64)
+  /// Approved target branch of a pull request.
+  approvedTargetBranch String?              @db.VarChar(1024)
   /// Label that a runner set last at the provider.
-  appliedLabel        String?              @db.VarChar(50)
+  appliedLabel         String?              @db.VarChar(50)
   /// Null until channels were notified about an automatic change to the current state.
-  announcedAt         DateTime?
+  announcedAt          DateTime?
 
   repositoryId        String         @db.Uuid
   repository          Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)

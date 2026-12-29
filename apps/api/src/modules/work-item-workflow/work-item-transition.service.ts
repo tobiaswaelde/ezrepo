@@ -11,10 +11,19 @@ import {
 import { LabelMirrorService } from './label-mirror.service.js';
 import { nextWorkItemState, type WorkItemEvent } from './work-item-state.js';
 
+/** Content covered by an approval. Commit and target branch are set only for pull requests. */
+export type ApprovedContent = Pick<WorkItem, 'approvedFingerprint' | 'approvedHeadSha' | 'approvedTargetBranch'>;
+
+const withoutApproval: ApprovedContent = {
+  approvedFingerprint: null,
+  approvedHeadSha: null,
+  approvedTargetBranch: null,
+};
+
 /** Cause of a status change, and fields that change with it. */
 export interface WorkItemChange {
-  /** Fingerprint that the user approved. Other changes keep or remove the previous one. */
-  approvedFingerprint?: string;
+  /** Content that the user approved. Other changes keep or remove the previous one. */
+  approved?: ApprovedContent;
   /** Decision of a user. Changes without a decision are announced. */
   decisionId?: string;
   reason?: WorkItemStateReason;
@@ -107,8 +116,8 @@ export class WorkItemTransitionService {
     });
     const changed = await transaction.workItem.update({
       data: {
+        ...(unapprovedStates.includes(state) ? withoutApproval : change.approved),
         announcedAt: change.decisionId ? now : null,
-        approvedFingerprint: unapprovedStates.includes(state) ? null : change.approvedFingerprint,
         state,
         stateChangedAt: now,
         stateReason: change.reason ?? null,

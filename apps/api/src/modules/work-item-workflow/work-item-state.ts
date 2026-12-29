@@ -1,4 +1,4 @@
-import { WorkItemDecisionKind, WorkItemKind, WorkItemState } from '../../generated/prisma/client.js';
+import { type Prisma, WorkItemDecisionKind, WorkItemKind, WorkItemState } from '../../generated/prisma/client.js';
 
 /** Facts that can move a work item to another status. */
 export type WorkItemEvent =
@@ -42,6 +42,26 @@ const rules: Record<Exclude<WorkItemEvent['type'], 'RETRY'>, TransitionRule> = {
   TASK_FAILED: { from: [APPROVED, IN_PROGRESS], to: FAILED },
   WITHDRAW: { from: [APPROVED, IN_PROGRESS], to: NEW },
 };
+
+/** Selection of the change that a retry reverts. */
+export const lastFailure = {
+  orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  select: { fromState: true, toState: true },
+  take: 1,
+  where: { toState: FAILED },
+} satisfies Prisma.WorkItemTransitionFindManyArgs;
+
+/**
+ * Convert a decision to the event that it causes.
+ *
+ * @param kind - Decision of a user.
+ * @param failedState - Status before the last failure, or null when the item never failed.
+ * @returns The event, or null for a retry without a failure.
+ */
+export function toDecisionEvent(kind: WorkItemDecisionKind, failedState: WorkItemState | null): WorkItemEvent | null {
+  if (kind !== WorkItemDecisionKind.RETRY) return { type: kind };
+  return failedState && { failedState, type: kind };
+}
 
 /**
  * Decide which status follows an event.

@@ -89,6 +89,12 @@ export class RepositoryDto {
     nullable: true,
   })
   labelsEnabledAt!: Date | null;
+  @ApiPropertyOptional({
+    description: 'Time since which approvals let the external runner merge pull requests.',
+    format: 'date-time',
+    nullable: true,
+  })
+  mergesEnabledAt!: Date | null;
   @ApiPropertyOptional({ description: 'Name of the coding project that the external runner uses.', nullable: true })
   codingProjectKey!: string | null;
   @ApiProperty({ description: 'Maximum duration of an AI repair in minutes.', maximum: 240, minimum: 1 })
@@ -129,6 +135,7 @@ export class RepositoryDto {
         pullRequestRetentionDays: model.pullRequestRetentionDays,
         updatesEnabled: model.updatesEnabled,
         labelsEnabledAt: model.labelsEnabledAt,
+        mergesEnabledAt: model.mergesEnabledAt,
         codingProjectKey: model.codingProjectKey,
         aiTimeLimitMinutes: model.aiTimeLimitMinutes,
         workflowRunRetentionDays: model.workflowRunRetentionDays,

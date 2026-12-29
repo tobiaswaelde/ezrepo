@@ -6,48 +6,18 @@ import {
   type PullRequest,
   type UpdateRequest,
   UpdateRequestState,
-  type WorkflowRun,
-  type WorkflowRunStatus,
 } from '../../generated/prisma/client.js';
 import { JobRunnerService } from '../../jobs/job-runner.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ProviderSyncQueueService, updateSyncIntervalMs } from '../providers/sync-queue.service.js';
+import { checkSettleMs, findChecks, missingChecksMs } from '../workflow-runs/commit-checks.js';
 import { UpdateRequestAnnouncementService } from './update-request-announcement.service.js';
 import { activeUpdateRequestStates } from './update-request-state.js';
 import { UpdateRequestTransitionService } from './update-request-transition.service.js';
 import { UpdateRequestsService } from './update-requests.service.js';
 
-/** Time in which a provider creates the checks of a new commit. */
-const checkSettleMs = 60_000;
-/** Time after which a commit without checks needs help. */
-const missingChecksMs = 60 * 60_000;
-
-const failedStatuses: WorkflowRunStatus[] = ['FAILED', 'CANCELLED'];
-const passedStatuses: WorkflowRunStatus[] = ['SUCCESS', 'SKIPPED'];
 /** States that end through a change at the provider and therefore need recent data. */
 const waitingStates: UpdateRequestState[] = [UpdateRequestState.CHECKING, UpdateRequestState.MERGING];
-
-type CheckRun = Pick<WorkflowRun, 'awaitingApproval' | 'status' | 'url'>;
-
-/** Combined result of all checks of one commit. */
-export type CheckResult =
-  { failureUrl: string; type: 'FAILED' } | { type: 'MISSING' } | { type: 'PASSED' } | { type: 'PENDING' };
-
-/**
- * Combine the newest run of every workflow. Pending, unknown, and missing checks never count as passed.
- *
- * @param runs - Newest run of every workflow for the same commit.
- * @returns The combined result.
- */
-export function evaluateChecks(runs: CheckRun[]): CheckResult {
-  const failed = runs.find(({ status }) => failedStatuses.includes(status));
-  if (failed) return { failureUrl: failed.url, type: 'FAILED' };
-  if (runs.length === 0) return { type: 'MISSING' };
-  const passed =
-    runs.every(({ awaitingApproval, status }) => !awaitingApproval && passedStatuses.includes(status)) &&
-    runs.some(({ status }) => status === 'SUCCESS');
-  return { type: passed ? 'PASSED' : 'PENDING' };
-}
 
 /** Advances update requests from the data of the read-only provider synchronization. */
 @Injectable()
@@ -163,7 +133,7 @@ export class UpdateRequestProgressService {
     } else if (pullRequest) {
       const changed = await this.applyChecks(transaction, request, pullRequest, synchronizedMs);
       if (changed) return changed;
-      if ((await this.evaluate(transaction, pullRequest)).type !== 'MISSING') return null;
+      if ((await findChecks(transaction, pullRequest)).type !== 'MISSING') return null;
     }
     return request.state === UpdateRequestState.CHECKING && synchronizedMs >= missingChecksMs
       ? this.transitions.apply(
@@ -214,7 +184,7 @@ export class UpdateRequestProgressService {
   ): Promise<UpdateRequest | null> {
     // After a refused step, the runner already saw a newer commit. Only its synchronization can continue the request.
     if (synchronizedMs < checkSettleMs || (await this.isOutdatedCommit(transaction, request))) return null;
-    const checks = await this.evaluate(transaction, pullRequest);
+    const checks = await findChecks(transaction, pullRequest);
     if (checks.type === 'FAILED') {
       const rule = await this.transitions.findRepairRule(transaction, request);
       return this.transitions.apply(
@@ -253,24 +223,6 @@ export class UpdateRequestProgressService {
     return (
       (await this.transitions.apply(transaction, request, { type: 'HEAD_CHANGED' }, data)) ??
       transaction.updateRequest.update({ data: { ...data, stateChangedAt: now }, where: { id: request.id } })
-    );
-  }
-
-  /**
-   * Evaluate the newest run of every workflow for the head commit of a pull request.
-   *
-   * @param transaction - Transaction in which the runs are read.
-   * @param pullRequest - Synchronized pull request.
-   * @returns The combined result.
-   */
-  private async evaluate(transaction: Prisma.TransactionClient, pullRequest: PullRequest): Promise<CheckResult> {
-    return evaluateChecks(
-      await transaction.workflowRun.findMany({
-        distinct: ['workflowId', 'scopeKey'],
-        orderBy: [{ providerCreatedAt: 'desc' }, { id: 'desc' }],
-        select: { awaitingApproval: true, status: true, url: true },
-        where: { headSha: pullRequest.headSha, pullRequestId: pullRequest.id },
-      }),
     );
   }
 

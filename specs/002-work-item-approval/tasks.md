@@ -94,7 +94,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 3.
 
-- [ ] T017 [US3] Create `MERGE` tasks after passed checks in `apps/api/src/modules/work-item-workflow/work-item-progress.service.ts`. Reuse `evaluateChecks` and the targeted synchronization of `apps/api/src/modules/update-requests/update-request-progress.service.ts`. Follow `data-model.md` for `Repository.mergesEnabledAt`, `WorkItem.approvedHeadSha`, and `WorkItem.approvedTargetBranch`.
+- [x] T017 [US3] Create `MERGE` tasks after passed checks in `apps/api/src/modules/work-item-workflow/work-item-merge.service.ts`. Reuse `evaluateChecks` and the targeted synchronization of `apps/api/src/modules/update-requests/update-request-progress.service.ts`. Follow `data-model.md` for `Repository.mergesEnabledAt`, `WorkItem.approvedHeadSha`, and `WorkItem.approvedTargetBranch`.
   - Depends on: T014. Requirements: FR-006, FR-015, FR-017.
   - Acceptance: Tests cover pending, failed, and missing checks, a draft, a changed commit and target branch, a manual merge, an approval before activation, and lost access.
 - [ ] T018 [P] [US3] Show the reasons that prevent an approval, the check status, and the activation in `apps/web/app/components/modules/inbox/` and `apps/web/app/components/modules/repositories/details/`.

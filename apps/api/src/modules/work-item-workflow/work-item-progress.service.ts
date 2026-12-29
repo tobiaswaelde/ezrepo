@@ -158,7 +158,13 @@ export class WorkItemProgressService {
           },
           where: { ...expired, id },
         });
-        if (item && failed.count > 0) await this.transitions.apply(transaction, item, { type: 'TASK_FAILED' }, {});
+        if (item && failed.count > 0)
+          await this.transitions.apply(
+            transaction,
+            item,
+            { type: 'TASK_FAILED' },
+            { reason: WorkItemStateReason.TIME_LIMIT },
+          );
       });
     }
   }

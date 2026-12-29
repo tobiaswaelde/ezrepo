@@ -78,6 +78,24 @@ describe('RepositoriesController', () => {
     else expect(update).toHaveBeenLastCalledWith({ data: { labelsEnabledAt: stored }, where: { id: 'repository-1' } });
   });
 
+  it('turns merges on without changing labels', async () => {
+    const update = jest.fn().mockResolvedValue({ labelsEnabledAt: null, mergesEnabledAt: null });
+    const controller = new RepositoriesController(
+      { repository: { update } } as unknown as PrismaService,
+      {} as RepositoryConfigurationService,
+      {} as RepositoriesQueryService,
+    );
+    await controller.update(
+      { user: { authProvider: 'LOCAL' as const, id: 'admin', role: 'SYSTEM_ADMIN', username: 'admin' } },
+      'repository-1',
+      { mergesEnabled: true },
+    );
+    expect(update).toHaveBeenLastCalledWith({
+      data: { labelsEnabledAt: undefined, mergesEnabledAt: expect.any(Date) },
+      where: { id: 'repository-1' },
+    });
+  });
+
   it('loads and projects the workflow-run count required by the administration table', async () => {
     const repository = {
       _count: { workflowRuns: 12 },
@@ -85,6 +103,7 @@ describe('RepositoriesController', () => {
       enabled: true,
       updatesEnabled: false,
       labelsEnabledAt: null,
+      mergesEnabledAt: null,
       codingProjectKey: null,
       aiTimeLimitMinutes: 30,
       encryptedWebhookSecret: null,

@@ -90,6 +90,14 @@ export class WorkItemTasksService {
             )
           )
           AND (
+            "task"."kind" <> 'MERGE'
+            -- Tasks from before the activation stay unused, also when merges were disabled in the meantime.
+            OR EXISTS (
+              SELECT 1 FROM "work_item_decisions" AS "decision"
+              WHERE "decision"."id" = "task"."decisionId" AND "decision"."createdAt" >= "repository"."mergesEnabledAt"
+            )
+          )
+          AND (
             "task"."status" = 'AVAILABLE'
             OR (
               "task"."status" = 'LEASED' AND "task"."leaseExpiresAt" <= ${now} AND "task"."kind" IN ('LABEL', 'MERGE')
@@ -162,7 +170,8 @@ export class WorkItemTasksService {
       if (task.kind === WorkItemTaskKind.LABEL) {
         const { addLabel } = task.payload as unknown as LabelTaskPayload;
         if (!failed) await transaction.workItem.update({ data: { appliedLabel: addLabel }, where: { id: item.id } });
-      } else if (failed) await this.transitions.apply(transaction, item, { type: 'TASK_FAILED' }, {});
+      } else if (failed)
+        await this.transitions.apply(transaction, item, { type: 'TASK_FAILED' }, { reason: result.errorCode! });
     });
   }
 

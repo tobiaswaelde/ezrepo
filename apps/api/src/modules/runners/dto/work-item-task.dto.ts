@@ -8,6 +8,7 @@ import {
   WorkItemTaskKind,
 } from '../../../generated/prisma/client.js';
 import type { LabelTaskPayload } from '../../work-item-workflow/label-mirror.service.js';
+import type { MergeTaskPayload } from '../../work-item-workflow/work-item-merge.service.js';
 import type { RunnerLease } from '../runner-lease.js';
 
 const outcomes = ['SUCCEEDED', 'FAILED'] as const;
@@ -50,6 +51,10 @@ export class WorkItemTaskDto {
   addLabel?: string | null;
   @ApiPropertyOptional({ description: 'Only for LABEL.', nullable: true, type: String })
   removeLabel?: string | null;
+  @ApiPropertyOptional({ description: 'Only for MERGE. Any other commit must not be merged.' })
+  expectedHeadSha?: string;
+  @ApiPropertyOptional({ description: 'Only for MERGE. The approved target branch.', example: 'main' })
+  expectedTargetBranch?: string;
 
   /**
    * Map a leased task to the data that the runner needs.
@@ -73,6 +78,10 @@ export class WorkItemTaskDto {
       const { addLabel } = model.payload as unknown as LabelTaskPayload;
       task.addLabel = addLabel;
       task.removeLabel = appliedLabel === addLabel ? null : appliedLabel;
+    }
+    if (model.kind === WorkItemTaskKind.MERGE) {
+      const { expectedHeadSha, expectedTargetBranch } = model.payload as unknown as MergeTaskPayload;
+      Object.assign(task, { expectedHeadSha, expectedTargetBranch });
     }
     return task;
   }

@@ -69,6 +69,7 @@ export class UpdateRepositoryDto {
   @IsOptional() @IsBoolean() enabled?: boolean;
   @IsOptional() @IsBoolean() updatesEnabled?: boolean;
   @IsOptional() @IsBoolean() labelsEnabled?: boolean;
+  @IsOptional() @IsBoolean() mergesEnabled?: boolean;
   @IsOptional()
   @Matches(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/)
   codingProjectKey?: string | null;
@@ -108,6 +109,7 @@ const repositoryFieldSchema = {
   labelsEnabledAt: true,
   lastSyncAt: true,
   members: true,
+  mergesEnabledAt: true,
   name: true,
   owner: true,
   providerAccountId: true,
@@ -118,6 +120,18 @@ const repositoryFieldSchema = {
   workflowRunCount: true,
   workflowRunRetentionDays: true,
 } as const;
+
+/**
+ * Decide how a switch changes the activation time of an automation.
+ *
+ * @param enabledAt - Current start of the automation, or null while it is disabled.
+ * @param enabled - Requested state, if the request contains one.
+ * @returns The new value, or undefined when the automation already has the requested state.
+ */
+function resolveActivation(enabledAt: Date | null, enabled?: boolean | null): Date | null | undefined {
+  if (enabled === undefined || enabled === null || enabled === Boolean(enabledAt)) return undefined;
+  return enabled ? new Date() : null;
+}
 
 /** Provides permission-scoped repository reads and administrator-only configuration. */
 @Authenticated()
@@ -421,15 +435,13 @@ export class RepositoriesController {
     @Body() body: UpdateRepositoryDto,
   ): Promise<RepositoryDto> {
     this.assertAdmin(request.user);
-    const { labelsEnabled, ...settings } = body;
+    const { labelsEnabled, mergesEnabled, ...settings } = body;
     const repository = await this.prisma.repository.update({ where: { id }, data: settings });
-    if (labelsEnabled === undefined || labelsEnabled === null || labelsEnabled === Boolean(repository.labelsEnabledAt))
-      return RepositoryDto.fromModel(repository);
+    const labelsEnabledAt = resolveActivation(repository.labelsEnabledAt, labelsEnabled);
+    const mergesEnabledAt = resolveActivation(repository.mergesEnabledAt, mergesEnabled);
+    if (labelsEnabledAt === undefined && mergesEnabledAt === undefined) return RepositoryDto.fromModel(repository);
     return RepositoryDto.fromModel(
-      await this.prisma.repository.update({
-        data: { labelsEnabledAt: labelsEnabled ? new Date() : null },
-        where: { id },
-      }),
+      await this.prisma.repository.update({ data: { labelsEnabledAt, mergesEnabledAt }, where: { id } }),
     );
   }
   /**
