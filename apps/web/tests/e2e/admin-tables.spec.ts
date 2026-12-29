@@ -576,7 +576,7 @@ test('workflow runs render in a filterable and sortable full-page table', async 
     )
     .toBe(120_000);
   await page.keyboard.press('Shift+F');
-  await page.locator('footer').getByRole('combobox').click();
+  await page.locator('footer').getByRole('combobox').first().click();
   await page.getByRole('option', { name: '100', exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => window.localStorage.getItem('table:workflow-runs:items-per-page')))

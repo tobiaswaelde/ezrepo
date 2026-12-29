@@ -83,7 +83,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T015 [P] [US2] Use the common table for issues and pull requests in `apps/web/app/components/modules/work-items/table-page.vue`.
   - Depends on: T011, T012. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Summary cards, filters in the address, labels, and links to details work with and without grouping. Browser tests group by status, repository, author, and provider.
-- [ ] T016 [P] [US2] Use the common table for workflow runs and runs that need attention in `apps/web/app/components/modules/workflow-runs/table-page.vue`.
+- [x] T016 [P] [US2] Use the common table for workflow runs and runs that need attention in `apps/web/app/components/modules/workflow-runs/table-page.vue`.
   - Depends on: T011, T012. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Live updates change loaded rows and counts without a duplicate and without moving the view. Browser tests group by status, workflow, and repository.
 - [ ] T017 [P] [US2] Use the common table for package updates and security alerts in `apps/web/app/components/modules/updates/table-page.vue` and `apps/web/app/components/modules/security-alerts/table-page.vue`.
