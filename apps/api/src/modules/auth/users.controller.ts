@@ -11,24 +11,22 @@ import {
   Res,
   StreamableFile,
 } from '@nestjs/common';
-import {
-  ApiErrorResponses,
-  ApiPaginatedResponse,
-  ApiResourceQuery,
-  QueryTransformPipe,
-  ResourceQuery,
-} from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 import bcrypt from 'bcrypt';
 import { IsEnum, IsString, MaxLength, MinLength } from 'class-validator';
 import type { Response } from 'express';
 
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from './authenticated.decorator.js';
 import { AvatarService } from './avatar.service.js';
 import { UserQueryDto } from './dto/user-query.dto.js';
 import { UserDto, type UserWithAvatar } from './dto/user.dto.js';
 import type { AuthenticatedUser } from './types.js';
 import { UsersQueryService } from './users-query.service.js';
+
+/** Fields that callers may filter and sort by. */
+const userFields = ['authProvider', 'createdAt', 'firstName', 'lastName', 'role', 'updatedAt', 'username'];
 
 class CreateUserDto {
   @IsString() @MaxLength(255) username!: string;
@@ -65,7 +63,7 @@ export class UsersController {
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'System users.', model: UserDto })
   @ApiErrorResponses({ badRequestDescription: 'Invalid user query.' })
-  async query(@Req() request: { user: AuthenticatedUser }, @Query(new QueryTransformPipe()) query: UserQueryDto) {
+  async query(@Req() request: { user: AuthenticatedUser }, @Query(new ListQueryPipe(userFields)) query: UserQueryDto) {
     const ability = this.users.getReadAbility(request.user);
     return ResourceQuery.query({
       ability,

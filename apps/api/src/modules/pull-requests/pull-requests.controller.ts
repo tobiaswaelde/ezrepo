@@ -1,14 +1,9 @@
 import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import {
-  ApiErrorResponses,
-  ApiPaginatedResponse,
-  ApiResourceQuery,
-  QueryTransformPipe,
-  ResourceQuery,
-} from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import {
@@ -20,6 +15,35 @@ import {
 } from '../work-items/dto.js';
 import { PullRequestQueryDto } from './dto/pull-request-query.dto.js';
 import { PullRequestsQueryService } from './pull-requests-query.service.js';
+
+/** Fields that callers may filter and sort by. */
+const pullRequestFields = [
+  'assignees.actor.username',
+  'author.username',
+  'closedAt',
+  'createdAt',
+  'draft',
+  'headSha',
+  'labels.label.name',
+  'labels.label.normalizedName',
+  'mergedAt',
+  'milestone',
+  'number',
+  'providerCreatedAt',
+  'providerUpdatedAt',
+  'repository.name',
+  'repository.owner',
+  'repository.providerAccount.providerType',
+  'repositoryId',
+  'sourceBranch',
+  'state',
+  'targetBranch',
+  'title',
+  'updatedAt',
+  'url',
+  'workflowApprovalRequired',
+  'workflowStatus',
+];
 
 /** Provides permission-aware pull-request overview, detail, summary, and filter data. */
 @ApiTags('pull-requests')
@@ -51,7 +75,7 @@ export class PullRequestsController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid pull-request query.' })
   async query(
     @Req() request: { user: AuthenticatedUser },
-    @Query(new QueryTransformPipe()) query: PullRequestQueryDto,
+    @Query(new ListQueryPipe(pullRequestFields)) query: PullRequestQueryDto,
   ) {
     const ability = await this.pullRequests.getReadAbility(request.user);
     return ResourceQuery.query({

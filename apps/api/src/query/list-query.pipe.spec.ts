@@ -1,0 +1,83 @@
+import { BadRequestException } from '@nestjs/common';
+
+import { ListQueryPipe } from './list-query.pipe.js';
+
+const pipe = new ListQueryPipe([
+  'assignees.actor.username',
+  'location',
+  'providerUpdatedAt',
+  'repository.name',
+  'repository.providerAccount.providerType',
+  'title',
+]);
+
+/** Pass query parameters through the pipe. */
+function transform(query: Record<string, unknown>): unknown {
+  return pipe.transform(query, { type: 'query' });
+}
+
+describe('ListQueryPipe', () => {
+  it.each([
+    { title: 'a' },
+    { title: null },
+    { title: { contains: 'a', mode: 'insensitive' } },
+    { title: { not: { in: ['a', 'b'] } } },
+    { providerUpdatedAt: { gte: '2026-01-01T00:00:00.000Z', lt: '2026-02-01T00:00:00.000Z' } },
+    { location: { equals: 'src/a.ts', path: ['path'] } },
+    { AND: [{ title: 'a' }, { OR: [{ id: 'b' }, { repository: { name: { contains: 'c' } } }] }], NOT: { title: 'd' } },
+    { assignees: { some: { actor: { username: { in: ['a'] } } } } },
+    { repository: { is: { providerAccount: { providerType: { in: ['GITHUB'] } } } } },
+  ])('accepts the condition %j', (where) => {
+    expect(transform({ where: JSON.stringify(where) })).toEqual({ where });
+  });
+
+  it('accepts dotted parameters, sort orders, and other options', () => {
+    expect(
+      transform({
+        fields: 'id,title',
+        orderBy: '[{"title":"asc"},{"repository":{"name":"desc"}},{"id":{"sort":"asc","nulls":"last"}}]',
+        page: '2',
+        'where.repository.name': 'a',
+      }),
+    ).toEqual({
+      fields: 'id,title',
+      orderBy: [{ title: 'asc' }, { repository: { name: 'desc' } }, { id: { nulls: 'last', sort: 'asc' } }],
+      page: 2,
+      where: { repository: { name: 'a' } },
+    });
+  });
+
+  it.each([
+    { body: 'a' },
+    { repository: { url: 'a' } },
+    { repository: { providerAccount: { displayName: 'a' } } },
+    { repository: 'a' },
+    { labels: { some: { id: 'a' } } },
+    { some: { title: 'a' } },
+    { AND: [{ title: 'a' }, { OR: [{ NOT: { body: 'a' } }] }] },
+    { AND: 'a' },
+    { title: { unknown: 'a' } },
+    { title: { equals: { nested: 'a' } } },
+    { title: { in: [{ nested: 'a' }] } },
+    { title: { not: { equals: { nested: 'a' } } } },
+    [{ title: 'a' }],
+    'a',
+  ])('refuses the condition %j', (where) => {
+    expect(() => transform({ where: JSON.stringify(where) })).toThrow(BadRequestException);
+  });
+
+  it.each([
+    { body: 'asc' },
+    { repository: { url: 'asc' } },
+    { repository: 'asc' },
+    { labels: { _count: 'asc' } },
+    'title',
+  ])('refuses the sort order %j', (orderBy) => {
+    expect(() => transform({ orderBy: JSON.stringify([orderBy]) })).toThrow(BadRequestException);
+  });
+
+  it.each(['cursor', 'distinct', 'include', 'select'])('refuses the option %s', (option) => {
+    expect(() => transform({ [option]: '{"title":true}' })).toThrow(BadRequestException);
+    expect(() => transform({ [`${option}.title`]: 'true' })).toThrow(BadRequestException);
+  });
+});
