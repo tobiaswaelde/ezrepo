@@ -1547,5 +1547,31 @@
     },
     "notInInbox": "Niet in de inbox",
     "approvalStatus": "Goedkeuringsstatus"
+  },
+  "docs": {
+    "open": "Documentatie over {area} openen (nieuw tabblad)",
+    "areas": {
+      "aiRepair": "AI-reparatie",
+      "apiTokens": "API-tokens",
+      "automation": "automatisering",
+      "browserPush": "browsermeldingen",
+      "mcpAdministration": "MCP-beheer",
+      "mcpTokens": "MCP-toegang",
+      "members": "repositoryleden",
+      "notificationChannels": "meldingskanalen",
+      "packageUpdates": "pakketupdates",
+      "password": "wachtwoord",
+      "profile": "profiel",
+      "providerAccounts": "provideraccounts",
+      "providerOauth": "provider-OAuth",
+      "repository": "repository-instellingen",
+      "runners": "runners",
+      "singleSignOn": "single sign-on",
+      "statusLabels": "statuslabels",
+      "systemSettings": "systeeminstellingen",
+      "users": "gebruikers en rollen",
+      "webhook": "webhook",
+      "workflowFilters": "workflowfilters"
+    }
   }
 }

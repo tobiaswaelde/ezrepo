@@ -23,25 +23,29 @@
             </p>
           </div>
         </div>
-        <UButton
-          color="neutral"
-          :disabled="!push.supported.value || !push.available.value"
-          :icon="push.currentDeviceEnabled.value ? 'i-lucide-bell-off' : 'i-lucide-bell-ring'"
-          :label="
-            !push.available.value
-              ? $t('notifications.push.unavailable')
-              : push.currentDeviceEnabled.value
-                ? $t('notifications.push.disable')
-                : $t('notifications.push.enable')
-          "
-          :loading="push.loading.value"
-          @click="push.currentDeviceEnabled.value ? push.disable() : push.enable()"
-        />
+        <div class="flex items-center gap-2">
+          <CommonDocsLink area="browserPush" />
+          <UButton
+            color="neutral"
+            :disabled="!push.supported.value || !push.available.value"
+            :icon="push.currentDeviceEnabled.value ? 'i-lucide-bell-off' : 'i-lucide-bell-ring'"
+            :label="
+              !push.available.value
+                ? $t('notifications.push.unavailable')
+                : push.currentDeviceEnabled.value
+                  ? $t('notifications.push.disable')
+                  : $t('notifications.push.enable')
+            "
+            :loading="push.loading.value"
+            @click="push.currentDeviceEnabled.value ? push.disable() : push.enable()"
+          />
+        </div>
       </UCard>
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-2 border-b border-default p-3 sm:px-4">
       <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
+      <CommonDocsLink area="notificationChannels" />
       <UButton
         v-if="auth.user?.role === 'SYSTEM_ADMIN'"
         icon="i-lucide-plus"

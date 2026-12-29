@@ -1547,5 +1547,31 @@
     },
     "notInInbox": "Non nella posta in arrivo",
     "approvalStatus": "Stato di approvazione"
+  },
+  "docs": {
+    "open": "Apri la documentazione: {area} (nuova scheda)",
+    "areas": {
+      "aiRepair": "riparazione con IA",
+      "apiTokens": "token API",
+      "automation": "automazione",
+      "browserPush": "notifiche del browser",
+      "mcpAdministration": "amministrazione MCP",
+      "mcpTokens": "accesso MCP",
+      "members": "membri del repository",
+      "notificationChannels": "canali di notifica",
+      "packageUpdates": "aggiornamenti dei pacchetti",
+      "password": "password",
+      "profile": "profilo",
+      "providerAccounts": "account dei provider",
+      "providerOauth": "OAuth del provider",
+      "repository": "impostazioni del repository",
+      "runners": "runner",
+      "singleSignOn": "single sign-on",
+      "statusLabels": "etichette di stato",
+      "systemSettings": "impostazioni di sistema",
+      "users": "utenti e ruoli",
+      "webhook": "webhook",
+      "workflowFilters": "filtri workflow"
+    }
   }
 }

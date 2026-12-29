@@ -137,7 +137,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T027 [US4] Add the typed links in `apps/web/app/util/docs-links.ts` and check pages and sections in `scripts/check-docs.ts`.
   - Depends on: T026. Requirements: FR-017, FR-018.
   - Acceptance: The table of the contract matches the settings pages. The check fails for a missing page, a missing section, and an address outside of the map, and runs in CI.
-- [ ] T028 [US4] Add `apps/web/app/components/common/docs-link.vue` and use it in every settings area of the contract in `apps/web/app/components/modules/`, `apps/web/app/pages/admin/`, and `apps/web/app/pages/repositories/[id].vue`.
+- [x] T028 [US4] Add `apps/web/app/components/common/docs-link.vue` and use it in every settings area of the contract in `apps/web/app/components/modules/`, `apps/web/app/pages/admin/`, and `apps/web/app/pages/repositories/[id].vue`.
   - Depends on: T027. Requirements: FR-006, FR-017.
   - Acceptance: A browser test visits each area and compares the address with the map. The link has a name for screen readers, opens a new tab, and does not submit a form. The banner of T007 uses the map.
 

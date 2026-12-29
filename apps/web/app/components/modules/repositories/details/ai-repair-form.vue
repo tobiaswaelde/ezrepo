@@ -1,8 +1,11 @@
 <template>
   <form class="space-y-4 border-t border-default pt-4" @submit.prevent="save">
-    <div>
-      <h4 class="font-medium">{{ $t('updateRequests.aiSettingsTitle') }}</h4>
-      <p class="text-sm text-muted">{{ $t('updateRequests.aiSettingsDescription') }}</p>
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h4 class="font-medium">{{ $t('updateRequests.aiSettingsTitle') }}</h4>
+        <p class="text-sm text-muted">{{ $t('updateRequests.aiSettingsDescription') }}</p>
+      </div>
+      <CommonDocsLink area="aiRepair" />
     </div>
     <UAlert
       v-if="saveError"

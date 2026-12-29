@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { docsUrl } from '../../app/util/docs-links';
 import { expectNoHorizontalOverflow, mockWorkspace, outdatedResponse } from './workspace.fixture';
 
-const documentationUrl = 'https://tobiaswaelde.github.io/ezrepo/deployment#database-update-missing';
+const documentationUrl = docsUrl('databaseUpdate');
 
 /** Mock an API that refuses data until the returned function reports the applied update. */
 async function mockOutdatedDatabase(page: Page, options: { role?: string; signedIn?: boolean } = {}) {

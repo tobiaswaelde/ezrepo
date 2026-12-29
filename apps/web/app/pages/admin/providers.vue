@@ -10,6 +10,7 @@
   >
     <template #actions>
       <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
+      <CommonDocsLink area="providerAccounts" />
       <UButton icon="i-lucide-plus" :aria-label="$t('providers.add')" @click="openAddDialog">
         <span class="hidden sm:inline">{{ $t('providers.add') }}</span>
       </UButton>

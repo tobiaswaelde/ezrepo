@@ -1547,5 +1547,31 @@
     },
     "notInInbox": "Pas dans la boîte de réception",
     "approvalStatus": "État d’approbation"
+  },
+  "docs": {
+    "open": "Ouvrir la documentation : {area} (nouvel onglet)",
+    "areas": {
+      "aiRepair": "réparation par IA",
+      "apiTokens": "jetons d’API",
+      "automation": "automatisation",
+      "browserPush": "notifications du navigateur",
+      "mcpAdministration": "administration MCP",
+      "mcpTokens": "accès MCP",
+      "members": "membres du dépôt",
+      "notificationChannels": "canaux de notification",
+      "packageUpdates": "mises à jour de paquets",
+      "password": "mot de passe",
+      "profile": "profil",
+      "providerAccounts": "comptes fournisseurs",
+      "providerOauth": "OAuth du fournisseur",
+      "repository": "paramètres du dépôt",
+      "runners": "runners",
+      "singleSignOn": "authentification unique",
+      "statusLabels": "étiquettes de statut",
+      "systemSettings": "paramètres système",
+      "users": "utilisateurs et rôles",
+      "webhook": "webhook",
+      "workflowFilters": "filtres de flux"
+    }
   }
 }

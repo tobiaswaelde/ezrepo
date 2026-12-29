@@ -1,12 +1,15 @@
 <template>
   <UCard :ui="{ body: 'space-y-4' }">
     <template #header>
-      <div class="flex items-start justify-between gap-4">
+      <div class="flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div>
           <h2 class="font-semibold">{{ $t('mcp.title') }}</h2>
           <p class="text-sm text-muted">{{ $t('mcp.description') }}</p>
         </div>
-        <UButton icon="i-lucide-plus" :label="$t('mcp.create')" @click="createDialogOpen = true" />
+        <div class="flex shrink-0 items-center gap-2">
+          <CommonDocsLink area="mcpTokens" />
+          <UButton icon="i-lucide-plus" :label="$t('mcp.create')" @click="createDialogOpen = true" />
+        </div>
       </div>
     </template>
 

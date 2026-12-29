@@ -54,6 +54,9 @@
         </li>
       </ul>
     </template>
+    <template #footer>
+      <CommonDocsLink area="mcpAdministration" />
+    </template>
   </UModal>
 </template>
 

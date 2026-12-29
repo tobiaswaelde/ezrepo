@@ -2,9 +2,12 @@
   <div class="space-y-6">
     <UCard :ui="{ body: 'space-y-6' }">
       <template #header>
-        <div>
-          <h2 class="font-semibold">{{ $t('settings.general') }}</h2>
-          <p class="text-sm text-muted">{{ $t('settings.generalDescription') }}</p>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="font-semibold">{{ $t('settings.general') }}</h2>
+            <p class="text-sm text-muted">{{ $t('settings.generalDescription') }}</p>
+          </div>
+          <CommonDocsLink area="systemSettings" />
         </div>
       </template>
 

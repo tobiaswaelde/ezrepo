@@ -9,7 +9,7 @@ const emptyPage = {
 const timestamp = '2026-09-09T13:05:00.000Z';
 const summaryCounts = { cancelled: 0, failed: 0, skipped: 0, success: 0, unknown: 0 };
 
-const repository = {
+export const repository = {
   enabled: true,
   id: 'repository-1',
   issueRetentionDays: null,
@@ -95,6 +95,7 @@ const updateRequest = {
 
 /** Responses that are not an empty page, by path below the API version. */
 const responses: Record<string, unknown> = {
+  'api-tokens': [],
   'auth/oidc/config': {
     allowHttpIssuer: false,
     allowUnmatchedViewer: false,

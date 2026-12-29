@@ -1,11 +1,14 @@
 <template>
   <UCard class="lg:col-span-2" :ui="{ body: 'space-y-4' }">
     <template #header>
-      <div>
-        <h2 class="font-semibold">{{ repository.owner }}/{{ repository.name }}</h2>
-        <p class="text-sm text-muted">
-          {{ editable ? $t('repositoryDetails.generalDescription') : $t('repositories.description') }}
-        </p>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-semibold">{{ repository.owner }}/{{ repository.name }}</h2>
+          <p class="text-sm text-muted">
+            {{ editable ? $t('repositoryDetails.generalDescription') : $t('repositories.description') }}
+          </p>
+        </div>
+        <CommonDocsLink area="repository" />
       </div>
     </template>
 

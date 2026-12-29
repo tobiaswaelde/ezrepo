@@ -34,7 +34,7 @@ T027 checked this table against the settings pages. It added API tokens, status 
 
 ## Link
 
-- One component `common/docs-link.vue`: a small icon button in the header of the card with a tooltip and the accessible name "Open documentation for <area> (new tab)".
+- One component `common/docs-link.vue`: a small icon button in the header of the card, the toolbar of the page, or the footer of the dialog with a tooltip and the accessible name "Open documentation for <area> (new tab)".
 - `target="_blank"` with `rel="noopener"`. No user data in the address.
 
 ## Structure of the documentation

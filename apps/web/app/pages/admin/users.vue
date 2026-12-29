@@ -10,6 +10,7 @@
   >
     <template #actions>
       <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
+      <CommonDocsLink area="users" />
     </template>
 
     <UAlert

@@ -52,7 +52,8 @@
           </UFormField>
         </div>
 
-        <div class="flex justify-end border-t border-default pt-4">
+        <div class="flex items-center justify-between border-t border-default pt-4">
+          <CommonDocsLink area="providerOauth" />
           <UButton
             type="submit"
             :disabled="busy"

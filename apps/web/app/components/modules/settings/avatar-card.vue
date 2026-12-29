@@ -1,9 +1,12 @@
 <template>
   <UCard :ui="{ body: 'space-y-5' }">
     <template #header>
-      <div>
-        <h2 class="font-semibold">{{ $t('settings.avatar') }}</h2>
-        <p class="text-sm text-muted">{{ $t('settings.avatarDescription') }}</p>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-semibold">{{ $t('settings.avatar') }}</h2>
+          <p class="text-sm text-muted">{{ $t('settings.avatarDescription') }}</p>
+        </div>
+        <CommonDocsLink area="profile" />
       </div>
     </template>
 

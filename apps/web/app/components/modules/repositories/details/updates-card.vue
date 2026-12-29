@@ -1,8 +1,13 @@
 <template>
   <UCard :ui="{ body: 'space-y-4' }">
     <template #header>
-      <h3 class="font-semibold">{{ $t('updateRequests.settingsTitle') }}</h3>
-      <p class="text-sm text-muted">{{ $t('updateRequests.settingsDescription') }}</p>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-semibold">{{ $t('updateRequests.settingsTitle') }}</h3>
+          <p class="text-sm text-muted">{{ $t('updateRequests.settingsDescription') }}</p>
+        </div>
+        <CommonDocsLink area="packageUpdates" />
+      </div>
     </template>
     <UAlert
       v-if="saveError"

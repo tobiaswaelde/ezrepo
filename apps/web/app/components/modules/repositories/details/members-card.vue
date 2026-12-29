@@ -8,6 +8,7 @@
         </div>
         <div class="flex shrink-0">
           <CommonDataTableToolbar :sort-fields="sortableFields" :table="table" />
+          <CommonDocsLink area="members" />
         </div>
       </div>
     </template>

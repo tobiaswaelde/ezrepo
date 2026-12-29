@@ -1,12 +1,15 @@
 <template>
   <UCard :ui="{ body: 'space-y-4' }">
     <template #header>
-      <div class="flex items-start justify-between gap-4">
+      <div class="flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div>
           <h2 class="font-semibold">{{ $t('runners.title') }}</h2>
           <p class="text-sm text-muted">{{ $t('runners.description') }}</p>
         </div>
-        <UButton class="shrink-0" icon="i-lucide-plus" :label="$t('runners.create')" @click="openDialog()" />
+        <div class="flex shrink-0 items-center gap-2">
+          <CommonDocsLink area="runners" />
+          <UButton icon="i-lucide-plus" :label="$t('runners.create')" @click="openDialog()" />
+        </div>
       </div>
     </template>
 

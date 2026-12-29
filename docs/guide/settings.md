@@ -21,6 +21,8 @@ installation.
 | **Runners**        | System administrators | [Set up the runner](./package-updates#set-up-the-runner)                               |
 | **System**         | System administrators | [System settings](#system-settings) and [Status labels](./automation#status-labels)    |
 
+The book icon in every settings area opens the matching section of this documentation in a new tab.
+
 ## Profile
 
 Enter your first and last name under **Personal details**. ezRepo then shows your name instead of your username. To change
