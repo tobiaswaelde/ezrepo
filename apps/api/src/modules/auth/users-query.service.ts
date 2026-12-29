@@ -7,6 +7,9 @@ import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { scalarField, type GroupFields } from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { UserQueryDto } from './dto/user-query.dto.js';
 import type { AuthenticatedUser } from './types.js';
@@ -28,6 +31,9 @@ export interface UserTypeMap extends BaseDelegateTypeMap {
   aggregateInputType: Prisma.UserAggregateArgs;
 }
 
+/** Fields that can group users. */
+export const userGroupFields: GroupFields = { authProvider: scalarField, role: scalarField };
+
 /** Query Kit service that exposes users only to system administrators. */
 @Injectable()
 export class UsersQueryService extends QueryService<
@@ -45,7 +51,7 @@ export class UsersQueryService extends QueryService<
    * @param abilityFactory - Factory for role- and membership-aware CASL abilities.
    */
   constructor(
-    prisma: PrismaService,
+    private readonly prisma: PrismaService,
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.user, {
@@ -75,5 +81,17 @@ export class UsersQueryService extends QueryService<
    */
   toQueryOptions(query: UserQueryDto): QueryOptionsMap<UserTypeMap>['query'] {
     return { ...query, orderBy: query.orderBy ?? [{ username: 'asc' }, { id: 'asc' }] };
+  }
+
+  /**
+   * Count the visible users for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, { ability, fields: userGroupFields, query, service: this, where: query.where });
   }
 }

@@ -21,6 +21,15 @@ const workflowRunFields = [
 ];
 const resources: Record<string, string[]> = {
   issues: ['authorId', 'milestone', 'providerType', 'repositoryId', 'state', 'workItemState'],
+  'notification-channels/query': ['deliveryMode', 'enabled', 'type', 'urgentSeverity'],
+  'notification-deliveries/query': [
+    'eventType',
+    'kind',
+    'notificationChannelId',
+    'repositoryId',
+    'requestedByUserId',
+    'status',
+  ],
   'package-updates': [
     'fixesSecurityAlert',
     'manager',
@@ -30,6 +39,7 @@ const resources: Record<string, string[]> = {
     'state',
     'updateType',
   ],
+  'provider-accounts': ['enabled', 'providerType'],
   'pull-requests': [
     'authorId',
     'draft',
@@ -52,9 +62,12 @@ const resources: Record<string, string[]> = {
     'state',
     'tool',
   ],
+  users: ['authProvider', 'role'],
   'workflow-runs': workflowRunFields,
   'workflow-runs/needs-attention': workflowRunFields,
 };
+/** Lists that refuse users who are not system administrators. */
+const refusedResources = ['provider-accounts', 'users'];
 const fields = Object.entries(resources).flatMap(([resource, names]) => names.map((name) => [resource, name] as const));
 
 describe('group-by', () => {
@@ -84,6 +97,9 @@ describe('group-by', () => {
       fixture.ids.repositories.beta,
       fixture.ids.repositories.numeric,
     ]);
+    await fixture.createNotifications(
+      (await prisma.user.findUniqueOrThrow({ select: { id: true }, where: { username: 'admin' } })).id,
+    );
     viewer = await fixture.createSession('viewer', 'VIEWER', [fixture.ids.repositories.alpha]);
   });
   afterAll(async () => {
@@ -95,10 +111,15 @@ describe('group-by', () => {
     it.each(['admin', 'manager'])('counts and selects the same entries as the list for %s', async (user) => {
       const token = user === 'admin' ? admin : manager;
       const { body, status } = await fixture.groupBy(token, resource, field);
+      if (user === 'manager' && refusedResources.includes(resource)) {
+        expect(status).toBe(403);
+        return;
+      }
       expect(status).toBe(200);
       const total = await fixture.total(token, resource);
       expect(body.items.reduce((sum, item) => sum + item._count._all, 0)).toBe(total);
-      expect(total).toBeGreaterThan(0);
+      // The delivery history of other users than system administrators is empty.
+      expect(total > 0).toBe(user === 'admin' || resource !== 'notification-deliveries/query');
 
       for (const item of body.items) {
         const where = { AND: [{}, { [field]: { equals: item[field] } }] };
@@ -211,6 +232,15 @@ describe('group-by', () => {
       { _count: { _all: 2 }, fixesSecurityAlert: true },
       { _count: { _all: 3 }, fixesSecurityAlert: null },
     ]);
+  });
+
+  it.each([
+    ['notification-channels/query', ['type', 'encryptedUrl', 'urlScheme']],
+    ['provider-accounts', ['providerType', 'encryptedAccessToken', 'baseUrl', 'displayName']],
+    ['users', ['role', 'passwordHash', 'oidcSubject', 'username']],
+  ])('groups %s without addresses and credentials', async (resource, [allowed, ...hidden]) => {
+    expect(JSON.stringify((await fixture.groupBy(admin, resource, allowed!)).body)).not.toContain('encrypted');
+    for (const field of hidden) expect((await fixture.groupBy(admin, resource, field)).status).toBe(400);
   });
 
   it('does not reveal groups of repositories without access', async () => {

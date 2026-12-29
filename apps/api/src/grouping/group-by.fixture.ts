@@ -195,6 +195,36 @@ export class GroupByFixture {
   }
 
   /**
+   * Create notification channels with a credential and deliveries of an event and a test.
+   *
+   * @param requestedByUserId - User who requested the test delivery.
+   * @returns No return value.
+   */
+  async createNotifications(requestedByUserId: string): Promise<void> {
+    const [mail, chat] = await Promise.all([
+      this.prisma.notificationChannel.create({
+        data: { encryptedUrl: 'encrypted-address', name: 'Mail', type: 'EMAIL', urgentSeverity: null },
+      }),
+      this.prisma.notificationChannel.create({
+        data: { deliveryMode: 'DAILY', enabled: false, encryptedUrl: 'encrypted-address', name: 'Chat' },
+      }),
+    ]);
+    await this.prisma.notificationDelivery.createMany({
+      data: [
+        {
+          deduplicationKey: 'event',
+          eventType: 'WORKFLOW_RUN_FAILED',
+          notificationChannelId: mail.id,
+          repositoryId: this.ids.repositories.alpha,
+          status: 'DELIVERED',
+        },
+        { deduplicationKey: 'test-1', kind: 'TEST', notificationChannelId: chat.id, requestedByUserId },
+        { deduplicationKey: 'test-2', kind: 'TEST', notificationChannelId: mail.id, requestedByUserId },
+      ],
+    });
+  }
+
+  /**
    * Create a user with memberships and a session.
    *
    * @param username - Unique username.

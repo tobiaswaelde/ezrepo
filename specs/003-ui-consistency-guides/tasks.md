@@ -77,7 +77,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T013 [P] [US2] Add `group-by` to `apps/api/src/modules/package-updates/` and `apps/api/src/modules/security-alerts/`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Users without access to alerts get 400 for `fixesSecurityAlert` and no groups of alerts. The kind of a page limits its groups. Security updates stay first in the default order.
-- [ ] T014 [P] [US2] Add `group-by` to `apps/api/src/modules/notifications/`, `apps/api/src/modules/auth/users.controller.ts`, and `apps/api/src/modules/providers/provider-accounts.controller.ts`.
+- [x] T014 [P] [US2] Add `group-by` to `apps/api/src/modules/notifications/`, `apps/api/src/modules/auth/users.controller.ts`, and `apps/api/src/modules/providers/provider-accounts.controller.ts`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Tests for every field check the total and the access rules of the lists. No response contains addresses or credentials of a channel or account.
 - [ ] T015 [P] [US2] Use the common table for issues and pull requests in `apps/web/app/components/modules/work-items/table-page.vue`.

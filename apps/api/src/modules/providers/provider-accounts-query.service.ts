@@ -7,6 +7,9 @@ import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { scalarField, type GroupFields } from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { ProviderAccountQueryDto } from './dto/provider-account-query.dto.js';
@@ -28,6 +31,9 @@ export interface ProviderAccountTypeMap extends BaseDelegateTypeMap {
   aggregateInputType: Prisma.ProviderAccountAggregateArgs;
 }
 
+/** Fields that can group provider accounts. */
+export const providerAccountGroupFields: GroupFields = { enabled: scalarField, providerType: scalarField };
+
 /** Query Kit service that exposes provider accounts only to system administrators. */
 @Injectable()
 export class ProviderAccountsQueryService extends QueryService<
@@ -45,7 +51,7 @@ export class ProviderAccountsQueryService extends QueryService<
    * @param abilityFactory - Factory for role- and membership-aware CASL abilities.
    */
   constructor(
-    prisma: PrismaService,
+    private readonly prisma: PrismaService,
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.providerAccount, {
@@ -77,19 +83,51 @@ export class ProviderAccountsQueryService extends QueryService<
    */
   toQueryOptions(query: ProviderAccountQueryDto): QueryOptionsMap<ProviderAccountTypeMap>['query'] {
     const { search, where, ...options } = query;
-    const searchWhere: Prisma.ProviderAccountWhereInput | undefined = search
-      ? {
+    return {
+      ...options,
+      where: this.toWhere(where, search),
+      orderBy: query.orderBy ?? [{ displayName: 'asc' }, { id: 'asc' }],
+    };
+  }
+
+  /**
+   * Count the visible provider accounts for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: providerAccountGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query.where, query.search),
+    });
+  }
+
+  /**
+   * Combine the filters of a request with its text search.
+   *
+   * @param where - Checked filters of the request.
+   * @param search - Case-insensitive search text.
+   * @returns The combined condition, or nothing without filters and search.
+   */
+  private toWhere(where: unknown, search: string | undefined): Prisma.ProviderAccountWhereInput | undefined {
+    const condition = where as Prisma.ProviderAccountWhereInput | undefined;
+    if (!search) return condition;
+    return {
+      AND: [
+        condition ?? {},
+        {
           OR: [
             { displayName: { contains: search, mode: 'insensitive' } },
             { baseUrl: { contains: search, mode: 'insensitive' } },
           ],
-        }
-      : undefined;
-
-    return {
-      ...options,
-      where: searchWhere ? { AND: [where ?? {}, searchWhere] } : where,
-      orderBy: query.orderBy ?? [{ displayName: 'asc' }, { id: 'asc' }],
+        },
+      ],
     };
   }
 }

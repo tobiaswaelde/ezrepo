@@ -1,9 +1,11 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
 import { IsBoolean, IsEnum, IsOptional, IsString, IsUrl, MaxLength, MinLength } from 'class-validator';
 import type { ProviderAccount } from '../../generated/prisma/client.js';
-import { ListQueryPipe } from '../../query/list-query.pipe.js';
+import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
@@ -11,7 +13,7 @@ import { ProviderAccountDto, RepositoryDto } from '../repositories/dto/resource.
 import { ProviderAccountQueryDto } from './dto/provider-account-query.dto.js';
 import { StartProviderOAuthDto, type ProviderOAuthAuthorizationDto } from './dto/provider-oauth.dto.js';
 import { ProviderRepositoryDto } from './dto/provider-repository.dto.js';
-import { ProviderAccountsQueryService } from './provider-accounts-query.service.js';
+import { providerAccountGroupFields, ProviderAccountsQueryService } from './provider-accounts-query.service.js';
 import { ProviderAccountsService } from './provider-accounts.service.js';
 import { ProviderOAuthService } from './provider-oauth.service.js';
 
@@ -74,7 +76,7 @@ export class ProviderAccountsController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid provider-account query.' })
   async query(
     @Req() req: { user: AuthenticatedUser },
-    @Query(new ListQueryPipe(providerAccountFields)) query: ProviderAccountQueryDto,
+    @Query(new ListQueryPipe(providerAccountFields, providerAccountGroupFields)) query: ProviderAccountQueryDto,
   ) {
     const ability = this.accountQueries.getReadAbility(req.user);
     return ResourceQuery.query({
@@ -85,6 +87,27 @@ export class ProviderAccountsController {
       service: this.accountQueries,
     });
   }
+
+  /**
+   * Group the visible provider accounts by one field.
+   *
+   * @param req - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of provider accounts.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   * @throws ForbiddenException - System administrator access is required.
+   */
+  @Get('group-by')
+  @ApiOperation({ summary: 'Group visible provider accounts' })
+  @ApiOkResponse({ description: 'Groups of visible provider accounts.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() req: { user: AuthenticatedUser },
+    @Query(new GroupQueryPipe(providerAccountFields, providerAccountGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.accountQueries.queryGroups(query, this.accountQueries.getReadAbility(req.user));
+  }
+
   /**
    * Returns providers for which this installation has a configured OAuth client.
    *

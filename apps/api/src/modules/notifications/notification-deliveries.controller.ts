@@ -1,13 +1,14 @@
 import { Controller, Get, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
+import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
-import { ListQueryPipe } from '../../query/list-query.pipe.js';
+import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { NotificationDeliveryDto } from './dto/notification-delivery.dto.js';
 import { NotificationDeliveryQueryDto } from './dto/notification-query.dto.js';
-import { NotificationDeliveriesQueryService } from './notification-query.service.js';
+import { NotificationDeliveriesQueryService, notificationDeliveryGroupFields } from './notification-query.service.js';
 import { notificationDeliveryHistoryInclude, NotificationsService } from './notifications.service.js';
 
 /** Fields that callers may filter and sort by. */
@@ -57,7 +58,7 @@ export class NotificationDeliveriesController {
   @ApiPaginatedResponse({ description: 'Authorized notification delivery history.', model: NotificationDeliveryDto })
   async query(
     @Req() request: AuthenticatedRequest,
-    @Query(new ListQueryPipe(deliveryFields)) query: NotificationDeliveryQueryDto,
+    @Query(new ListQueryPipe(deliveryFields, notificationDeliveryGroupFields)) query: NotificationDeliveryQueryDto,
   ) {
     const ability = await this.deliveryQueries.getReadAbility(request.user);
     return ResourceQuery.query({
@@ -89,6 +90,25 @@ export class NotificationDeliveriesController {
       },
       service: this.deliveryQueries,
     });
+  }
+
+  /**
+   * Group the visible notification deliveries by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of notification deliveries.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('query/group-by')
+  @ApiOperation({ summary: 'Group visible notification deliveries' })
+  @ApiOkResponse({ description: 'Groups of visible notification deliveries.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() request: AuthenticatedRequest,
+    @Query(new GroupQueryPipe(deliveryFields, notificationDeliveryGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.deliveryQueries.queryGroups(query, await this.deliveryQueries.getReadAbility(request.user));
   }
 
   /**
