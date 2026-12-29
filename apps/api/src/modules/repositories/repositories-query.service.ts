@@ -12,6 +12,10 @@ import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { ProviderType } from '../../generated/prisma/enums.js';
+import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import { scalarField, type GroupFields } from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { RepositoryQueryDto } from './dto/repository-query.dto.js';
@@ -32,6 +36,19 @@ export interface RepositoryTypeMap extends BaseDelegateTypeMap {
   uncheckedUpdateInput: Prisma.RepositoryUncheckedUpdateInput;
   aggregateInputType: Prisma.RepositoryAggregateArgs;
 }
+
+/** Fields that can group tracked repositories. */
+export const repositoryGroupFields: GroupFields = {
+  enabled: scalarField,
+  owner: scalarField,
+  providerAccountId: { kind: 'foreignKey', label: 'providerAccount' },
+  providerType: {
+    kind: 'relationEnum',
+    path: ['providerAccount', 'providerType'],
+    values: Object.values(ProviderType),
+  },
+  updatesEnabled: scalarField,
+};
 
 /** Query Kit service that always combines repository filters with CASL access. */
 @Injectable()
@@ -54,6 +71,7 @@ export class RepositoriesQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.repository, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.Repository,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.Repository, CaslAction>({
         action: CaslAction.Read,
@@ -86,20 +104,52 @@ export class RepositoriesQueryService extends QueryService<
    */
   toQueryOptions(query: RepositoryQueryDto): QueryOptionsMap<RepositoryTypeMap>['query'] {
     const { search, where, ...options } = query;
-    const searchWhere: Prisma.RepositoryWhereInput | undefined = search
-      ? {
+    return {
+      ...options,
+      where: this.toWhere(where, search),
+      orderBy: query.orderBy ?? [{ owner: 'asc' }, { name: 'asc' }, { id: 'asc' }],
+    };
+  }
+
+  /**
+   * Count the visible repositories for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted repositories.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: repositoryGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query.where, query.search),
+    });
+  }
+
+  /**
+   * Combine the filters of a request with its text search.
+   *
+   * @param where - Checked filters of the request.
+   * @param search - Text that the owner, name, or address must contain.
+   * @returns The combined condition.
+   */
+  private toWhere(where: unknown, search: string | undefined): Prisma.RepositoryWhereInput {
+    const condition = (where ?? {}) as Prisma.RepositoryWhereInput;
+    if (!search) return condition;
+    return {
+      AND: [
+        condition,
+        {
           OR: [
             { owner: { contains: search, mode: 'insensitive' } },
             { name: { contains: search, mode: 'insensitive' } },
             { url: { contains: search, mode: 'insensitive' } },
           ],
-        }
-      : undefined;
-
-    return {
-      ...options,
-      where: searchWhere ? { AND: [where ?? {}, searchWhere] } : where,
-      orderBy: query.orderBy ?? [{ owner: 'asc' }, { name: 'asc' }, { id: 'asc' }],
+        },
+      ],
     };
   }
 

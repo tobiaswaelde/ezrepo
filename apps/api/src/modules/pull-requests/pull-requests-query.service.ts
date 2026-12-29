@@ -53,6 +53,7 @@ export class PullRequestsQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.pullRequest, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.PullRequest,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.PullRequest, CaslAction>({
         action: CaslAction.Read,

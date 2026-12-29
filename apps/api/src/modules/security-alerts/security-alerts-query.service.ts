@@ -53,6 +53,7 @@ export class SecurityAlertsQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.securityAlert, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.SecurityAlert,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.SecurityAlert, CaslAction>({
         action: CaslAction.Read,

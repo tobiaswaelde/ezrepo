@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 
+import { scalarField, workItemStateField } from '../grouping/group-fields.js';
 import { ListQueryPipe } from './list-query.pipe.js';
 
 const pipe = new ListQueryPipe([
@@ -79,5 +80,42 @@ describe('ListQueryPipe', () => {
   it.each(['cursor', 'distinct', 'include', 'select'])('refuses the option %s', (option) => {
     expect(() => transform({ [option]: '{"title":true}' })).toThrow(BadRequestException);
     expect(() => transform({ [`${option}.title`]: 'true' })).toThrow(BadRequestException);
+  });
+
+  it('keeps the types of condition values and texts', () => {
+    const where = { AND: [{ title: { equals: '2026' } }, { title: 'true' }, { title: { in: ['null', '1'] } }] };
+    expect(transform({ labels: ['1', 'true'], search: '2026', where: JSON.stringify(where) })).toEqual({
+      labels: ['1', 'true'],
+      search: '2026',
+      where,
+    });
+  });
+
+  it('expands dotted names in JSON conditions', () => {
+    expect(transform({ where: '{"AND":[{"repository.name":{"contains":"1"}}]}' })).toEqual({
+      where: { AND: [{ repository: { name: { contains: '1' } } }] },
+    });
+  });
+
+  it('ends every sort order with the identifier', () => {
+    expect(transform({ orderBy: '{"title":"asc"}' })).toEqual({ orderBy: [{ title: 'asc' }, { id: 'asc' }] });
+  });
+
+  it('translates the names of enums behind a relation at every level', () => {
+    const groups = new ListQueryPipe([], { state: workItemStateField, title: scalarField });
+    const where = { AND: [{}, { state: { equals: 'NEW' }, title: 'a' }, { OR: [{ state: null }] }] };
+    expect(groups.transform({ where: JSON.stringify(where) }, { type: 'query' })).toEqual({
+      where: {
+        AND: [
+          {},
+          { AND: [{ title: 'a' }, { workItem: { state: { equals: 'NEW' } } }] },
+          { OR: [{ AND: [{}, { workItem: { is: null } }] }] },
+        ],
+      },
+    });
+    for (const value of ['UNKNOWN', 1, { in: ['NEW'] }])
+      expect(() => groups.transform({ where: JSON.stringify({ state: value }) }, { type: 'query' })).toThrow(
+        BadRequestException,
+      );
   });
 });

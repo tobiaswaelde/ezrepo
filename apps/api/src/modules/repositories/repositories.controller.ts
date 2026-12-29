@@ -30,8 +30,9 @@ import {
 } from 'class-validator';
 
 import { ENV } from '../../config/env.js';
+import { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { ListQueryPipe } from '../../query/list-query.pipe.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { RepositoryQueryDto } from './dto/repository-query.dto.js';
@@ -43,7 +44,7 @@ import {
   WorkflowFilterDto,
   type RepositoryResourceModel,
 } from './dto/resource.dto.js';
-import { RepositoriesQueryService } from './repositories-query.service.js';
+import { RepositoriesQueryService, repositoryGroupFields } from './repositories-query.service.js';
 import { RepositoryConfigurationService } from './repository-configuration.service.js';
 
 /** Fields that callers may filter and sort by. */
@@ -145,7 +146,7 @@ export class RepositoriesController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid repository query.' })
   async query(
     @Req() request: { user: AuthenticatedUser },
-    @Query(new ListQueryPipe(repositoryFields)) query: RepositoryQueryDto,
+    @Query(new ListQueryPipe(repositoryFields, repositoryGroupFields)) query: RepositoryQueryDto,
   ) {
     const ability = await this.repositories.getReadAbility(request.user);
     return ResourceQuery.query({
@@ -167,6 +168,24 @@ export class RepositoriesController {
       schema: repositoryFieldSchema,
       service: this.repositories,
     });
+  }
+
+  /**
+   * Group the visible repositories by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of repositories.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('group-by')
+  @ApiOkResponse({ description: 'Groups of tracked repositories.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new GroupQueryPipe(repositoryFields, repositoryGroupFields)) query: GroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.repositories.queryGroups(query, await this.repositories.getReadAbility(request.user));
   }
 
   /**

@@ -8,7 +8,7 @@ import { apiReference } from '@scalar/nestjs-api-reference';
 
 import { AppModule } from './app.module.js';
 import { ENV } from './config/env.js';
-import { getCorsOrigins, jsonBodyLimit, validationOptions } from './config/http.js';
+import { getCorsOrigins, jsonBodyLimit, parseQueryString, validationOptions } from './config/http.js';
 import { HttpExceptionFilter } from './filters/http-exception.filter.js';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 
@@ -20,6 +20,7 @@ import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 export async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   app.useBodyParser('json', { limit: jsonBodyLimit });
+  app.set('query parser', parseQueryString);
 
   app.enableVersioning({
     type: VersioningType.URI,

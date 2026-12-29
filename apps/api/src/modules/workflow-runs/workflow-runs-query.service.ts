@@ -76,6 +76,7 @@ export class WorkflowRunsQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.workflowRun, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.WorkflowRun,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.WorkflowRun, CaslAction>({
         action: CaslAction.Read,

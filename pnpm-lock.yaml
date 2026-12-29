@@ -199,6 +199,9 @@ importers:
       prisma:
         specifier: ^7.10.1
         version: 7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(magicast@0.5.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      qs:
+        specifier: ^6.17.1
+        version: 6.17.1
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -257,6 +260,9 @@ importers:
       '@types/picomatch':
         specifier: ^4.0.3
         version: 4.0.3
+      '@types/qs':
+        specifier: ^6.15.1
+        version: 6.15.1
       '@types/semver':
         specifier: ^7.8.0
         version: 7.8.0

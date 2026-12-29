@@ -65,7 +65,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T009 [US2] Upgrade `@querry-kit/nest`, `@querry-kit/nuxt`, and `@querry-kit/nuxt-ui` to the versions in `research.md` R4 in `apps/api/package.json`, `apps/web/package.json`, and `pnpm-lock.yaml`, without new functions.
   - Depends on: T001. Requirements: FR-012.
   - Acceptance: All tests, type checks, and builds pass without weaker expectations. Saved table settings stay valid. `?` opens only the shortcut window.
-- [ ] T010 [US2] Add the grouping foundation in `apps/api/src/grouping/` with the kinds `scalar`, `foreignKey`, and `relationEnum`, set the query parser in `apps/api/src/main.ts`, and add `group-by` to `repositories` as the first resource.
+- [x] T010 [US2] Add the grouping foundation in `apps/api/src/grouping/` with the kinds `scalar`, `foreignKey`, and `relationEnum`, set the query parser in `apps/api/src/main.ts`, and add `group-by` to `repositories` as the first resource.
   - Depends on: T009. Requirements: FR-008, FR-009.
   - Acceptance: Tests fix the response of the contract and cover all three kinds, names, empty values, filters, search, paging, unknown fields, and fields without permission. Two users with different repositories see different groups. The counts add up to the list total. Existing requests work with the new query parser.
 - [ ] T011 [US2] Add the common table in `apps/web/app/components/common/data-table/` with toolbar, footer, group names, loading mode, empty text, and errors, extend `apps/web/app/composables/api/table.ts`, and use it in `apps/web/app/pages/repositories/index.vue`.

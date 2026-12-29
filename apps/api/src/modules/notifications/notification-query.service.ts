@@ -85,6 +85,7 @@ export class NotificationChannelsQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.notificationChannel, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.NotificationChannel,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.NotificationChannel, CaslAction>({
         action: CaslAction.Read,
@@ -142,6 +143,7 @@ export class NotificationDeliveriesQueryService extends QueryService<
     private readonly abilityFactory: CaslAbilityFactory,
   ) {
     super(prisma.notificationDelivery, {
+      preserveJsonWhereTypes: true,
       subject: CaslSubject.NotificationDelivery,
       accessibleWhere: createCaslAccessibleWhere<AppAbility, CaslSubject.NotificationDelivery, CaslAction>({
         action: CaslAction.Read,

@@ -1,0 +1,143 @@
+import { ValidationPipe, VersioningType } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+
+import { AppModule } from '../app.module.js';
+import { parseQueryString, validationOptions } from '../config/http.js';
+import { AuthService } from '../modules/auth/auth.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { TestDatabaseService } from '../prisma/test-database.service.js';
+import { GroupByFixture } from './group-by.fixture.js';
+
+/** Grouping fields of every resource. */
+const resources: Record<string, string[]> = {
+  repositories: ['enabled', 'owner', 'providerAccountId', 'providerType', 'updatesEnabled'],
+};
+const fields = Object.entries(resources).flatMap(([resource, names]) => names.map((name) => [resource, name] as const));
+
+describe('group-by', () => {
+  let app: NestExpressApplication;
+  let fixture: GroupByFixture;
+  let prisma: PrismaService;
+  let admin: string;
+  let viewer: string;
+
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = module.createNestApplication<NestExpressApplication>();
+    app.set('query parser', parseQueryString);
+    app.enableVersioning({ defaultVersion: '1', type: VersioningType.URI });
+    app.setGlobalPrefix('api');
+    app.useGlobalPipes(new ValidationPipe(validationOptions));
+    await app.listen(0, '127.0.0.1');
+    prisma = app.get(PrismaService);
+    await new TestDatabaseService(prisma).cleanup();
+    fixture = new GroupByFixture(prisma, app.get(AuthService), await app.getUrl());
+    await fixture.createRepositories();
+    admin = await fixture.createSession('admin', 'SYSTEM_ADMIN');
+    viewer = await fixture.createSession('viewer', 'VIEWER', [fixture.ids.repositories.alpha]);
+  });
+  afterAll(async () => {
+    await new TestDatabaseService(prisma).cleanup();
+    await app.close();
+  });
+
+  describe.each(fields)('%s by %s', (resource, field) => {
+    it.each(['admin', 'viewer'])('counts and selects the same entries as the list for %s', async (user) => {
+      const token = user === 'admin' ? admin : viewer;
+      const { body, status } = await fixture.groupBy(token, resource, field);
+      expect(status).toBe(200);
+      const total = await fixture.total(token, resource);
+      expect(body.items.reduce((sum, item) => sum + item._count._all, 0)).toBe(total);
+      if (user === 'admin') expect(total).toBeGreaterThan(0);
+
+      for (const item of body.items) {
+        const where = { AND: [{}, { [field]: { equals: item[field] } }] };
+        expect(await fixture.total(token, resource, { where })).toBe(item._count._all);
+      }
+    });
+
+    it('names related records and nothing else', async () => {
+      const { body } = await fixture.groupBy(admin, resource, field);
+      const values = body.items.map((item) => item[field]).filter((value) => value !== null);
+      if (!field.endsWith('Id')) expect(body).not.toHaveProperty('labels');
+      else expect(Object.keys(body.labels?.[field] ?? {}).sort()).toEqual([...values].sort());
+    });
+  });
+
+  it('answers with the documented shape and sorts names instead of identifiers', async () => {
+    const { github, forgejo } = fixture.ids.accounts;
+    const { body } = await fixture.get(
+      admin,
+      'repositories/group-by?by[]=providerAccountId&orderBy[providerAccountId]=asc&_count[_all]=true&take=2&skip=0',
+    );
+    expect(body).toEqual({
+      items: [
+        { _count: { _all: 1 }, providerAccountId: forgejo },
+        { _count: { _all: 2 }, providerAccountId: github },
+      ],
+      labels: { providerAccountId: { [forgejo]: 'Home Forgejo', [github]: 'Zeta GitHub' } },
+    });
+  });
+
+  it.each([
+    ['owner', 'asc', ['2026', 'acme']],
+    ['owner', 'desc', ['acme', '2026']],
+    ['providerType', 'asc', ['GITHUB', 'FORGEJO']],
+    ['providerType', 'desc', ['FORGEJO', 'GITHUB']],
+  ])('orders the groups of %s %s', async (field, direction, expected) => {
+    const { body } = await fixture.get<{ items: Record<string, unknown>[] }>(
+      admin,
+      `repositories/group-by?by=${field}&orderBy[${field}]=${direction}`,
+    );
+    expect(body.items.map((item) => item[field])).toEqual(expected);
+  });
+
+  it.each(['owner', 'providerAccountId', 'providerType'])('pages the groups of %s without repeats', async (field) => {
+    const { body: all } = await fixture.groupBy(admin, 'repositories', field);
+    const pages = await Promise.all(
+      all.items.map(async (_, skip) => (await fixture.groupBy(admin, 'repositories', field, { skip, take: 1 })).body),
+    );
+    expect(pages.flatMap((page) => page.items)).toEqual(all.items);
+  });
+
+  it('applies filters and the search of the list', async () => {
+    const where = { providerType: { equals: 'GITHUB' }, enabled: { equals: true } };
+    const filtered = await fixture.groupBy(admin, 'repositories', 'owner', { where });
+    expect(filtered.body.items).toEqual([{ _count: { _all: 1 }, owner: 'acme' }]);
+    const searched = await fixture.groupBy(admin, 'repositories', 'owner', { search: '2026' });
+    expect(searched.body.items).toEqual([{ _count: { _all: 1 }, owner: '2026' }]);
+    expect(await fixture.total(admin, 'repositories', { search: '2026' })).toBe(1);
+  });
+
+  it('does not reveal groups of repositories without access', async () => {
+    const { body } = await fixture.groupBy(viewer, 'repositories', 'providerAccountId');
+    expect(body.items).toEqual([{ _count: { _all: 1 }, providerAccountId: fixture.ids.accounts.github }]);
+    expect(JSON.stringify(body)).not.toContain('Forgejo');
+  });
+
+  it.each([
+    'by=url',
+    'by=constructor',
+    'by=owner&by=enabled',
+    'by=owner&orderBy[name]=asc',
+    'by=owner&orderBy[owner]=up',
+    'by=owner&take=0',
+    'by=owner&having[owner]=a',
+    'by=owner&where={"members":"a"}',
+    'by=owner&where={"providerType":"SVN"}',
+    'by=owner&where={',
+    '',
+  ])('refuses the request %j', async (query) => {
+    expect((await fixture.get(admin, `repositories/group-by?${query}`)).status).toBe(400);
+  });
+
+  it('keeps nested and repeated parameters of other requests', async () => {
+    for (const query of ['where[enabled]=true', 'where={"enabled":true}'])
+      expect((await fixture.get<{ meta: object }>(admin, `repositories?${query}`)).body.meta).toMatchObject({
+        itemCount: 2,
+      });
+    const labels = Array.from({ length: 30 }, (_, index) => `labels=${index}`).join('&');
+    expect((await fixture.get(admin, `issues?${labels}`)).status).toBe(200);
+  });
+});
