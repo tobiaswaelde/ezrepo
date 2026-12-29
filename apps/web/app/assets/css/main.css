@@ -3,6 +3,9 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 
+/* The table components of Query Kit bring their own utility classes. */
+@source '../../../node_modules/@querry-kit/nuxt-ui/dist';
+
 @theme {
   --font-display: 'JetBrains Mono', ui-monospace, monospace;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -20,4 +23,15 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
+}
+
+/* Pinned columns and the header cover scrolled rows. An important rule in this layer also wins over utility classes. */
+@layer base {
+  [data-table] th {
+    background-color: color-mix(in oklab, var(--color-neutral-200) 50%, var(--ui-bg)) !important;
+  }
+
+  .dark [data-table] th {
+    background-color: color-mix(in oklab, var(--color-neutral-950) 20%, var(--ui-bg)) !important;
+  }
 }

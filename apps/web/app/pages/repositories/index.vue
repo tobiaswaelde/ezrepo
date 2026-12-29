@@ -9,53 +9,38 @@
     :title="$t('repositories.title')"
   >
     <template #actions>
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
       <UButton v-if="isAdmin" icon="i-lucide-plus" :aria-label="$t('repositories.add')" @click="openAddDialog">
         <span class="hidden sm:inline">{{ $t('repositories.add') }}</span>
       </UButton>
     </template>
 
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1"
-      :columns="columns"
-      :data="items"
-      :empty="$t(tableError ? 'pageErrors.unavailable' : 'repositories.empty')"
-      :loading="loading"
-      :ui="{
-        th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20',
-        td: 'first:pl-8',
-      }"
+    <CommonDataTable
+      flexible-column="name"
+      :empty="$t('repositories.empty')"
+      :label="$t('repositories.title')"
+      :table="table"
     >
-      <template #name-cell="{ row }">
-        <NuxtLink class="font-medium hover:underline" :to="`/repositories/${row.original.id}`">
-          {{ row.original.name }}
+      <template #name-cell="{ item }">
+        <NuxtLink class="font-medium hover:underline" :to="`/repositories/${item.id}`">
+          {{ item.name }}
         </NuxtLink>
       </template>
-      <template #enabled-cell="{ row }">
-        <UBadge variant="subtle" :color="row.original.enabled ? 'success' : 'neutral'">
-          {{ row.original.enabled ? $t('repositories.enabled') : $t('repositories.disabled') }}
+      <template #enabled-cell="{ item }">
+        <UBadge variant="subtle" :color="item.enabled ? 'success' : 'neutral'">
+          {{ item.enabled ? $t('repositories.enabled') : $t('repositories.disabled') }}
         </UBadge>
       </template>
-      <template #id-cell="{ row }">
+      <template #id-cell="{ item }">
         <USkeleton v-if="webhookConfigurationsLoading" class="h-5 w-24" />
         <UBadge
           v-else-if="!webhookConfigurationsError"
           variant="subtle"
-          :color="webhookConfiguration(row.original.id)?.configured ? 'success' : 'warning'"
+          :color="webhookConfiguration(item.id)?.configured ? 'success' : 'warning'"
         >
           {{
             $t(
-              webhookConfiguration(row.original.id)?.configured
+              webhookConfiguration(item.id)?.configured
                 ? 'repositories.webhook.configured'
                 : 'repositories.webhook.notConfigured',
             )
@@ -63,9 +48,9 @@
         </UBadge>
         <UBadge v-else color="neutral" variant="subtle">{{ $t('repositories.webhook.unavailable') }}</UBadge>
       </template>
-      <template #members-cell="{ row }">
+      <template #members-cell="{ item }">
         <UAvatarGroup size="sm" :max="5">
-          <UTooltip v-for="member in row.original.members" :key="member.userId" :text="getUserIdentityLabel(member)">
+          <UTooltip v-for="member in item.members" :key="member.userId" :text="getUserIdentityLabel(member)">
             <CommonUserAvatar
               size="sm"
               :avatar-updated-at="member.avatarUpdatedAt"
@@ -77,21 +62,18 @@
           </UTooltip>
         </UAvatarGroup>
       </template>
-      <template #workflowRunRetentionDays-cell="{ row }">
+      <template #workflowRunRetentionDays-cell="{ item }">
         <span class="text-sm text-muted">
-          {{ row.original.workflowRunRetentionDays ?? $t('repositories.default') }}
+          {{ item.workflowRunRetentionDays ?? $t('repositories.default') }}
         </span>
       </template>
-      <template #workflowRunCount-cell="{ row }">
-        <span class="tabular-nums">{{ row.original.workflowRunCount ?? 0 }}</span>
+      <template #workflowRunCount-cell="{ item }">
+        <span class="tabular-nums">{{ item.workflowRunCount ?? 0 }}</span>
       </template>
-      <template #lastSyncAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatLastSync(row.original.lastSyncAt) }}</span>
+      <template #lastSyncAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatLastSync(item.lastSyncAt) }}</span>
       </template>
-      <template #actions-header="{ column }">
-        <span class="flex justify-end">{{ column.columnDef.header }}</span>
-      </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end gap-1">
           <UTooltip :text="$t('dashboard.openProvider')">
             <UButton
@@ -101,7 +83,7 @@
               target="_blank"
               variant="ghost"
               :aria-label="$t('dashboard.openProvider')"
-              :to="row.original.url"
+              :to="item.url"
             />
           </UTooltip>
           <UTooltip :text="isAdmin ? $t('repositoryDetails.edit') : $t('repositoryDetails.open')">
@@ -110,35 +92,25 @@
               icon="i-lucide-settings-2"
               variant="ghost"
               :aria-label="isAdmin ? $t('repositoryDetails.edit') : $t('repositoryDetails.open')"
-              @click="openDetailsDialog(row.original.id)"
+              @click="openDetailsDialog(item.id)"
             />
           </UTooltip>
-          <UTooltip
-            v-if="isAdmin"
-            :text="row.original.enabled ? $t('repositories.disable') : $t('repositories.enable')"
-          >
+          <UTooltip v-if="isAdmin" :text="item.enabled ? $t('repositories.disable') : $t('repositories.enable')">
             <span class="inline-flex">
               <UButton
                 color="neutral"
                 variant="ghost"
-                :aria-label="row.original.enabled ? $t('repositories.disable') : $t('repositories.enable')"
-                :disabled="isPending(row.original.id)"
-                :icon="row.original.enabled ? 'i-lucide-pause' : 'i-lucide-play'"
-                :loading="isPending(row.original.id)"
-                @click="toggle(row.original)"
+                :aria-label="item.enabled ? $t('repositories.disable') : $t('repositories.enable')"
+                :disabled="isPending(item.id)"
+                :icon="item.enabled ? 'i-lucide-pause' : 'i-lucide-play'"
+                :loading="isPending(item.id)"
+                @click="toggle(item)"
               />
             </span>
           </UTooltip>
         </div>
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
     <ModulesRepositoriesAddDialog v-if="isAdmin" v-model:open="dialogOpen" @created="handleRepositoryCreated" />
     <ModulesRepositoriesDetailsDialog
       v-model:open="detailsDialogOpen"
@@ -157,13 +129,14 @@
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import { useTable } from '~/composables/api/table';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useProviderType } from '~/composables/enums/provider-type';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
-import type { Repository, RepositoryWebhookConfiguration } from '~/types/api/resources';
+import type { ProviderType, Repository, RepositoryWebhookConfiguration } from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
 import { getUserIdentityLabel } from '~/utils/user-identity';
 
@@ -174,6 +147,7 @@ definePageMeta({ fullWidth: true });
 
 const { t } = useI18n();
 const { formatDateTime } = useDateTime();
+const { getLabel: getProviderTypeLabel } = useProviderType();
 const api = useEzRepoApi();
 const auth = useAuthStore();
 const route = useRoute();
@@ -202,7 +176,7 @@ const columnDefinition = computed<RepositoryTableColumn[]>(() => {
     { accessorKey: 'owner', header: t('repositories.columns.owner'), id: 'owner' },
     { accessorKey: 'name', header: t('repositories.columns.name'), id: 'name' },
     { accessorKey: 'enabled', header: t('repositories.columns.status'), id: 'enabled' },
-    { accessorKey: 'members', header: t('repositories.columns.members'), id: 'members' },
+    { accessorKey: 'members', header: t('repositories.columns.members'), id: 'members', width: 200 },
     { accessorKey: 'workflowRunCount', header: t('repositories.columns.workflowRuns'), id: 'workflowRunCount' },
     {
       accessorKey: 'workflowRunRetentionDays',
@@ -226,32 +200,34 @@ const sortableFields = computed<SortingField[]>(() => [
 const filterFields = computed<FilterField[]>(() => [
   { label: t('repositories.columns.status'), type: FilterFieldType.Boolean, value: 'enabled' },
 ]);
-const repositoryTable = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  { label: t('repositories.columns.owner'), value: 'owner' },
+  {
+    format: (value) => t(value ? 'repositories.enabled' : 'repositories.disabled'),
+    label: t('repositories.columns.status'),
+    value: 'enabled',
+  },
+  {
+    format: (value) => t(value ? 'repositories.enabled' : 'repositories.disabled'),
+    label: t('packageUpdates.title'),
+    value: 'updatesEnabled',
+  },
+  { label: t('repositories.provider'), value: 'providerAccountId' },
+  {
+    format: (value) => getProviderTypeLabel(value as ProviderType),
+    label: t('providers.columns.type'),
+    value: 'providerType',
+  },
+]);
+const table = useDataTable<RepositoryRow>({
   columnDefinition,
   defaultItemsPerPage: 10,
   endpoint: 'repositories',
+  groupFields,
   name: 'repositories',
   staticFields: ['id', 'enabled', 'url', 'workflowRunRetentionDays'],
 });
-const {
-  columnOrder,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  sorting,
-  totalItems,
-} = repositoryTable;
-const columnPinning = computed({
-  get: () => ({ left: repositoryTable.columnPinning.value.left, right: repositoryTable.columnPinning.value.right }),
-  set: (value: { left?: string[]; right?: string[] }) => {
-    repositoryTable.columnPinning.value = value;
-  },
-});
+const { error: tableError, items, page } = table;
 
 useHead({ title: computed(() => t('repositories.title')) });
 
@@ -316,7 +292,7 @@ defineShortcuts({
 });
 
 usePageErrors([
-  { failed: () => Boolean(tableError.value), label: () => t('repositories.title'), retry: repositoryTable.refresh },
+  { failed: () => Boolean(tableError.value), label: () => t('repositories.title'), retry: table.refresh },
   {
     failed: webhookConfigurationsError,
     label: () => t('pageErrors.parts.webhooks'),
@@ -327,13 +303,13 @@ usePageErrors([
 /** Refresh the list from its first page after the dialog adds a repository. */
 async function handleRepositoryCreated(): Promise<void> {
   page.value = 1;
-  await Promise.all([repositoryTable.refresh(), loadWebhookConfigurations()]);
+  await Promise.all([table.reload(), loadWebhookConfigurations()]);
 }
 
 /** Replace a changed repository row without reloading the complete table. */
 function handleRepositoryUpdated(repository: Repository): void {
   const existingRepository = items.value.find((item) => item.id === repository.id);
-  repositoryTable.updateRow({ ...existingRepository, ...repository } as RepositoryRow);
+  table.updateRow({ ...existingRepository, ...repository } as RepositoryRow);
 }
 
 /** Replace webhook metadata changed in the repository detail card. */
@@ -351,9 +327,9 @@ async function toggle(repository: Repository): Promise<void> {
       enabled: !repository.enabled,
       workflowRunRetentionDays: repository.workflowRunRetentionDays,
     });
-    repositoryTable.updateRow({ ...repository, enabled: !repository.enabled } as RepositoryRow);
+    table.updateRow({ ...repository, enabled: !repository.enabled } as RepositoryRow);
   });
 }
 
-onMounted(() => void Promise.all([repositoryTable.initialize(), loadWebhookConfigurations()]));
+onMounted(() => void Promise.all([table.initialize(), loadWebhookConfigurations()]));
 </script>

@@ -68,7 +68,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T010 [US2] Add the grouping foundation in `apps/api/src/grouping/` with the kinds `scalar`, `foreignKey`, and `relationEnum`, set the query parser in `apps/api/src/main.ts`, and add `group-by` to `repositories` as the first resource.
   - Depends on: T009. Requirements: FR-008, FR-009.
   - Acceptance: Tests fix the response of the contract and cover all three kinds, names, empty values, filters, search, paging, unknown fields, and fields without permission. Two users with different repositories see different groups. The counts add up to the list total. Existing requests work with the new query parser.
-- [ ] T011 [US2] Add the common table in `apps/web/app/components/common/data-table/` with toolbar, footer, group names, loading mode, empty text, and errors, extend `apps/web/app/composables/api/table.ts`, and use it in `apps/web/app/pages/repositories/index.vue`.
+- [x] T011 [US2] Add the common table in `apps/web/app/components/common/data-table/` with toolbar, footer, group names, loading mode, empty text, and errors, extend `apps/web/app/composables/api/table.ts`, and use it in `apps/web/app/pages/repositories/index.vue`.
   - Depends on: T004, T010. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Browser tests cover two levels, translated enum values, infinite scroll in and outside of groups, a failed request for more rows, "Load more" with the keyboard, saved settings, row actions, and filter options. Existing tests for repositories pass.
 - [x] T012 [P] [US2] Add `group-by` with the fields of the contract to `apps/api/src/modules/{issues,pull-requests,workflow-runs}/`, including `needs-attention`.

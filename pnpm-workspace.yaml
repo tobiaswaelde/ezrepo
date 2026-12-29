@@ -102,4 +102,5 @@ minimumReleaseAgeExclude:
   - '@hono/node-server@2.1.6'
 
 patchedDependencies:
+  '@querry-kit/nuxt-ui@4.3.1': patches/@querry-kit__nuxt-ui@4.3.1.patch
   braces@3.0.3: patches/braces@3.0.3.patch

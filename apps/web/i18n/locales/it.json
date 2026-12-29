@@ -63,7 +63,9 @@
     "title": "Palette dei comandi"
   },
   "common": {
-    "save": "Salva"
+    "save": "Salva",
+    "yes": "Sì",
+    "no": "No"
   },
   "dashboard": {
     "activeRuns": "Esecuzioni attive",
@@ -527,7 +529,31 @@
         "field": "Seleziona campo",
         "mode": "Cambia modalità filtro",
         "remove": "Rimuovi filtro",
-        "title": "Filtra"
+        "title": "Filtra",
+        "lookupPlaceholder": "Seleziona valori",
+        "lookupError": "Impossibile caricare i valori.",
+        "operatorField": "Operatore per {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "È uno di",
+          "notIn": "Non è uno di",
+          "equals": "È uguale a",
+          "not": "Non è uguale a",
+          "gt": "Maggiore di",
+          "gte": "Maggiore o uguale a",
+          "lt": "Minore di",
+          "lte": "Minore o uguale a"
+        }
       },
       "options": {
         "center": "Sblocca",
@@ -535,10 +561,20 @@
         "pin": "Blocca colonna",
         "right": "Destra",
         "title": "Opzioni tabella",
-        "visibility": "Cambia visibilità colonna"
+        "visibility": "Cambia visibilità colonna",
+        "reset": "Ripristina layout"
       },
       "pagination": {
-        "summary": "Visualizzazione di {start}–{end} di {total}"
+        "summary": "Visualizzazione di {start}–{end} di {total}",
+        "pageSize": "Voci per pagina",
+        "mode": "Modalità di caricamento",
+        "paginated": "Pagine",
+        "infinite": "Scorrimento infinito",
+        "loaded": "{count} di {total} caricate",
+        "loadMore": "Carica altro",
+        "loading": "Caricamento di altre voci…",
+        "error": "Impossibile caricare altre voci.",
+        "retry": "Riprova"
       },
       "search": {
         "placeholder": "Cerca"
@@ -550,6 +586,36 @@
         "remove": "Rimuovi ordinamento",
         "title": "Ordina",
         "toggle": "Cambia direzione ordinamento"
+      },
+      "grouping": {
+        "title": "Raggruppa",
+        "field": "Seleziona campo",
+        "noFields": "Nessun altro campo",
+        "add": "Aggiungi raggruppamento",
+        "remove": "Rimuovi raggruppamento",
+        "clear": "Cancella raggruppamento",
+        "reorder": "Riordina {field}",
+        "moveUp": "Sposta su",
+        "moveDown": "Sposta giù",
+        "count": "{formattedCount} voce | {formattedCount} voci",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "Caricamento dei gruppi…",
+        "itemsLoading": "Caricamento delle voci…",
+        "error": "Impossibile caricare il gruppo.",
+        "retry": "Riprova",
+        "loadMore": "Carica altro",
+        "empty": "Nessuna voce",
+        "null": "Senza valore",
+        "noGroups": "Nessun gruppo corrispondente",
+        "rootError": "Impossibile caricare i gruppi.",
+        "itemsError": "Impossibile caricare le voci.",
+        "expandAll": "Espandi tutti i gruppi",
+        "collapseAll": "Comprimi tutti i gruppi"
+      },
+      "toolbar": {
+        "close": "Chiudi",
+        "selection": "Selezione",
+        "selectedCount": "{count} selezionati"
       }
     }
   },

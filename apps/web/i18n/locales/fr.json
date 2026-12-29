@@ -63,7 +63,9 @@
     "title": "Palette de commandes"
   },
   "common": {
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "yes": "Oui",
+    "no": "Non"
   },
   "dashboard": {
     "activeRuns": "Exécutions actives",
@@ -527,7 +529,31 @@
         "field": "Sélectionner un champ",
         "mode": "Basculer le mode de filtre",
         "remove": "Supprimer le filtre",
-        "title": "Filtrer"
+        "title": "Filtrer",
+        "lookupPlaceholder": "Sélectionner des valeurs",
+        "lookupError": "Impossible de charger les valeurs.",
+        "operatorField": "Opérateur pour {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "Est l’un de",
+          "notIn": "N’est pas l’un de",
+          "equals": "Est égal à",
+          "not": "N’est pas égal à",
+          "gt": "Supérieur à",
+          "gte": "Supérieur ou égal à",
+          "lt": "Inférieur à",
+          "lte": "Inférieur ou égal à"
+        }
       },
       "options": {
         "center": "Détacher",
@@ -535,10 +561,20 @@
         "pin": "Épingler la colonne",
         "right": "Droite",
         "title": "Options du tableau",
-        "visibility": "Basculer la visibilité de la colonne"
+        "visibility": "Basculer la visibilité de la colonne",
+        "reset": "Réinitialiser la mise en page"
       },
       "pagination": {
-        "summary": "Affichage de {start}–{end} sur {total}"
+        "summary": "Affichage de {start}–{end} sur {total}",
+        "pageSize": "Entrées par page",
+        "mode": "Mode de chargement",
+        "paginated": "Pages",
+        "infinite": "Défilement infini",
+        "loaded": "{count} sur {total} chargées",
+        "loadMore": "Charger plus",
+        "loading": "Chargement d’autres entrées…",
+        "error": "Impossible de charger d’autres entrées.",
+        "retry": "Réessayer"
       },
       "search": {
         "placeholder": "Rechercher"
@@ -550,6 +586,36 @@
         "remove": "Supprimer le tri",
         "title": "Trier",
         "toggle": "Basculer le sens du tri"
+      },
+      "grouping": {
+        "title": "Regrouper",
+        "field": "Sélectionner un champ",
+        "noFields": "Aucun autre champ",
+        "add": "Ajouter un regroupement",
+        "remove": "Supprimer le regroupement",
+        "clear": "Effacer le regroupement",
+        "reorder": "Réorganiser {field}",
+        "moveUp": "Déplacer vers le haut",
+        "moveDown": "Déplacer vers le bas",
+        "count": "{formattedCount} entrée | {formattedCount} entrées",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "Chargement des groupes…",
+        "itemsLoading": "Chargement des entrées…",
+        "error": "Impossible de charger le groupe.",
+        "retry": "Réessayer",
+        "loadMore": "Charger plus",
+        "empty": "Aucune entrée",
+        "null": "Sans valeur",
+        "noGroups": "Aucun groupe correspondant",
+        "rootError": "Impossible de charger les groupes.",
+        "itemsError": "Impossible de charger les entrées.",
+        "expandAll": "Développer tous les groupes",
+        "collapseAll": "Réduire tous les groupes"
+      },
+      "toolbar": {
+        "close": "Fermer",
+        "selection": "Sélection",
+        "selectedCount": "{count} sélectionnés"
       }
     }
   },

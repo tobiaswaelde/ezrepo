@@ -63,7 +63,9 @@
     "title": "Opdrachtpalet"
   },
   "common": {
-    "save": "Opslaan"
+    "save": "Opslaan",
+    "yes": "Ja",
+    "no": "Nee"
   },
   "dashboard": {
     "activeRuns": "Actieve uitvoeringen",
@@ -527,7 +529,31 @@
         "field": "Veld selecteren",
         "mode": "Filtermodus wisselen",
         "remove": "Filter verwijderen",
-        "title": "Filteren"
+        "title": "Filteren",
+        "lookupPlaceholder": "Waarden selecteren",
+        "lookupError": "De waarden konden niet worden geladen.",
+        "operatorField": "Operator voor {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "Is een van",
+          "notIn": "Is geen van",
+          "equals": "Is gelijk aan",
+          "not": "Is niet gelijk aan",
+          "gt": "Groter dan",
+          "gte": "Groter dan of gelijk aan",
+          "lt": "Kleiner dan",
+          "lte": "Kleiner dan of gelijk aan"
+        }
       },
       "options": {
         "center": "Losmaken",
@@ -535,10 +561,20 @@
         "pin": "Kolom vastzetten",
         "right": "Rechts",
         "title": "Tabelopties",
-        "visibility": "Kolomzichtbaarheid wisselen"
+        "visibility": "Kolomzichtbaarheid wisselen",
+        "reset": "Indeling herstellen"
       },
       "pagination": {
-        "summary": "Toont {start}–{end} van {total}"
+        "summary": "Toont {start}–{end} van {total}",
+        "pageSize": "Items per pagina",
+        "mode": "Laadmodus",
+        "paginated": "Pagina’s",
+        "infinite": "Oneindig scrollen",
+        "loaded": "{count} van {total} geladen",
+        "loadMore": "Meer laden",
+        "loading": "Meer items laden…",
+        "error": "Er konden geen items meer worden geladen.",
+        "retry": "Opnieuw proberen"
       },
       "search": {
         "placeholder": "Zoeken"
@@ -550,6 +586,36 @@
         "remove": "Sortering verwijderen",
         "title": "Sorteren",
         "toggle": "Sorteerrichting wisselen"
+      },
+      "grouping": {
+        "title": "Groeperen",
+        "field": "Veld selecteren",
+        "noFields": "Geen andere velden",
+        "add": "Groepering toevoegen",
+        "remove": "Groepering verwijderen",
+        "clear": "Groepering wissen",
+        "reorder": "{field} verplaatsen",
+        "moveUp": "Omhoog verplaatsen",
+        "moveDown": "Omlaag verplaatsen",
+        "count": "{formattedCount} item | {formattedCount} items",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "Groepen laden…",
+        "itemsLoading": "Items laden…",
+        "error": "De groep kon niet worden geladen.",
+        "retry": "Opnieuw proberen",
+        "loadMore": "Meer laden",
+        "empty": "Geen items",
+        "null": "Zonder waarde",
+        "noGroups": "Geen overeenkomende groepen",
+        "rootError": "De groepen konden niet worden geladen.",
+        "itemsError": "De items konden niet worden geladen.",
+        "expandAll": "Alle groepen openen",
+        "collapseAll": "Alle groepen sluiten"
+      },
+      "toolbar": {
+        "close": "Sluiten",
+        "selection": "Selectie",
+        "selectedCount": "{count} geselecteerd"
       }
     }
   },

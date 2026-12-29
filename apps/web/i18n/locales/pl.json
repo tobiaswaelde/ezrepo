@@ -63,7 +63,9 @@
     "title": "Paleta poleceń"
   },
   "common": {
-    "save": "Zapisz"
+    "save": "Zapisz",
+    "yes": "Tak",
+    "no": "Nie"
   },
   "dashboard": {
     "activeRuns": "Aktywne uruchomienia",
@@ -527,7 +529,31 @@
         "field": "Wybierz pole",
         "mode": "Przełącz tryb filtra",
         "remove": "Usuń filtr",
-        "title": "Filtruj"
+        "title": "Filtruj",
+        "lookupPlaceholder": "Wybierz wartości",
+        "lookupError": "Nie udało się wczytać wartości.",
+        "operatorField": "Operator dla: {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "Jest jednym z",
+          "notIn": "Nie jest żadnym z",
+          "equals": "Jest równe",
+          "not": "Nie jest równe",
+          "gt": "Większe niż",
+          "gte": "Większe lub równe",
+          "lt": "Mniejsze niż",
+          "lte": "Mniejsze lub równe"
+        }
       },
       "options": {
         "center": "Odepnij",
@@ -535,10 +561,20 @@
         "pin": "Przypnij kolumnę",
         "right": "Prawo",
         "title": "Opcje tabeli",
-        "visibility": "Przełącz widoczność kolumny"
+        "visibility": "Przełącz widoczność kolumny",
+        "reset": "Przywróć układ"
       },
       "pagination": {
-        "summary": "Wyświetlanie {start}–{end} z {total}"
+        "summary": "Wyświetlanie {start}–{end} z {total}",
+        "pageSize": "Wpisy na stronę",
+        "mode": "Tryb wczytywania",
+        "paginated": "Strony",
+        "infinite": "Nieskończone przewijanie",
+        "loaded": "Wczytano {count} z {total}",
+        "loadMore": "Wczytaj więcej",
+        "loading": "Wczytywanie kolejnych wpisów…",
+        "error": "Nie udało się wczytać kolejnych wpisów.",
+        "retry": "Ponów"
       },
       "search": {
         "placeholder": "Szukaj"
@@ -550,6 +586,36 @@
         "remove": "Usuń sortowanie",
         "title": "Sortuj",
         "toggle": "Przełącz kierunek sortowania"
+      },
+      "grouping": {
+        "title": "Grupuj",
+        "field": "Wybierz pole",
+        "noFields": "Brak kolejnych pól",
+        "add": "Dodaj grupowanie",
+        "remove": "Usuń grupowanie",
+        "clear": "Wyczyść grupowanie",
+        "reorder": "Zmień kolejność: {field}",
+        "moveUp": "Przesuń w górę",
+        "moveDown": "Przesuń w dół",
+        "count": "{formattedCount} wpis | wpisy: {formattedCount}",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "Ładowanie grup…",
+        "itemsLoading": "Ładowanie wpisów…",
+        "error": "Nie udało się wczytać grupy.",
+        "retry": "Ponów",
+        "loadMore": "Wczytaj więcej",
+        "empty": "Brak wpisów",
+        "null": "Bez wartości",
+        "noGroups": "Brak pasujących grup",
+        "rootError": "Nie udało się wczytać grup.",
+        "itemsError": "Nie udało się wczytać wpisów.",
+        "expandAll": "Rozwiń wszystkie grupy",
+        "collapseAll": "Zwiń wszystkie grupy"
+      },
+      "toolbar": {
+        "close": "Zamknij",
+        "selection": "Wybór",
+        "selectedCount": "Wybrano: {count}"
       }
     }
   },

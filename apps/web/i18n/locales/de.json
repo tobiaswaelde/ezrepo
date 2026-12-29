@@ -63,7 +63,9 @@
     "title": "Befehlspalette"
   },
   "common": {
-    "save": "Speichern"
+    "save": "Speichern",
+    "yes": "Ja",
+    "no": "Nein"
   },
   "dashboard": {
     "activeRuns": "Aktive Ausführungen",
@@ -527,7 +529,31 @@
         "field": "Feld auswählen",
         "mode": "Filtermodus wechseln",
         "remove": "Filter entfernen",
-        "title": "Filtern"
+        "title": "Filtern",
+        "lookupPlaceholder": "Werte auswählen",
+        "lookupError": "Die Werte konnten nicht geladen werden.",
+        "operatorField": "Vergleich für {field}",
+        "valueField": "{field}",
+        "operators": {
+          "in": "∈",
+          "notIn": "∉",
+          "equals": "=",
+          "not": "≠",
+          "gt": ">",
+          "gte": "≥",
+          "lt": "<",
+          "lte": "≤"
+        },
+        "operatorDescriptions": {
+          "in": "Ist einer von",
+          "notIn": "Ist keiner von",
+          "equals": "Ist gleich",
+          "not": "Ist nicht gleich",
+          "gt": "Größer als",
+          "gte": "Größer oder gleich",
+          "lt": "Kleiner als",
+          "lte": "Kleiner oder gleich"
+        }
       },
       "options": {
         "center": "Fixierung entfernen",
@@ -535,10 +561,20 @@
         "pin": "Spalte anheften",
         "right": "Rechts",
         "title": "Tabellenoptionen",
-        "visibility": "Spaltensichtbarkeit umschalten"
+        "visibility": "Spaltensichtbarkeit umschalten",
+        "reset": "Layout zurücksetzen"
       },
       "pagination": {
-        "summary": "Zeige {start}–{end} von {total}"
+        "summary": "Zeige {start}–{end} von {total}",
+        "pageSize": "Einträge pro Seite",
+        "mode": "Art des Ladens",
+        "paginated": "Seiten",
+        "infinite": "Endloses Scrollen",
+        "loaded": "{count} von {total} geladen",
+        "loadMore": "Mehr laden",
+        "loading": "Weitere Einträge werden geladen …",
+        "error": "Weitere Einträge konnten nicht geladen werden.",
+        "retry": "Erneut versuchen"
       },
       "search": {
         "placeholder": "Suchen"
@@ -550,6 +586,36 @@
         "remove": "Sortierung entfernen",
         "title": "Sortieren",
         "toggle": "Sortierrichtung wechseln"
+      },
+      "grouping": {
+        "title": "Gruppieren",
+        "field": "Feld auswählen",
+        "noFields": "Keine weiteren Felder",
+        "add": "Gruppierung hinzufügen",
+        "remove": "Gruppierung entfernen",
+        "clear": "Gruppierung aufheben",
+        "reorder": "{field} verschieben",
+        "moveUp": "Nach oben verschieben",
+        "moveDown": "Nach unten verschieben",
+        "count": "{formattedCount} Eintrag | {formattedCount} Einträge",
+        "rowLabel": "{label}, {countLabel}",
+        "loading": "Gruppen werden geladen …",
+        "itemsLoading": "Einträge werden geladen …",
+        "error": "Die Gruppe konnte nicht geladen werden.",
+        "retry": "Erneut versuchen",
+        "loadMore": "Mehr laden",
+        "empty": "Keine Einträge",
+        "null": "Ohne Wert",
+        "noGroups": "Keine passenden Gruppen",
+        "rootError": "Die Gruppen konnten nicht geladen werden.",
+        "itemsError": "Die Einträge konnten nicht geladen werden.",
+        "expandAll": "Alle Gruppen öffnen",
+        "collapseAll": "Alle Gruppen schließen"
+      },
+      "toolbar": {
+        "close": "Schließen",
+        "selection": "Auswahl",
+        "selectedCount": "{count} ausgewählt"
       }
     }
   },

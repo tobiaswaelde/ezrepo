@@ -133,7 +133,7 @@ test('repository and user administration render full-page Query Kit tables', asy
   await expect(toggleRepositoryButton.locator('[data-slot="leadingIcon"]')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('repository-action-loading.png'), fullPage: true });
   releaseRepositoryUpdate?.();
-  await expect(toggleRepositoryButton).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeEnabled();
   await page.keyboard.press('Shift+O');
   await expect(page.getByText('Table options', { exact: true })).toBeVisible();
   await page.keyboard.press('Shift+O');
