@@ -92,7 +92,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T018 [P] [US2] Use the common table for channels, delivery history, users, and provider accounts in `apps/web/app/pages/notifications/` and `apps/web/app/pages/admin/`.
   - Depends on: T011, T014. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Dialogs, tests of a channel, and row actions update the right group. Existing browser tests pass.
-- [ ] T019 [US2] Add the resource `workflow-runs/awaiting-approval` with list and `group-by` in `apps/api/src/modules/workflow-runs/`, and use the common table in `apps/web/app/pages/workflows/awaiting-approval.vue`.
+- [x] T019 [US2] Add the resource `workflow-runs/awaiting-approval` with list and `group-by` in `apps/api/src/modules/workflow-runs/`, and use the common table in `apps/web/app/pages/workflows/awaiting-approval.vue`.
   - Depends on: T011, T012. Requirements: FR-008, FR-009, FR-010, FR-012.
   - Acceptance: The page shows the same entries as before for two users. Search, sorting, and paging run in the API. The dashboard is unchanged.
 - [ ] T020 [US2] Change repository jobs to a Query Kit resource with `group-by` in `apps/api/src/modules/providers/repository-sync-jobs.service.ts`, and use the common table in `apps/web/app/pages/jobs.vue`.

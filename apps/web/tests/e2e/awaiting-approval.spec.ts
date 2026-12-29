@@ -1,37 +1,30 @@
 import { expect, test } from '@playwright/test';
 
+import { group, groupBy, mockTable, type TableRow } from './tables.fixture';
+import { mockWorkspace } from './workspace.fixture';
+
+/** Create a run that waits for an approval. */
+function createRun(index: number): TableRow {
+  return {
+    displayTitle: index ? `Deploy ${index}` : 'Deploy pull request',
+    id: `run-${index}`,
+    providerCreatedAt: '2026-09-09T08:00:00.000Z',
+    providerType: 'GITHUB',
+    repositoryId: `repository-${index % 2}`,
+    repositoryName: index % 2 ? 'website' : 'ezrepo',
+    repositoryOwner: 'twaelde',
+    reviewUrl: index ? null : 'https://github.com/twaelde/ezrepo/pull/12',
+    url: `https://github.com/twaelde/ezrepo/actions/runs/${42 + index}`,
+  };
+}
+
 test('lists approval-gated workflows with provider and pull-request actions', async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('ezrepo.access-token', 'playwright-access-token'));
   await page.route('**/api/v1/auth/me', (route) =>
     route.fulfill({ json: { id: 'playwright', role: 'VIEWER', username: 'playwright' } }),
   );
-  await page.route('**/api/v1/dashboard/awaiting-approval', (route) =>
-    route.fulfill({
-      json: [
-        {
-          awaitingApproval: true,
-          completedAt: null,
-          displayTitle: 'Deploy pull request',
-          durationMs: null,
-          id: 'run-1',
-          provider: { displayName: 'GitHub', id: 'provider-1', providerType: 'GITHUB' },
-          providerCreatedAt: '2026-09-09T08:00:00.000Z',
-          providerRunId: '42',
-          repository: {
-            id: 'repository-1',
-            name: 'ezrepo',
-            owner: 'twaelde',
-            url: 'https://github.com/twaelde/ezrepo',
-          },
-          reviewUrl: 'https://github.com/twaelde/ezrepo/pull/12',
-          startedAt: '2026-09-09T08:01:00.000Z',
-          status: 'QUEUED',
-          url: 'https://github.com/twaelde/ezrepo/actions/runs/42',
-          workflowName: 'Deploy',
-        },
-      ],
-    }),
-  );
+  await page.route('**/api/v1/dashboard/awaiting-approval', (route) => route.fulfill({ json: [] }));
+  const mock = await mockTable(page, 'workflow-runs/awaiting-approval', { rows: [createRun(0)] });
   await page.route('**/api/v1/workflow-runs/needs-attention**', (route) =>
     route.fulfill({
       json: {
@@ -91,6 +84,26 @@ test('lists approval-gated workflows with provider and pull-request actions', as
   await expect(page.locator('[data-slot="content"][data-side]').filter({ hasText: 'Open pull request' })).toBeVisible();
   await expect(page.locator('table')).not.toContainText(/\b(?:AM|PM)\b/);
 
+  mock.rows = [];
   await page.getByPlaceholder('Search workflows or repositories').fill('missing');
   await expect(page.getByText('No workflows are currently awaiting approval.')).toBeVisible();
+  expect(mock.requests.at(-1)?.searchParams.get('search')).toBe('missing');
+});
+
+test('groups the approval queue by repository', async ({ page }) => {
+  await mockWorkspace(page);
+  const mock = await mockTable(page, 'workflow-runs/awaiting-approval', {
+    labels: { repositoryId: { 'repository-0': 'twaelde/ezrepo', 'repository-1': 'twaelde/website' } },
+    rows: Array.from({ length: 5 }, (_, index) => createRun(index)),
+  });
+  await page.goto('/workflows/awaiting-approval');
+  await groupBy(page, 'Repository');
+  await group(page, 'twaelde/website', 2).click();
+  await expect(page.getByRole('link', { name: 'Approve in provider' })).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'Open pull request' })).toHaveCount(0);
+
+  await page.getByPlaceholder('Search workflows or repositories').fill('deploy');
+  await expect
+    .poll(() => mock.requests.filter((url) => url.searchParams.get('search') === 'deploy').map((url) => url.pathname))
+    .toContain('/api/v1/workflow-runs/awaiting-approval/group-by');
 });

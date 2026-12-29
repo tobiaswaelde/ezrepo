@@ -387,6 +387,7 @@ export interface WorkflowRun {
   repositoryId: string;
   repositoryName: string;
   repositoryOwner: string;
+  reviewUrl: string | null;
   startedAt: ApiTimestamp | null;
   status: WorkflowRunStatus;
   url: string;

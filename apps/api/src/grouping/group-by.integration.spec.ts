@@ -211,6 +211,27 @@ describe('group-by', () => {
     expect((await fixture.groupBy(viewer, 'workflow-runs/awaiting-approval', 'status')).status).toBe(400);
   });
 
+  it('lists the same approvals as the dashboard for every user', async () => {
+    const outsider = await fixture.createSession('outsider', 'VIEWER', []);
+    for (const [token, visible] of [
+      [admin, true],
+      [viewer, true],
+      [outsider, false],
+    ] as const) {
+      const queue = await fixture.get<{ items: Array<{ id: string; reviewUrl: string | null }> }>(
+        token,
+        'workflow-runs/awaiting-approval?fields=id,reviewUrl',
+      );
+      const dashboard = await fixture.get<Array<{ id: string; reviewUrl: string | null }>>(
+        token,
+        'dashboard/awaiting-approval',
+      );
+      expect(queue.body.items.length > 0).toBe(visible);
+      expect(queue.body.items).toEqual(dashboard.body.map(({ id, reviewUrl }) => ({ id, reviewUrl })));
+    }
+    expect(await fixture.total(viewer, 'workflow-runs/awaiting-approval', { search: 'github' })).toBe(1);
+  });
+
   it('combines two levels and applies the label filter of the list', async () => {
     const where = { AND: [{ repositoryId: { equals: fixture.ids.repositories.alpha } }, { state: 'CLOSED' }] };
     const { body } = await fixture.groupBy(admin, 'issues', 'workItemState', { where });

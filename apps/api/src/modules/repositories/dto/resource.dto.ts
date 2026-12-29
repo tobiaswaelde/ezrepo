@@ -256,6 +256,8 @@ export class WorkflowRunDto {
   repositoryOwner!: string;
   @ApiProperty({ enum: ['GITHUB', 'GITLAB', 'FORGEJO', 'GITEA'] })
   providerType!: ProviderAccount['providerType'];
+  @ApiPropertyOptional({ format: 'uri', nullable: true })
+  reviewUrl!: string | null;
 
   /**
    * Convert a normalized provider run to a permission-filtered API response.
@@ -281,6 +283,7 @@ export class WorkflowRunDto {
         repositoryName: model.repository.name,
         repositoryOwner: model.repository.owner,
         providerType: model.repository.providerAccount.providerType,
+        reviewUrl: model.reviewUrl,
       },
       CaslSubject.WorkflowRun,
       ability,

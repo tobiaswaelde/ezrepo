@@ -7,6 +7,7 @@ import { createAccessibleWhere } from '../../casl/casl-prisma.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma, WorkflowRun } from '../../generated/prisma/client.js';
+import { ProviderType } from '../../generated/prisma/enums.js';
 import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
 import {
   nullableField,
@@ -317,6 +318,7 @@ export class WorkflowRunsQueryService extends QueryService<
   private toWhere(where: unknown, search: string | undefined): Prisma.WorkflowRunWhereInput | undefined {
     const condition = where as Prisma.WorkflowRunWhereInput | undefined;
     if (!search) return condition;
+    const providerTypes = Object.values(ProviderType).filter((type) => type.includes(search.toUpperCase()));
     return {
       AND: [
         condition ?? {},
@@ -328,6 +330,9 @@ export class WorkflowRunsQueryService extends QueryService<
             { repository: { owner: { contains: search, mode: 'insensitive' } } },
             { repository: { providerAccount: { displayName: { contains: search, mode: 'insensitive' } } } },
             { workflowName: { contains: search, mode: 'insensitive' } },
+            ...(providerTypes.length
+              ? [{ repository: { providerAccount: { providerType: { in: providerTypes } } } }]
+              : []),
           ],
         },
       ],

@@ -95,6 +95,7 @@ export interface Endpoints {
     dto: WorkflowRun;
     update: never;
   };
+  'workflow-runs/awaiting-approval': { create: never; dto: WorkflowRun; update: never };
   'workflow-runs/needs-attention': {
     create: never;
     dto: WorkflowRun;

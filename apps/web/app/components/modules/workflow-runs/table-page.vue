@@ -132,7 +132,7 @@ const router = useRouter();
 const { formatDateTime } = useDateTime();
 const api = useEzRepoApi();
 const { snapshot: systemStatus } = useSystemStatusState();
-const { commonFields, enumField } = useTableGroups();
+const { commonFields, enumField, workflowRunFields } = useTableGroups();
 const { getLabel: getProviderTypeLabel } = useProviderType();
 const search = ref('');
 const debouncedSearch = refDebounced(search, 250);
@@ -219,16 +219,8 @@ const staticFilter = computed(() => {
 });
 const groupFields = computed<DataTableGroupField[]>(() => [
   enumField('status', t('workflowRuns.columns.status'), 'workflowStatus'),
-  { label: t('workflowRuns.columns.workflow'), value: 'workflowId' },
   ...commonFields.value,
-  { empty: t('tableGroups.without.event'), label: t('workflowRuns.trigger'), value: 'event' },
-  { label: t('workflowRuns.branch'), value: 'headBranch' },
-  {
-    format: (value) =>
-      t(value === 'UNKNOWN' ? 'workflowRuns.changeRequestStates.UNKNOWN' : `workItems.states.${String(value)}`),
-    label: t('workflowRuns.changeRequestState'),
-    value: 'changeRequestState',
-  },
+  ...workflowRunFields.value,
 ]);
 const table = useDataTable<WorkflowRunRow>({
   columnDefinition,
