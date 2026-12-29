@@ -41,7 +41,7 @@
               {{ $t(runner.revokedAt ? 'runners.revoked' : 'runners.active') }}
             </UBadge>
           </div>
-          <p class="mt-1 font-mono text-xs text-muted">{{ runner.tokenPrefix }}…</p>
+          <p v-if="runner.tokenPrefix" class="mt-1 font-mono text-xs text-muted">{{ runner.tokenPrefix }}…</p>
           <p class="mt-1 text-xs text-muted">
             {{ $t('runners.createdAt', { date: formatDateTime(runner.createdAt) }) }} ·
             {{

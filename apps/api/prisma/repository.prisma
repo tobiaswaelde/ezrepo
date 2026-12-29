@@ -1,8 +1,8 @@
 model Repository {
-  apiTokens                ApiTokenRepository[]
-  id        String   @id @default(uuid()) @db.Uuid
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  apiTokens ApiTokenRepository[]
+  id        String               @id @default(uuid()) @db.Uuid
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
 
   providerRepositoryId     String    @db.VarChar(255)
   owner                    String    @db.VarChar(255)

@@ -48,13 +48,15 @@ export class CaslAbilityFactory {
    *
    * A global manager role grants configuration access only where a corresponding
    * manager membership also exists. This keeps system-wide and repository-level
-   * authorization scopes explicit.
+   * authorization scopes explicit. Requests with an API token always use the
+   * reduced ability of the token.
    *
    * @param user - Authenticated user whose identity and permissions apply to the operation.
    * @param memberships - Current repository assignments used to restrict access.
    * @returns The CASL ability for the user role and current repository assignments.
    */
   createForUser(user: AuthenticatedUser, memberships: RepositoryAccess[]): AppAbility {
+    if (user.apiToken) return user.apiToken.ability;
     const { build, can } = new AbilityBuilder<AppAbility>(createPrismaAbility);
 
     if (user.role === 'SYSTEM_ADMIN') {

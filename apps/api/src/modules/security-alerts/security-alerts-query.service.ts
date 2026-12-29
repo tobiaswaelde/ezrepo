@@ -68,6 +68,7 @@ export class SecurityAlertsQueryService extends QueryService<
    * @throws ForbiddenException - When the caller is not a manager or system administrator.
    */
   async getReadAbility(user: AuthenticatedUser): Promise<AppAbility> {
+    if (user.apiToken) return user.apiToken.ability;
     if (user.role === 'VIEWER') throw new ForbiddenException('Manager access is required.');
     const memberships =
       user.role === 'SYSTEM_ADMIN'
@@ -87,6 +88,7 @@ export class SecurityAlertsQueryService extends QueryService<
    * @throws ForbiddenException - When the caller is not a manager or system administrator.
    */
   async visibleRepositoryIds(user: AuthenticatedUser): Promise<string[] | undefined> {
+    if (user.apiToken) return user.apiToken.alertRepositoryIds;
     if (user.role === 'SYSTEM_ADMIN') return undefined;
     if (user.role !== 'MANAGER') throw new ForbiddenException('Manager access is required.');
     const memberships = await this.prisma.repositoryMembership.findMany({

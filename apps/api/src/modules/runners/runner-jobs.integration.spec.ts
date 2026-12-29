@@ -8,6 +8,7 @@ import { validationOptions } from '../../config/http.js';
 import type { Prisma, UpdateJobKind } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { TestDatabaseService } from '../../prisma/test-database.service.js';
+import { ApiTokenService } from '../api-tokens/api-token.service.js';
 import { UpdateRequestFixture } from '../update-requests/update-request.fixture.js';
 import type { RunnerJobDto } from './dto/runner-job.dto.js';
 import { RunnersService } from './runners.service.js';
@@ -308,5 +309,42 @@ describe('runner jobs integration', () => {
       cancelReason: 'ACCESS_LOST',
       state: 'CANCELLED',
     });
+  });
+
+  it('accepts an API token for package updates, limited to its repositories', async () => {
+    await createRequest('alpha');
+    const second = (await fixture.createRepository('second')).id;
+    const runner = await prisma.runner.findFirstOrThrow({ where: { name: 'n8n' } });
+    await prisma.runnerRepository.updateMany({ data: { runnerId: runner.id }, where: { repositoryId: second } });
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const [covered, foreign, labels] = await Promise.all(
+      (
+        [
+          ['runner:packages', repositoryId],
+          ['runner:packages', second],
+          ['runner:labels', repositoryId],
+        ] as const
+      ).map(([permission, id]) =>
+        app.get(ApiTokenService).create(user, {
+          allRepositories: false,
+          name: 'n8n',
+          permissions: [permission],
+          repositoryIds: [id],
+          runnerId: runner.id,
+        }),
+      ),
+    );
+
+    expect((await send('/claim', undefined, labels!.token)).status).toBe(403);
+    expect((await send('/claim', undefined, foreign!.token)).status).toBe(204);
+    const response = await send('/claim', undefined, covered!.token);
+    expect(response.status).toBe(200);
+    const job = (await response.json()) as RunnerJobDto;
+    const lease = { leaseId: job.leaseId };
+    expect((await send(`/${job.id}/heartbeat`, lease, foreign!.token)).status).toBe(409);
+    expect((await send(`/${job.id}/heartbeat`, lease, covered!.token)).status).toBe(204);
+    const result = { ...lease, errorCode: 'INTERNAL', outcome: 'FAILED' };
+    expect((await send(`/${job.id}/result`, result, foreign!.token)).status).toBe(404);
+    expect((await send(`/${job.id}/result`, result, covered!.token)).status).toBe(204);
   });
 });

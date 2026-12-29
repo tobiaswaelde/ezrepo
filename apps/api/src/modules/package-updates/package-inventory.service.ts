@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 
 import { PackageUpdateState, PackageUpdateType, type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { type RunnerAccess, whereRunnerRepository } from '../runners/runner-access.js';
 import type { InventoryUpdateDto, PackageInventoryDto } from './dto/package-inventory.dto.js';
 import { SecurityUpdateService } from './security-update.service.js';
 
@@ -47,7 +48,7 @@ export class PackageInventoryService {
    *
    * The first inventory is the silent baseline: its updates count as already announced.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @param repositoryId - Local identifier of the repository.
    * @param input - Complete reported inventory.
    * @returns A promise that resolves when the inventory is stored.
@@ -55,7 +56,7 @@ export class PackageInventoryService {
    * @throws NotFoundException - The repository is not assigned to the runner.
    * @throws ConflictException - A newer inventory is already stored.
    */
-  async import(runnerId: string, repositoryId: string, input: PackageInventoryDto): Promise<void> {
+  async import(runner: RunnerAccess, repositoryId: string, input: PackageInventoryDto): Promise<void> {
     const now = new Date();
     const capturedAt = new Date(input.capturedAt);
     if (capturedAt.getTime() > now.getTime() + maximumClockSkewMs)
@@ -66,7 +67,7 @@ export class PackageInventoryService {
         // Updating the assignment also locks it, so concurrent imports of a repository run one after the other.
         const assignment = await transaction.runnerRepository.updateMany({
           data: { repairRules: input.repairRules },
-          where: { repository: { enabled: true }, repositoryId, runnerId },
+          where: { repository: { AND: [whereRunnerRepository(runner), { enabled: true }] }, repositoryId },
         });
         if (assignment.count === 0) throw new NotFoundException('Repository not found.');
 

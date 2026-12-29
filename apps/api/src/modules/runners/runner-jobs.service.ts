@@ -14,6 +14,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { UpdateRequestTransitionService } from '../update-requests/update-request-transition.service.js';
 import { UpdateRequestsService } from '../update-requests/update-requests.service.js';
 import { RunnerJobDto, runnerJobInclude, type RunnerJobResultDto } from './dto/runner-job.dto.js';
+import { type RunnerAccess, whereRunnerRepository } from './runner-access.js';
 
 const leaseDurationMs = 10 * 60_000;
 
@@ -38,14 +39,14 @@ export class RunnerJobsService {
    *
    * An AI repair is never leased twice, because only one attempt is allowed.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @param kinds - Kinds of jobs that the caller can perform.
    * @returns The leased job, or null when no job is available.
    */
-  async claim(runnerId: string, kinds: readonly UpdateJobKind[]): Promise<RunnerJobDto | null> {
+  async claim(runner: RunnerAccess, kinds: readonly UpdateJobKind[]): Promise<RunnerJobDto | null> {
     const assignments = await this.prisma.runnerRepository.findMany({
       select: { repositoryId: true },
-      where: { runnerId },
+      where: { repository: whereRunnerRepository(runner) },
     });
     await this.requests.cancelWithoutAccess(assignments.map(({ repositoryId }) => repositoryId));
 
@@ -63,7 +64,8 @@ export class RunnerJobsService {
         JOIN "update_requests" AS "request" ON "request"."id" = "job"."updateRequestId"
         JOIN "repositories" AS "repository" ON "repository"."id" = "request"."repositoryId"
         JOIN "runner_repositories" AS "assignment" ON "assignment"."repositoryId" = "repository"."id"
-        WHERE "assignment"."runnerId" = ${runnerId}::uuid
+        WHERE "assignment"."runnerId" = ${runner.id}::uuid
+          ${runner.repositoryIds ? Prisma.sql`AND "repository"."id" = ANY(${runner.repositoryIds}::uuid[])` : Prisma.empty}
           AND "job"."kind"::text IN (${Prisma.join([...kinds])})
           AND "repository"."enabled"
           AND "repository"."updatesEnabled"
@@ -88,13 +90,13 @@ export class RunnerJobsService {
   /**
    * Extend the lease of a running job.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @param id - Local identifier of the job.
    * @param leaseId - Lease received with the job.
    * @returns A promise that resolves when the lease is extended.
    * @throws ConflictException - The lease is wrong or expired.
    */
-  async heartbeat(runnerId: string, id: string, leaseId: string): Promise<void> {
+  async heartbeat(runner: RunnerAccess, id: string, leaseId: string): Promise<void> {
     const now = new Date();
     const extended = await this.prisma.updateJob.updateMany({
       data: { leaseExpiresAt: new Date(now.getTime() + leaseDurationMs) },
@@ -103,7 +105,7 @@ export class RunnerJobsService {
         leaseExpiresAt: { gt: now },
         leaseId,
         status: UpdateJobStatus.LEASED,
-        updateRequest: { repository: { runnerAssignment: { runnerId } } },
+        updateRequest: { repository: whereRunnerRepository(runner) },
       },
     });
     if (extended.count === 0) throw new ConflictException('The lease is not valid.');
@@ -112,7 +114,7 @@ export class RunnerJobsService {
   /**
    * Finish a job and move its request to the next state. Repeating a result changes nothing.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @param id - Local identifier of the job.
    * @param result - Reported outcome.
    * @returns A promise that resolves when the result is stored.
@@ -120,11 +122,11 @@ export class RunnerJobsService {
    * @throws ConflictException - The lease is wrong or expired, or the job was cancelled.
    * @throws BadRequestException - The result does not fit the job.
    */
-  async finish(runnerId: string, id: string, result: RunnerJobResultDto): Promise<void> {
+  async finish(runner: RunnerAccess, id: string, result: RunnerJobResultDto): Promise<void> {
     await this.prisma.$transaction(async (transaction) => {
       const visible = await transaction.updateJob.findFirst({
         select: { updateRequestId: true },
-        where: { id, updateRequest: { repository: { runnerAssignment: { runnerId } } } },
+        where: { id, updateRequest: { repository: whereRunnerRepository(runner) } },
       });
       const request = visible && (await this.transitions.lock(transaction, visible.updateRequestId));
       const job = request && (await transaction.updateJob.findUnique({ where: { id } }));

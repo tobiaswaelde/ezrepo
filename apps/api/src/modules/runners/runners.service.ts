@@ -8,7 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
-import type { Prisma, Runner } from '../../generated/prisma/client.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   CreatedRunnerDto,
@@ -17,6 +17,7 @@ import {
   type RunnerRepositoryDto,
   type UpdateRunnerDto,
 } from './dto/runner.dto.js';
+import { type RunnerAccess, whereRunnerRepository } from './runner-access.js';
 
 const tokenPrefix = 'ezrepo_runner_';
 
@@ -129,21 +130,32 @@ export class RunnersService {
    * @returns The active runner.
    * @throws UnauthorizedException - The token is unknown or revoked.
    */
-  async authenticate(token: string): Promise<Runner> {
+  async authenticate(token: string): Promise<RunnerAccess> {
     const runner = token.startsWith(tokenPrefix)
       ? await this.prisma.runner.findFirst({ where: { revokedAt: null, tokenHash: this.hash(token) } })
       : null;
     if (!runner) throw new UnauthorizedException();
-    return this.prisma.runner.update({ data: { lastSeenAt: new Date() }, where: { id: runner.id } });
+    await this.recordContact(runner.id);
+    return { id: runner.id };
+  }
+
+  /**
+   * Store when an active runner connected last.
+   *
+   * @param id - Local identifier of the runner.
+   * @returns A promise that resolves when the contact is stored.
+   */
+  async recordContact(id: string): Promise<void> {
+    await this.prisma.runner.updateMany({ data: { lastSeenAt: new Date() }, where: { id, revokedAt: null } });
   }
 
   /**
    * List the enabled repositories assigned to one runner.
    *
-   * @param runnerId - Local identifier of the authenticated runner.
+   * @param runner - Authenticated runner with the repositories of its token.
    * @returns Repository identities without credentials.
    */
-  async listAssignedRepositories(runnerId: string): Promise<RunnerRepositoryDto[]> {
+  async listAssignedRepositories(runner: RunnerAccess): Promise<RunnerRepositoryDto[]> {
     const repositories = await this.prisma.repository.findMany({
       orderBy: [{ owner: 'asc' }, { name: 'asc' }, { id: 'asc' }],
       select: {
@@ -152,7 +164,7 @@ export class RunnersService {
         owner: true,
         providerAccount: { select: { baseUrl: true, providerType: true } },
       },
-      where: { enabled: true, runnerAssignment: { runnerId } },
+      where: { AND: [whereRunnerRepository(runner), { enabled: true }] },
     });
     return repositories.map(({ providerAccount, ...repository }) => ({ ...repository, ...providerAccount }));
   }

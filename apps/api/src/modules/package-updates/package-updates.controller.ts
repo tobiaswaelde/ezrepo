@@ -8,6 +8,7 @@ import {
   ResourceQuery,
 } from '@querry-kit/nest';
 
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { PackageUpdateQueryDto } from './dto/package-update-query.dto.js';
@@ -39,6 +40,7 @@ export class PackageUpdatesController {
    * @throws BadRequestException - The query filters or sorts by an unsupported field.
    */
   @Get()
+  @AcceptsApiToken('packages:read')
   @ApiOperation({ summary: 'Query available package updates' })
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'Visible package updates.', model: PackageUpdateDto })
@@ -68,6 +70,7 @@ export class PackageUpdatesController {
    * @returns Permission-scoped counters, package managers, and inventory ages.
    */
   @Get('overview')
+  @AcceptsApiToken('packages:read')
   @ApiOperation({ summary: 'Summarize available package updates' })
   @ApiOkResponse({ type: PackageUpdateOverviewDto })
   async overview(@Req() request: { user: AuthenticatedUser }): Promise<PackageUpdateOverviewDto> {

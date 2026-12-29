@@ -661,7 +661,8 @@ export interface Runner {
   name: string;
   repositories: Array<{ id: string; name: string; owner: string; repairRules: string[] }>;
   revokedAt: ApiTimestamp | null;
-  tokenPrefix: string;
+  /** Prefix of an own runner token; null for runners that use API tokens. */
+  tokenPrefix: string | null;
 }
 
 /** One-time creation response that contains the runner token. */

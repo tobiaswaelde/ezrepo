@@ -67,7 +67,7 @@ describe('package inventory integration', () => {
   }
 
   it('stores the first inventory as a silent baseline without duplicates', async () => {
-    await service.import(runnerId, repositoryId, inventory(1, [update('a'), update('a'), update('b')]));
+    await service.import({ id: runnerId }, repositoryId, inventory(1, [update('a'), update('a'), update('b')]));
 
     expect(await states()).toEqual({ a: 'AVAILABLE', b: 'AVAILABLE' });
     expect(await prisma.packageUpdate.count({ where: { announcedAt: null } })).toBe(0);
@@ -78,45 +78,49 @@ describe('package inventory integration', () => {
   });
 
   it('changes nothing when an inventory is repeated', async () => {
-    await service.import(runnerId, repositoryId, inventory(1, [update('a')]));
+    await service.import({ id: runnerId }, repositoryId, inventory(1, [update('a')]));
     const before = await prisma.packageUpdate.findMany();
 
-    await service.import(runnerId, repositoryId, inventory(1, [update('a')]));
+    await service.import({ id: runnerId }, repositoryId, inventory(1, [update('a')]));
 
     expect(await prisma.packageUpdate.findMany()).toEqual(before);
   });
 
   it('adds unannounced updates, marks missing ones as gone, and restores them', async () => {
-    await service.import(runnerId, repositoryId, inventory(1, [update('a')]));
-    await service.import(runnerId, repositoryId, inventory(2, [update('b')]));
+    await service.import({ id: runnerId }, repositoryId, inventory(1, [update('a')]));
+    await service.import({ id: runnerId }, repositoryId, inventory(2, [update('b')]));
 
     expect(await states()).toEqual({ a: 'GONE', b: 'AVAILABLE' });
     await expect(prisma.packageUpdate.findMany({ where: { announcedAt: null } })).resolves.toMatchObject([
       { packageName: 'b' },
     ]);
 
-    await service.import(runnerId, repositoryId, inventory(3, [update('a'), update('b')]));
+    await service.import({ id: runnerId }, repositoryId, inventory(3, [update('a'), update('b')]));
     expect(await states()).toEqual({ a: 'AVAILABLE', b: 'AVAILABLE' });
   });
 
   it('rejects older and future inventories without changes', async () => {
-    await service.import(runnerId, repositoryId, inventory(2, [update('a')]));
+    await service.import({ id: runnerId }, repositoryId, inventory(2, [update('a')]));
 
-    await expect(service.import(runnerId, repositoryId, inventory(1, []))).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.import({ id: runnerId }, repositoryId, inventory(1, []))).rejects.toBeInstanceOf(
+      ConflictException,
+    );
     const future = { ...inventory(3, []), capturedAt: new Date(Date.now() + 3_600_000).toISOString() };
-    await expect(service.import(runnerId, repositoryId, future)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.import({ id: runnerId }, repositoryId, future)).rejects.toBeInstanceOf(BadRequestException);
     expect(await states()).toEqual({ a: 'AVAILABLE' });
   });
 
   it('accepts inventories only from the assigned runner', async () => {
     const other = await new RunnersService(prisma).create({ name: 'other', repositoryIds: [] });
 
-    await expect(service.import(other.id, repositoryId, inventory(1, []))).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.import(other, repositoryId, inventory(1, []))).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('serializes concurrent imports', async () => {
     await Promise.allSettled(
-      [1, 2, 3].map((minute) => service.import(runnerId, repositoryId, inventory(minute, [update(`p${minute}`)]))),
+      [1, 2, 3].map((minute) =>
+        service.import({ id: runnerId }, repositoryId, inventory(minute, [update(`p${minute}`)])),
+      ),
     );
 
     const available = await prisma.packageUpdate.findMany({ where: { state: 'AVAILABLE' } });
@@ -127,9 +131,9 @@ describe('package inventory integration', () => {
     const updates = Array.from({ length: 1_000 }, (_, index) => update(`package-${index}`));
     const startedAt = Date.now();
 
-    await service.import(runnerId, repositoryId, inventory(1, updates));
+    await service.import({ id: runnerId }, repositoryId, inventory(1, updates));
     await service.import(
-      runnerId,
+      { id: runnerId },
       repositoryId,
       inventory(
         2,

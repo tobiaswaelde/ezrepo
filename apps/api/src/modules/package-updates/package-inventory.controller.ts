@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, Param, ParseUUIDPipe, Put, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { RunnerAuthGuard, type RunnerRequest } from '../runners/runner-auth.guard.js';
 import { PackageInventoryDto } from './dto/package-inventory.dto.js';
 import { PackageInventoryService } from './package-inventory.service.js';
@@ -30,6 +31,7 @@ export class PackageInventoryController {
    * @throws ConflictException - A newer inventory is already stored.
    */
   @Put(':id/inventory')
+  @AcceptsApiToken('runner:packages')
   @HttpCode(204)
   @ApiOperation({ summary: 'Replace the package inventory of a repository' })
   @ApiNoContentResponse()
@@ -38,6 +40,6 @@ export class PackageInventoryController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: PackageInventoryDto,
   ): Promise<void> {
-    return this.inventories.import(request.runner.id, id, body);
+    return this.inventories.import(request.runner, id, body);
   }
 }

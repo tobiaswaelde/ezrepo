@@ -14,6 +14,9 @@ import type { AuthenticatedUser } from '../auth/types.js';
 import { apiTokenPermissions, type ApiTokenPermission } from './api-token-permissions.js';
 import type { ApiTokenDto, CreateApiTokenDto, CreatedApiTokenDto } from './api-token.dto.js';
 
+/** Marks bearer values that this service issues. */
+export const apiTokenPrefix = 'ezrepo_api_';
+
 const metadata = {
   id: true,
   userId: true,
@@ -29,9 +32,11 @@ const metadata = {
   repositories: { select: { repositoryId: true } },
 } satisfies Prisma.ApiTokenSelect;
 
-/** Reduced request context. No session identity or unrestricted administrator ability is exposed. */
+/** Reduced request context. The owner is only named; neither the role nor an unrestricted ability is exposed. */
 export interface ApiTokenAccess {
   ability: AppAbility;
+  alertRepositoryIds: string[];
+  owner: Pick<AuthenticatedUser, 'authProvider' | 'id' | 'username'>;
   permissions: ApiTokenPermission[];
   repositoryIds: string[];
   runnerId: string | null;
@@ -124,7 +129,7 @@ export class ApiTokenService {
       !scope.alertRepositoryIds.length
     )
       throw new ForbiddenException();
-    const token = `ezrepo_api_${randomBytes(32).toString('base64url')}`;
+    const token = `${apiTokenPrefix}${randomBytes(32).toString('base64url')}`;
     const record = await this.prisma.apiToken.create({
       select: metadata,
       data: {
@@ -176,6 +181,8 @@ export class ApiTokenService {
     if (!used.count) throw new UnauthorizedException();
     return {
       ability: this.abilities.createForApiToken(permissions, repositoryIds, alertRepositoryIds),
+      alertRepositoryIds,
+      owner: { authProvider: record.user.authProvider, id: record.user.id, username: record.user.username },
       permissions,
       repositoryIds,
       runnerId,

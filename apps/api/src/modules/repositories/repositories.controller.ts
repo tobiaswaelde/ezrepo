@@ -37,6 +37,7 @@ import {
 
 import { ENV } from '../../config/env.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { RepositoryQueryDto } from './dto/repository-query.dto.js';
@@ -128,6 +129,7 @@ export class RepositoriesController {
    * @returns The visible resource page and its query metadata.
    */
   @Get()
+  @AcceptsApiToken('repositories:read')
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'Tracked repositories.', model: RepositoryDto })
   @ApiErrorResponses({ badRequestDescription: 'Invalid repository query.' })
@@ -178,6 +180,7 @@ export class RepositoriesController {
    * @throws NotFoundException - When the resource is missing or not visible to the authenticated user.
    */
   @Get(':id')
+  @AcceptsApiToken('repositories:read')
   @ApiOkResponse({ type: RepositoryDetailDto })
   async findById(@Req() request: { user: AuthenticatedUser }, @Param('id') id: string): Promise<RepositoryDetailDto> {
     const ability = await this.repositories.getReadAbility(request.user);

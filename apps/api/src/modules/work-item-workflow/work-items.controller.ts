@@ -8,6 +8,7 @@ import {
   ResourceQuery,
 } from '@querry-kit/nest';
 
+import { AcceptsApiToken } from '../api-tokens/accepts-api-token.decorator.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import { WorkItemCommentsDto } from './dto/work-item-comments.dto.js';
@@ -53,6 +54,7 @@ export class WorkItemsController {
    * @throws BadRequestException - The query contains custom conditions or sort orders.
    */
   @Get()
+  @AcceptsApiToken('work-items:read')
   @ApiOperation({ summary: 'Query the inbox' })
   @ApiResourceQuery()
   @ApiPaginatedResponse({ description: 'Visible work items.', model: WorkItemDto })
@@ -77,6 +79,7 @@ export class WorkItemsController {
    * @returns Number of items per view.
    */
   @Get('summary')
+  @AcceptsApiToken('work-items:read')
   @ApiOperation({ summary: 'Count the items of the inbox' })
   @ApiOkResponse({ type: WorkItemSummaryDto })
   async summary(@Req() request: { user: AuthenticatedUser }): Promise<WorkItemSummaryDto> {
@@ -92,6 +95,7 @@ export class WorkItemsController {
    * @throws NotFoundException - The item does not exist or is not visible.
    */
   @Get(':id')
+  @AcceptsApiToken('work-items:read')
   @ApiOperation({ summary: 'Get a work item with its history' })
   @ApiOkResponse({ type: WorkItemDetailDto })
   async findById(
@@ -110,6 +114,7 @@ export class WorkItemsController {
    * @throws NotFoundException - The item does not exist or is not visible.
    */
   @Get(':id/comments')
+  @AcceptsApiToken('work-items:read')
   @ApiOperation({ summary: 'Read the comments of a work item' })
   @ApiOkResponse({ type: WorkItemCommentsDto })
   async findComments(
