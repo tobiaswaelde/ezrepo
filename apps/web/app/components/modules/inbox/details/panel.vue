@@ -42,6 +42,7 @@
             <ModulesInboxDecisionActions
               :deciding="deciding"
               :decisions="item.decisions"
+              :merges="item.mergesAfterApproval"
               @decide="emit('decide', $event)"
             />
             <UButton
@@ -57,9 +58,7 @@
               :to="subject.url"
             />
           </div>
-          <p v-if="item.decisions.includes('APPROVE')" class="text-sm text-muted">
-            {{ $t('inbox.details.approveNote') }}
-          </p>
+          <ModulesInboxDetailsApprovalNote :item="item" />
           <UAlert
             v-if="item.updateRequestId"
             color="info"
@@ -104,6 +103,7 @@
       data-inbox-action-bar
       :deciding="deciding"
       :decisions="item.decisions"
+      :merges="item.mergesAfterApproval"
       @decide="emit('decide', $event)"
     />
   </section>

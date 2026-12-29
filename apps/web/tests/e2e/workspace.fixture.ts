@@ -14,6 +14,7 @@ const repository = {
   id: 'repository-1',
   issueRetentionDays: null,
   labelsEnabledAt: null,
+  mergesEnabledAt: null,
   lastSyncAt: timestamp,
   name: 'ezrepo',
   owner: 'tobiaswaelde',

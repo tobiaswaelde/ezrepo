@@ -1078,7 +1078,9 @@
       "description": "Um runner na tua rede executa estes passos. O próprio ezRepo continua só de leitura.",
       "labels": "Mostrar o estado como etiqueta",
       "labelsDescription": "Aplica-se às alterações de estado a partir de agora. O runner precisa de um token com permissão para alterar etiquetas.",
-      "error": "Não foi possível guardar a definição."
+      "error": "Não foi possível guardar a definição.",
+      "merges": "Fazer merge de pull requests aprovados",
+      "mergesDescription": "Aplica-se às aprovações a partir de agora. O runner só faz merge do commit aprovado depois de todas as verificações passarem."
     }
   },
   "securityAlerts": {
@@ -1388,7 +1390,9 @@
       "REJECT": "Rejeitar",
       "APPROVE": "Aprovar",
       "WITHDRAW": "Retirar aprovação",
-      "RECONSIDER": "Reconsiderar"
+      "RECONSIDER": "Reconsiderar",
+      "APPROVE_AND_MERGE": "Aprovar e fazer merge",
+      "RETRY": "Reiniciar"
     },
     "rejected": "Rejeitados: {count}",
     "rejectSkipped": "Não rejeitados porque mudaram: {count}",
@@ -1408,7 +1412,18 @@
       "ACCESS_LOST": "A aprovação expirou porque o utilizador perdeu o acesso",
       "CLOSED": "Fechado no fornecedor",
       "MERGED": "Integrado",
-      "REOPENED": "Reaberto no fornecedor"
+      "REOPENED": "Reaberto no fornecedor",
+      "CHECKS_FAILED": "Uma verificação falhou",
+      "CHECKS_MISSING": "Nenhuma verificação apareceu numa hora",
+      "HEAD_CHANGED": "O pull request tem um novo commit",
+      "TARGET_CHANGED": "O branch de destino mudou",
+      "CONFLICT": "O pull request tem conflitos com o branch de destino",
+      "CHECKS_NOT_PASSED": "Nem todas as verificações foram aprovadas ou falta uma revisão obrigatória",
+      "NO_CHANGE": "O agente não alterou nada",
+      "NOT_ALLOWED": "O runner não permite este passo",
+      "SESSION_FAILED": "A conversa com o agente falhou",
+      "TIME_LIMIT": "O limite de tempo foi atingido",
+      "INTERNAL": "O runner comunicou um erro"
     },
     "details": {
       "select": "Selecione uma entrada para a ler.",
@@ -1423,7 +1438,11 @@
       "changedTitle": "Esta entrada mudou",
       "changedDescription": "A sua decisão não foi guardada. Verifique o conteúdo atual e decida novamente.",
       "history": "Histórico",
-      "openInInbox": "Abrir na caixa de entrada"
+      "openInInbox": "Abrir na caixa de entrada",
+      "mergeNote": "A sua aprovação aplica-se apenas a esta versão. O runner faz o merge assim que todas as verificações passarem.",
+      "mergeFailed": "Não foi feito o merge do pull request",
+      "failed": "O último passo falhou",
+      "approvalUnavailable": "Ainda não é possível aprovar"
     },
     "comments": {
       "title": "Comentários",
@@ -1434,7 +1453,11 @@
       "UNAVAILABLE": "Não foi possível carregar os comentários."
     },
     "undo": "Anular",
-    "undoError": "Já não é possível anular."
+    "undoError": "Já não é possível anular.",
+    "blockers": {
+      "DRAFT": "O pull request é um rascunho. Marque-o primeiro como pronto para revisão no fornecedor.",
+      "NO_CHECKS": "Ainda não são conhecidas verificações para este commit. Só é feito merge de pull requests com verificações aprovadas."
+    }
   },
   "pageErrors": {
     "title": "Não foi possível carregar: {parts}",

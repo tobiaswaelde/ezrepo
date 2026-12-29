@@ -1078,7 +1078,9 @@
       "description": "Un runner nella tua rete esegue questi passaggi. ezRepo resta in sola lettura.",
       "labels": "Mostra lo stato come etichetta",
       "labelsDescription": "Si applica ai cambi di stato da ora in poi. Il runner ha bisogno di un token con l’autorizzazione a modificare le etichette.",
-      "error": "Impossibile salvare l’impostazione."
+      "error": "Impossibile salvare l’impostazione.",
+      "merges": "Unisci le pull request approvate",
+      "mergesDescription": "Vale per le approvazioni da ora in poi. Il runner unisce solo il commit approvato dopo che tutti i controlli sono superati."
     }
   },
   "securityAlerts": {
@@ -1388,7 +1390,9 @@
       "REJECT": "Rifiuta",
       "APPROVE": "Approva",
       "WITHDRAW": "Revoca approvazione",
-      "RECONSIDER": "Riconsidera"
+      "RECONSIDER": "Riconsidera",
+      "APPROVE_AND_MERGE": "Approva e unisci",
+      "RETRY": "Riavvia"
     },
     "rejected": "Rifiutati: {count}",
     "rejectSkipped": "Non rifiutati perché modificati: {count}",
@@ -1408,7 +1412,18 @@
       "ACCESS_LOST": "Approvazione scaduta perché l’utente non ha più accesso",
       "CLOSED": "Chiuso presso il provider",
       "MERGED": "Unito",
-      "REOPENED": "Riaperto presso il provider"
+      "REOPENED": "Riaperto presso il provider",
+      "CHECKS_FAILED": "Un controllo non è riuscito",
+      "CHECKS_MISSING": "Nessun controllo è comparso entro un’ora",
+      "HEAD_CHANGED": "La pull request ha un nuovo commit",
+      "TARGET_CHANGED": "Il branch di destinazione è cambiato",
+      "CONFLICT": "La pull request è in conflitto con il branch di destinazione",
+      "CHECKS_NOT_PASSED": "Non tutti i controlli sono superati o manca una revisione obbligatoria",
+      "NO_CHANGE": "L’agente non ha modificato nulla",
+      "NOT_ALLOWED": "Il runner non consente questo passaggio",
+      "SESSION_FAILED": "La chat con l’agente non è riuscita",
+      "TIME_LIMIT": "Il limite di tempo è stato raggiunto",
+      "INTERNAL": "Il runner ha segnalato un errore"
     },
     "details": {
       "select": "Seleziona una voce per leggerla.",
@@ -1423,7 +1438,11 @@
       "changedTitle": "Questa voce è cambiata",
       "changedDescription": "La tua decisione non è stata salvata. Controlla il contenuto attuale e decidi di nuovo.",
       "history": "Cronologia",
-      "openInInbox": "Apri nella posta in arrivo"
+      "openInInbox": "Apri nella posta in arrivo",
+      "mergeNote": "La tua approvazione vale solo per questa versione. Il runner la unisce non appena tutti i controlli sono superati.",
+      "mergeFailed": "La pull request non è stata unita",
+      "failed": "L’ultimo passaggio non è riuscito",
+      "approvalUnavailable": "L’approvazione non è ancora possibile"
     },
     "comments": {
       "title": "Commenti",
@@ -1434,7 +1453,11 @@
       "UNAVAILABLE": "Impossibile caricare i commenti."
     },
     "undo": "Annulla",
-    "undoError": "Non è più possibile annullare."
+    "undoError": "Non è più possibile annullare.",
+    "blockers": {
+      "DRAFT": "La pull request è una bozza. Contrassegnala prima come pronta per la revisione presso il provider.",
+      "NO_CHECKS": "Per questo commit non sono ancora noti controlli. Vengono unite solo le pull request con controlli superati."
+    }
   },
   "pageErrors": {
     "title": "Impossibile caricare: {parts}",

@@ -82,6 +82,30 @@ test.describe('wide screens', () => {
     await expect(details.getByText('Select an entry to read it.')).toBeVisible();
   });
 
+  test('name the merge as the effect of an approval', async ({ page }) => {
+    await mockInbox(page, [createItem('item-41', { kind: 'PULL_REQUEST', mergesAfterApproval: true })]);
+    await page.goto('/inbox/item-41');
+    const details = page.locator('[data-inbox-details]');
+    await expect(details.getByText(/The runner merges it as soon as all checks have passed/)).toBeVisible();
+    await details.getByRole('button', { name: 'Approve and merge' }).click();
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  });
+
+  for (const [approvalBlocker, reason] of [
+    ['DRAFT', 'The pull request is a draft.'],
+    ['NO_CHECKS', 'No checks are known for this commit yet.'],
+  ] as const)
+    test(`explain why an approval is not possible: ${approvalBlocker}`, async ({ page }) => {
+      const overrides = { approvalBlocker, decisions: ['REJECT'], mergesAfterApproval: true };
+      await mockInbox(page, [createItem('item-41', { kind: 'PULL_REQUEST', ...overrides })]);
+      await page.goto('/inbox/item-41');
+      const details = page.locator('[data-inbox-details]');
+      await expect(details.getByText('Approval is not possible yet')).toBeVisible();
+      await expect(details.getByText(reason)).toBeVisible();
+      await expect(details.getByRole('button', { name: 'Reject' })).toBeVisible();
+      await expect(details.getByRole('button', { name: /Approve/ })).toHaveCount(0);
+    });
+
   test('show viewers no actions and link package updates', async ({ page }) => {
     await mockInbox(
       page,
@@ -160,6 +184,33 @@ for (const width of [360, 768]) {
     });
   });
 }
+
+for (const [locale, texts] of [
+  ['en', { failed: 'The pull request was not merged', retry: 'Start again' }],
+  ['de', { failed: 'Der Pull Request wurde nicht zusammengeführt', retry: 'Neu starten' }],
+] as const)
+  test(`starts a failed merge again in ${locale}`, async ({ page }, testInfo) => {
+    const failed = {
+      decisions: ['RETRY', 'REJECT'],
+      kind: 'PULL_REQUEST',
+      mergesAfterApproval: true,
+      state: 'FAILED',
+      stateReason: 'CONFLICT',
+    };
+    await page.context().addCookies([{ name: 'ezrepo-locale', url: 'http://127.0.0.1:3000', value: locale }]);
+    await mockInbox(page, [createItem('item-41', failed)]);
+    await page.goto('/inbox/item-41');
+    const details = page.locator('[data-inbox-details]');
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ height: 900, width });
+      await expect(details.getByText(texts.failed)).toBeVisible();
+      await expect(details.getByRole('button', { name: texts.retry })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.screenshot({ path: testInfo.outputPath(`failed-merge-${locale}-${width}.png`) });
+    }
+    await details.getByRole('button', { name: texts.retry }).click();
+    await expect(page).toHaveURL(/\/inbox(?:\?.*)?$/);
+  });
 
 test('shows the German texts on a phone', async ({ page }, testInfo) => {
   await page.setViewportSize({ height: 780, width: 360 });

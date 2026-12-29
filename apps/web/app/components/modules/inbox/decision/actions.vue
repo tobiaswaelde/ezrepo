@@ -9,7 +9,7 @@
       :color="presentation[kind].color"
       :disabled="deciding !== null && deciding !== kind"
       :icon="presentation[kind].icon"
-      :label="$t(`inbox.actions.${kind}`)"
+      :label="$t(`inbox.actions.${merges && kind === 'APPROVE' ? 'APPROVE_AND_MERGE' : kind}`)"
       :loading="deciding === kind"
       :variant="presentation[kind].variant"
       @click="emit('decide', kind)"
@@ -27,6 +27,8 @@ const props = defineProps<{
   compact?: boolean;
   deciding: AvailableWorkItemDecision | null;
   decisions: AvailableWorkItemDecision[];
+  /** Names the merge as the effect of an approval. */
+  merges: boolean;
 }>();
 const emit = defineEmits<{ decide: [kind: AvailableWorkItemDecision] }>();
 
@@ -34,9 +36,10 @@ const presentation: Record<AvailableWorkItemDecision, Pick<ButtonProps, 'color' 
   APPROVE: { color: 'primary', icon: 'i-lucide-check', variant: 'solid' },
   RECONSIDER: { color: 'primary', icon: 'i-lucide-rotate-ccw', variant: 'solid' },
   REJECT: { color: 'neutral', icon: 'i-lucide-x', variant: 'outline' },
+  RETRY: { color: 'primary', icon: 'i-lucide-rotate-cw', variant: 'solid' },
   WITHDRAW: { color: 'neutral', icon: 'i-lucide-undo-2', variant: 'outline' },
 };
-const priority: AvailableWorkItemDecision[] = ['APPROVE', 'RECONSIDER', 'WITHDRAW', 'REJECT'];
+const priority: AvailableWorkItemDecision[] = ['APPROVE', 'RETRY', 'RECONSIDER', 'WITHDRAW', 'REJECT'];
 const ordered = computed(() => {
   const decisions = priority.filter((kind) => props.decisions.includes(kind));
   return props.compact ? decisions.reverse() : decisions;

@@ -13,10 +13,19 @@
     />
     <USwitch
       :description="$t('repositoryDetails.automation.labelsDescription')"
+      :disabled="saving !== null"
       :label="$t('repositoryDetails.automation.labels')"
-      :loading="saving"
+      :loading="saving === 'labelsEnabled'"
       :model-value="repository.labelsEnabledAt !== null"
-      @update:model-value="saveLabels"
+      @update:model-value="save('labelsEnabled', $event)"
+    />
+    <USwitch
+      :description="$t('repositoryDetails.automation.mergesDescription')"
+      :disabled="saving !== null"
+      :label="$t('repositoryDetails.automation.merges')"
+      :loading="saving === 'mergesEnabled'"
+      :model-value="repository.mergesEnabledAt !== null"
+      @update:model-value="save('mergesEnabled', $event)"
     />
   </UCard>
 </template>
@@ -28,21 +37,24 @@ import type { Repository } from '~/types/api/resources';
 const props = defineProps<{ repository: Repository }>();
 const emit = defineEmits<{ updated: [repository: Repository] }>();
 
+type Automation = 'labelsEnabled' | 'mergesEnabled';
+
 const api = useEzRepoApi();
-const saving = ref(false);
+const saving = ref<Automation | null>(null);
 const saveError = ref(false);
 
-/** Let the runner mirror later status changes as labels, or stop it. */
-async function saveLabels(labelsEnabled: boolean): Promise<void> {
-  saving.value = true;
+/** Let the runner act on later decisions and status changes, or stop it. */
+async function save(automation: Automation, enabled: boolean): Promise<void> {
+  saving.value = automation;
   saveError.value = false;
   try {
-    const { labelsEnabledAt } = (await api.repositories.update(props.repository.id, { labelsEnabled })).data;
-    emit('updated', { ...props.repository, labelsEnabledAt });
+    const { data } = await api.repositories.update(props.repository.id, { [automation]: enabled });
+    const { labelsEnabledAt, mergesEnabledAt } = data;
+    emit('updated', { ...props.repository, labelsEnabledAt, mergesEnabledAt });
   } catch {
     saveError.value = true;
   } finally {
-    saving.value = false;
+    saving.value = null;
   }
 }
 </script>

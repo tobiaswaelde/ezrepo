@@ -1078,7 +1078,9 @@
       "description": "A runner in your network performs these steps. ezRepo itself stays read-only.",
       "labels": "Show the status as a label",
       "labelsDescription": "Applies to status changes from now on. The runner needs a token with the permission to update labels.",
-      "error": "The setting could not be saved."
+      "error": "The setting could not be saved.",
+      "merges": "Merge approved pull requests",
+      "mergesDescription": "Applies to approvals from now on. The runner merges only the approved commit after all checks have passed."
     }
   },
   "securityAlerts": {
@@ -1388,7 +1390,9 @@
       "REJECT": "Reject",
       "APPROVE": "Approve",
       "WITHDRAW": "Withdraw approval",
-      "RECONSIDER": "Reconsider"
+      "RECONSIDER": "Reconsider",
+      "APPROVE_AND_MERGE": "Approve and merge",
+      "RETRY": "Start again"
     },
     "rejected": "Rejected: {count}",
     "rejectSkipped": "Not rejected because they changed: {count}",
@@ -1408,7 +1412,18 @@
       "ACCESS_LOST": "Approval expired because the user lost access",
       "CLOSED": "Closed at the provider",
       "MERGED": "Merged",
-      "REOPENED": "Opened again at the provider"
+      "REOPENED": "Opened again at the provider",
+      "CHECKS_FAILED": "A check failed",
+      "CHECKS_MISSING": "No check appeared within an hour",
+      "HEAD_CHANGED": "The pull request has a new commit",
+      "TARGET_CHANGED": "The target branch changed",
+      "CONFLICT": "The pull request has conflicts with the target branch",
+      "CHECKS_NOT_PASSED": "Not all checks have passed, or a required review is missing",
+      "NO_CHANGE": "The agent changed nothing",
+      "NOT_ALLOWED": "The runner does not allow this step",
+      "SESSION_FAILED": "The chat with the agent failed",
+      "TIME_LIMIT": "The time limit was reached",
+      "INTERNAL": "The runner reported an error"
     },
     "details": {
       "select": "Select an entry to read it.",
@@ -1423,7 +1438,11 @@
       "changedTitle": "This entry has changed",
       "changedDescription": "Your decision was not saved. Check the current content and decide again.",
       "history": "History",
-      "openInInbox": "Open in the inbox"
+      "openInInbox": "Open in the inbox",
+      "mergeNote": "Your approval applies to this version only. The runner merges it as soon as all checks have passed.",
+      "mergeFailed": "The pull request was not merged",
+      "failed": "The last step failed",
+      "approvalUnavailable": "Approval is not possible yet"
     },
     "comments": {
       "title": "Comments",
@@ -1434,7 +1453,11 @@
       "UNAVAILABLE": "The comments could not be loaded."
     },
     "undo": "Undo",
-    "undoError": "This can no longer be undone."
+    "undoError": "This can no longer be undone.",
+    "blockers": {
+      "DRAFT": "The pull request is a draft. Mark it as ready for review at the provider first.",
+      "NO_CHECKS": "No checks are known for this commit yet. Only pull requests with passed checks are merged."
+    }
   },
   "pageErrors": {
     "title": "Could not load: {parts}",

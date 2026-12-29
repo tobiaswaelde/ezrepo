@@ -1078,7 +1078,9 @@
       "description": "Un runner de ton réseau effectue ces étapes. ezRepo reste en lecture seule.",
       "labels": "Afficher le statut comme étiquette",
       "labelsDescription": "S’applique aux changements de statut à partir de maintenant. Le runner a besoin d’un jeton autorisé à modifier les étiquettes.",
-      "error": "Le réglage n’a pas pu être enregistré."
+      "error": "Le réglage n’a pas pu être enregistré.",
+      "merges": "Fusionner les pull requests approuvées",
+      "mergesDescription": "S’applique aux approbations à partir de maintenant. Le runner ne fusionne que le commit approuvé, une fois toutes les vérifications réussies."
     }
   },
   "securityAlerts": {
@@ -1388,7 +1390,9 @@
       "REJECT": "Refuser",
       "APPROVE": "Approuver",
       "WITHDRAW": "Retirer l’approbation",
-      "RECONSIDER": "Reconsidérer"
+      "RECONSIDER": "Reconsidérer",
+      "APPROVE_AND_MERGE": "Approuver et fusionner",
+      "RETRY": "Relancer"
     },
     "rejected": "Refusés : {count}",
     "rejectSkipped": "Non refusés car ils ont changé : {count}",
@@ -1408,7 +1412,18 @@
       "ACCESS_LOST": "Approbation expirée car l’utilisateur n’a plus accès",
       "CLOSED": "Fermé chez le fournisseur",
       "MERGED": "Fusionné",
-      "REOPENED": "Rouvert chez le fournisseur"
+      "REOPENED": "Rouvert chez le fournisseur",
+      "CHECKS_FAILED": "Une vérification a échoué",
+      "CHECKS_MISSING": "Aucune vérification n’est apparue en une heure",
+      "HEAD_CHANGED": "La pull request a un nouveau commit",
+      "TARGET_CHANGED": "La branche cible a changé",
+      "CONFLICT": "La pull request est en conflit avec la branche cible",
+      "CHECKS_NOT_PASSED": "Toutes les vérifications n’ont pas réussi ou une revue requise manque",
+      "NO_CHANGE": "L’agent n’a rien modifié",
+      "NOT_ALLOWED": "Le runner n’autorise pas cette étape",
+      "SESSION_FAILED": "La conversation avec l’agent a échoué",
+      "TIME_LIMIT": "La limite de temps a été atteinte",
+      "INTERNAL": "Le runner a signalé une erreur"
     },
     "details": {
       "select": "Sélectionnez une entrée pour la lire.",
@@ -1423,7 +1438,11 @@
       "changedTitle": "Cette entrée a changé",
       "changedDescription": "Votre décision n’a pas été enregistrée. Vérifiez le contenu actuel et décidez à nouveau.",
       "history": "Historique",
-      "openInInbox": "Ouvrir dans la boîte de réception"
+      "openInInbox": "Ouvrir dans la boîte de réception",
+      "mergeNote": "Votre approbation ne vaut que pour cette version. Le runner la fusionne dès que toutes les vérifications ont réussi.",
+      "mergeFailed": "La pull request n’a pas été fusionnée",
+      "failed": "La dernière étape a échoué",
+      "approvalUnavailable": "L’approbation n’est pas encore possible"
     },
     "comments": {
       "title": "Commentaires",
@@ -1434,7 +1453,11 @@
       "UNAVAILABLE": "Les commentaires n’ont pas pu être chargés."
     },
     "undo": "Annuler",
-    "undoError": "Cette action ne peut plus être annulée."
+    "undoError": "Cette action ne peut plus être annulée.",
+    "blockers": {
+      "DRAFT": "La pull request est un brouillon. Marquez-la d’abord comme prête pour la revue chez le fournisseur.",
+      "NO_CHECKS": "Aucune vérification n’est encore connue pour ce commit. Seules les pull requests dont les vérifications ont réussi sont fusionnées."
+    }
   },
   "pageErrors": {
     "title": "Chargement impossible : {parts}",

@@ -24,6 +24,7 @@ export function createItem(id: string, overrides: Record<string, unknown> = {}) 
     url: `https://github.test/example/shop/issues/${number}`,
   };
   return {
+    approvalBlocker: null as string | null,
     decisions: ['APPROVE', 'REJECT'],
     excerpt: `Problem Description of ${title}`,
     fingerprint: number.padEnd(64, 'a'),
@@ -41,6 +42,7 @@ export function createItem(id: string, overrides: Record<string, unknown> = {}) 
     id,
     issue: kind === 'ISSUE' ? { ...base, milestone: 'v2' } : null,
     kind,
+    mergesAfterApproval: false,
     number,
     providerCreatedAt: '2026-12-28T10:00:00.000Z',
     pullRequest:
@@ -60,7 +62,7 @@ export function createItem(id: string, overrides: Record<string, unknown> = {}) 
     repositoryOwner: 'example',
     state: 'NEW',
     stateChangedAt: '2026-12-28T10:00:00.000Z',
-    stateReason: 'FOUND',
+    stateReason: 'FOUND' as string | null,
     title,
     updateRequestId: null,
     ...overrides,
@@ -155,6 +157,7 @@ export async function mockInbox(page: Page, items: Item[], role = 'MANAGER'): Pr
       APPROVE: ['APPROVED', ['WITHDRAW']],
       RECONSIDER: ['NEW', ['APPROVE', 'REJECT']],
       REJECT: ['REJECTED', ['RECONSIDER']],
+      RETRY: ['APPROVED', ['WITHDRAW']],
       WITHDRAW: ['NEW', ['APPROVE', 'REJECT']],
     }[kind] as [string, string[]];
     const transition = { ...item.history[0]!, fromState: item.state, toState: state };

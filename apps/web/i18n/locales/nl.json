@@ -1078,7 +1078,9 @@
       "description": "Een runner in je netwerk voert deze stappen uit. ezRepo zelf blijft alleen-lezen.",
       "labels": "Status als label tonen",
       "labelsDescription": "Geldt voor statuswijzigingen vanaf nu. De runner heeft een token nodig met het recht om labels te wijzigen.",
-      "error": "De instelling kon niet worden opgeslagen."
+      "error": "De instelling kon niet worden opgeslagen.",
+      "merges": "Goedgekeurde pull requests mergen",
+      "mergesDescription": "Geldt voor goedkeuringen vanaf nu. De runner merget alleen de goedgekeurde commit nadat alle controles zijn geslaagd."
     }
   },
   "securityAlerts": {
@@ -1388,7 +1390,9 @@
       "REJECT": "Afwijzen",
       "APPROVE": "Goedkeuren",
       "WITHDRAW": "Goedkeuring intrekken",
-      "RECONSIDER": "Heroverwegen"
+      "RECONSIDER": "Heroverwegen",
+      "APPROVE_AND_MERGE": "Goedkeuren en mergen",
+      "RETRY": "Opnieuw starten"
     },
     "rejected": "Afgewezen: {count}",
     "rejectSkipped": "Niet afgewezen omdat ze zijn gewijzigd: {count}",
@@ -1408,7 +1412,18 @@
       "ACCESS_LOST": "Goedkeuring vervallen omdat de gebruiker geen toegang meer heeft",
       "CLOSED": "Gesloten bij de provider",
       "MERGED": "Samengevoegd",
-      "REOPENED": "Heropend bij de provider"
+      "REOPENED": "Heropend bij de provider",
+      "CHECKS_FAILED": "Een controle is mislukt",
+      "CHECKS_MISSING": "Er verscheen binnen een uur geen controle",
+      "HEAD_CHANGED": "De pull request heeft een nieuwe commit",
+      "TARGET_CHANGED": "De doelbranch is gewijzigd",
+      "CONFLICT": "De pull request heeft conflicten met de doelbranch",
+      "CHECKS_NOT_PASSED": "Niet alle controles zijn geslaagd of een vereiste review ontbreekt",
+      "NO_CHANGE": "De agent heeft niets gewijzigd",
+      "NOT_ALLOWED": "De runner staat deze stap niet toe",
+      "SESSION_FAILED": "De chat met de agent is mislukt",
+      "TIME_LIMIT": "De tijdslimiet is bereikt",
+      "INTERNAL": "De runner meldde een fout"
     },
     "details": {
       "select": "Selecteer een item om het te lezen.",
@@ -1423,7 +1438,11 @@
       "changedTitle": "Dit item is gewijzigd",
       "changedDescription": "Je beslissing is niet opgeslagen. Controleer de huidige inhoud en beslis opnieuw.",
       "history": "Geschiedenis",
-      "openInInbox": "Openen in de inbox"
+      "openInInbox": "Openen in de inbox",
+      "mergeNote": "Je goedkeuring geldt alleen voor deze versie. De runner merget die zodra alle controles zijn geslaagd.",
+      "mergeFailed": "De pull request is niet gemerged",
+      "failed": "De laatste stap is mislukt",
+      "approvalUnavailable": "Goedkeuren is nog niet mogelijk"
     },
     "comments": {
       "title": "Reacties",
@@ -1434,7 +1453,11 @@
       "UNAVAILABLE": "De reacties konden niet worden geladen."
     },
     "undo": "Ongedaan maken",
-    "undoError": "Dit kan niet meer ongedaan worden gemaakt."
+    "undoError": "Dit kan niet meer ongedaan worden gemaakt.",
+    "blockers": {
+      "DRAFT": "De pull request is een concept. Markeer hem eerst bij de provider als klaar voor review.",
+      "NO_CHECKS": "Voor deze commit zijn nog geen controles bekend. Alleen pull requests met geslaagde controles worden gemerged."
+    }
   },
   "pageErrors": {
     "title": "Kon niet worden geladen: {parts}",

@@ -12,6 +12,7 @@ const repository = {
   id: 'repository-1',
   issueRetentionDays: 14,
   labelsEnabledAt: null,
+  mergesEnabledAt: null,
   lastSyncAt: '2020-01-01T00:00:00.000Z',
   members: [],
   name: 'ezrepo',
@@ -257,6 +258,29 @@ test('turns on status labels and keeps the switch off after an error', async ({ 
     await page.setViewportSize({ height: 900, width });
     await labels.scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath(`automation-${width}.png`) });
+  }
+});
+
+test('turns on merges of approved pull requests', async ({ page }, testInfo) => {
+  const changes: unknown[] = [];
+  await mockViewerShell(page, 'SYSTEM_ADMIN');
+  await page.context().addCookies([{ name: 'ezrepo-locale', url: 'http://127.0.0.1:3000', value: 'de' }]);
+  await page.route('**/api/v1/repositories/repository-1', (route) => {
+    if (route.request().method() !== 'PATCH') return route.fulfill({ json: repository });
+    changes.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ...repository, mergesEnabledAt: '2026-12-29T08:00:00.000Z' } });
+  });
+  await page.goto('/repositories/repository-1');
+  const merges = page.getByRole('switch', { name: 'Freigegebene Pull Requests mergen' });
+  await merges.click();
+  await expect(merges).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Status als Label anzeigen' })).not.toBeChecked();
+  expect(changes).toEqual([{ mergesEnabled: true }]);
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ height: 900, width });
+    await merges.scrollIntoViewIfNeeded();
+    await expect(merges).toBeInViewport();
+    await page.screenshot({ path: testInfo.outputPath(`merges-${width}.png`) });
   }
 });
 

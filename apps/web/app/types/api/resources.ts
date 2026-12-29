@@ -273,6 +273,7 @@ export interface Repository {
   issueRetentionDays: number | null;
   /** Time since which a runner mirrors the status as a label; null while disabled. */
   labelsEnabledAt: ApiTimestamp | null;
+  mergesEnabledAt: ApiTimestamp | null;
   lastSyncAt: ApiTimestamp | null;
   members: RepositoryMemberSummary[];
   name: string;
@@ -937,14 +938,31 @@ export interface HealthResponse {
 export type WorkItemKind = 'ISSUE' | 'PULL_REQUEST';
 
 /** Cause of an automatic status change. */
-export type WorkItemStateReason = 'FOUND' | 'CONTENT_CHANGED' | 'ACCESS_LOST' | 'CLOSED' | 'MERGED' | 'REOPENED';
+export type WorkItemStateReason =
+  | 'FOUND'
+  | 'CONTENT_CHANGED'
+  | 'ACCESS_LOST'
+  | 'CLOSED'
+  | 'MERGED'
+  | 'REOPENED'
+  | 'CHECKS_FAILED'
+  | 'CHECKS_MISSING'
+  | 'HEAD_CHANGED'
+  | 'TARGET_CHANGED'
+  | 'CONFLICT'
+  | 'CHECKS_NOT_PASSED'
+  | 'NO_CHANGE'
+  | 'NOT_ALLOWED'
+  | 'SESSION_FAILED'
+  | 'TIME_LIMIT'
+  | 'INTERNAL';
 
 export type WorkItemView = 'NEEDS_DECISION' | 'IN_PROGRESS' | 'FINISHED';
 
-/** Decisions that users can make without automation. */
-export type AvailableWorkItemDecision = 'APPROVE' | 'REJECT' | 'WITHDRAW' | 'RECONSIDER';
+/** Decisions that users can make without agent tasks. */
+export type AvailableWorkItemDecision = 'APPROVE' | 'REJECT' | 'WITHDRAW' | 'RECONSIDER' | 'RETRY';
 
-export type WorkItemDecisionKind = AvailableWorkItemDecision | 'APPROVE_PLAN' | 'REQUEST_CHANGES' | 'RETRY';
+export type WorkItemDecisionKind = AvailableWorkItemDecision | 'APPROVE_PLAN' | 'REQUEST_CHANGES';
 
 /** Entry of the inbox without its full description. */
 export interface WorkItem {
@@ -977,10 +995,14 @@ export interface WorkItemTransition {
 
 /** Entry of the inbox with its content and history. */
 export interface WorkItemDetail extends WorkItem {
+  /** Reason why a pull request cannot be approved while an approval would merge it. */
+  approvalBlocker: 'DRAFT' | 'NO_CHECKS' | null;
   /** Identifies the displayed content and is required for decisions. */
   fingerprint: string;
   history: WorkItemTransition[];
   issue: Issue | null;
+  /** Whether the runner merges the pull request after an approval and passed checks. */
+  mergesAfterApproval: boolean;
   pullRequest: PullRequest | null;
 }
 

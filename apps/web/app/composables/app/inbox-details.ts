@@ -8,6 +8,7 @@ import type { AvailableWorkItemDecision, WorkItemDetail } from '~/types/api/reso
 const oppositeDecisions: Partial<Record<AvailableWorkItemDecision, AvailableWorkItemDecision>> = {
   APPROVE: 'WITHDRAW',
   REJECT: 'RECONSIDER',
+  RETRY: 'WITHDRAW',
 };
 
 const isConflict = (error: unknown): boolean => isAxiosError(error) && error.response?.status === 409;

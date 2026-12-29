@@ -1078,7 +1078,9 @@
       "description": "Runner w Twojej sieci wykonuje te kroki. Sam ezRepo pozostaje tylko do odczytu.",
       "labels": "Pokazuj status jako etykietę",
       "labelsDescription": "Dotyczy zmian statusu od teraz. Runner potrzebuje tokenu z uprawnieniem do zmiany etykiet.",
-      "error": "Nie udało się zapisać ustawienia."
+      "error": "Nie udało się zapisać ustawienia.",
+      "merges": "Scalaj zatwierdzone pull requesty",
+      "mergesDescription": "Dotyczy zatwierdzeń od teraz. Runner scala tylko zatwierdzony commit po zaliczeniu wszystkich kontroli."
     }
   },
   "securityAlerts": {
@@ -1388,7 +1390,9 @@
       "REJECT": "Odrzuć",
       "APPROVE": "Zatwierdź",
       "WITHDRAW": "Cofnij zatwierdzenie",
-      "RECONSIDER": "Rozpatrz ponownie"
+      "RECONSIDER": "Rozpatrz ponownie",
+      "APPROVE_AND_MERGE": "Zatwierdź i scal",
+      "RETRY": "Uruchom ponownie"
     },
     "rejected": "Odrzucono: {count}",
     "rejectSkipped": "Nie odrzucono z powodu zmian: {count}",
@@ -1408,7 +1412,18 @@
       "ACCESS_LOST": "Zatwierdzenie wygasło, ponieważ użytkownik stracił dostęp",
       "CLOSED": "Zamknięto u dostawcy",
       "MERGED": "Scalono",
-      "REOPENED": "Ponownie otwarto u dostawcy"
+      "REOPENED": "Ponownie otwarto u dostawcy",
+      "CHECKS_FAILED": "Kontrola nie powiodła się",
+      "CHECKS_MISSING": "W ciągu godziny nie pojawiła się żadna kontrola",
+      "HEAD_CHANGED": "Pull request ma nowy commit",
+      "TARGET_CHANGED": "Gałąź docelowa się zmieniła",
+      "CONFLICT": "Pull request ma konflikty z gałęzią docelową",
+      "CHECKS_NOT_PASSED": "Nie wszystkie kontrole zostały zaliczone lub brakuje wymaganej recenzji",
+      "NO_CHANGE": "Agent niczego nie zmienił",
+      "NOT_ALLOWED": "Runner nie zezwala na ten krok",
+      "SESSION_FAILED": "Czat z agentem nie powiódł się",
+      "TIME_LIMIT": "Osiągnięto limit czasu",
+      "INTERNAL": "Runner zgłosił błąd"
     },
     "details": {
       "select": "Wybierz wpis, aby go przeczytać.",
@@ -1423,7 +1438,11 @@
       "changedTitle": "Ten wpis się zmienił",
       "changedDescription": "Twoja decyzja nie została zapisana. Sprawdź bieżącą treść i zdecyduj ponownie.",
       "history": "Historia",
-      "openInInbox": "Otwórz w skrzynce"
+      "openInInbox": "Otwórz w skrzynce",
+      "mergeNote": "Twoje zatwierdzenie dotyczy tylko tej wersji. Runner scali ją, gdy wszystkie kontrole zostaną zaliczone.",
+      "mergeFailed": "Pull request nie został scalony",
+      "failed": "Ostatni krok nie powiódł się",
+      "approvalUnavailable": "Zatwierdzenie nie jest jeszcze możliwe"
     },
     "comments": {
       "title": "Komentarze",
@@ -1434,7 +1453,11 @@
       "UNAVAILABLE": "Nie udało się wczytać komentarzy."
     },
     "undo": "Cofnij",
-    "undoError": "Nie można już tego cofnąć."
+    "undoError": "Nie można już tego cofnąć.",
+    "blockers": {
+      "DRAFT": "Pull request jest szkicem. Najpierw oznacz go u dostawcy jako gotowy do recenzji.",
+      "NO_CHECKS": "Dla tego commita nie są jeszcze znane żadne kontrole. Scalane są tylko pull requesty z zaliczonymi kontrolami."
+    }
   },
   "pageErrors": {
     "title": "Nie udało się wczytać: {parts}",

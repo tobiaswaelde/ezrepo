@@ -1078,7 +1078,9 @@
       "description": "Ein Runner in deinem Netzwerk führt diese Schritte aus. ezRepo selbst liest nur.",
       "labels": "Status als Label anzeigen",
       "labelsDescription": "Gilt für Statusänderungen ab jetzt. Der Runner braucht ein Token mit der Berechtigung, Labels zu ändern.",
-      "error": "Die Einstellung konnte nicht gespeichert werden."
+      "error": "Die Einstellung konnte nicht gespeichert werden.",
+      "merges": "Freigegebene Pull Requests mergen",
+      "mergesDescription": "Gilt für Freigaben ab jetzt. Der Runner führt nur den freigegebenen Commit zusammen, und erst wenn alle Prüfungen bestanden sind."
     }
   },
   "securityAlerts": {
@@ -1388,7 +1390,9 @@
       "REJECT": "Ablehnen",
       "APPROVE": "Freigeben",
       "WITHDRAW": "Freigabe zurücknehmen",
-      "RECONSIDER": "Erneut prüfen"
+      "RECONSIDER": "Erneut prüfen",
+      "APPROVE_AND_MERGE": "Freigeben und mergen",
+      "RETRY": "Neu starten"
     },
     "rejected": "Abgelehnt: {count}",
     "rejectSkipped": "Nicht abgelehnt, weil sie sich geändert haben: {count}",
@@ -1408,7 +1412,18 @@
       "ACCESS_LOST": "Freigabe erloschen, weil der Benutzer keinen Zugriff mehr hat",
       "CLOSED": "Beim Provider geschlossen",
       "MERGED": "Zusammengeführt",
-      "REOPENED": "Beim Provider wieder geöffnet"
+      "REOPENED": "Beim Provider wieder geöffnet",
+      "CHECKS_FAILED": "Eine Prüfung ist fehlgeschlagen",
+      "CHECKS_MISSING": "Innerhalb einer Stunde ist keine Prüfung gestartet",
+      "HEAD_CHANGED": "Der Pull Request hat einen neuen Commit",
+      "TARGET_CHANGED": "Der Ziel-Branch hat sich geändert",
+      "CONFLICT": "Der Pull Request hat Konflikte mit dem Ziel-Branch",
+      "CHECKS_NOT_PASSED": "Nicht alle Prüfungen sind bestanden, oder ein nötiges Review fehlt",
+      "NO_CHANGE": "Der Agent hat nichts geändert",
+      "NOT_ALLOWED": "Der Runner erlaubt diesen Schritt nicht",
+      "SESSION_FAILED": "Der Chat mit dem Agenten ist fehlgeschlagen",
+      "TIME_LIMIT": "Das Zeitlimit wurde erreicht",
+      "INTERNAL": "Der Runner hat einen Fehler gemeldet"
     },
     "details": {
       "select": "Wähle einen Eintrag aus, um ihn zu lesen.",
@@ -1423,7 +1438,11 @@
       "changedTitle": "Dieser Eintrag hat sich geändert",
       "changedDescription": "Deine Entscheidung wurde nicht gespeichert. Prüfe den aktuellen Inhalt und entscheide erneut.",
       "history": "Verlauf",
-      "openInInbox": "In der Inbox öffnen"
+      "openInInbox": "In der Inbox öffnen",
+      "mergeNote": "Deine Freigabe gilt nur für diese Version. Der Runner führt den Pull Request zusammen, sobald alle Prüfungen bestanden sind.",
+      "mergeFailed": "Der Pull Request wurde nicht zusammengeführt",
+      "failed": "Der letzte Schritt ist fehlgeschlagen",
+      "approvalUnavailable": "Freigabe noch nicht möglich"
     },
     "comments": {
       "title": "Kommentare",
@@ -1434,7 +1453,11 @@
       "UNAVAILABLE": "Die Kommentare konnten nicht geladen werden."
     },
     "undo": "Rückgängig",
-    "undoError": "Das lässt sich nicht mehr rückgängig machen."
+    "undoError": "Das lässt sich nicht mehr rückgängig machen.",
+    "blockers": {
+      "DRAFT": "Der Pull Request ist ein Entwurf. Markiere ihn zuerst beim Anbieter als bereit.",
+      "NO_CHECKS": "Für diesen Commit sind noch keine Prüfungen bekannt. Nur Pull Requests mit bestandenen Prüfungen werden zusammengeführt."
+    }
   },
   "pageErrors": {
     "title": "Konnte nicht geladen werden: {parts}",
