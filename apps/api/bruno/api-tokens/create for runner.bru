@@ -1,0 +1,29 @@
+meta {
+  name: Create API token for a runner
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{host}}/api/v1/api-tokens
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Bruno runner",
+    "permissions": ["runner:packages", "runner:labels"],
+    "allRepositories": true,
+    "repositoryIds": [],
+    "runnerId": "{{runnerId}}"
+  }
+}
+
+script:post-response {
+  bru.setEnvVar('runnerToken', res.body.token);
+}

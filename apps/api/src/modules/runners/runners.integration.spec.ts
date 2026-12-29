@@ -5,8 +5,10 @@ import { AppModule } from '../../app.module.js';
 import { validationOptions } from '../../config/http.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { TestDatabaseService } from '../../prisma/test-database.service.js';
+import { ApiTokenService } from '../api-tokens/api-token.service.js';
 import { AuthService } from '../auth/auth.service.js';
-import type { CreatedRunnerDto } from './dto/runner.dto.js';
+import type { RunnerDto } from './dto/runner.dto.js';
+import { createRunnerWithToken } from './runner-token.fixture.js';
 
 describe('runner integration', () => {
   let app: INestApplication;
@@ -68,24 +70,39 @@ describe('runner integration', () => {
   }
 
   /** Register a runner for the supplied repositories. */
-  async function createRunner(ids: string[]): Promise<CreatedRunnerDto> {
+  async function createRunner(ids: string[]): Promise<RunnerDto> {
     const response = await send(adminToken, 'POST', '/runners', { name: 'n8n', repositoryIds: ids });
     expect(response.status).toBe(201);
-    return (await response.json()) as CreatedRunnerDto;
+    return (await response.json()) as RunnerDto;
   }
 
-  it('shows the token once and never stores or lists it', async () => {
-    const { token } = await createRunner([repositoryIds[0]!]);
+  it('registers a runner without a credential and accepts an API token for it', async () => {
+    const runner = await createRunner([repositoryIds[0]!]);
+    expect(runner).toMatchObject({ lastSeenAt: null, tokenPrefix: null });
+    expect(JSON.stringify(runner)).not.toMatch(/ezrepo_|tokenHash/);
 
-    expect(token).toMatch(/^ezrepo_runner_[\w-]{43}$/);
-    expect(JSON.stringify(await prisma.runner.findMany())).not.toContain(token);
+    const admin = await prisma.user.findFirstOrThrow({ where: { role: 'SYSTEM_ADMIN' } });
+    const { token } = await app.get(ApiTokenService).create(admin, {
+      allRepositories: true,
+      name: 'n8n',
+      permissions: ['runner:packages'],
+      repositoryIds: [],
+      runnerId: runner.id,
+    });
+    expect((await send(token, 'GET', '/runner/repositories')).status).toBe(200);
+    expect((await send(adminToken, 'DELETE', `/runners/${runner.id}`)).status).toBe(204);
+    expect((await send(token, 'GET', '/runner/repositories')).status).toBe(401);
+  });
+
+  it('never lists the hash of an existing runner token', async () => {
+    await createRunnerWithToken(prisma, 'n8n', []);
     const listed = await (await send(adminToken, 'GET', '/runners')).text();
-    expect(listed).not.toContain(token);
+    expect(listed).toContain('ezrepo_runner_');
     expect(listed).not.toContain('tokenHash');
   });
 
   it('returns only assigned repositories and records the contact', async () => {
-    const { id, token } = await createRunner([repositoryIds[0]!]);
+    const { id, token } = await createRunnerWithToken(prisma, 'n8n', [repositoryIds[0]!]);
 
     const response = await send(token, 'GET', '/runner/repositories');
 
@@ -96,7 +113,7 @@ describe('runner integration', () => {
   });
 
   it('accepts runner tokens only on the runner API', async () => {
-    const { token } = await createRunner([]);
+    const { token } = await createRunnerWithToken(prisma, 'n8n', []);
 
     for (const path of ['/runners', '/repositories', '/auth/me', '/notification-channels'])
       expect((await send(token, 'GET', path)).status).toBe(401);
@@ -104,7 +121,7 @@ describe('runner integration', () => {
   });
 
   it('rejects a revoked token and releases its repositories', async () => {
-    const { id, token } = await createRunner(repositoryIds);
+    const { id, token } = await createRunnerWithToken(prisma, 'n8n', repositoryIds);
 
     expect((await send(adminToken, 'DELETE', `/runners/${id}`)).status).toBe(204);
 

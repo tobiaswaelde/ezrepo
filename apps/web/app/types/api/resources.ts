@@ -28,7 +28,9 @@ export interface CreateApiToken {
 /** Safe token metadata. */
 export interface ApiToken extends Required<CreateApiToken> {
   id: string;
+  runnerName: string | null;
   userId: string;
+  username: string;
   tokenPrefix: string;
   createdAt: ApiTimestamp;
   revokedAt: ApiTimestamp | null;
@@ -663,11 +665,6 @@ export interface Runner {
   revokedAt: ApiTimestamp | null;
   /** Prefix of an own runner token; null for runners that use API tokens. */
   tokenPrefix: string | null;
-}
-
-/** One-time creation response that contains the runner token. */
-export interface CreatedRunner extends Runner {
-  token: string;
 }
 
 /** Editable runner settings. */

@@ -427,7 +427,8 @@
       "general": "General",
       "mcp": "MCP access",
       "system": "System",
-      "runners": "Update runners"
+      "runners": "Runners",
+      "apiTokens": "API tokens"
     },
     "username": "Username",
     "usernameConflict": "This username is already in use.",
@@ -598,7 +599,9 @@
     "description": "System user administration.",
     "empty": "No system users are configured.",
     "loadError": "System users could not be loaded.",
-    "title": "Users"
+    "title": "Users",
+    "deleteError": "The user could not be deleted.",
+    "deleteRunnerTokens": "Delete {username}? These runner tokens stop working: {tokens}"
   },
   "workflowStatus": {
     "CANCELLED": "Cancelled",
@@ -1122,8 +1125,8 @@
     }
   },
   "runners": {
-    "title": "Update runners",
-    "description": "Runners report the packages of assigned repositories. Each one uses its own token and never receives provider credentials.",
+    "title": "Runners",
+    "description": "Runners work on assigned repositories with their own API tokens. They never receive provider credentials.",
     "create": "Add runner",
     "createTitle": "Add runner",
     "createDescription": "Choose a name and the repositories this runner may access.",
@@ -1136,11 +1139,6 @@
     "repositories": "Repositories",
     "repositoriesHelp": "Each repository can belong to one runner.",
     "noRepositories": "No repositories assigned",
-    "secretTitle": "Runner added",
-    "secretDescription": "Copy this token now. It will not be shown again.",
-    "token": "Runner token",
-    "copy": "Copy token",
-    "done": "Done",
     "empty": "No runners exist.",
     "loadError": "Runners could not be loaded.",
     "retry": "Retry",
@@ -1150,8 +1148,9 @@
     "neverSeen": "No contact yet",
     "createdAt": "Added {date}",
     "revoke": "Revoke",
-    "revokeConfirm": "Revoke the runner ‘{name}’? Its token stops working and its repositories become available again.",
-    "revokeError": "The runner could not be revoked."
+    "revokeConfirm": "Revoke the runner ‘{name}’? All its tokens stop working and its repositories become available again.",
+    "revokeError": "The runner could not be revoked.",
+    "createToken": "Create token"
   },
   "updateRequests": {
     "title": "Update",
@@ -1366,5 +1365,62 @@
     },
     "undo": "Undo",
     "undoError": "This can no longer be undone."
+  },
+  "apiTokens": {
+    "title": "API tokens",
+    "description": "Let other programs read selected data. A token never has more rights than you and can’t make decisions.",
+    "create": "Create token",
+    "createTitle": "Create API token",
+    "createDescription": "Choose what the token may read.",
+    "createRunnerTitle": "Create a token for {name}",
+    "createRunnerDescription": "Choose what the runner may do in its repositories.",
+    "ownerWarning": "This token depends on your account. It stops working if your account is deleted or loses the administrator role.",
+    "name": "Token name",
+    "namePlaceholder": "e.g. n8n",
+    "permissions": "Permissions",
+    "permission": {
+      "repositories:read": "Read repositories",
+      "work-items:read": "Read issues and pull requests",
+      "workflow-runs:read": "Read workflow runs",
+      "packages:read": "Read package updates",
+      "security-alerts:read": "Read security alerts",
+      "runner:packages": "Report packages and apply approved updates",
+      "runner:labels": "Set status labels",
+      "runner:merge": "Merge approved pull requests",
+      "runner:agent": "Work on approved issues with an agent"
+    },
+    "allRepositories": "All repositories",
+    "allRepositoriesHelp": "Includes repositories that you can access later.",
+    "allRunnerRepositoriesHelp": "Includes repositories that are assigned to the runner later.",
+    "repositories": "Repositories",
+    "repositoryCount": "No repositories | {count} repository | {count} repositories",
+    "expiration": "Expiration",
+    "expirationHelp": "Leave empty for a token without an expiration date.",
+    "createError": "The token could not be created. Check the expiration date and your access to the repositories.",
+    "repositoriesError": "Repositories could not be loaded.",
+    "secretTitle": "Token created",
+    "secretDescription": "Copy this token now. It will not be shown again.",
+    "token": "API token",
+    "copy": "Copy token",
+    "done": "Done",
+    "empty": "You have no API tokens.",
+    "othersTitle": "Tokens of other users",
+    "loadError": "API tokens could not be loaded.",
+    "retry": "Retry",
+    "status": {
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "REVOKED": "Revoked"
+    },
+    "owner": "Owner: {name}",
+    "runner": "Runner: {name}",
+    "createdAt": "Created {date}",
+    "lastUsedAt": "Last used {date}",
+    "neverUsed": "Never used",
+    "expiresAt": "Expires {date}",
+    "neverExpires": "Never expires",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke the token ‘{name}’? Programs that use it lose access immediately.",
+    "revokeError": "The token could not be revoked."
   }
 }

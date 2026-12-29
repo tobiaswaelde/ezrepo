@@ -37,8 +37,9 @@ in [`integrations/n8n`](https://github.com/tobiaswaelde/ezrepo/tree/main/integra
 
 ### 1. Register the runner
 
-As a system administrator, open **Settings** > **Update runners** and select **Add runner**. Enter a name, assign the
-repositories, and copy the token. It is shown only once.
+As a system administrator, open **Settings** > **Runners** and select **Add runner**. Enter a name and assign the
+repositories. Then create a token with the permission **Report packages and apply approved updates** and copy it. The
+token is shown only once.
 
 ### 2. Prepare the host
 
@@ -226,7 +227,8 @@ runner can write to the repository and canceled requests have no more jobs. Clos
 
 - A user who may use Docker has far-reaching control over the host. Use a dedicated host or virtual machine if other
   services run there.
-- Revoke a runner in **Settings** > **Update runners** if its token may be exposed. The token stops working immediately.
+- Revoke a token in **Settings** > **API tokens** if it may be exposed. It stops working immediately. Revoking a runner
+  in **Settings** > **Runners** revokes all its tokens.
 - Renovate is pinned to a tested version in `lookup.sh`. Set `RENOVATE_IMAGE` to try another version.
 
 If the runner applies updates, also consider the following:

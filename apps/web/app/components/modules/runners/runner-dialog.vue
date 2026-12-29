@@ -2,37 +2,11 @@
   <UModal
     v-model:open="open"
     :description="$t('runners.createDescription')"
-    :dismissible="!saving && !createdToken"
+    :dismissible="!saving"
     :title="$t(runner ? 'runners.editTitle' : 'runners.createTitle')"
   >
     <template #body>
-      <div v-if="createdToken" class="space-y-4">
-        <UAlert
-          color="warning"
-          icon="i-lucide-key-round"
-          variant="subtle"
-          :description="$t('runners.secretDescription')"
-          :title="$t('runners.secretTitle')"
-        />
-        <UFormField :label="$t('runners.token')">
-          <UInput class="w-full font-mono" readonly :model-value="createdToken">
-            <template #trailing>
-              <UButton
-                color="neutral"
-                size="xs"
-                variant="ghost"
-                :aria-label="$t('runners.copy')"
-                :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-                @click="copyToken"
-              />
-            </template>
-          </UInput>
-        </UFormField>
-        <div class="flex justify-end">
-          <UButton color="neutral" variant="soft" :label="$t('runners.done')" @click="open = false" />
-        </div>
-      </div>
-      <UForm v-else class="space-y-4" :state="form" @submit="save">
+      <UForm class="space-y-4" :state="form" @submit="save">
         <UAlert
           v-if="saveError"
           color="error"
@@ -72,23 +46,19 @@ import type { Runner, RunnerInput } from '~/types/api/resources';
 
 const props = defineProps<{ runner?: Runner }>();
 const open = defineModel<boolean>('open', { required: true });
-const emit = defineEmits<{ saved: [] }>();
+const emit = defineEmits<{ created: [runner: Runner]; saved: [] }>();
 const api = useEzRepoApi();
 const form = reactive<RunnerInput>({ name: '', repositoryIds: [] });
 const repositories = ref<Array<{ label: string; value: string }>>([]);
 const repositoriesLoading = ref(false);
 const saving = ref(false);
 const saveError = ref(false);
-const createdToken = ref('');
-const copied = ref(false);
 
 watch(open, (isOpen) => {
-  createdToken.value = '';
   if (!isOpen) return;
   form.name = props.runner?.name ?? '';
   form.repositoryIds = props.runner?.repositories.map(({ id }) => id) ?? [];
   saveError.value = false;
-  copied.value = false;
   void loadRepositories();
 });
 
@@ -109,22 +79,15 @@ async function save(): Promise<void> {
   saveError.value = false;
   const input = { name: form.name.trim(), repositoryIds: form.repositoryIds };
   try {
-    if (props.runner) {
-      await api.runners.update(props.runner.id, input);
-      open.value = false;
-    } else {
-      createdToken.value = (await api.runners.create(input)).data.token;
-    }
+    const created = props.runner ? undefined : (await api.runners.create(input)).data;
+    if (props.runner) await api.runners.update(props.runner.id, input);
+    open.value = false;
     emit('saved');
+    if (created) emit('created', created);
   } catch {
     saveError.value = true;
   } finally {
     saving.value = false;
   }
-}
-
-async function copyToken(): Promise<void> {
-  await navigator.clipboard.writeText(createdToken.value);
-  copied.value = true;
 }
 </script>

@@ -427,7 +427,8 @@
       "general": "Général",
       "mcp": "Accès MCP",
       "system": "Système",
-      "runners": "Runners de mise à jour"
+      "runners": "Runners",
+      "apiTokens": "Jetons d’API"
     },
     "username": "Nom d’utilisateur",
     "usernameConflict": "Ce nom d’utilisateur est déjà utilisé.",
@@ -598,7 +599,9 @@
     "description": "Administration des utilisateurs système.",
     "empty": "Aucun utilisateur système n’est configuré.",
     "loadError": "Les utilisateurs système n’ont pas pu être chargés.",
-    "title": "Utilisateurs"
+    "title": "Utilisateurs",
+    "deleteError": "L’utilisateur n’a pas pu être supprimé.",
+    "deleteRunnerTokens": "Supprimer {username} ? Ces jetons de runner cesseront de fonctionner : {tokens}"
   },
   "workflowStatus": {
     "CANCELLED": "Annulée",
@@ -1122,8 +1125,8 @@
     }
   },
   "runners": {
-    "title": "Runners de mise à jour",
-    "description": "Les runners signalent les paquets des dépôts attribués. Chacun utilise son propre jeton et ne reçoit jamais les identifiants des fournisseurs.",
+    "title": "Runners",
+    "description": "Les runners traitent les dépôts attribués avec leurs propres jetons d’API. Ils ne reçoivent jamais d’identifiants des fournisseurs.",
     "create": "Ajouter un runner",
     "createTitle": "Ajouter un runner",
     "createDescription": "Choisissez un nom et les dépôts auxquels ce runner peut accéder.",
@@ -1136,11 +1139,6 @@
     "repositories": "Dépôts",
     "repositoriesHelp": "Chaque dépôt ne peut appartenir qu'à un seul runner.",
     "noRepositories": "Aucun dépôt attribué",
-    "secretTitle": "Runner ajouté",
-    "secretDescription": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
-    "token": "Jeton du runner",
-    "copy": "Copier le jeton",
-    "done": "Terminé",
     "empty": "Il n'y a aucun runner.",
     "loadError": "Impossible de charger les runners.",
     "retry": "Réessayer",
@@ -1150,8 +1148,9 @@
     "neverSeen": "Aucun contact pour le moment",
     "createdAt": "Ajouté {date}",
     "revoke": "Révoquer",
-    "revokeConfirm": "Révoquer le runner « {name} » ? Son jeton ne fonctionnera plus et ses dépôts redeviendront disponibles.",
-    "revokeError": "Impossible de révoquer le runner."
+    "revokeConfirm": "Révoquer le runner « {name} » ? Tous ses jetons cessent de fonctionner et ses dépôts redeviennent disponibles.",
+    "revokeError": "Impossible de révoquer le runner.",
+    "createToken": "Créer un jeton"
   },
   "updateRequests": {
     "title": "Mise à jour",
@@ -1366,5 +1365,62 @@
     },
     "undo": "Annuler",
     "undoError": "Cette action ne peut plus être annulée."
+  },
+  "apiTokens": {
+    "title": "Jetons d’API",
+    "description": "Autorise d’autres programmes à lire certaines données. Un jeton n’a jamais plus de droits que toi et ne peut prendre aucune décision.",
+    "create": "Créer un jeton",
+    "createTitle": "Créer un jeton d’API",
+    "createDescription": "Choisis ce que le jeton peut lire.",
+    "createRunnerTitle": "Créer un jeton pour {name}",
+    "createRunnerDescription": "Choisis ce que le runner peut faire dans ses dépôts.",
+    "ownerWarning": "Ce jeton dépend de ton compte. Il cesse de fonctionner si ton compte est supprimé ou perd le rôle d’administration.",
+    "name": "Nom du jeton",
+    "namePlaceholder": "p. ex. n8n",
+    "permissions": "Autorisations",
+    "permission": {
+      "repositories:read": "Lire les dépôts",
+      "work-items:read": "Lire les tickets et les pull requests",
+      "workflow-runs:read": "Lire les exécutions de workflows",
+      "packages:read": "Lire les mises à jour de paquets",
+      "security-alerts:read": "Lire les alertes de sécurité",
+      "runner:packages": "Signaler les paquets et appliquer les mises à jour approuvées",
+      "runner:labels": "Définir les étiquettes de statut",
+      "runner:merge": "Fusionner les pull requests approuvées",
+      "runner:agent": "Traiter les tickets approuvés avec un agent"
+    },
+    "allRepositories": "Tous les dépôts",
+    "allRepositoriesHelp": "Inclut les dépôts auxquels tu auras accès plus tard.",
+    "allRunnerRepositoriesHelp": "Inclut les dépôts attribués plus tard au runner.",
+    "repositories": "Dépôts",
+    "repositoryCount": "Aucun dépôt | {count} dépôt | {count} dépôts",
+    "expiration": "Expiration",
+    "expirationHelp": "Laisse ce champ vide pour un jeton sans date d’expiration.",
+    "createError": "Le jeton n’a pas pu être créé. Vérifie la date d’expiration et ton accès aux dépôts.",
+    "repositoriesError": "Les dépôts n’ont pas pu être chargés.",
+    "secretTitle": "Jeton créé",
+    "secretDescription": "Copie ce jeton maintenant. Il ne sera plus affiché.",
+    "token": "Jeton d’API",
+    "copy": "Copier le jeton",
+    "done": "Terminé",
+    "empty": "Tu n’as aucun jeton d’API.",
+    "othersTitle": "Jetons d’autres utilisateurs",
+    "loadError": "Les jetons d’API n’ont pas pu être chargés.",
+    "retry": "Réessayer",
+    "status": {
+      "ACTIVE": "Actif",
+      "EXPIRED": "Expiré",
+      "REVOKED": "Révoqué"
+    },
+    "owner": "Propriétaire : {name}",
+    "runner": "Runner : {name}",
+    "createdAt": "Créé le {date}",
+    "lastUsedAt": "Dernière utilisation : {date}",
+    "neverUsed": "Jamais utilisé",
+    "expiresAt": "Expire le {date}",
+    "neverExpires": "N’expire jamais",
+    "revoke": "Révoquer",
+    "revokeConfirm": "Révoquer le jeton « {name} » ? Les programmes qui l’utilisent perdent immédiatement l’accès.",
+    "revokeError": "Le jeton n’a pas pu être révoqué."
   }
 }

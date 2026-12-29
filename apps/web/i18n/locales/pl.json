@@ -427,7 +427,8 @@
       "general": "Ogólne",
       "mcp": "Dostęp MCP",
       "system": "System",
-      "runners": "Runnery aktualizacji"
+      "runners": "Runnery",
+      "apiTokens": "Tokeny API"
     },
     "username": "Nazwa użytkownika",
     "usernameConflict": "Ta nazwa użytkownika jest już używana.",
@@ -598,7 +599,9 @@
     "description": "Administracja użytkownikami systemu.",
     "empty": "Nie skonfigurowano użytkowników systemowych.",
     "loadError": "Nie można było wczytać użytkowników systemowych.",
-    "title": "Użytkownicy"
+    "title": "Użytkownicy",
+    "deleteError": "Nie udało się usunąć użytkownika.",
+    "deleteRunnerTokens": "Usunąć użytkownika {username}? Te tokeny runnerów przestaną działać: {tokens}"
   },
   "workflowStatus": {
     "CANCELLED": "Anulowane",
@@ -1122,8 +1125,8 @@
     }
   },
   "runners": {
-    "title": "Runnery aktualizacji",
-    "description": "Runnery zgłaszają pakiety przypisanych repozytoriów. Każdy używa własnego tokenu i nigdy nie otrzymuje danych logowania dostawców.",
+    "title": "Runnery",
+    "description": "Runnery obsługują przypisane repozytoria za pomocą własnych tokenów API. Nigdy nie otrzymują danych logowania dostawców.",
     "create": "Dodaj runner",
     "createTitle": "Dodaj runner",
     "createDescription": "Wybierz nazwę i repozytoria, do których ten runner ma dostęp.",
@@ -1136,11 +1139,6 @@
     "repositories": "Repozytoria",
     "repositoriesHelp": "Każde repozytorium może należeć do jednego runnera.",
     "noRepositories": "Brak przypisanych repozytoriów",
-    "secretTitle": "Dodano runner",
-    "secretDescription": "Skopiuj ten token teraz. Nie zostanie ponownie wyświetlony.",
-    "token": "Token runnera",
-    "copy": "Kopiuj token",
-    "done": "Gotowe",
     "empty": "Brak runnerów.",
     "loadError": "Nie udało się wczytać runnerów.",
     "retry": "Spróbuj ponownie",
@@ -1150,8 +1148,9 @@
     "neverSeen": "Brak kontaktu",
     "createdAt": "Dodano {date}",
     "revoke": "Unieważnij",
-    "revokeConfirm": "Unieważnić runner „{name}”? Jego token przestanie działać, a jego repozytoria znów będą dostępne.",
-    "revokeError": "Nie udało się unieważnić runnera."
+    "revokeConfirm": "Unieważnić runnera „{name}”? Wszystkie jego tokeny przestaną działać, a jego repozytoria będą znów dostępne.",
+    "revokeError": "Nie udało się unieważnić runnera.",
+    "createToken": "Utwórz token"
   },
   "updateRequests": {
     "title": "Aktualizacja",
@@ -1366,5 +1365,62 @@
     },
     "undo": "Cofnij",
     "undoError": "Nie można już tego cofnąć."
+  },
+  "apiTokens": {
+    "title": "Tokeny API",
+    "description": "Pozwól innym programom odczytywać wybrane dane. Token nigdy nie ma większych uprawnień niż Ty i nie może podejmować decyzji.",
+    "create": "Utwórz token",
+    "createTitle": "Utwórz token API",
+    "createDescription": "Wybierz, co token może odczytywać.",
+    "createRunnerTitle": "Utwórz token dla {name}",
+    "createRunnerDescription": "Wybierz, co runner może robić w swoich repozytoriach.",
+    "ownerWarning": "Ten token zależy od Twojego konta. Przestanie działać, gdy konto zostanie usunięte lub straci rolę administratora.",
+    "name": "Nazwa tokenu",
+    "namePlaceholder": "np. n8n",
+    "permissions": "Uprawnienia",
+    "permission": {
+      "repositories:read": "Odczyt repozytoriów",
+      "work-items:read": "Odczyt zgłoszeń i pull requestów",
+      "workflow-runs:read": "Odczyt uruchomień workflow",
+      "packages:read": "Odczyt aktualizacji pakietów",
+      "security-alerts:read": "Odczyt alertów bezpieczeństwa",
+      "runner:packages": "Zgłaszanie pakietów i wdrażanie zatwierdzonych aktualizacji",
+      "runner:labels": "Ustawianie etykiet statusu",
+      "runner:merge": "Scalanie zatwierdzonych pull requestów",
+      "runner:agent": "Praca agenta nad zatwierdzonymi zgłoszeniami"
+    },
+    "allRepositories": "Wszystkie repozytoria",
+    "allRepositoriesHelp": "Obejmuje też repozytoria, do których uzyskasz dostęp później.",
+    "allRunnerRepositoriesHelp": "Obejmuje też repozytoria przypisane do runnera później.",
+    "repositories": "Repozytoria",
+    "repositoryCount": "Brak repozytoriów | Repozytoria: {count} | Repozytoria: {count}",
+    "expiration": "Data wygaśnięcia",
+    "expirationHelp": "Pozostaw puste, aby token nie wygasał.",
+    "createError": "Nie udało się utworzyć tokenu. Sprawdź datę wygaśnięcia i swój dostęp do repozytoriów.",
+    "repositoriesError": "Nie udało się wczytać repozytoriów.",
+    "secretTitle": "Utworzono token",
+    "secretDescription": "Skopiuj ten token teraz. Nie zostanie ponownie wyświetlony.",
+    "token": "Token API",
+    "copy": "Kopiuj token",
+    "done": "Gotowe",
+    "empty": "Nie masz tokenów API.",
+    "othersTitle": "Tokeny innych użytkowników",
+    "loadError": "Nie udało się wczytać tokenów API.",
+    "retry": "Spróbuj ponownie",
+    "status": {
+      "ACTIVE": "Aktywny",
+      "EXPIRED": "Wygasł",
+      "REVOKED": "Unieważniony"
+    },
+    "owner": "Właściciel: {name}",
+    "runner": "Runner: {name}",
+    "createdAt": "Utworzono {date}",
+    "lastUsedAt": "Ostatnio użyto {date}",
+    "neverUsed": "Nigdy nie użyto",
+    "expiresAt": "Wygasa {date}",
+    "neverExpires": "Nie wygasa",
+    "revoke": "Unieważnij",
+    "revokeConfirm": "Unieważnić token „{name}”? Programy, które go używają, natychmiast stracą dostęp.",
+    "revokeError": "Nie udało się unieważnić tokenu."
   }
 }

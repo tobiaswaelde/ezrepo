@@ -91,11 +91,6 @@ export class RunnerDto {
   }
 }
 
-/** One-time creation response containing the new runner token. */
-export class CreatedRunnerDto extends RunnerDto {
-  @ApiProperty() token!: string;
-}
-
 /** Repository identity that a runner matches against its own allowlist. */
 export class RunnerRepositoryDto {
   @ApiProperty({ format: 'uuid' }) id!: string;

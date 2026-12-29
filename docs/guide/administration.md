@@ -52,9 +52,9 @@ MCP access tokens are shown only once at creation. Copy each token directly into
 name and optional expiration, and revoke it when it is no longer needed. MCP tools inherit the owning user's current
 repository permissions and remain read-only. See [MCP access](../mcp) for client configuration and tool behavior.
 
-## Update runners
+## Runners
 
-System administrators register the runners that report packages under **Settings** > **Update runners**. See
+System administrators register the runners that work on repositories under **Settings** > **Runners**. See
 [Package updates](./package-updates) for the setup.
 
 If an administration page fails to load, retry after checking API status. Persistent provider or synchronization errors

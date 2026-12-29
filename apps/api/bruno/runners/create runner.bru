@@ -25,6 +25,5 @@ body:json {
 }
 
 script:post-response {
-  bru.setEnvVar('runnerToken', res.body.token);
   bru.setEnvVar('runnerId', res.body.id);
 }

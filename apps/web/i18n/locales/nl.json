@@ -427,7 +427,8 @@
       "general": "Algemeen",
       "mcp": "MCP-toegang",
       "system": "Systeem",
-      "runners": "Update-runners"
+      "runners": "Runners",
+      "apiTokens": "API-tokens"
     },
     "username": "Gebruikersnaam",
     "usernameConflict": "Deze gebruikersnaam is al in gebruik.",
@@ -598,7 +599,9 @@
     "description": "Beheer van systeemgebruikers.",
     "empty": "Er zijn geen systeemgebruikers geconfigureerd.",
     "loadError": "Systeemgebruikers konden niet worden geladen.",
-    "title": "Gebruikers"
+    "title": "Gebruikers",
+    "deleteError": "De gebruiker kon niet worden verwijderd.",
+    "deleteRunnerTokens": "{username} verwijderen? Deze runnertokens werken dan niet meer: {tokens}"
   },
   "workflowStatus": {
     "CANCELLED": "Geannuleerd",
@@ -1122,8 +1125,8 @@
     }
   },
   "runners": {
-    "title": "Update-runners",
-    "description": "Runners melden de pakketten van toegewezen repositories. Elke runner gebruikt een eigen token en ontvangt nooit inloggegevens van providers.",
+    "title": "Runners",
+    "description": "Runners werken aan toegewezen repository’s met eigen API-tokens. Ze krijgen nooit inloggegevens van providers.",
     "create": "Runner toevoegen",
     "createTitle": "Runner toevoegen",
     "createDescription": "Kies een naam en de repositories waartoe deze runner toegang heeft.",
@@ -1136,11 +1139,6 @@
     "repositories": "Repositories",
     "repositoriesHelp": "Elke repository kan bij één runner horen.",
     "noRepositories": "Geen repositories toegewezen",
-    "secretTitle": "Runner toegevoegd",
-    "secretDescription": "Kopieer dit token nu. Het wordt niet opnieuw getoond.",
-    "token": "Runnertoken",
-    "copy": "Token kopiëren",
-    "done": "Klaar",
     "empty": "Er zijn geen runners.",
     "loadError": "De runners konden niet worden geladen.",
     "retry": "Opnieuw proberen",
@@ -1150,8 +1148,9 @@
     "neverSeen": "Nog geen contact",
     "createdAt": "Toegevoegd {date}",
     "revoke": "Intrekken",
-    "revokeConfirm": "Runner ‘{name}’ intrekken? Het token werkt dan niet meer en de repositories komen weer vrij.",
-    "revokeError": "De runner kon niet worden ingetrokken."
+    "revokeConfirm": "Runner ‘{name}’ intrekken? Al zijn tokens werken dan niet meer en zijn repository’s komen weer vrij.",
+    "revokeError": "De runner kon niet worden ingetrokken.",
+    "createToken": "Token maken"
   },
   "updateRequests": {
     "title": "Update",
@@ -1366,5 +1365,62 @@
     },
     "undo": "Ongedaan maken",
     "undoError": "Dit kan niet meer ongedaan worden gemaakt."
+  },
+  "apiTokens": {
+    "title": "API-tokens",
+    "description": "Laat andere programma’s geselecteerde gegevens lezen. Een token heeft nooit meer rechten dan jij en kan geen beslissingen nemen.",
+    "create": "Token maken",
+    "createTitle": "API-token maken",
+    "createDescription": "Kies wat het token mag lezen.",
+    "createRunnerTitle": "Token voor {name} maken",
+    "createRunnerDescription": "Kies wat de runner in zijn repository’s mag doen.",
+    "ownerWarning": "Dit token hangt af van je account. Het werkt niet meer als je account wordt verwijderd of de beheerdersrol verliest.",
+    "name": "Naam van het token",
+    "namePlaceholder": "bijv. n8n",
+    "permissions": "Rechten",
+    "permission": {
+      "repositories:read": "Repository’s lezen",
+      "work-items:read": "Issues en pull requests lezen",
+      "workflow-runs:read": "Workflow-runs lezen",
+      "packages:read": "Pakketupdates lezen",
+      "security-alerts:read": "Beveiligingsmeldingen lezen",
+      "runner:packages": "Pakketten melden en goedgekeurde updates uitvoeren",
+      "runner:labels": "Statuslabels instellen",
+      "runner:merge": "Goedgekeurde pull requests mergen",
+      "runner:agent": "Goedgekeurde issues met een agent uitvoeren"
+    },
+    "allRepositories": "Alle repository’s",
+    "allRepositoriesHelp": "Geldt ook voor repository’s waartoe je later toegang krijgt.",
+    "allRunnerRepositoriesHelp": "Geldt ook voor repository’s die later aan de runner worden toegewezen.",
+    "repositories": "Repository’s",
+    "repositoryCount": "Geen repository’s | {count} repository | {count} repository’s",
+    "expiration": "Vervaldatum",
+    "expirationHelp": "Laat leeg voor een token zonder vervaldatum.",
+    "createError": "Het token kon niet worden gemaakt. Controleer de vervaldatum en je toegang tot de repository’s.",
+    "repositoriesError": "Repository’s konden niet worden geladen.",
+    "secretTitle": "Token gemaakt",
+    "secretDescription": "Kopieer dit token nu. Het wordt niet opnieuw getoond.",
+    "token": "API-token",
+    "copy": "Token kopiëren",
+    "done": "Klaar",
+    "empty": "Je hebt geen API-tokens.",
+    "othersTitle": "Tokens van andere gebruikers",
+    "loadError": "API-tokens konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "status": {
+      "ACTIVE": "Actief",
+      "EXPIRED": "Verlopen",
+      "REVOKED": "Ingetrokken"
+    },
+    "owner": "Eigenaar: {name}",
+    "runner": "Runner: {name}",
+    "createdAt": "Gemaakt op {date}",
+    "lastUsedAt": "Laatst gebruikt op {date}",
+    "neverUsed": "Nooit gebruikt",
+    "expiresAt": "Verloopt op {date}",
+    "neverExpires": "Verloopt niet",
+    "revoke": "Intrekken",
+    "revokeConfirm": "Token ‘{name}’ intrekken? Programma’s die het gebruiken verliezen direct de toegang.",
+    "revokeError": "Het token kon niet worden ingetrokken."
   }
 }

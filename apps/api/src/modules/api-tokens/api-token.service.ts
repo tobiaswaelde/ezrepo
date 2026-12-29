@@ -30,6 +30,8 @@ const metadata = {
   revokedAt: true,
   lastUsedAt: true,
   repositories: { select: { repositoryId: true } },
+  runner: { select: { name: true } },
+  user: { select: { username: true } },
 } satisfies Prisma.ApiTokenSelect;
 
 /** Reduced request context. The owner is only named; neither the role nor an unrestricted ability is exposed. */
@@ -49,11 +51,13 @@ export interface ApiTokenAccess {
  * @returns Public token metadata.
  */
 function describeToken(record: Prisma.ApiTokenGetPayload<{ select: typeof metadata }>): ApiTokenDto {
-  const { repositories, permissions, ...fields } = record;
+  const { repositories, permissions, runner, user, ...fields } = record;
   return {
     ...fields,
     permissions: apiTokenPermissions.filter((permission) => permissions.includes(permission)),
     repositoryIds: repositories.map(({ repositoryId }) => repositoryId),
+    runnerName: runner?.name ?? null,
+    username: user.username,
   };
 }
 
@@ -161,7 +165,7 @@ export class ApiTokenService {
       select: {
         ...metadata,
         user: { select: { id: true, username: true, role: true, authProvider: true } },
-        runner: { select: { revokedAt: true } },
+        runner: { select: { name: true, revokedAt: true } },
       },
     });
     if (!record || record.revokedAt || (record.expiresAt && record.expiresAt <= new Date()))

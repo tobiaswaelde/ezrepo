@@ -21,6 +21,14 @@
     </template>
 
     <UAlert
+      v-if="deleteError"
+      class="m-4 mb-0"
+      color="error"
+      icon="i-lucide-circle-alert"
+      variant="subtle"
+      :title="$t('users.deleteError')"
+    />
+    <UAlert
       v-if="tableError"
       class="m-4"
       color="error"
@@ -96,7 +104,7 @@
                 :aria-label="$t('users.delete')"
                 :disabled="row.original.id === auth.user?.id || isPending(row.original.id)"
                 :loading="isPending(row.original.id)"
-                @click="remove(row.original.id)"
+                @click="remove(row.original)"
               />
             </span>
           </UTooltip>
@@ -126,6 +134,7 @@ import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
 import type { User } from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
+import { apiTokenStatus } from '~/util/api-token';
 import { getUserDisplayName } from '~/utils/user-identity';
 
 type UserRole = User['role'];
@@ -140,6 +149,7 @@ const api = useEzRepoApi();
 const auth = useAuthStore();
 const selectedUser = ref<User | null>(null);
 const tokenDialogOpen = ref(false);
+const deleteError = ref(false);
 const { isPending, run: runPendingAction } = usePendingActions();
 const userRoleOptions = computed<Array<{ label: string; value: UserRole }>>(() =>
   (['SYSTEM_ADMIN', 'MANAGER', 'VIEWER'] as UserRole[]).map((role) => ({ label: t(`roles.${role}`), value: role })),
@@ -206,11 +216,22 @@ function formatTimestamp(timestamp: string): string {
   return formatDateTime(timestamp);
 }
 
-/** Delete a system user and refresh the current Query Kit page. */
-async function remove(id: string): Promise<void> {
-  await runPendingAction(id, async () => {
-    await api.users.delete(id);
-    await userTable.refresh();
+/** Delete a system user after a warning about runners that lose their access with the account. */
+async function remove(user: User): Promise<void> {
+  await runPendingAction(user.id, async () => {
+    deleteError.value = false;
+    try {
+      const { data } = await api.apiTokens.list();
+      const tokens = data.filter(
+        (token) => token.userId === user.id && token.runnerId && apiTokenStatus(token) === 'ACTIVE',
+      );
+      const names = tokens.map(({ name, runnerName }) => `${name} (${runnerName})`).join(', ');
+      if (names && !window.confirm(t('users.deleteRunnerTokens', { tokens: names, username: user.username }))) return;
+      await api.users.delete(user.id);
+      await userTable.refresh();
+    } catch {
+      deleteError.value = true;
+    }
   });
 }
 

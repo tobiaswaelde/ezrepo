@@ -16,7 +16,7 @@ async function mockShell(page: Page, role: 'MANAGER' | 'SYSTEM_ADMIN'): Promise<
   await page.route('**/api/v1/version/latest', (route) => route.fulfill({ json: { latest: null } }));
 }
 
-test('adds a runner, reveals its token once, and revokes it', async ({ page }, testInfo) => {
+test('adds a runner, creates a token for it, and revokes it', async ({ page }, testInfo) => {
   await mockShell(page, 'SYSTEM_ADMIN');
   let runners: object[] = [];
   let created: unknown;
@@ -38,10 +38,15 @@ test('adds a runner, reveals its token once, and revokes it', async ({ page }, t
       name: 'n8n',
       repositories: [{ id: 'repository-1', name: 'ezrepo', owner: 'tobiaswaelde', repairRules: [] }],
       revokedAt: null,
-      tokenPrefix: 'ezrepo_runner_abcd',
+      tokenPrefix: null,
     };
     runners = [runner];
-    return route.fulfill({ json: { ...runner, token: 'ezrepo_runner_one_time_secret' }, status: 201 });
+    return route.fulfill({ json: runner, status: 201 });
+  });
+  let token: unknown;
+  await page.route('**/api/v1/api-tokens', (route) => {
+    token = route.request().postDataJSON();
+    return route.fulfill({ json: { token: 'ezrepo_api_one_time_secret' }, status: 201 });
   });
 
   await page.goto('/admin/settings/runners');
@@ -54,15 +59,29 @@ test('adds a runner, reveals its token once, and revokes it', async ({ page }, t
   await page.keyboard.press('Escape');
   await dialog.getByRole('button', { name: 'Add runner' }).click();
 
-  await expect(dialog.getByRole('textbox', { name: 'Runner token' })).toHaveValue('ezrepo_runner_one_time_secret');
+  await expect(dialog.getByRole('heading', { name: 'Create a token for n8n' })).toBeVisible();
   expect(created).toEqual({ name: 'n8n', repositoryIds: ['repository-1'] });
+  await expect(dialog).toContainText('stops working if your account is deleted or loses the administrator role');
+  await expect(dialog.getByRole('checkbox', { name: /^Read/ })).toHaveCount(0);
+  await dialog.getByRole('textbox', { name: 'Token name' }).fill('n8n');
+  await dialog.getByRole('checkbox', { name: 'Report packages and apply approved updates' }).click();
   await page.screenshot({ path: testInfo.outputPath('runner-token.png') });
+  await dialog.getByRole('button', { name: 'Create token' }).click();
+  await expect(dialog.getByRole('textbox', { name: 'API token' })).toHaveValue('ezrepo_api_one_time_secret');
+  expect(token).toEqual({
+    allRepositories: true,
+    expiresAt: null,
+    name: 'n8n',
+    permissions: ['runner:packages'],
+    repositoryIds: [],
+    runnerId: 'runner-1',
+  });
   await dialog.getByRole('button', { name: 'Done' }).click();
 
   const runner = page.getByRole('listitem').filter({ hasText: 'n8n' });
   await expect(runner).toContainText('tobiaswaelde/ezrepo');
   await expect(runner).toContainText('Last contact');
-  await expect(page.getByText('ezrepo_runner_one_time_secret')).toHaveCount(0);
+  await expect(page.getByText('ezrepo_api_one_time_secret')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('runners.png') });
 
   page.once('dialog', (confirmation) => confirmation.accept());
@@ -77,5 +96,5 @@ test('keeps managers out of runner administration', async ({ page }) => {
   await page.goto('/admin/settings/runners');
 
   await expect(page).not.toHaveURL(/runners/);
-  await expect(page.getByRole('heading', { name: 'Update runners' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Runners' })).toHaveCount(0);
 });

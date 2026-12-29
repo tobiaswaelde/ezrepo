@@ -62,12 +62,14 @@ export class CreateApiTokenDto {
 export class ApiTokenDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty({ format: 'uuid' }) userId!: string;
+  @ApiProperty({ description: 'Name of the owner.' }) username!: string;
   @ApiProperty() name!: string;
   @ApiProperty() tokenPrefix!: string;
   @ApiProperty({ enum: apiTokenPermissions, isArray: true }) permissions!: ApiTokenPermission[];
   @ApiProperty() allRepositories!: boolean;
   @ApiProperty({ type: [String] }) repositoryIds!: string[];
   @ApiProperty({ type: String, format: 'uuid', nullable: true }) runnerId!: string | null;
+  @ApiProperty({ nullable: true, type: String }) runnerName!: string | null;
   @ApiProperty() createdAt!: Date;
   @ApiProperty({ type: Date, nullable: true }) expiresAt!: Date | null;
   @ApiProperty({ type: Date, nullable: true }) revokedAt!: Date | null;
