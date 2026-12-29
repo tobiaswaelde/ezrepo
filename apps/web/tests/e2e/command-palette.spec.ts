@@ -117,6 +117,7 @@ test('opens globally, restores focus, and supports keyboard navigation', async (
   await expect(palette).toHaveCount(0);
 
   await page.keyboard.press(shortcut);
+  await expect(input).toBeFocused();
   await expect(palette.getByRole('option', { name: 'Dashboard', exact: true })).toHaveAttribute('data-highlighted');
   await page.keyboard.press('ArrowDown');
   await expect.poll(() => palette.locator('[data-highlighted]').allTextContents()).toEqual(['Inbox']);
