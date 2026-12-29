@@ -149,7 +149,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 5.
 
-- [ ] T029 [US5] Build spotlight and bubble in `apps/web/app/components/modules/guides/{spotlight,step-popover}.vue`, and prove them on a page and inside the dialog for adding a repository.
+- [x] T029 [US5] Build spotlight and bubble in `apps/web/app/components/modules/guides/{spotlight,step-popover}.vue`, and prove them on a page and inside the dialog for adding a repository.
   - Depends on: T001. Requirements: FR-022, FR-026.
   - Acceptance: Browser tests cover a usable target inside a dialog, Tab, Escape, the returned focus, a target outside the view, a missing target with both fallbacks, reduced motion, and the sheet at 360 pixels. Screenshots in light and dark mode are reviewed. If the dialog case fails, `research.md` R10 is updated before T032.
 - [ ] T030 [P] [US5] Store guide states and the automatic start in `apps/api/src/modules/guides/`, `apps/api/prisma/user-guide-state.prisma`, `apps/api/prisma/user-guide-status.prisma`, and `apps/api/prisma/user.prisma` with a migration. Follow `data-model.md` for `User.guidesAutoStart`, `UserGuideState.userId`, `UserGuideState.guideKey`, `UserGuideState.version`, and `UserGuideState.status`.

@@ -10,7 +10,13 @@
   >
     <template #actions>
       <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
-      <UButton v-if="isAdmin" icon="i-lucide-plus" :aria-label="$t('repositories.add')" @click="openAddDialog">
+      <UButton
+        v-if="isAdmin"
+        data-guide="repository-add"
+        icon="i-lucide-plus"
+        :aria-label="$t('repositories.add')"
+        @click="openAddDialog"
+      >
         <span class="hidden sm:inline">{{ $t('repositories.add') }}</span>
       </UButton>
     </template>

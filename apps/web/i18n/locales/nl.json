@@ -1573,5 +1573,13 @@
       "webhook": "webhook",
       "workflowFilters": "workflowfilters"
     }
+  },
+  "guides": {
+    "back": "Terug",
+    "next": "Volgende",
+    "skip": "Overslaan",
+    "finish": "Voltooien",
+    "progress": "{current} van {total}",
+    "selectTarget": "Selecteer het gemarkeerde element om door te gaan."
   }
 }

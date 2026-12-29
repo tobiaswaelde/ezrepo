@@ -35,3 +35,29 @@ h4 {
     background-color: color-mix(in oklab, var(--color-neutral-950) 20%, var(--ui-bg)) !important;
   }
 }
+
+/* The guide places its bubble itself. The popover only provides the layer above an open dialog. */
+[data-reka-popper-content-wrapper]:has(> [data-guide-bubble]) {
+  transform: none !important;
+}
+
+[data-reka-popper-content-wrapper]:has(> [data-guide-bubble='anchored']) {
+  left: var(--guide-bubble-left, 0) !important;
+  top: var(--guide-bubble-top, 0) !important;
+}
+
+[data-reka-popper-content-wrapper]:has(> [data-guide-bubble='bottom']) {
+  bottom: 0 !important;
+  top: auto !important;
+}
+
+/* Pages and dialogs leave space for the sheet of a guide on narrow screens. */
+[data-guide-sheet] [data-page-content] {
+  padding-bottom: calc(var(--guide-sheet-height) + 1rem);
+  scroll-padding-bottom: var(--guide-sheet-height);
+}
+
+[data-guide-sheet] [data-slot='content'][role='dialog']:not([data-guide-bubble]) {
+  max-height: calc(100dvh - var(--guide-sheet-height) - 1rem);
+  top: calc((100dvh - var(--guide-sheet-height)) / 2);
+}

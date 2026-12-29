@@ -92,6 +92,8 @@ Issues and pull requests use their existing list endpoints with `search`, five r
 
 **Rationale**: The setup guide continues inside dialogs such as the one for adding a repository. Nuxt UI traps the focus in its dialogs. The guide must therefore use the same layers, so that both the dialog and the bubble stay usable. It also uses the same colors, dark mode, and translations.
 
+**Result of the prototype (T029)**: The dialog case works, so `driver.js` is not needed. The popover provides the layer and the focus above an open dialog. The guide calculates the position itself, because the popover can cover a target that is as large as a dialog.
+
 **Alternatives**: `driver.js` 1.14.0 is small and MIT licensed, but its overlay is outside the layers of Nuxt UI and conflicts with the focus trap in dialogs. This was concluded from its design, not tested. If the prototype in T029 fails, it is the fallback for page guides without dialogs.
 
 ## R11: Status of guides

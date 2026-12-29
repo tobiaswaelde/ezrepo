@@ -1573,5 +1573,13 @@
       "webhook": "webhook",
       "workflowFilters": "filtry workflow"
     }
+  },
+  "guides": {
+    "back": "Wstecz",
+    "next": "Dalej",
+    "skip": "Pomiń",
+    "finish": "Zakończ",
+    "progress": "{current} z {total}",
+    "selectTarget": "Wybierz wyróżniony element, aby kontynuować."
   }
 }
