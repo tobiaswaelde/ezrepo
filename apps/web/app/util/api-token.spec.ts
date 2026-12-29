@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { apiTokenStatus, readPermissions } from './api-token';
+import { apiTokenStatus, readPermissions, runnerPermissions } from './api-token';
 
 describe('API tokens', () => {
   it('derives the state from revocation and expiry', () => {
@@ -17,5 +17,9 @@ describe('API tokens', () => {
     expect(readPermissions('VIEWER')).not.toContain('security-alerts:read');
     expect(readPermissions('MANAGER')).toContain('security-alerts:read');
     expect(readPermissions('SYSTEM_ADMIN')).toContain('security-alerts:read');
+  });
+
+  it('offers the runner permissions of the available workflows, but not the agent permission', () => {
+    expect(runnerPermissions).toEqual(['runner:packages', 'runner:labels', 'runner:merge']);
   });
 });

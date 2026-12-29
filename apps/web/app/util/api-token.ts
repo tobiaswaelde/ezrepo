@@ -4,7 +4,7 @@ import type { ApiToken, ApiTokenPermission } from '~/types/api/resources';
 export type ApiTokenStatus = 'ACTIVE' | 'EXPIRED' | 'REVOKED';
 
 /** Permissions that a runner can use with this version. */
-export const runnerPermissions: ApiTokenPermission[] = ['runner:packages', 'runner:labels'];
+export const runnerPermissions: ApiTokenPermission[] = ['runner:packages', 'runner:labels', 'runner:merge'];
 
 /**
  * List the read permissions that a user can give to a token.

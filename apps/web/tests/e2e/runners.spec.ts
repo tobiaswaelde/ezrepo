@@ -63,8 +63,10 @@ test('adds a runner, creates a token for it, and revokes it', async ({ page }, t
   expect(created).toEqual({ name: 'n8n', repositoryIds: ['repository-1'] });
   await expect(dialog).toContainText('stops working if your account is deleted or loses the administrator role');
   await expect(dialog.getByRole('checkbox', { name: /^Read/ })).toHaveCount(0);
+  await expect(dialog.getByRole('checkbox', { name: 'Work on approved issues with an agent' })).toHaveCount(0);
   await dialog.getByRole('textbox', { name: 'Token name' }).fill('n8n');
   await dialog.getByRole('checkbox', { name: 'Report packages and apply approved updates' }).click();
+  await dialog.getByRole('checkbox', { name: 'Merge approved pull requests' }).click();
   await page.screenshot({ path: testInfo.outputPath('runner-token.png') });
   await dialog.getByRole('button', { name: 'Create token' }).click();
   await expect(dialog.getByRole('textbox', { name: 'API token' })).toHaveValue('ezrepo_api_one_time_secret');
@@ -72,7 +74,7 @@ test('adds a runner, creates a token for it, and revokes it', async ({ page }, t
     allRepositories: true,
     expiresAt: null,
     name: 'n8n',
-    permissions: ['runner:packages'],
+    permissions: ['runner:packages', 'runner:merge'],
     repositoryIds: [],
     runnerId: 'runner-1',
   });
