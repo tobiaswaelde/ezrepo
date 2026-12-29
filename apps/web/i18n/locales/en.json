@@ -1313,10 +1313,56 @@
     "selected": "{count} selected",
     "clearSelection": "Clear selection",
     "actions": {
-      "REJECT": "Reject"
+      "REJECT": "Reject",
+      "APPROVE": "Approve",
+      "WITHDRAW": "Withdraw approval",
+      "RECONSIDER": "Reconsider"
     },
     "rejected": "Rejected: {count}",
     "rejectSkipped": "Not rejected because they changed: {count}",
-    "decisionError": "The decision could not be saved."
+    "decisionError": "The decision could not be saved.",
+    "decisions": {
+      "APPROVE": "Approved",
+      "REJECT": "Rejected",
+      "WITHDRAW": "Approval withdrawn",
+      "RECONSIDER": "Reopened for a decision",
+      "APPROVE_PLAN": "Plan approved",
+      "REQUEST_CHANGES": "Changes requested",
+      "RETRY": "Started again"
+    },
+    "reasons": {
+      "FOUND": "Found",
+      "CONTENT_CHANGED": "Approval expired because the content changed",
+      "ACCESS_LOST": "Approval expired because the user lost access",
+      "CLOSED": "Closed at the provider",
+      "MERGED": "Merged",
+      "REOPENED": "Opened again at the provider"
+    },
+    "details": {
+      "select": "Select an entry to read it.",
+      "loadError": "This entry could not be loaded.",
+      "by": "by {name}",
+      "deletedUser": "Deleted user",
+      "assignees": "Assignees",
+      "changes": "Changes",
+      "branches": "{source} into {target}",
+      "approveNote": "Your approval applies to this version only. It expires when the content changes. Without automation, it has no further effect.",
+      "packageUpdate": "This pull request belongs to a package update. Decide on it there.",
+      "openPackageUpdate": "Open package update",
+      "changedTitle": "This entry has changed",
+      "changedDescription": "Your decision was not saved. Check the current content and decide again.",
+      "history": "History",
+      "openInInbox": "Open in the inbox"
+    },
+    "comments": {
+      "title": "Comments",
+      "empty": "There are no comments yet.",
+      "truncated": "Not all comments are shown. Read the others at the provider.",
+      "UNSUPPORTED": "Comments of this provider are not supported yet. Read them at the provider.",
+      "RATE_LIMITED": "The provider limits requests at the moment. Try again later.",
+      "UNAVAILABLE": "The comments could not be loaded."
+    },
+    "undo": "Undo",
+    "undoError": "This can no longer be undone."
   }
 }

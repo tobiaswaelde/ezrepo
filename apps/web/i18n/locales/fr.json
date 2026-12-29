@@ -1313,10 +1313,56 @@
     "selected": "{count} sélectionnés",
     "clearSelection": "Annuler la sélection",
     "actions": {
-      "REJECT": "Refuser"
+      "REJECT": "Refuser",
+      "APPROVE": "Approuver",
+      "WITHDRAW": "Retirer l’approbation",
+      "RECONSIDER": "Reconsidérer"
     },
     "rejected": "Refusés : {count}",
     "rejectSkipped": "Non refusés car ils ont changé : {count}",
-    "decisionError": "La décision n’a pas pu être enregistrée."
+    "decisionError": "La décision n’a pas pu être enregistrée.",
+    "decisions": {
+      "APPROVE": "Approuvé",
+      "REJECT": "Refusé",
+      "WITHDRAW": "Approbation retirée",
+      "RECONSIDER": "Remis à la décision",
+      "APPROVE_PLAN": "Plan approuvé",
+      "REQUEST_CHANGES": "Modifications demandées",
+      "RETRY": "Relancé"
+    },
+    "reasons": {
+      "FOUND": "Trouvé",
+      "CONTENT_CHANGED": "Approbation expirée car le contenu a changé",
+      "ACCESS_LOST": "Approbation expirée car l’utilisateur n’a plus accès",
+      "CLOSED": "Fermé chez le fournisseur",
+      "MERGED": "Fusionné",
+      "REOPENED": "Rouvert chez le fournisseur"
+    },
+    "details": {
+      "select": "Sélectionnez une entrée pour la lire.",
+      "loadError": "Cette entrée n’a pas pu être chargée.",
+      "by": "par {name}",
+      "deletedUser": "Utilisateur supprimé",
+      "assignees": "Assigné à",
+      "changes": "Modifications",
+      "branches": "{source} vers {target}",
+      "approveNote": "Votre approbation ne vaut que pour cette version. Elle expire si le contenu change. Sans automatisation, elle n’a pas d’autre effet.",
+      "packageUpdate": "Cette pull request fait partie d’une mise à jour de paquets. Décidez-en là-bas.",
+      "openPackageUpdate": "Ouvrir la mise à jour de paquets",
+      "changedTitle": "Cette entrée a changé",
+      "changedDescription": "Votre décision n’a pas été enregistrée. Vérifiez le contenu actuel et décidez à nouveau.",
+      "history": "Historique",
+      "openInInbox": "Ouvrir dans la boîte de réception"
+    },
+    "comments": {
+      "title": "Commentaires",
+      "empty": "Il n’y a pas encore de commentaires.",
+      "truncated": "Tous les commentaires ne sont pas affichés. Lisez les autres chez le fournisseur.",
+      "UNSUPPORTED": "Les commentaires de ce fournisseur ne sont pas encore pris en charge. Lisez-les chez le fournisseur.",
+      "RATE_LIMITED": "Le fournisseur limite actuellement les requêtes. Réessayez plus tard.",
+      "UNAVAILABLE": "Les commentaires n’ont pas pu être chargés."
+    },
+    "undo": "Annuler",
+    "undoError": "Cette action ne peut plus être annulée."
   }
 }

@@ -148,8 +148,9 @@ export async function mockInbox(page: Page, items: Item[], role = 'MANAGER'): Pr
     }),
   );
   await page.route(/\/api\/v1\/work-items\/item-\d+\/decisions$/, (route) => {
-    const { kind } = route.request().postDataJSON() as { kind: string };
+    const { fingerprint, kind } = route.request().postDataJSON() as { fingerprint: string; kind: string };
     const item = items.find(({ id }) => route.request().url().includes(`/${id}/`))!;
+    if (fingerprint !== item.fingerprint) return route.fulfill({ json: {}, status: 409 });
     const [state, decisions] = {
       APPROVE: ['APPROVED', ['WITHDRAW']],
       RECONSIDER: ['NEW', ['APPROVE', 'REJECT']],

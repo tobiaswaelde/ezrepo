@@ -1313,10 +1313,56 @@
     "selected": "{count} selezionati",
     "clearSelection": "Annulla selezione",
     "actions": {
-      "REJECT": "Rifiuta"
+      "REJECT": "Rifiuta",
+      "APPROVE": "Approva",
+      "WITHDRAW": "Revoca approvazione",
+      "RECONSIDER": "Riconsidera"
     },
     "rejected": "Rifiutati: {count}",
     "rejectSkipped": "Non rifiutati perché modificati: {count}",
-    "decisionError": "Impossibile salvare la decisione."
+    "decisionError": "Impossibile salvare la decisione.",
+    "decisions": {
+      "APPROVE": "Approvato",
+      "REJECT": "Rifiutato",
+      "WITHDRAW": "Approvazione revocata",
+      "RECONSIDER": "Riaperto per una decisione",
+      "APPROVE_PLAN": "Piano approvato",
+      "REQUEST_CHANGES": "Modifiche richieste",
+      "RETRY": "Riavviato"
+    },
+    "reasons": {
+      "FOUND": "Trovato",
+      "CONTENT_CHANGED": "Approvazione scaduta perché il contenuto è cambiato",
+      "ACCESS_LOST": "Approvazione scaduta perché l’utente non ha più accesso",
+      "CLOSED": "Chiuso presso il provider",
+      "MERGED": "Unito",
+      "REOPENED": "Riaperto presso il provider"
+    },
+    "details": {
+      "select": "Seleziona una voce per leggerla.",
+      "loadError": "Impossibile caricare questa voce.",
+      "by": "di {name}",
+      "deletedUser": "Utente eliminato",
+      "assignees": "Assegnato a",
+      "changes": "Modifiche",
+      "branches": "{source} in {target}",
+      "approveNote": "La tua approvazione vale solo per questa versione. Scade se il contenuto cambia. Senza automazione non ha altri effetti.",
+      "packageUpdate": "Questa pull request fa parte di un aggiornamento pacchetti. Decidi lì.",
+      "openPackageUpdate": "Apri aggiornamento pacchetti",
+      "changedTitle": "Questa voce è cambiata",
+      "changedDescription": "La tua decisione non è stata salvata. Controlla il contenuto attuale e decidi di nuovo.",
+      "history": "Cronologia",
+      "openInInbox": "Apri nella posta in arrivo"
+    },
+    "comments": {
+      "title": "Commenti",
+      "empty": "Non ci sono ancora commenti.",
+      "truncated": "Non sono mostrati tutti i commenti. Leggi gli altri presso il provider.",
+      "UNSUPPORTED": "I commenti di questo provider non sono ancora supportati. Leggili presso il provider.",
+      "RATE_LIMITED": "Il provider sta limitando le richieste. Riprova più tardi.",
+      "UNAVAILABLE": "Impossibile caricare i commenti."
+    },
+    "undo": "Annulla",
+    "undoError": "Non è più possibile annullare."
   }
 }

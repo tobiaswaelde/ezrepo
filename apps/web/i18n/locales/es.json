@@ -1313,10 +1313,56 @@
     "selected": "{count} seleccionados",
     "clearSelection": "Quitar selección",
     "actions": {
-      "REJECT": "Rechazar"
+      "REJECT": "Rechazar",
+      "APPROVE": "Aprobar",
+      "WITHDRAW": "Retirar aprobación",
+      "RECONSIDER": "Reconsiderar"
     },
     "rejected": "Rechazados: {count}",
     "rejectSkipped": "No rechazados porque cambiaron: {count}",
-    "decisionError": "No se pudo guardar la decisión."
+    "decisionError": "No se pudo guardar la decisión.",
+    "decisions": {
+      "APPROVE": "Aprobado",
+      "REJECT": "Rechazado",
+      "WITHDRAW": "Aprobación retirada",
+      "RECONSIDER": "Abierto de nuevo para decidir",
+      "APPROVE_PLAN": "Plan aprobado",
+      "REQUEST_CHANGES": "Cambios solicitados",
+      "RETRY": "Iniciado de nuevo"
+    },
+    "reasons": {
+      "FOUND": "Encontrado",
+      "CONTENT_CHANGED": "La aprobación caducó porque cambió el contenido",
+      "ACCESS_LOST": "La aprobación caducó porque el usuario perdió el acceso",
+      "CLOSED": "Cerrado en el proveedor",
+      "MERGED": "Fusionado",
+      "REOPENED": "Abierto de nuevo en el proveedor"
+    },
+    "details": {
+      "select": "Selecciona una entrada para leerla.",
+      "loadError": "No se pudo cargar esta entrada.",
+      "by": "de {name}",
+      "deletedUser": "Usuario eliminado",
+      "assignees": "Asignado a",
+      "changes": "Cambios",
+      "branches": "{source} en {target}",
+      "approveNote": "Tu aprobación solo vale para esta versión. Caduca si cambia el contenido. Sin automatización, no tiene más efecto.",
+      "packageUpdate": "Este pull request pertenece a una actualización de paquetes. Decide allí.",
+      "openPackageUpdate": "Abrir actualización de paquetes",
+      "changedTitle": "Esta entrada ha cambiado",
+      "changedDescription": "Tu decisión no se guardó. Revisa el contenido actual y decide de nuevo.",
+      "history": "Historial",
+      "openInInbox": "Abrir en la bandeja de entrada"
+    },
+    "comments": {
+      "title": "Comentarios",
+      "empty": "Todavía no hay comentarios.",
+      "truncated": "No se muestran todos los comentarios. Lee los demás en el proveedor.",
+      "UNSUPPORTED": "Los comentarios de este proveedor aún no son compatibles. Léelos en el proveedor.",
+      "RATE_LIMITED": "El proveedor limita las solicitudes en este momento. Inténtalo más tarde.",
+      "UNAVAILABLE": "No se pudieron cargar los comentarios."
+    },
+    "undo": "Deshacer",
+    "undoError": "Ya no se puede deshacer."
   }
 }

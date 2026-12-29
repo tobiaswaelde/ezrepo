@@ -1313,10 +1313,56 @@
     "selected": "{count} ausgewählt",
     "clearSelection": "Auswahl aufheben",
     "actions": {
-      "REJECT": "Ablehnen"
+      "REJECT": "Ablehnen",
+      "APPROVE": "Freigeben",
+      "WITHDRAW": "Freigabe zurücknehmen",
+      "RECONSIDER": "Erneut prüfen"
     },
     "rejected": "Abgelehnt: {count}",
     "rejectSkipped": "Nicht abgelehnt, weil sie sich geändert haben: {count}",
-    "decisionError": "Die Entscheidung konnte nicht gespeichert werden."
+    "decisionError": "Die Entscheidung konnte nicht gespeichert werden.",
+    "decisions": {
+      "APPROVE": "Freigegeben",
+      "REJECT": "Abgelehnt",
+      "WITHDRAW": "Freigabe zurückgenommen",
+      "RECONSIDER": "Wieder zur Entscheidung gestellt",
+      "APPROVE_PLAN": "Plan freigegeben",
+      "REQUEST_CHANGES": "Änderungen angefordert",
+      "RETRY": "Erneut gestartet"
+    },
+    "reasons": {
+      "FOUND": "Neu gefunden",
+      "CONTENT_CHANGED": "Freigabe erloschen, weil sich der Inhalt geändert hat",
+      "ACCESS_LOST": "Freigabe erloschen, weil der Benutzer keinen Zugriff mehr hat",
+      "CLOSED": "Beim Provider geschlossen",
+      "MERGED": "Zusammengeführt",
+      "REOPENED": "Beim Provider wieder geöffnet"
+    },
+    "details": {
+      "select": "Wähle einen Eintrag aus, um ihn zu lesen.",
+      "loadError": "Dieser Eintrag konnte nicht geladen werden.",
+      "by": "von {name}",
+      "deletedUser": "Gelöschter Benutzer",
+      "assignees": "Zugewiesen",
+      "changes": "Änderungen",
+      "branches": "{source} nach {target}",
+      "approveNote": "Deine Freigabe gilt nur für diesen Stand. Sie erlischt, wenn sich der Inhalt ändert. Ohne Automatisierung hat sie keine weitere Wirkung.",
+      "packageUpdate": "Dieser Pull Request gehört zu einem Paket-Update. Entscheide dort darüber.",
+      "openPackageUpdate": "Paket-Update öffnen",
+      "changedTitle": "Dieser Eintrag hat sich geändert",
+      "changedDescription": "Deine Entscheidung wurde nicht gespeichert. Prüfe den aktuellen Inhalt und entscheide erneut.",
+      "history": "Verlauf",
+      "openInInbox": "In der Inbox öffnen"
+    },
+    "comments": {
+      "title": "Kommentare",
+      "empty": "Es gibt noch keine Kommentare.",
+      "truncated": "Es werden nicht alle Kommentare angezeigt. Die übrigen findest du beim Provider.",
+      "UNSUPPORTED": "Kommentare dieses Providers werden noch nicht unterstützt. Lies sie beim Provider.",
+      "RATE_LIMITED": "Der Provider begrenzt gerade die Anfragen. Versuche es später erneut.",
+      "UNAVAILABLE": "Die Kommentare konnten nicht geladen werden."
+    },
+    "undo": "Rückgängig",
+    "undoError": "Das lässt sich nicht mehr rückgängig machen."
   }
 }

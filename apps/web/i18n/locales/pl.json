@@ -1313,10 +1313,56 @@
     "selected": "Zaznaczono: {count}",
     "clearSelection": "Wyczyść zaznaczenie",
     "actions": {
-      "REJECT": "Odrzuć"
+      "REJECT": "Odrzuć",
+      "APPROVE": "Zatwierdź",
+      "WITHDRAW": "Cofnij zatwierdzenie",
+      "RECONSIDER": "Rozpatrz ponownie"
     },
     "rejected": "Odrzucono: {count}",
     "rejectSkipped": "Nie odrzucono z powodu zmian: {count}",
-    "decisionError": "Nie udało się zapisać decyzji."
+    "decisionError": "Nie udało się zapisać decyzji.",
+    "decisions": {
+      "APPROVE": "Zatwierdzono",
+      "REJECT": "Odrzucono",
+      "WITHDRAW": "Cofnięto zatwierdzenie",
+      "RECONSIDER": "Przywrócono do decyzji",
+      "APPROVE_PLAN": "Zatwierdzono plan",
+      "REQUEST_CHANGES": "Poproszono o zmiany",
+      "RETRY": "Uruchomiono ponownie"
+    },
+    "reasons": {
+      "FOUND": "Znaleziono",
+      "CONTENT_CHANGED": "Zatwierdzenie wygasło, ponieważ treść się zmieniła",
+      "ACCESS_LOST": "Zatwierdzenie wygasło, ponieważ użytkownik stracił dostęp",
+      "CLOSED": "Zamknięto u dostawcy",
+      "MERGED": "Scalono",
+      "REOPENED": "Ponownie otwarto u dostawcy"
+    },
+    "details": {
+      "select": "Wybierz wpis, aby go przeczytać.",
+      "loadError": "Nie udało się wczytać tego wpisu.",
+      "by": "autor: {name}",
+      "deletedUser": "Usunięty użytkownik",
+      "assignees": "Przypisano do",
+      "changes": "Zmiany",
+      "branches": "{source} do {target}",
+      "approveNote": "Twoje zatwierdzenie dotyczy tylko tej wersji. Wygasa, gdy treść się zmieni. Bez automatyzacji nie ma dalszych skutków.",
+      "packageUpdate": "Ten pull request należy do aktualizacji pakietów. Podejmij decyzję tam.",
+      "openPackageUpdate": "Otwórz aktualizację pakietów",
+      "changedTitle": "Ten wpis się zmienił",
+      "changedDescription": "Twoja decyzja nie została zapisana. Sprawdź bieżącą treść i zdecyduj ponownie.",
+      "history": "Historia",
+      "openInInbox": "Otwórz w skrzynce"
+    },
+    "comments": {
+      "title": "Komentarze",
+      "empty": "Nie ma jeszcze komentarzy.",
+      "truncated": "Nie wszystkie komentarze są widoczne. Pozostałe przeczytasz u dostawcy.",
+      "UNSUPPORTED": "Komentarze tego dostawcy nie są jeszcze obsługiwane. Przeczytaj je u dostawcy.",
+      "RATE_LIMITED": "Dostawca ogranicza teraz liczbę żądań. Spróbuj później.",
+      "UNAVAILABLE": "Nie udało się wczytać komentarzy."
+    },
+    "undo": "Cofnij",
+    "undoError": "Nie można już tego cofnąć."
   }
 }

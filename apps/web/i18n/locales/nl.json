@@ -1313,10 +1313,56 @@
     "selected": "{count} geselecteerd",
     "clearSelection": "Selectie wissen",
     "actions": {
-      "REJECT": "Afwijzen"
+      "REJECT": "Afwijzen",
+      "APPROVE": "Goedkeuren",
+      "WITHDRAW": "Goedkeuring intrekken",
+      "RECONSIDER": "Heroverwegen"
     },
     "rejected": "Afgewezen: {count}",
     "rejectSkipped": "Niet afgewezen omdat ze zijn gewijzigd: {count}",
-    "decisionError": "De beslissing kon niet worden opgeslagen."
+    "decisionError": "De beslissing kon niet worden opgeslagen.",
+    "decisions": {
+      "APPROVE": "Goedgekeurd",
+      "REJECT": "Afgewezen",
+      "WITHDRAW": "Goedkeuring ingetrokken",
+      "RECONSIDER": "Opnieuw ter beslissing",
+      "APPROVE_PLAN": "Plan goedgekeurd",
+      "REQUEST_CHANGES": "Wijzigingen gevraagd",
+      "RETRY": "Opnieuw gestart"
+    },
+    "reasons": {
+      "FOUND": "Gevonden",
+      "CONTENT_CHANGED": "Goedkeuring vervallen omdat de inhoud is gewijzigd",
+      "ACCESS_LOST": "Goedkeuring vervallen omdat de gebruiker geen toegang meer heeft",
+      "CLOSED": "Gesloten bij de provider",
+      "MERGED": "Samengevoegd",
+      "REOPENED": "Heropend bij de provider"
+    },
+    "details": {
+      "select": "Selecteer een item om het te lezen.",
+      "loadError": "Dit item kon niet worden geladen.",
+      "by": "door {name}",
+      "deletedUser": "Verwijderde gebruiker",
+      "assignees": "Toegewezen aan",
+      "changes": "Wijzigingen",
+      "branches": "{source} naar {target}",
+      "approveNote": "Je goedkeuring geldt alleen voor deze versie. Ze vervalt als de inhoud verandert. Zonder automatisering heeft ze geen verder effect.",
+      "packageUpdate": "Deze pull request hoort bij een pakketupdate. Beslis daar.",
+      "openPackageUpdate": "Pakketupdate openen",
+      "changedTitle": "Dit item is gewijzigd",
+      "changedDescription": "Je beslissing is niet opgeslagen. Controleer de huidige inhoud en beslis opnieuw.",
+      "history": "Geschiedenis",
+      "openInInbox": "Openen in de inbox"
+    },
+    "comments": {
+      "title": "Reacties",
+      "empty": "Er zijn nog geen reacties.",
+      "truncated": "Niet alle reacties worden getoond. Lees de andere bij de provider.",
+      "UNSUPPORTED": "Reacties van deze provider worden nog niet ondersteund. Lees ze bij de provider.",
+      "RATE_LIMITED": "De provider beperkt momenteel het aantal verzoeken. Probeer het later opnieuw.",
+      "UNAVAILABLE": "De reacties konden niet worden geladen."
+    },
+    "undo": "Ongedaan maken",
+    "undoError": "Dit kan niet meer ongedaan worden gemaakt."
   }
 }

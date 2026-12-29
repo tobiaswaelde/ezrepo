@@ -46,6 +46,12 @@
           >
             {{ $t('pullRequests.approvalRequired') }}
           </UBadge>
+          <template v-if="item.workItem">
+            <ModulesInboxStateBadge :state="item.workItem.state" />
+            <ULink class="text-sm text-primary" :to="`/inbox/${item.workItem.id}`">
+              {{ $t('inbox.details.openInInbox') }}
+            </ULink>
+          </template>
         </div>
         <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
           <div>

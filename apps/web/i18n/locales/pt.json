@@ -1313,10 +1313,56 @@
     "selected": "{count} selecionados",
     "clearSelection": "Limpar seleção",
     "actions": {
-      "REJECT": "Rejeitar"
+      "REJECT": "Rejeitar",
+      "APPROVE": "Aprovar",
+      "WITHDRAW": "Retirar aprovação",
+      "RECONSIDER": "Reconsiderar"
     },
     "rejected": "Rejeitados: {count}",
     "rejectSkipped": "Não rejeitados porque mudaram: {count}",
-    "decisionError": "Não foi possível guardar a decisão."
+    "decisionError": "Não foi possível guardar a decisão.",
+    "decisions": {
+      "APPROVE": "Aprovado",
+      "REJECT": "Rejeitado",
+      "WITHDRAW": "Aprovação retirada",
+      "RECONSIDER": "Reaberto para decisão",
+      "APPROVE_PLAN": "Plano aprovado",
+      "REQUEST_CHANGES": "Alterações pedidas",
+      "RETRY": "Iniciado novamente"
+    },
+    "reasons": {
+      "FOUND": "Encontrado",
+      "CONTENT_CHANGED": "A aprovação expirou porque o conteúdo mudou",
+      "ACCESS_LOST": "A aprovação expirou porque o utilizador perdeu o acesso",
+      "CLOSED": "Fechado no fornecedor",
+      "MERGED": "Integrado",
+      "REOPENED": "Reaberto no fornecedor"
+    },
+    "details": {
+      "select": "Selecione uma entrada para a ler.",
+      "loadError": "Não foi possível carregar esta entrada.",
+      "by": "de {name}",
+      "deletedUser": "Utilizador eliminado",
+      "assignees": "Atribuído a",
+      "changes": "Alterações",
+      "branches": "{source} em {target}",
+      "approveNote": "A sua aprovação vale apenas para esta versão. Expira se o conteúdo mudar. Sem automatização, não tem mais efeitos.",
+      "packageUpdate": "Este pull request pertence a uma atualização de pacotes. Decida lá.",
+      "openPackageUpdate": "Abrir atualização de pacotes",
+      "changedTitle": "Esta entrada mudou",
+      "changedDescription": "A sua decisão não foi guardada. Verifique o conteúdo atual e decida novamente.",
+      "history": "Histórico",
+      "openInInbox": "Abrir na caixa de entrada"
+    },
+    "comments": {
+      "title": "Comentários",
+      "empty": "Ainda não há comentários.",
+      "truncated": "Nem todos os comentários são mostrados. Leia os restantes no fornecedor.",
+      "UNSUPPORTED": "Os comentários deste fornecedor ainda não são suportados. Leia-os no fornecedor.",
+      "RATE_LIMITED": "O fornecedor está a limitar os pedidos. Tente mais tarde.",
+      "UNAVAILABLE": "Não foi possível carregar os comentários."
+    },
+    "undo": "Anular",
+    "undoError": "Já não é possível anular."
   }
 }
