@@ -9,66 +9,43 @@
     :title="$t('users.title')"
   >
     <template #actions>
-      <QTableSorting v-model:sorting="sorting" :fields="sortableFields" shortcuts />
-      <QTableFiltering v-model:filtering="filtering" :fields="filterFields" shortcuts />
-      <QTableOptions
-        v-model:column-order="columnOrder"
-        v-model:column-pinning="columnPinning"
-        v-model:invisible-columns="columnVisibility"
-        :columns="columnDefinition"
-        shortcuts
-      />
+      <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
     </template>
 
-    <UTable
-      sticky
-      v-model:column-pinning="columnPinning"
-      class="min-h-0 flex-1"
-      :columns="columns"
-      :data="items"
-      :empty="$t(tableError ? 'pageErrors.unavailable' : 'users.empty')"
-      :loading="loading"
-      :ui="{
-        th: 'first:pl-8 bg-neutral-100 dark:bg-neutral-950/20',
-        td: 'first:pl-8',
-      }"
-    >
-      <template #username-cell="{ row }">
+    <CommonDataTable flexible-column="username" :empty="$t('users.empty')" :label="$t('users.title')" :table="table">
+      <template #username-cell="{ item }">
         <div class="flex items-center gap-2">
           <CommonUserAvatar
             size="xs"
-            :avatar-updated-at="row.original.avatarUpdatedAt"
-            :first-name="row.original.firstName"
-            :last-name="row.original.lastName"
-            :user-id="row.original.id"
-            :username="row.original.username"
+            :avatar-updated-at="item.avatarUpdatedAt"
+            :first-name="item.firstName"
+            :last-name="item.lastName"
+            :user-id="item.id"
+            :username="item.username"
           />
           <div class="min-w-0">
-            <p class="truncate font-medium">{{ getUserDisplayName(row.original) }}</p>
-            <p v-if="getUserDisplayName(row.original) !== row.original.username" class="truncate text-xs text-muted">
-              @{{ row.original.username }}
+            <p class="truncate font-medium">{{ getUserDisplayName(item) }}</p>
+            <p v-if="getUserDisplayName(item) !== item.username" class="truncate text-xs text-muted">
+              @{{ item.username }}
             </p>
           </div>
         </div>
       </template>
-      <template #role-cell="{ row }">
-        <UBadge color="neutral" variant="subtle">{{ $t(`roles.${row.original.role}`) }}</UBadge>
+      <template #role-cell="{ item }">
+        <UBadge color="neutral" variant="subtle">{{ $t(`roles.${item.role}`) }}</UBadge>
       </template>
-      <template #authProvider-cell="{ row }">
-        <UBadge variant="subtle" :color="row.original.authProvider === 'OIDC' ? 'info' : 'neutral'">
-          {{ $t(`users.authProviders.${row.original.authProvider}`) }}
+      <template #authProvider-cell="{ item }">
+        <UBadge variant="subtle" :color="item.authProvider === 'OIDC' ? 'info' : 'neutral'">
+          {{ $t(`users.authProviders.${item.authProvider}`) }}
         </UBadge>
       </template>
-      <template #createdAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(row.original.createdAt) }}</span>
+      <template #createdAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(item.createdAt) }}</span>
       </template>
-      <template #updatedAt-cell="{ row }">
-        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(row.original.updatedAt) }}</span>
+      <template #updatedAt-cell="{ item }">
+        <span class="whitespace-nowrap text-sm text-muted">{{ formatTimestamp(item.updatedAt) }}</span>
       </template>
-      <template #actions-header="{ column }">
-        <span class="flex justify-end">{{ column.columnDef.header }}</span>
-      </template>
-      <template #actions-cell="{ row }">
+      <template #actions-cell="{ item }">
         <div class="flex justify-end">
           <UTooltip :text="$t('mcp.manageUserTokens')">
             <UButton
@@ -76,7 +53,7 @@
               icon="i-lucide-key-round"
               variant="ghost"
               :aria-label="$t('mcp.manageUserTokens')"
-              @click="manageTokens(row.original)"
+              @click="manageTokens(item)"
             />
           </UTooltip>
           <UTooltip :text="$t('users.delete')">
@@ -86,22 +63,15 @@
                 icon="i-lucide-trash-2"
                 variant="ghost"
                 :aria-label="$t('users.delete')"
-                :disabled="row.original.id === auth.user?.id || isPending(row.original.id)"
-                :loading="isPending(row.original.id)"
-                @click="remove(row.original.id)"
+                :disabled="item.id === auth.user?.id || isPending(item.id)"
+                :loading="isPending(item.id)"
+                @click="remove(item.id)"
               />
             </span>
           </UTooltip>
         </div>
       </template>
-    </UTable>
-    <QTablePagination
-      v-model:items-per-page="itemsPerPage"
-      v-model:page="page"
-      class="border-t border-default"
-      :total-items="totalItems"
-      shortcuts
-    />
+    </CommonDataTable>
   </LayoutPage>
 
   <ModulesMcpUserTokenDialog v-model:open="tokenDialogOpen" :user="selectedUser" />
@@ -111,9 +81,10 @@
 import { computed, onMounted, ref } from 'vue';
 
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
+import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import { useTable } from '~/composables/api/table';
 import { usePageErrors } from '~/composables/app/page-errors';
+import { useTableGroups } from '~/composables/app/table-groups';
 import { useDateTime } from '~/composables/use-date-time';
 import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
@@ -129,6 +100,7 @@ definePageMeta({ fullWidth: true });
 
 const { t } = useI18n();
 const { formatDateTime } = useDateTime();
+const { enumField } = useTableGroups();
 const api = useEzRepoApi();
 const auth = useAuthStore();
 const selectedUser = ref<User | null>(null);
@@ -160,32 +132,19 @@ const filterFields = computed<FilterField[]>(() => [
     values: userRoleOptions.value,
   },
 ]);
-const userTable = useTable({
+const groupFields = computed<DataTableGroupField[]>(() => [
+  enumField('role', t('users.columns.role'), 'roles'),
+  enumField('authProvider', t('users.columns.authProvider'), 'users.authProviders'),
+]);
+const table = useDataTable<UserRow>({
   columnDefinition,
   defaultItemsPerPage: 10,
   endpoint: 'users',
+  groupFields,
   name: 'users',
   staticFields: ['authProvider', 'avatarUpdatedAt', 'firstName', 'id', 'lastName'],
 });
-const {
-  columnOrder,
-  columnVisibility,
-  columns,
-  error: tableError,
-  filtering,
-  items,
-  itemsPerPage,
-  loading,
-  page,
-  sorting,
-  totalItems,
-} = userTable;
-const columnPinning = computed({
-  get: () => ({ left: userTable.columnPinning.value.left, right: userTable.columnPinning.value.right }),
-  set: (value: { left?: string[]; right?: string[] }) => {
-    userTable.columnPinning.value = value;
-  },
-});
+const { error: tableError } = table;
 
 useHead({ title: computed(() => t('users.title')) });
 
@@ -203,10 +162,10 @@ function formatTimestamp(timestamp: string): string {
 async function remove(id: string): Promise<void> {
   await runPendingAction(id, async () => {
     await api.users.delete(id);
-    await userTable.refresh();
+    await table.reload();
   });
 }
 
-usePageErrors([{ failed: () => Boolean(tableError.value), label: () => t('users.title'), retry: userTable.refresh }]);
-onMounted(() => void userTable.initialize());
+usePageErrors([{ failed: () => Boolean(tableError.value), label: () => t('users.title'), retry: table.refresh }]);
+onMounted(() => void table.initialize());
 </script>

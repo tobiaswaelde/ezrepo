@@ -292,3 +292,116 @@ test('groups only the alerts of the opened kind', async ({ page }) => {
   await groupBy(page, 'Tool');
   await expect(group(page, 'CodeQL', 3)).toBeVisible();
 });
+
+test('keeps notification channels in the right group after their actions', async ({ page }) => {
+  await mockWorkspace(page);
+  const table = await mockTable(page, 'notification-channels/query', {
+    rows: Array.from({ length: 5 }, (_, index) => ({
+      browserRecipients: [],
+      canManage: true,
+      deliveryMode: 'IMMEDIATE',
+      enabled: index > 0,
+      eventSubscriptions: [],
+      id: `channel-${index}`,
+      name: `Channel ${index}`,
+      type: 'GOTIFY',
+      updatedAt: timestamp,
+      urgentSeverity: 'NONE',
+      urlScheme: 'gotify',
+    })),
+  });
+  let tests = 0;
+  await page.route('**/api/v1/notification-channels/channel-1**', (route) => {
+    if (route.request().url().endsWith('/test')) {
+      tests += 1;
+      return route.fulfill({ json: { status: 'DELIVERED' } });
+    }
+    table.rows[1]!.enabled = false;
+    return route.fulfill({ json: {} });
+  });
+  await page.goto('/notifications');
+  await groupBy(page, 'Status');
+  await group(page, 'Enabled', 4).click();
+  const channel = page.getByRole('row').filter({ hasText: 'Channel 1' });
+  await channel.getByRole('button', { name: 'Send test notification' }).click();
+  await expect(page.getByText('The test notification was delivered.', { exact: true }).first()).toBeVisible();
+  expect(tests).toBe(1);
+
+  await channel.getByRole('button', { name: 'Disable channel' }).click();
+  await expect(group(page, 'Enabled', 3)).toHaveAttribute('aria-expanded', 'true');
+  await expect(channel).toHaveCount(0);
+  await group(page, 'Disabled', 2).click();
+  await expect(channel).toBeVisible();
+});
+
+test('groups the delivery history by channel and event', async ({ page }) => {
+  await restoreTable(page, 'notification-deliveries', 'pagination', ['notificationChannelId', 'eventType']);
+  await mockWorkspace(page);
+  await mockTable(page, 'notification-deliveries/query', {
+    labels: { notificationChannelId: { 'channel-1': 'Team chat' } },
+    rows: Array.from({ length: 6 }, (_, index) => ({
+      attempts: [],
+      createdAt: timestamp,
+      dueAt: null,
+      eventType: index % 3 ? 'ISSUE_OPENED' : null,
+      finalError: null,
+      id: `delivery-${index}`,
+      kind: 'EVENT',
+      nextAttemptAt: null,
+      notificationChannelId: 'channel-1',
+      notificationChannelName: 'Team chat',
+      repositoryName: null,
+      status: 'DELIVERED',
+      subjectTitle: `Subject ${index}`,
+      subjectUrl: null,
+    })),
+  });
+  await page.goto('/notifications/history');
+  await group(page, 'Team chat', 6).click();
+  await expect(group(page, 'Without event', 2)).toBeVisible();
+  await group(page, 'New issue', 4).click();
+  await page.getByRole('row').filter({ hasText: 'Subject 4' }).getByRole('button').click();
+  await expect(page.getByRole('dialog', { name: 'Delivery details' })).toBeVisible();
+});
+
+test('groups users by role and removes a deleted user from the group', async ({ page }) => {
+  await mockWorkspace(page);
+  const table = await mockTable(page, 'users', {
+    rows: Array.from({ length: 4 }, (_, index) => ({
+      authProvider: 'LOCAL',
+      createdAt: timestamp,
+      id: `user-${index}`,
+      role: index ? 'VIEWER' : 'MANAGER',
+      updatedAt: timestamp,
+      username: `member-${index}`,
+    })),
+  });
+  await page.route('**/api/v1/users/user-2', (route) => {
+    table.rows.splice(2, 1);
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto('/admin/users');
+  await groupBy(page, 'Role');
+  await group(page, 'Viewer', 3).click();
+  await page.getByRole('row').filter({ hasText: 'member-2' }).getByRole('button', { name: 'Delete' }).click();
+  await expect(group(page, 'Viewer', 2)).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('member-2')).toHaveCount(0);
+});
+
+test('groups provider accounts by type', async ({ page }) => {
+  await mockWorkspace(page);
+  await mockTable(page, 'provider-accounts', {
+    rows: ['GITHUB', 'GITHUB', 'FORGEJO'].map((providerType, index) => ({
+      baseUrl: null,
+      displayName: `Account ${index}`,
+      enabled: true,
+      id: `provider-${index}`,
+      lastSyncAt: null,
+      providerType,
+    })),
+  });
+  await page.goto('/admin/providers');
+  await groupBy(page, 'Provider type');
+  await group(page, 'Forgejo', 1).click();
+  await expect(page.getByText('Account 2')).toBeVisible();
+});
