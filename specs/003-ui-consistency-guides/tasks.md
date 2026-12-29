@@ -155,7 +155,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T030 [P] [US5] Store guide states and the automatic start in `apps/api/src/modules/guides/`, `apps/api/prisma/user-guide-state.prisma`, `apps/api/prisma/user-guide-status.prisma`, and `apps/api/prisma/user.prisma` with a migration. Follow `data-model.md` for `User.guidesAutoStart`, `UserGuideState.userId`, `UserGuideState.guideKey`, `UserGuideState.version`, and `UserGuideState.status`.
   - Depends on: T001. Requirements: FR-021, FR-022, FR-025.
   - Acceptance: Tests cover all status transitions, repeated and parallel requests, a lower version, unknown keys, keys of another role, states of another user, refused access tokens, and the deletion with the user.
-- [ ] T031 [P] [US5] Calculate the setup progress in `apps/api/src/modules/guides/setup-progress.service.ts`. Follow `data-model.md` for `SetupProgress.providerAccount`, `SetupProgress.repository`, `SetupProgress.webhookConfigured`, `SetupProgress.webhookReceived`, and `SetupProgress.targetRepositoryId`.
+- [x] T031 [P] [US5] Calculate the setup progress in `apps/api/src/modules/guides/setup-progress.service.ts`. Follow `data-model.md` for `SetupProgress.providerAccount`, `SetupProgress.repository`, `SetupProgress.webhookConfigured`, `SetupProgress.webhookReceived`, and `SetupProgress.targetRepositoryId`.
   - Depends on: T001. Requirements: FR-019, FR-025.
   - Acceptance: Tests cover each step, several repositories, a disabled account and repository, and an existing installation. Other roles get 403. The response contains no secret.
 - [ ] T032 [US5] Run guides in `apps/web/app/composables/app/guides.ts`, and move the access rules of navigation, middleware, and guides to `apps/web/app/util/access.ts`.
