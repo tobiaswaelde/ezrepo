@@ -10,8 +10,30 @@ import { TestDatabaseService } from '../prisma/test-database.service.js';
 import { GroupByFixture } from './group-by.fixture.js';
 
 /** Grouping fields of every resource. */
+const workflowRunFields = [
+  'changeRequestState',
+  'event',
+  'headBranch',
+  'providerType',
+  'repositoryId',
+  'status',
+  'workflowId',
+];
 const resources: Record<string, string[]> = {
+  issues: ['authorId', 'milestone', 'providerType', 'repositoryId', 'state', 'workItemState'],
+  'pull-requests': [
+    'authorId',
+    'draft',
+    'providerType',
+    'repositoryId',
+    'state',
+    'targetBranch',
+    'workflowStatus',
+    'workItemState',
+  ],
   repositories: ['enabled', 'owner', 'providerAccountId', 'providerType', 'updatesEnabled'],
+  'workflow-runs': workflowRunFields,
+  'workflow-runs/needs-attention': workflowRunFields,
 };
 const fields = Object.entries(resources).flatMap(([resource, names]) => names.map((name) => [resource, name] as const));
 
@@ -34,6 +56,7 @@ describe('group-by', () => {
     await new TestDatabaseService(prisma).cleanup();
     fixture = new GroupByFixture(prisma, app.get(AuthService), await app.getUrl());
     await fixture.createRepositories();
+    await fixture.createWorkItems();
     admin = await fixture.createSession('admin', 'SYSTEM_ADMIN');
     viewer = await fixture.createSession('viewer', 'VIEWER', [fixture.ids.repositories.alpha]);
   });
@@ -108,6 +131,34 @@ describe('group-by', () => {
     const searched = await fixture.groupBy(admin, 'repositories', 'owner', { search: '2026' });
     expect(searched.body.items).toEqual([{ _count: { _all: 1 }, owner: '2026' }]);
     expect(await fixture.total(admin, 'repositories', { search: '2026' })).toBe(1);
+  });
+
+  it('keeps the type of values that look like numbers or booleans and lists entries without a value last', async () => {
+    const { body } = await fixture.get<{ items: Record<string, unknown>[] }>(
+      admin,
+      'issues/group-by?by=milestone&orderBy[milestone]=desc',
+    );
+    expect(body.items.map(({ milestone }) => milestone)).toEqual(['true', '2026', null]);
+  });
+
+  it('counts only the latest run of a workflow as a run that needs attention', async () => {
+    const { body } = await fixture.groupBy(viewer, 'workflow-runs/needs-attention', 'headBranch');
+    expect(body.items.map(({ headBranch }) => headBranch).sort()).toEqual(['2026', null]);
+  });
+
+  it('combines two levels and applies the label filter of the list', async () => {
+    const where = { AND: [{ repositoryId: { equals: fixture.ids.repositories.alpha } }, { state: 'CLOSED' }] };
+    const { body } = await fixture.groupBy(admin, 'issues', 'workItemState', { where });
+    expect(body.items).toEqual(
+      expect.arrayContaining([
+        { _count: { _all: 1 }, workItemState: 'APPROVED' },
+        { _count: { _all: 1 }, workItemState: null },
+      ]),
+    );
+    expect(await fixture.groupBy(admin, 'issues', 'state', { labels: 'missing' })).toEqual({
+      body: { items: [] },
+      status: 200,
+    });
   });
 
   it('does not reveal groups of repositories without access', async () => {

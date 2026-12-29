@@ -11,6 +11,15 @@ import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma, WorkflowRun } from '../../generated/prisma/client.js';
+import type { GroupByQueryDto, GroupByResultDto } from '../../grouping/group-by.dto.js';
+import {
+  nullableField,
+  repositoryField,
+  repositoryProviderTypeField,
+  scalarField,
+  type GroupFields,
+} from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import type { WorkflowRunQueryDto } from './dto/workflow-run-query.dto.js';
@@ -54,6 +63,17 @@ export interface WorkflowRunTypeMap extends BaseDelegateTypeMap {
   uncheckedUpdateInput: Prisma.WorkflowRunUncheckedUpdateInput;
   aggregateInputType: Prisma.WorkflowRunAggregateArgs;
 }
+
+/** Fields that can group workflow runs. */
+export const workflowRunGroupFields: GroupFields = {
+  changeRequestState: scalarField,
+  event: nullableField,
+  headBranch: nullableField,
+  providerType: repositoryProviderTypeField,
+  repositoryId: repositoryField,
+  status: scalarField,
+  workflowId: { kind: 'foreignKey', label: 'workflow' },
+};
 
 /** Query Kit service that restricts every workflow-run query to visible repositories. */
 @Injectable()
@@ -106,23 +126,47 @@ export class WorkflowRunsQueryService extends QueryService<
    */
   toQueryOptions(query: WorkflowRunQueryDto): QueryOptionsMap<WorkflowRunTypeMap>['query'] {
     const { search, where, ...options } = query;
-    const searchWhere: Prisma.WorkflowRunWhereInput | undefined = search
-      ? {
-          OR: [
-            { displayTitle: { contains: search, mode: 'insensitive' } },
-            { providerRunId: { contains: search, mode: 'insensitive' } },
-            { repository: { name: { contains: search, mode: 'insensitive' } } },
-            { repository: { owner: { contains: search, mode: 'insensitive' } } },
-            { workflowName: { contains: search, mode: 'insensitive' } },
-          ],
-        }
-      : undefined;
-
     return {
       ...options,
-      where: searchWhere ? { AND: [where ?? {}, searchWhere] } : where,
+      where: this.toWhere(where, search),
       orderBy: query.orderBy ?? [{ providerCreatedAt: 'desc' }, { id: 'desc' }],
     };
+  }
+
+  /**
+   * Count the visible workflow runs for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: workflowRunGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query.where, query.search),
+    });
+  }
+
+  /**
+   * Count the runs that need attention for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted runs.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  async queryNeedsAttentionGroups(query: GroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: workflowRunGroupFields,
+      query,
+      service: this,
+      where: this.combineWhere(await this.getNeedsAttentionWhere(ability), this.toWhere(query.where, query.search)),
+    });
   }
 
   /**
@@ -230,6 +274,32 @@ export class WorkflowRunsQueryService extends QueryService<
       },
       ability,
     );
+  }
+
+  /**
+   * Combine the filters of a request with its text search.
+   *
+   * @param where - Checked filters of the request.
+   * @param search - Text that the title, provider identifier, repository, or workflow must contain.
+   * @returns The combined condition, or nothing without filters and search.
+   */
+  private toWhere(where: unknown, search: string | undefined): Prisma.WorkflowRunWhereInput | undefined {
+    const condition = where as Prisma.WorkflowRunWhereInput | undefined;
+    if (!search) return condition;
+    return {
+      AND: [
+        condition ?? {},
+        {
+          OR: [
+            { displayTitle: { contains: search, mode: 'insensitive' } },
+            { providerRunId: { contains: search, mode: 'insensitive' } },
+            { repository: { name: { contains: search, mode: 'insensitive' } } },
+            { repository: { owner: { contains: search, mode: 'insensitive' } } },
+            { workflowName: { contains: search, mode: 'insensitive' } },
+          ],
+        },
+      ],
+    };
   }
 
   /**

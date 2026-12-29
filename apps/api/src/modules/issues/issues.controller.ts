@@ -2,8 +2,9 @@ import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
+import { GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { ListQueryPipe } from '../../query/list-query.pipe.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import {
@@ -13,8 +14,9 @@ import {
   WorkItemFilterOptionsDto,
   workItemInclude,
 } from '../work-items/dto.js';
+import { WorkItemGroupByQueryDto } from '../work-items/group-by-query.dto.js';
 import { IssueQueryDto } from './dto/issue-query.dto.js';
-import { IssuesQueryService } from './issues-query.service.js';
+import { issueGroupFields, IssuesQueryService } from './issues-query.service.js';
 
 /** Fields that callers may filter and sort by. */
 const issueFields = [
@@ -68,7 +70,7 @@ export class IssuesController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid issue query.' })
   async query(
     @Req() request: { user: AuthenticatedUser },
-    @Query(new ListQueryPipe(issueFields)) query: IssueQueryDto,
+    @Query(new ListQueryPipe(issueFields, issueGroupFields)) query: IssueQueryDto,
   ) {
     const ability = await this.issues.getReadAbility(request.user);
     return ResourceQuery.query({
@@ -79,6 +81,25 @@ export class IssuesController {
       schema: IssueDto,
       service: this.issues,
     });
+  }
+
+  /**
+   * Group the visible issues by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of issues.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('group-by')
+  @ApiOperation({ summary: 'Group visible issues' })
+  @ApiOkResponse({ description: 'Groups of visible issues.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new GroupQueryPipe(issueFields, issueGroupFields)) query: WorkItemGroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.issues.queryGroups(query, await this.issues.getReadAbility(request.user));
   }
 
   /**

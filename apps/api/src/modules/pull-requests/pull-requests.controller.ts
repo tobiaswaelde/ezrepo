@@ -2,8 +2,9 @@ import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses, ApiPaginatedResponse, ApiResourceQuery, ResourceQuery } from '@querry-kit/nest';
 
+import { GroupByResultDto } from '../../grouping/group-by.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { ListQueryPipe } from '../../query/list-query.pipe.js';
+import { GroupQueryPipe, ListQueryPipe } from '../../query/list-query.pipe.js';
 import { Authenticated } from '../auth/authenticated.decorator.js';
 import type { AuthenticatedUser } from '../auth/types.js';
 import {
@@ -13,8 +14,9 @@ import {
   WorkItemFilterOptionsDto,
   workItemInclude,
 } from '../work-items/dto.js';
+import { WorkItemGroupByQueryDto } from '../work-items/group-by-query.dto.js';
 import { PullRequestQueryDto } from './dto/pull-request-query.dto.js';
-import { PullRequestsQueryService } from './pull-requests-query.service.js';
+import { pullRequestGroupFields, PullRequestsQueryService } from './pull-requests-query.service.js';
 
 /** Fields that callers may filter and sort by. */
 const pullRequestFields = [
@@ -75,7 +77,7 @@ export class PullRequestsController {
   @ApiErrorResponses({ badRequestDescription: 'Invalid pull-request query.' })
   async query(
     @Req() request: { user: AuthenticatedUser },
-    @Query(new ListQueryPipe(pullRequestFields)) query: PullRequestQueryDto,
+    @Query(new ListQueryPipe(pullRequestFields, pullRequestGroupFields)) query: PullRequestQueryDto,
   ) {
     const ability = await this.pullRequests.getReadAbility(request.user);
     return ResourceQuery.query({
@@ -86,6 +88,25 @@ export class PullRequestsController {
       schema: PullRequestDto,
       service: this.pullRequests,
     });
+  }
+
+  /**
+   * Group the visible pull requests by one field.
+   *
+   * @param request - HTTP request carrying the authenticated application user.
+   * @param query - Grouping field, filters of the list, order, and range.
+   * @returns One page of groups with their number of pull requests.
+   * @throws BadRequestException - The grouping field, a filter, or the order is not supported.
+   */
+  @Get('group-by')
+  @ApiOperation({ summary: 'Group visible pull requests' })
+  @ApiOkResponse({ description: 'Groups of visible pull requests.', type: GroupByResultDto })
+  @ApiErrorResponses({ badRequestDescription: 'Invalid grouping query.' })
+  async groupBy(
+    @Req() request: { user: AuthenticatedUser },
+    @Query(new GroupQueryPipe(pullRequestFields, pullRequestGroupFields)) query: WorkItemGroupByQueryDto,
+  ): Promise<GroupByResultDto> {
+    return this.pullRequests.queryGroups(query, await this.pullRequests.getReadAbility(request.user));
   }
 
   /**

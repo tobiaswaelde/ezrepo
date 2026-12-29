@@ -71,7 +71,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [ ] T011 [US2] Add the common table in `apps/web/app/components/common/data-table/` with toolbar, footer, group names, loading mode, empty text, and errors, extend `apps/web/app/composables/api/table.ts`, and use it in `apps/web/app/pages/repositories/index.vue`.
   - Depends on: T004, T010. Requirements: FR-008, FR-010, FR-011, FR-012.
   - Acceptance: Browser tests cover two levels, translated enum values, infinite scroll in and outside of groups, a failed request for more rows, "Load more" with the keyboard, saved settings, row actions, and filter options. Existing tests for repositories pass.
-- [ ] T012 [P] [US2] Add `group-by` with the fields of the contract to `apps/api/src/modules/{issues,pull-requests,workflow-runs}/`, including `needs-attention`.
+- [x] T012 [P] [US2] Add `group-by` with the fields of the contract to `apps/api/src/modules/{issues,pull-requests,workflow-runs}/`, including `needs-attention`.
   - Depends on: T010. Requirements: FR-008, FR-009.
   - Acceptance: Tests for every field check the total and two users. The definition of the latest run per workflow also applies to groups of `needs-attention`.
 - [ ] T013 [P] [US2] Add `group-by` to `apps/api/src/modules/package-updates/` and `apps/api/src/modules/security-alerts/`.

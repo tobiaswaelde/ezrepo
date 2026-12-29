@@ -12,8 +12,18 @@ import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { GroupByResultDto } from '../../grouping/group-by.dto.js';
+import {
+  repositoryField,
+  repositoryProviderTypeField,
+  scalarField,
+  workItemStateField,
+  type GroupFields,
+} from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
+import type { WorkItemGroupByQueryDto } from '../work-items/group-by-query.dto.js';
 import type { PullRequestQueryDto } from './dto/pull-request-query.dto.js';
 
 export interface PullRequestTypeMap extends BaseDelegateTypeMap {
@@ -31,6 +41,18 @@ export interface PullRequestTypeMap extends BaseDelegateTypeMap {
   uncheckedUpdateInput: Prisma.PullRequestUncheckedUpdateInput;
   aggregateInputType: Prisma.PullRequestAggregateArgs;
 }
+
+/** Fields that can group pull requests. */
+export const pullRequestGroupFields: GroupFields = {
+  authorId: { kind: 'foreignKey', label: 'providerActor' },
+  draft: scalarField,
+  providerType: repositoryProviderTypeField,
+  repositoryId: repositoryField,
+  state: scalarField,
+  targetBranch: scalarField,
+  workItemState: workItemStateField,
+  workflowStatus: scalarField,
+};
 
 /** Query Kit pull-request service that always applies repository-scoped CASL access. */
 @Injectable()
@@ -84,6 +106,39 @@ export class PullRequestsQueryService extends QueryService<
    */
   toQueryOptions(query: PullRequestQueryDto): QueryOptionsMap<PullRequestTypeMap>['query'] {
     const { labels, search, where, ...options } = query;
+    return {
+      ...options,
+      orderBy: query.orderBy ?? [{ providerUpdatedAt: 'desc' }, { id: 'desc' }],
+      where: this.toWhere({ labels, search, where }),
+    };
+  }
+
+  /**
+   * Count the visible pull requests for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: WorkItemGroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: pullRequestGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query),
+    });
+  }
+
+  /**
+   * Combine the filters of a request with its labels and text search.
+   *
+   * @param query - Checked filters, labels, and search text.
+   * @returns The combined condition.
+   */
+  private toWhere(query: Pick<WorkItemGroupByQueryDto, 'labels' | 'search' | 'where'>): Prisma.PullRequestWhereInput {
+    const { labels, search, where } = query;
     const constraints: Prisma.PullRequestWhereInput[] = [where ?? {}];
     if (search)
       constraints.push({
@@ -91,11 +146,7 @@ export class PullRequestsQueryService extends QueryService<
       });
     for (const label of labels ?? [])
       constraints.push({ labels: { some: { label: { normalizedName: label.trim().toLocaleLowerCase('en-US') } } } });
-    return {
-      ...options,
-      orderBy: query.orderBy ?? [{ providerUpdatedAt: 'desc' }, { id: 'desc' }],
-      where: { AND: constraints },
-    };
+    return { AND: constraints };
   }
   /**
    * Build the database restriction for resources readable through the supplied ability.

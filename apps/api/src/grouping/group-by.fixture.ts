@@ -61,6 +61,92 @@ export class GroupByFixture {
   }
 
   /**
+   * Create issues, pull requests, and workflow runs with and without optional values.
+   *
+   * Milestones and branches look like numbers or booleans, so tests can prove that values keep their type.
+   *
+   * @returns No return value.
+   */
+  async createWorkItems(): Promise<void> {
+    const { accounts, repositories } = this.ids;
+    const actor = await this.prisma.providerActor.create({
+      data: { providerAccountId: accounts.github, providerActorId: '1', username: 'octocat' },
+    });
+    const now = new Date();
+    for (const [index, repositoryId] of Object.values(repositories).entries()) {
+      const shared = {
+        providerCreatedAt: now,
+        providerUpdatedAt: now,
+        repositoryId,
+        url: `https://provider.test/items/${index}`,
+      };
+      for (const [number, milestone, state] of [
+        ['1', '2026', 'NEW'],
+        ['2', 'true', 'APPROVED'],
+        ['3', null, null],
+      ] as const)
+        await this.prisma.issue.create({
+          data: {
+            ...shared,
+            authorId: index === 0 && milestone ? actor.id : null,
+            milestone,
+            number,
+            providerIssueId: number,
+            state: number === '1' ? 'OPEN' : 'CLOSED',
+            title: `Issue ${number}`,
+            ...(state ? { workItem: { create: { kind: 'ISSUE', repositoryId, state } } } : {}),
+          },
+        });
+      for (const [number, targetBranch] of [
+        ['1', 'main'],
+        ['2', '2026'],
+      ] as const)
+        await this.prisma.pullRequest.create({
+          data: {
+            ...shared,
+            authorId: number === '1' ? actor.id : null,
+            draft: number === '2',
+            number,
+            providerPullRequestId: number,
+            sourceBranch: `feature-${number}`,
+            state: number === '1' ? 'OPEN' : 'MERGED',
+            targetBranch,
+            title: `Pull request ${number}`,
+            workflowStatus: number === '1' ? 'FAILED' : 'SUCCESS',
+          },
+        });
+      const workflow = await this.prisma.workflow.create({
+        data: { lastSeenAt: now, name: 'CI', providerWorkflowId: 'ci', repositoryId },
+      });
+      for (const [run, headBranch, status] of [
+        ['1', 'true', 'FAILED'],
+        ['2', 'true', 'SUCCESS'],
+        ['3', '2026', 'FAILED'],
+        ['4', null, 'FAILED'],
+        ['5', 'main', 'QUEUED'],
+      ] as const)
+        await this.prisma.workflowRun.create({
+          data: {
+            awaitingApproval: run === '5',
+            changeRequestState: run === '4' ? 'OPEN' : 'UNKNOWN',
+            completedAt: run === '5' ? null : now,
+            displayTitle: `Run ${run}`,
+            event: headBranch ? 'push' : null,
+            headBranch,
+            providerCreatedAt: new Date(now.getTime() + Number(run)),
+            providerRunId: run,
+            repositoryId,
+            scopeKey: `branch:${headBranch}`,
+            status,
+            url: `https://provider.test/runs/${run}`,
+            workflowId: workflow.id,
+            workflowName: 'CI',
+          },
+        });
+    }
+  }
+
+  /**
    * Create a user with memberships and a session.
    *
    * @param username - Unique username.

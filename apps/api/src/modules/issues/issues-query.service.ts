@@ -12,8 +12,19 @@ import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import type { GroupByResultDto } from '../../grouping/group-by.dto.js';
+import {
+  nullableField,
+  repositoryField,
+  repositoryProviderTypeField,
+  scalarField,
+  workItemStateField,
+  type GroupFields,
+} from '../../grouping/group-fields.js';
+import { queryGroups } from '../../grouping/group-query.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { AuthenticatedUser } from '../auth/types.js';
+import type { WorkItemGroupByQueryDto } from '../work-items/group-by-query.dto.js';
 import type { IssueQueryDto } from './dto/issue-query.dto.js';
 
 export interface IssueTypeMap extends BaseDelegateTypeMap {
@@ -31,6 +42,16 @@ export interface IssueTypeMap extends BaseDelegateTypeMap {
   uncheckedUpdateInput: Prisma.IssueUncheckedUpdateInput;
   aggregateInputType: Prisma.IssueAggregateArgs;
 }
+
+/** Fields that can group issues. */
+export const issueGroupFields: GroupFields = {
+  authorId: { kind: 'foreignKey', label: 'providerActor' },
+  milestone: nullableField,
+  providerType: repositoryProviderTypeField,
+  repositoryId: repositoryField,
+  state: scalarField,
+  workItemState: workItemStateField,
+};
 
 /** Query Kit issue service that always applies repository-scoped CASL access. */
 @Injectable()
@@ -86,6 +107,39 @@ export class IssuesQueryService extends QueryService<
    */
   toQueryOptions(query: IssueQueryDto): QueryOptionsMap<IssueTypeMap>['query'] {
     const { labels, search, where, ...options } = query;
+    return {
+      ...options,
+      orderBy: query.orderBy ?? [{ providerUpdatedAt: 'desc' }, { id: 'desc' }],
+      where: this.toWhere({ labels, search, where }),
+    };
+  }
+
+  /**
+   * Count the visible issues for every value of one grouping field.
+   *
+   * @param query - Grouping field, filters, order, and range.
+   * @param ability - CASL ability that restricts the counted entries.
+   * @returns One page of groups.
+   * @throws BadRequestException - The grouping field or the order is not supported.
+   */
+  queryGroups(query: WorkItemGroupByQueryDto, ability: AppAbility): Promise<GroupByResultDto> {
+    return queryGroups(this.prisma, {
+      ability,
+      fields: issueGroupFields,
+      query,
+      service: this,
+      where: this.toWhere(query),
+    });
+  }
+
+  /**
+   * Combine the filters of a request with its labels and text search.
+   *
+   * @param query - Checked filters, labels, and search text.
+   * @returns The combined condition.
+   */
+  private toWhere(query: Pick<WorkItemGroupByQueryDto, 'labels' | 'search' | 'where'>): Prisma.IssueWhereInput {
+    const { labels, search, where } = query;
     const constraints: Prisma.IssueWhereInput[] = [where ?? {}];
     if (search)
       constraints.push({
@@ -93,11 +147,7 @@ export class IssuesQueryService extends QueryService<
       });
     for (const label of labels ?? [])
       constraints.push({ labels: { some: { label: { normalizedName: label.trim().toLocaleLowerCase('en-US') } } } });
-    return {
-      ...options,
-      orderBy: query.orderBy ?? [{ providerUpdatedAt: 'desc' }, { id: 'desc' }],
-      where: { AND: constraints },
-    };
+    return { AND: constraints };
   }
 
   /**
