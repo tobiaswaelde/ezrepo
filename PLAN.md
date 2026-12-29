@@ -74,6 +74,14 @@ separate, opt-in runner with its own credentials performs every provider write. 
 enforces its own repository allowlist, and never receives commands or credentials from ezRepo. See the
 [repository updates plan](specs/001-repository-updates/plan.md).
 
+Issues and pull requests follow the same boundary. ezRepo owns their approval status, the decisions, and the history:
+
+- A decision needs a signed-in user who manages the repository. API tokens and provider labels cannot make decisions.
+- An approval applies only to the content that the user saw. It expires when this content changes.
+- Labels at the provider only mirror the status. The runner writes them, and ezRepo never derives a status from them.
+
+See the [approval workflow plan](specs/002-work-item-approval/plan.md).
+
 Encrypt provider tokens and notification-channel credentials at rest. Never return secrets from API responses.
 
 ## Frontend Implementation
@@ -97,6 +105,7 @@ Create these pages:
   - success/error trend graph with selectable time range.
 - Provider account administration for system administrators.
 - Repository selection, tracking, workflow filters, retention, and memberships.
+- Inbox to approve or reject new issues and pull requests, optimized for mobile devices.
 - Permission-scoped repository synchronization jobs with administrator-only manual start actions and live progress.
 - Global notification channels with event subscriptions, and delivery history.
 - User administration for system administrators.

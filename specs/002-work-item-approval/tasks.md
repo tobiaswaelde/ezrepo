@@ -17,7 +17,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the approval workflow, the one-way label mirror, and the rule that decisions need a signed-in session to `PLAN.md`.
+- [x] T001 Add the approval workflow, the one-way label mirror, and the rule that decisions need a signed-in session to `PLAN.md`.
   - Depends on: None. Requirements: FR-014.
   - Acceptance: `PLAN.md` still states that ezRepo is read-only at the providers. It does not yet describe agent prompts, which follow in T027. `pnpm docs:check` passes.
 
