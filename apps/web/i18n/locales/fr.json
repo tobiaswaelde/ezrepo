@@ -29,6 +29,7 @@
     "setupSubmit": "Créer l’administrateur",
     "signIn": "Se connecter",
     "signInDescription": "Utilisez vos identifiants ezRepo pour continuer.",
+    "signInError": "La connexion est impossible pour le moment. Réessayez dans un instant.",
     "signOut": "Se déconnecter",
     "username": "Nom d’utilisateur",
     "usernamePlaceholder": "Saisissez votre nom d’utilisateur",

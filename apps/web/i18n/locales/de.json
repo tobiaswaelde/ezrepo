@@ -29,6 +29,7 @@
     "setupSubmit": "Administration erstellen",
     "signIn": "Anmelden",
     "signInDescription": "Melde dich mit deinen ezRepo-Zugangsdaten an.",
+    "signInError": "Die Anmeldung ist im Moment nicht möglich. Versuche es in Kürze erneut.",
     "signOut": "Abmelden",
     "username": "Benutzername",
     "usernamePlaceholder": "Benutzernamen eingeben",

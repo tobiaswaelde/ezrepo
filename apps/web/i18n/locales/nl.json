@@ -29,6 +29,7 @@
     "setupSubmit": "Beheerder aanmaken",
     "signIn": "Inloggen",
     "signInDescription": "Gebruik je ezRepo-gegevens om door te gaan.",
+    "signInError": "Aanmelden is op dit moment niet mogelijk. Probeer het zo opnieuw.",
     "signOut": "Uitloggen",
     "username": "Gebruikersnaam",
     "usernamePlaceholder": "Voer je gebruikersnaam in",

@@ -29,6 +29,7 @@
     "setupSubmit": "Crear administrador",
     "signIn": "Iniciar sesión",
     "signInDescription": "Usa tus credenciales de ezRepo para continuar.",
+    "signInError": "No es posible iniciar sesión en este momento. Inténtalo de nuevo en breve.",
     "signOut": "Cerrar sesión",
     "username": "Nombre de usuario",
     "usernamePlaceholder": "Introduce tu nombre de usuario",

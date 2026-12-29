@@ -29,6 +29,7 @@
     "setupSubmit": "Create administrator",
     "signIn": "Sign in",
     "signInDescription": "Use your ezRepo credentials to continue.",
+    "signInError": "Signing in is not possible at the moment. Try again shortly.",
     "signOut": "Sign out",
     "username": "Username",
     "usernamePlaceholder": "Enter your username",

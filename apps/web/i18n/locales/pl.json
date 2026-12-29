@@ -29,6 +29,7 @@
     "setupSubmit": "Utwórz administratora",
     "signIn": "Zaloguj się",
     "signInDescription": "Użyj danych logowania ezRepo, aby kontynuować.",
+    "signInError": "Logowanie jest obecnie niemożliwe. Spróbuj ponownie za chwilę.",
     "signOut": "Wyloguj się",
     "username": "Nazwa użytkownika",
     "usernamePlaceholder": "Wpisz nazwę użytkownika",

@@ -29,6 +29,7 @@
     "setupSubmit": "Crea amministratore",
     "signIn": "Accedi",
     "signInDescription": "Usa le credenziali ezRepo per continuare.",
+    "signInError": "Al momento non è possibile accedere. Riprova tra poco.",
     "signOut": "Esci",
     "username": "Nome utente",
     "usernamePlaceholder": "Inserisci il nome utente",
