@@ -55,7 +55,7 @@
     "@nestjs/websockets": "^12.3.3",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "@querry-kit/nest": "^1.1.2",
+    "@querry-kit/nest": "^2.1.2",
     "@scalar/nestjs-api-reference": "^1.2.34",
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",

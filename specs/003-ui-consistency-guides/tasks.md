@@ -62,7 +62,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 
 **Independent Test**: [Quickstart](./quickstart.md), Scenario 2.
 
-- [ ] T009 [US2] Upgrade `@querry-kit/nest`, `@querry-kit/nuxt`, and `@querry-kit/nuxt-ui` to the versions in `research.md` R4 in `apps/api/package.json`, `apps/web/package.json`, and `pnpm-lock.yaml`, without new functions.
+- [x] T009 [US2] Upgrade `@querry-kit/nest`, `@querry-kit/nuxt`, and `@querry-kit/nuxt-ui` to the versions in `research.md` R4 in `apps/api/package.json`, `apps/web/package.json`, and `pnpm-lock.yaml`, without new functions.
   - Depends on: T001. Requirements: FR-012.
   - Acceptance: All tests, type checks, and builds pass without weaker expectations. Saved table settings stay valid. `?` opens only the shortcut window.
 - [ ] T010 [US2] Add the grouping foundation in `apps/api/src/grouping/` with the kinds `scalar`, `foreignKey`, and `relationEnum`, set the query parser in `apps/api/src/main.ts`, and add `group-by` to `repositories` as the first resource.
