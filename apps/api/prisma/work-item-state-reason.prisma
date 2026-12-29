@@ -1,0 +1,9 @@
+/// Cause of an automatic status change. Decisions of users have no reason.
+enum WorkItemStateReason {
+  FOUND
+  CONTENT_CHANGED
+  ACCESS_LOST
+  CLOSED
+  MERGED
+  REOPENED
+}

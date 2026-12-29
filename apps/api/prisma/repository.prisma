@@ -32,6 +32,7 @@ model Repository {
   syncRequest              RepositorySyncRequest?
   workItemSyncCursors      WorkItemSyncCursor[]
   workItemLabels           WorkItemLabel[]
+  workItems                WorkItem[]
   issues                   Issue[]
   pullRequests             PullRequest[]
   workflowFilters          WorkflowFilter[]

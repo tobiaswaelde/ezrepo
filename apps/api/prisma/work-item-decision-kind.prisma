@@ -1,0 +1,9 @@
+enum WorkItemDecisionKind {
+  APPROVE
+  APPROVE_PLAN
+  REQUEST_CHANGES
+  REJECT
+  RETRY
+  WITHDRAW
+  RECONSIDER
+}

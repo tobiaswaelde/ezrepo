@@ -21,6 +21,7 @@ model Issue {
   assignees              IssueAssignee[]
   labels                 IssueLabel[]
   notificationDeliveries NotificationDelivery[]
+  workItem               WorkItem?
 
   @@unique([repositoryId, providerIssueId])
   @@unique([repositoryId, number])

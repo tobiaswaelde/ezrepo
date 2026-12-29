@@ -1,0 +1,4 @@
+enum WorkItemKind {
+  ISSUE
+  PULL_REQUEST
+}

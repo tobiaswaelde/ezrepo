@@ -22,6 +22,7 @@ model UpdateRequest {
   decisions              UpdateDecision[]
   jobs                   UpdateJob[]
   notificationDeliveries NotificationDelivery[]
+  workItems              WorkItem[]
 
   @@index([repositoryId, state])
   @@index([state, stateChangedAt])

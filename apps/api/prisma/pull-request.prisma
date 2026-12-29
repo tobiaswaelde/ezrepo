@@ -28,6 +28,8 @@ model PullRequest {
   labels                 PullRequestLabel[]
   workflowRuns           WorkflowRun[]
   notificationDeliveries NotificationDelivery[]
+  workItem               WorkItem?
+  linkedWorkItem         WorkItem?              @relation("LinkedPullRequest")
 
   @@unique([repositoryId, providerPullRequestId])
   @@unique([repositoryId, number])

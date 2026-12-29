@@ -1,0 +1,23 @@
+model WorkItemDecision {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  kind        WorkItemDecisionKind
+  /// Set only for REQUEST_CHANGES.
+  comment     String?              @db.VarChar(10000)
+  /// Content that the user saw.
+  fingerprint String               @db.Char(64)
+  /// Copied so that the history stays complete after the user is deleted.
+  username    String               @db.VarChar(255)
+
+  workItemId String              @db.Uuid
+  workItem   WorkItem            @relation(fields: [workItemId], references: [id], onDelete: Cascade)
+  userId     String?             @db.Uuid
+  user       User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  transition WorkItemTransition?
+
+  @@index([workItemId, createdAt])
+  @@index([userId])
+  @@map("work_item_decisions")
+}

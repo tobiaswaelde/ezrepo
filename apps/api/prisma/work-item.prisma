@@ -1,0 +1,36 @@
+/// Approval workflow of one issue or pull request. Exactly one of both relations is set.
+model WorkItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  kind                WorkItemKind
+  state               WorkItemState        @default(NEW)
+  stateReason         WorkItemStateReason?
+  stateChangedAt      DateTime             @default(now())
+  /// SHA-256 hash of the approved content, or null without a valid approval.
+  approvedFingerprint String?              @db.Char(64)
+  /// Null until channels were notified about an automatic change to the current state.
+  announcedAt         DateTime?
+
+  repositoryId        String         @db.Uuid
+  repository          Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  issueId             String?        @unique @db.Uuid
+  issue               Issue?         @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  pullRequestId       String?        @unique @db.Uuid
+  pullRequest         PullRequest?   @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
+  /// Pull request that the workflow created for this issue.
+  linkedPullRequestId String?        @unique @db.Uuid
+  linkedPullRequest   PullRequest?   @relation("LinkedPullRequest", fields: [linkedPullRequestId], references: [id], onDelete: SetNull)
+  /// Package update that owns the pull request and decides about it instead of the inbox.
+  updateRequestId     String?        @db.Uuid
+  updateRequest       UpdateRequest? @relation(fields: [updateRequestId], references: [id], onDelete: SetNull)
+
+  decisions   WorkItemDecision[]
+  transitions WorkItemTransition[]
+
+  @@index([repositoryId, state, stateChangedAt])
+  @@index([state, stateChangedAt])
+  @@index([updateRequestId])
+  @@map("work_items")
+}

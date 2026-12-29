@@ -1,0 +1,10 @@
+enum WorkItemState {
+  NEW
+  APPROVED
+  PLANNED
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+  REJECTED
+  FAILED
+}
