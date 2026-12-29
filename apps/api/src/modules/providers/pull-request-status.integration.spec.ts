@@ -5,7 +5,7 @@ import { WorkItemSyncService } from './work-item-sync.service.js';
 describe('pull request workflow status integration', () => {
   const prisma = new PrismaService();
   const database = new TestDatabaseService(prisma);
-  const service = new WorkItemSyncService(prisma, {} as never);
+  const service = new WorkItemSyncService(prisma, {} as never, {} as never);
   let repositoryId: string;
   let workflowId: string;
 

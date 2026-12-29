@@ -9,6 +9,7 @@ import {
 } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { WorkItemProgressService } from '../work-item-workflow/work-item-progress.service.js';
 import type {
   ProviderAccountContext,
   ProviderActor,
@@ -97,10 +98,12 @@ export class WorkItemSyncService {
    *
    * @param prisma - Database client used for persisted application state.
    * @param notifications - Service managing channels and idempotent notification events.
+   * @param workItems - Service updating the approval status of synchronized issues and pull requests.
    */
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly workItems: WorkItemProgressService,
   ) {}
 
   /**
@@ -347,7 +350,11 @@ export class WorkItemSyncService {
       select: { state: true },
       where: { repositoryId_providerIssueId: { providerIssueId: issue.providerIssueId, repositoryId: repository.id } },
     });
-    const record = await this.prisma.transaction((transaction) => this.upsertIssue(repository, issue, transaction));
+    const record = await this.prisma.transaction(async (transaction) => {
+      const persisted = await this.upsertIssue(repository, issue, transaction);
+      await this.workItems.synchronizeIssue(transaction, persisted, baseline);
+      return persisted;
+    });
     if (baseline) return;
     const events = issueLifecycleEvents(
       previous?.state ?? null,
@@ -444,9 +451,11 @@ export class WorkItemSyncService {
         },
       },
     });
-    const record = await this.prisma.transaction((transaction) =>
-      this.upsertPullRequest(repository, pullRequest, transaction),
-    );
+    const record = await this.prisma.transaction(async (transaction) => {
+      const persisted = await this.upsertPullRequest(repository, pullRequest, transaction);
+      await this.workItems.synchronizePullRequest(transaction, persisted, baseline);
+      return persisted;
+    });
     await this.refreshPullRequestWorkflowStatus(record.id);
     if (baseline) return;
     const events = pullRequestLifecycleEvents(

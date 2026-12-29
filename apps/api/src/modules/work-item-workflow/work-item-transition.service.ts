@@ -1,0 +1,72 @@
+import { Injectable } from '@nestjs/common';
+
+import { type Prisma, type WorkItem, WorkItemState, type WorkItemStateReason } from '../../generated/prisma/client.js';
+import { nextWorkItemState, type WorkItemEvent } from './work-item-state.js';
+
+/** Cause of a status change, and fields that change with it. */
+export interface WorkItemChange {
+  /** Fingerprint that the user approved. Other changes keep or remove the previous one. */
+  approvedFingerprint?: string;
+  /** Decision of a user. Changes without a decision are announced. */
+  decisionId?: string;
+  reason?: WorkItemStateReason;
+}
+
+/** Statuses without a valid approval. */
+const unapprovedStates: WorkItemState[] = [WorkItemState.NEW, WorkItemState.REJECTED, WorkItemState.DONE];
+
+/** Applies status changes of work items together with their history. */
+@Injectable()
+export class WorkItemTransitionService {
+  /**
+   * Lock an item, so that concurrent changes run one after the other.
+   *
+   * @param transaction - Transaction that holds the lock until it ends.
+   * @param id - Local identifier of the work item.
+   * @returns The current item, or null when it does not exist.
+   */
+  async lock(transaction: Prisma.TransactionClient, id: string): Promise<WorkItem | null> {
+    await transaction.$queryRaw`SELECT "id" FROM "work_items" WHERE "id" = ${id}::uuid FOR UPDATE`;
+    return transaction.workItem.findUnique({ where: { id } });
+  }
+
+  /**
+   * Move a locked item to the status that follows an event.
+   *
+   * @param transaction - Transaction that holds the lock of the item.
+   * @param item - Locked work item.
+   * @param event - Decision of a user, or fact reported by the runner or the provider synchronization.
+   * @param change - Cause of the change.
+   * @returns The changed item, or null when the event is not allowed in the current status.
+   */
+  async apply(
+    transaction: Prisma.TransactionClient,
+    item: WorkItem,
+    event: WorkItemEvent,
+    change: WorkItemChange,
+  ): Promise<WorkItem | null> {
+    const state = nextWorkItemState(item.kind, item.state, event);
+    if (!state) return null;
+
+    const now = new Date();
+    await transaction.workItemTransition.create({
+      data: {
+        decisionId: change.decisionId,
+        fromState: item.state,
+        reason: change.reason,
+        toState: state,
+        workItemId: item.id,
+      },
+    });
+    return transaction.workItem.update({
+      data: {
+        announcedAt: change.decisionId ? now : null,
+        approvedFingerprint: unapprovedStates.includes(state) ? null : change.approvedFingerprint,
+        state,
+        stateChangedAt: now,
+        stateReason: change.reason ?? null,
+      },
+      where: { id: item.id },
+    });
+  }
+}

@@ -7,6 +7,7 @@ import { NotificationsModule } from '../notifications/notifications.module.js';
 import { PackageUpdatesModule } from '../package-updates/package-updates.module.js';
 import { RepositoriesModule } from '../repositories/repositories.module.js';
 import { SystemStatusModule } from '../system-status/system-status.module.js';
+import { WorkItemProgressModule } from '../work-item-workflow/work-item-progress.module.js';
 import { ForgejoActionsAdapter } from './forgejo/forgejo-actions.adapter.js';
 import { GiteaActionsAdapter } from './gitea/gitea-actions.adapter.js';
 import { GitHubActionsAdapter } from './github/github-actions.adapter.js';
@@ -38,6 +39,7 @@ import { WorkItemSyncService } from './work-item-sync.service.js';
     RepositoriesModule,
     SecurityModule,
     SystemStatusModule,
+    WorkItemProgressModule,
   ],
   controllers: [
     ProviderAccountsController,
