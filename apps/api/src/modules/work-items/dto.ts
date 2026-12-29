@@ -4,7 +4,24 @@ import { filterCaslFields } from '@querry-kit/nest/casl';
 import { CaslAction } from '../../casl/casl-action.js';
 import { CaslSubject } from '../../casl/casl-subject.js';
 import type { AppAbility } from '../../casl/types.js';
-import type { Issue, ProviderAccount, PullRequest, Repository } from '../../generated/prisma/client.js';
+import {
+  type Issue,
+  type Prisma,
+  type ProviderAccount,
+  type PullRequest,
+  type Repository,
+  type WorkItem,
+  WorkItemState,
+} from '../../generated/prisma/client.js';
+
+/** Relations required to describe an issue or a pull request. */
+export const workItemInclude = {
+  assignees: { include: { actor: true } },
+  author: true,
+  labels: { include: { label: true } },
+  repository: { select: { name: true, owner: true, providerAccount: { select: { providerType: true } } } },
+  workItem: { select: { id: true, state: true } },
+} satisfies Prisma.IssueInclude & Prisma.PullRequestInclude;
 
 /** Provider identity safe to expose with a tracked work item. */
 export class WorkItemActorDto {
@@ -28,6 +45,14 @@ export class WorkItemLabelDto {
   description!: string | null;
 }
 
+/** Approval status with the identifier of its inbox entry. */
+export class WorkItemStatusDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+  @ApiProperty({ enum: WorkItemState })
+  state!: WorkItemState;
+}
+
 interface WorkItemRelations {
   assignees: Array<{ actor: WorkItemActorDto }>;
   author: WorkItemActorDto | null;
@@ -35,6 +60,7 @@ interface WorkItemRelations {
   repository: Pick<Repository, 'name' | 'owner'> & {
     providerAccount: Pick<ProviderAccount, 'providerType'>;
   };
+  workItem?: Pick<WorkItem, 'id' | 'state'> | null;
 }
 
 export type IssueResourceModel = Issue & WorkItemRelations;
@@ -76,6 +102,12 @@ export class IssueDto {
   assignees!: WorkItemActorDto[];
   @ApiProperty({ isArray: true, type: WorkItemLabelDto })
   labels!: WorkItemLabelDto[];
+  @ApiPropertyOptional({
+    description: 'Null for entries that were closed before the first synchronization.',
+    nullable: true,
+    type: WorkItemStatusDto,
+  })
+  workItem!: WorkItemStatusDto | null;
 
   /**
    * Project one issue with optional detail-only body content.
@@ -105,6 +137,7 @@ export class IssueDto {
         author: model.author,
         assignees: model.assignees.map(({ actor }) => actor),
         labels: model.labels.map(({ label }) => label),
+        workItem: model.workItem ?? null,
       },
       CaslSubject.Issue,
       ability,
@@ -138,6 +171,12 @@ export class PullRequestDto {
   @ApiPropertyOptional({ nullable: true, type: WorkItemActorDto }) author!: WorkItemActorDto | null;
   @ApiProperty({ isArray: true, type: WorkItemActorDto }) assignees!: WorkItemActorDto[];
   @ApiProperty({ isArray: true, type: WorkItemLabelDto }) labels!: WorkItemLabelDto[];
+  @ApiPropertyOptional({
+    description: 'Null for entries that were closed before the first synchronization.',
+    nullable: true,
+    type: WorkItemStatusDto,
+  })
+  workItem!: WorkItemStatusDto | null;
 
   /**
    * Project one pull request with optional detail-only body content.
@@ -172,6 +211,7 @@ export class PullRequestDto {
         author: model.author,
         assignees: model.assignees.map(({ actor }) => actor),
         labels: model.labels.map(({ label }) => label),
+        workItem: model.workItem ?? null,
       },
       CaslSubject.PullRequest,
       ability,

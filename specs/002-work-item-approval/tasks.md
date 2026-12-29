@@ -37,7 +37,7 @@ No shared code blocks all stories. The work items of US1 are the basis for the l
 - [x] T003 [US1] Create and update work items in `apps/api/src/modules/providers/work-item-sync.service.ts` through `apps/api/src/modules/work-item-workflow/work-item-progress.service.ts`: new entries, expired approvals, closing, merging, and reopening.
   - Depends on: T002. Requirements: FR-001, FR-006, FR-007.
   - Acceptance: Tests cover a changed title, description, commit, and target branch, a repeated synchronization, a newly added repository, and closed and reopened entries. A synchronization without changes writes no transition.
-- [ ] T004 [US1] Add permission-aware list, details, counts, and decisions in `apps/api/src/modules/work-item-workflow/` and `apps/api/src/casl/casl-ability.factory.ts`. Exclude pull requests of package updates from decisions.
+- [x] T004 [US1] Add permission-aware list, details, counts, and decisions in `apps/api/src/modules/work-item-workflow/` and `apps/api/src/casl/casl-ability.factory.ts`. Exclude pull requests of package updates from decisions.
   - Depends on: T003. Requirements: FR-002, FR-005, FR-006, FR-007.
   - Acceptance: Integration tests cover viewers, managers of other repositories, an outdated fingerprint with `409`, two decisions at the same time, rejecting several items, and an approval by a user who loses access.
 - [ ] T005 [P] [US1] Read comments on demand through `apps/api/src/modules/providers/provider-adapter.ts` and `apps/api/src/modules/providers/github/github-actions.adapter.ts`, with a route in `apps/api/src/modules/work-item-workflow/`.

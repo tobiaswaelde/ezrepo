@@ -21,6 +21,7 @@ import { UpdateRequestProgressModule } from './modules/update-requests/update-re
 import { UpdateRequestsModule } from './modules/update-requests/update-requests.module.js';
 import { VersionModule } from './modules/version/version.module.js';
 import { WebhooksModule } from './modules/webhooks/webhooks.module.js';
+import { WorkItemsModule } from './modules/work-item-workflow/work-items.module.js';
 import { WorkflowRunsModule } from './modules/workflow-runs/workflow-runs.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -47,6 +48,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     HealthModule,
     WebhooksModule,
     VersionModule,
+    WorkItemsModule,
     WorkflowRunsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

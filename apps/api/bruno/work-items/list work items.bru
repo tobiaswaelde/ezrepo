@@ -1,0 +1,21 @@
+meta {
+  name: list work items
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{host}}/api/v1/work-items?view=NEEDS_DECISION&page=1&perPage=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  view: NEEDS_DECISION
+  page: 1
+  perPage: 50
+}
+
+auth:bearer {
+  token: {{token}}
+}

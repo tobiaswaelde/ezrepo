@@ -14,6 +14,7 @@ describe('CASL authorization contract', () => {
       'SecurityAlert',
       'PackageUpdate',
       'UpdateRequest',
+      'WorkItem',
       'NotificationChannel',
       'NotificationDelivery',
       'Runner',

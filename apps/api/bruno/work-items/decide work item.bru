@@ -1,0 +1,22 @@
+meta {
+  name: decide work item
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{host}}/api/v1/work-items/{{workItemId}}/decisions
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "kind": "APPROVE",
+    "fingerprint": "{{workItemFingerprint}}"
+  }
+}

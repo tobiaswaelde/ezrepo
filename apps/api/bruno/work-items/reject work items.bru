@@ -1,0 +1,21 @@
+meta {
+  name: reject work items
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{host}}/api/v1/work-items/reject
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "ids": ["{{workItemId}}"]
+  }
+}
