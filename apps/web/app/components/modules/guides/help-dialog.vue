@@ -48,15 +48,17 @@
         :model-value="own?.autoStart ?? false"
         @update:model-value="changeAutoStart"
       />
-      <UButton
-        class="self-start"
-        color="neutral"
-        icon="i-lucide-rotate-ccw"
-        variant="soft"
-        :label="$t('guides.help.reset')"
-        :loading="resetting"
-        @click="showAllAgain"
-      />
+      <div class="flex items-center justify-between gap-2">
+        <UButton
+          color="neutral"
+          icon="i-lucide-rotate-ccw"
+          variant="soft"
+          :label="$t('guides.help.reset')"
+          :loading="resetting"
+          @click="showAllAgain"
+        />
+        <CommonDocsLink area="guides" />
+      </div>
     </template>
   </UModal>
 </template>

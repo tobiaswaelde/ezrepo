@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
+import { mockGuides } from './guides.fixture';
 import { createItem, mockInbox } from './inbox.fixture';
 import { group, groupBy, mockLiveUpdates, mockTable, type TableRow } from './tables.fixture';
 import { mockWorkspace } from './workspace.fixture';
@@ -462,4 +463,19 @@ test('shows personal settings', async ({ page }, testInfo) => {
   await page.goto('/admin/settings');
   await expect(page.getByLabel('First name')).toHaveValue('Mara');
   await capture(page, testInfo, 'settings');
+});
+
+test('shows the help with all guides', async ({ page }, testInfo) => {
+  await openWorkspace(page);
+  await mockGuides(page, {
+    states: [
+      { key: 'dashboard', status: 'COMPLETED', version: 1 },
+      { key: 'inbox', status: 'COMPLETED', version: 1 },
+      { key: 'workflow-runs', status: 'SKIPPED', version: 1 },
+    ],
+  });
+  await page.goto('/admin/settings');
+  await page.getByRole('button', { exact: true, name: 'Help' }).click();
+  await expect(page.locator('[data-guide-entry="dashboard"]')).toContainText('Finished');
+  await capture(page, testInfo, 'help');
 });

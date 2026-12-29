@@ -21,7 +21,8 @@ installation.
 | **Runners**        | System administrators | [Set up the runner](./package-updates#set-up-the-runner)                               |
 | **System**         | System administrators | [System settings](#system-settings) and [Status labels](./automation#status-labels)    |
 
-The book icon in every settings area opens the matching section of this documentation in a new tab.
+The book icon in every settings area opens the matching section of this documentation in a new tab. **Help** opens the
+[guides](./help) for the pages of ezRepo.
 
 ## Profile
 

@@ -88,7 +88,7 @@ test('changes the automatic start and shows all guides again', async ({ page }) 
   await help.getByRole('button', { name: 'Show all guides again' }).click();
   await expect(help.locator('[data-guide-entry="repositories"]')).toContainText('New');
   expect(guides.states).toEqual([]);
-  await help.getByRole('button', { name: 'Close' }).click();
+  await help.getByRole('button', { exact: true, name: 'Close' }).click();
   await expect(page.locator('[data-guide="user-menu"]')).toBeFocused();
   await page.locator('[data-guide="navigation"]').getByRole('link', { name: 'Repositories' }).click();
   await expect(page.getByRole('dialog', { name: 'Your repositories' })).toBeVisible();

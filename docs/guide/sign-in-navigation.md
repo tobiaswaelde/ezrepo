@@ -38,7 +38,8 @@ The search at the top opens every page and finds repositories, issues, pull requ
 
 ## Use the user menu
 
-The user menu at the top right shows your picture and name. It opens your [settings](./settings), changes the language and
+The user menu at the top right shows your picture and name. It opens your [settings](./settings) and the
+[help](./help) with its guides, changes the language and
 the color mode, lists the keyboard shortcuts, and signs you out. Signing out does not change any provider account.
 
 ## Read the status bar

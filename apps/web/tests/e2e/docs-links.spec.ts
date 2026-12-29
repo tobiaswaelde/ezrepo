@@ -26,6 +26,7 @@ const areasByPage: Record<string, Partial<Record<DocsArea, string>>> = {
   },
 };
 const dialogAreas: Partial<Record<DocsArea, string>> = {
+  guides: 'help and guides',
   mcpAdministration: 'MCP administration',
   providerOauth: 'provider OAuth',
 };
@@ -84,6 +85,9 @@ test('dialogs link to the documentation of their area', async ({ page }, testInf
   await page.getByRole('button', { name: 'Manage MCP tokens' }).click();
   await expectDocsLink(page, 'mcpAdministration', 'MCP administration');
   await page.screenshot({ path: testInfo.outputPath('token-dialog.png') });
+  await page.goto('/admin/settings');
+  await page.getByRole('button', { exact: true, name: 'Help' }).click();
+  await expectDocsLink(page, 'guides', 'help and guides');
 });
 
 test('opens a new tab from the keyboard and does not submit the form', async ({ context, page }) => {

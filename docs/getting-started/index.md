@@ -26,7 +26,7 @@ No role grants write access at a provider. If something must change there, ezRep
 ## Add the first repository
 
 This section needs a system administrator. The result is a repository that updates itself shortly after every workflow
-run.
+run. In a new installation, the [setup guide](../guide/help#set-up-the-first-repository) leads you through these steps.
 
 ### 1. Connect a provider account
 

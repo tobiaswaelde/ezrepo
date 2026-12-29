@@ -106,6 +106,17 @@ async function playToEnd(page: Page, guide: GuideDefinition): Promise<string[]> 
   return shown;
 }
 
+test('every entry of the navigation and the settings has a guide', async ({ page }) => {
+  await mockWorkspace(page, { role: 'SYSTEM_ADMIN' });
+  await page.goto('/admin/settings');
+  const links = page.locator('[data-guide="navigation"] a[href^="/"], [data-guide="settings-tabs"] a[href^="/"]');
+  await expect(links.filter({ hasText: 'Runners' })).toBeVisible();
+  const paths = await links.evaluateAll((elements) => elements.map((element) => element.getAttribute('href')!));
+  expect(paths.length).toBeGreaterThan(15);
+  const routes = pageGuides.map(({ route }) => getGuidePath({ route }));
+  expect([...new Set(paths)].filter((path) => !routes.includes(path))).toEqual([]);
+});
+
 for (const { key, steps } of pageGuides) {
   test(`plays the guide ${key} for every role`, async ({ context }) => {
     test.setTimeout(90_000);

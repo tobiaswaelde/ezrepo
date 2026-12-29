@@ -1573,7 +1573,8 @@
       "systemSettings": "system settings",
       "users": "users and roles",
       "webhook": "webhook",
-      "workflowFilters": "workflow filters"
+      "workflowFilters": "workflow filters",
+      "guides": "help and guides"
     }
   },
   "guides": {

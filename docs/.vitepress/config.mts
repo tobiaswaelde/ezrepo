@@ -10,6 +10,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Before you begin', link: '/getting-started/' },
       { text: 'Deployment', link: '/deployment' },
       { text: 'Sign in and navigation', link: '/guide/sign-in-navigation' },
+      { text: 'Help and guides', link: '/guide/help' },
     ],
   },
   {

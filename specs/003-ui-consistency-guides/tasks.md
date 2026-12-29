@@ -173,7 +173,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T036 [P] [US5] Define the page guides for security alerts, notifications, provider accounts, users, and all settings in `apps/web/app/guides/`, and mark the targets on their pages.
   - Depends on: T028, T033. Requirements: FR-020, FR-025.
   - Acceptance: As T035. Each settings guide links to its documentation.
-- [ ] T037 [US5] Add a browser test that plays every guide in `apps/web/tests/e2e/guides.spec.ts`, and describe help and guides in `docs/guide/help.md`.
+- [x] T037 [US5] Add a browser test that plays every guide in `apps/web/tests/e2e/guides.spec.ts`, and describe help and guides in `docs/guide/help.md`.
   - Depends on: T034, T035, T036. Requirements: FR-018, FR-020, FR-026.
   - Acceptance: The test fails for a missing target, a missing text, a navigation entry without a guide, and a bubble that covers its target, at 360 and 1440 pixels. `pnpm docs:check` passes.
 

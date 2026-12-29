@@ -12,6 +12,7 @@ export const docsLinks = {
   automation: 'guide/automation#how-it-works',
   browserPush: 'notifications#browser-push',
   databaseUpdate: 'deployment#database-update-missing',
+  guides: 'guide/help#guides',
   mcpAdministration: 'mcp#token-administration',
   mcpTokens: 'mcp#create-an-access-token',
   members: 'repositories#members-and-profile-pictures',
