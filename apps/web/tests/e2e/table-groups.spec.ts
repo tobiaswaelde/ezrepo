@@ -143,6 +143,26 @@ test('updates loaded workflow runs without a duplicate and without moving the vi
   expect(new Set(names).size).toBe(names.length);
 });
 
+test('loads 1,000 runs without a duplicate or a gap', async ({ page }) => {
+  await restoreTable(page, 'workflow-runs', 'infinite', []);
+  await page.addInitScript(() => localStorage.setItem('table:workflow-runs:items-per-page', '100'));
+  await mockWorkspace(page);
+  const rows = Array.from({ length: 1_000 }, (_, index) => createRun(index));
+  await mockTable(page, 'workflow-runs', { rows });
+  await page.goto('/workflow-runs');
+  const titles = page.getByText(/^Run \d+$/);
+  await expect
+    .poll(
+      async () => {
+        await scrollToEnd(page);
+        return titles.count();
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(1_000);
+  expect(await titles.allInnerTexts()).toEqual(rows.map(({ displayTitle }) => displayTitle));
+});
+
 test('keeps open groups of workflow runs during live updates', async ({ page }) => {
   await restoreTable(page, 'workflow-runs', 'pagination', ['workflowId', 'status']);
   await mockWorkspace(page);

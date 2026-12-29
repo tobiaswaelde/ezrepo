@@ -8,6 +8,7 @@
     "db:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
     "db:migrate:dev": "prisma migrate dev --config prisma.config.ts",
     "db:validate": "prisma validate --config prisma.config.ts",
+    "db:measure-lists": "node dist/scripts/measure-lists.js",
     "db:reset-password": "node dist/scripts/reset-password.js",
     "dev": "nest start --watch",
     "docker:build": "docker build -f Dockerfile -t ezrepo-api:local ../..",

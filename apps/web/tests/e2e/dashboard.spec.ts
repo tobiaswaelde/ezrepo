@@ -269,5 +269,5 @@ test('renders dashboard values, reloads for range filters, and presents request 
 
   await page.getByRole('button', { name: 'Open pull requests' }).click();
   await expect(page).toHaveURL(/\/pull-requests$/);
-  await expect.poll(() => new URL(pullRequestUrls.at(-1)!).searchParams.get('where')).toBeNull();
+  await expect.poll(() => new URL(pullRequestUrls.at(-1)!).searchParams.get('where')).toBe('{}');
 });

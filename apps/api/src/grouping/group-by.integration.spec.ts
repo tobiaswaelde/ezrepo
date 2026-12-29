@@ -8,69 +8,13 @@ import { AuthService } from '../modules/auth/auth.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TestDatabaseService } from '../prisma/test-database.service.js';
 import { GroupByFixture } from './group-by.fixture.js';
+import { groupResources } from './group-resources.js';
 
-/** Grouping fields of every resource. */
-const workflowRunFields = [
-  'changeRequestState',
-  'event',
-  'headBranch',
-  'providerType',
-  'repositoryId',
-  'status',
-  'workflowId',
-];
-const resources: Record<string, string[]> = {
-  issues: ['authorId', 'milestone', 'providerType', 'repositoryId', 'state', 'workItemState'],
-  'jobs/repository-sync': ['progressPhase', 'providerAccountId', 'providerType', 'status'],
-  'notification-channels/query': ['deliveryMode', 'enabled', 'type', 'urgentSeverity'],
-  'notification-deliveries/query': [
-    'eventType',
-    'kind',
-    'notificationChannelId',
-    'repositoryId',
-    'requestedByUserId',
-    'status',
-  ],
-  'package-updates': [
-    'fixesSecurityAlert',
-    'manager',
-    'packageName',
-    'providerType',
-    'repositoryId',
-    'state',
-    'updateType',
-  ],
-  'provider-accounts': ['enabled', 'providerType'],
-  'pull-requests': [
-    'authorId',
-    'draft',
-    'providerType',
-    'repositoryId',
-    'state',
-    'targetBranch',
-    'workflowStatus',
-    'workItemState',
-  ],
-  repositories: ['enabled', 'owner', 'providerAccountId', 'providerType', 'updatesEnabled'],
-  'security-alerts': [
-    'ecosystem',
-    'packageName',
-    'providerType',
-    'repositoryId',
-    'ruleId',
-    'secretType',
-    'severity',
-    'state',
-    'tool',
-  ],
-  users: ['authProvider', 'role'],
-  'workflow-runs': workflowRunFields,
-  'workflow-runs/awaiting-approval': workflowRunFields.filter((field) => field !== 'status'),
-  'workflow-runs/needs-attention': workflowRunFields,
-};
 /** Lists that refuse users who are not system administrators. */
 const refusedResources = ['provider-accounts', 'users'];
-const fields = Object.entries(resources).flatMap(([resource, names]) => names.map((name) => [resource, name] as const));
+const fields = Object.entries(groupResources).flatMap(([resource, names]) =>
+  names.map((name) => [resource, name] as const),
+);
 
 describe('group-by', () => {
   let app: NestExpressApplication;

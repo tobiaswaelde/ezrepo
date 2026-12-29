@@ -101,7 +101,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T021 [P] [US2] Add the adapter for loaded rows in `apps/web/app/composables/api/local-table.ts`, and use it in `apps/web/app/components/modules/repositories/details/{members-card,workflow-filters-card}.vue` and `apps/web/app/components/modules/repositories/repository-selection-table.vue`.
   - Depends on: T011. Requirements: FR-008, FR-012.
   - Acceptance: Tests cover groups, search, sorting, and the selection inside the dialog. These tables do not offer infinite scroll.
-- [ ] T022 [US2] Measure lists and groups with 100 repositories and 10,000 entries in `apps/api/src/scripts/`, and add indexes in `apps/api/prisma/` only where a measurement needs them.
+- [x] T022 [US2] Measure lists and groups with 100 repositories and 10,000 entries in `apps/api/src/scripts/`, and add indexes in `apps/api/prisma/` only where a measurement needs them.
   - Depends on: T015, T016, T017, T018, T019, T020. Requirements: FR-008, FR-010.
   - Acceptance: Every group request and every batch takes less than 1 second. A browser test loads 1,000 rows without a duplicate or gap. The measured values are in the pull request.
 
