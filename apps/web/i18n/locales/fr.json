@@ -425,7 +425,17 @@
     "usernameHelp": "La modification du nom d’utilisateur nécessite votre mot de passe actuel.",
     "workflowRunRetention": "Conservation des exécutions",
     "workflowRunRetentionHelp": "Les exécutions terminées sont supprimées après ce nombre de jours, sauf durée propre au dépôt.",
-    "title": "Paramètres"
+    "title": "Paramètres",
+    "statusLabels": {
+      "title": "Étiquettes de statut",
+      "description": "Un runner applique l’étiquette du statut actuel dans les dépôts avec cette automatisation. Laisse un nom vide pour n’appliquer aucune étiquette. Le runner accepte uniquement les noms avec son préfixe configuré, ezrepo- par défaut.",
+      "none": "Aucune étiquette",
+      "problems": {
+        "comma": "Le nom d’une étiquette ne peut pas contenir de virgule.",
+        "duplicate": "Un autre statut utilise déjà ce nom.",
+        "length": "Utilise 50 caractères au maximum."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Gestionnaire de dépôts",
@@ -989,7 +999,14 @@
     "title": "Paramètres du dépôt",
     "user": "Utilisateur",
     "workflowFilters": "Filtres de flux",
-    "workflowFiltersDescription": "Les filtres d’exclusion ont priorité sur les filtres d’autorisation."
+    "workflowFiltersDescription": "Les filtres d’exclusion ont priorité sur les filtres d’autorisation.",
+    "automation": {
+      "title": "Automatisation",
+      "description": "Un runner de ton réseau effectue ces étapes. ezRepo reste en lecture seule.",
+      "labels": "Afficher le statut comme étiquette",
+      "labelsDescription": "S’applique aux changements de statut à partir de maintenant. Le runner a besoin d’un jeton autorisé à modifier les étiquettes.",
+      "error": "Le réglage n’a pas pu être enregistré."
+    }
   },
   "securityAlerts": {
     "code": "Code scanning",

@@ -236,9 +236,9 @@ export function useEzRepoApi() {
             | 'pullRequestRetentionDays'
             | 'updatesEnabled'
             | 'workflowRunRetentionDays'
-          >
+          > & { labelsEnabled: boolean }
         >,
-      ): Promise<AxiosResponse<void>> => api.patch(`${apiEndpoints.repositories}/${id}`, input),
+      ): Promise<AxiosResponse<Repository>> => api.patch(`${apiEndpoints.repositories}/${id}`, input),
       upsertMembership: (
         id: string,
         userId: string,

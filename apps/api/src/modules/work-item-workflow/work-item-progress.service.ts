@@ -181,14 +181,7 @@ export class WorkItemProgressService {
     const existing = await transaction.workItem.findUnique({ select: { id: true }, where });
     if (!existing) {
       if (subject.closedReason) return;
-      await transaction.workItem.create({
-        data: {
-          ...data,
-          announcedAt: subject.baseline ? new Date() : null,
-          stateReason: WorkItemStateReason.FOUND,
-          transitions: { create: { reason: WorkItemStateReason.FOUND, toState: WorkItemState.NEW } },
-        },
-      });
+      await this.transitions.create(transaction, data, subject.baseline);
       return;
     }
     const item = await this.transitions.lock(transaction, existing.id);

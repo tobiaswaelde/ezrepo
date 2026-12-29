@@ -425,7 +425,17 @@
     "usernameHelp": "Para cambiar tu nombre de usuario necesitas tu contraseña actual.",
     "workflowRunRetention": "Retención de ejecuciones",
     "workflowRunRetentionHelp": "Las ejecuciones completadas se eliminan después de estos días, salvo que el repositorio tenga su propio período.",
-    "title": "Configuración"
+    "title": "Configuración",
+    "statusLabels": {
+      "title": "Etiquetas de estado",
+      "description": "Un runner asigna la etiqueta del estado actual en los repositorios con esta automatización. Deja un nombre vacío para no asignar ninguna etiqueta. El runner solo acepta nombres con su prefijo configurado, ezrepo- de forma predeterminada.",
+      "none": "Sin etiqueta",
+      "problems": {
+        "comma": "El nombre de una etiqueta no puede contener comas.",
+        "duplicate": "Otro estado ya usa este nombre.",
+        "length": "Usa 50 caracteres como máximo."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Administrador de repositorios",
@@ -989,7 +999,14 @@
     "title": "Ajustes del repositorio",
     "user": "Usuario",
     "workflowFilters": "Filtros de flujo",
-    "workflowFiltersDescription": "Los filtros de exclusión tienen prioridad sobre los filtros de permiso."
+    "workflowFiltersDescription": "Los filtros de exclusión tienen prioridad sobre los filtros de permiso.",
+    "automation": {
+      "title": "Automatización",
+      "description": "Un runner de tu red realiza estos pasos. ezRepo sigue siendo de solo lectura.",
+      "labels": "Mostrar el estado como etiqueta",
+      "labelsDescription": "Se aplica a los cambios de estado a partir de ahora. El runner necesita un token con permiso para cambiar etiquetas.",
+      "error": "No se pudo guardar la configuración."
+    }
   },
   "securityAlerts": {
     "code": "Code scanning",

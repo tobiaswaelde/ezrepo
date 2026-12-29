@@ -425,7 +425,17 @@
     "usernameHelp": "Changing your login username requires your current password.",
     "workflowRunRetention": "Workflow run retention",
     "workflowRunRetentionHelp": "Completed workflow runs are deleted after this many days unless a repository has its own retention period.",
-    "title": "Settings"
+    "title": "Settings",
+    "statusLabels": {
+      "title": "Status labels",
+      "description": "A runner sets the label of the current status in repositories with this automation. Leave a name empty to set no label. The runner accepts only names with its configured prefix, ezrepo- by default.",
+      "none": "No label",
+      "problems": {
+        "comma": "A label name can’t contain a comma.",
+        "duplicate": "Another status already uses this name.",
+        "length": "Use at most 50 characters."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Repository manager",
@@ -989,7 +999,14 @@
     "title": "Repository settings",
     "user": "User",
     "workflowFilters": "Workflow filters",
-    "workflowFiltersDescription": "Deny filters take precedence over allow filters."
+    "workflowFiltersDescription": "Deny filters take precedence over allow filters.",
+    "automation": {
+      "title": "Automation",
+      "description": "A runner in your network performs these steps. ezRepo itself stays read-only.",
+      "labels": "Show the status as a label",
+      "labelsDescription": "Applies to status changes from now on. The runner needs a token with the permission to update labels.",
+      "error": "The setting could not be saved."
+    }
   },
   "securityAlerts": {
     "code": "Code scanning",

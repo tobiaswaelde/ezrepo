@@ -54,12 +54,37 @@ describe('RepositoriesController', () => {
     expect(prisma.repository.update).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [true, null, expect.any(Date)],
+    [true, new Date('2026-01-01'), undefined],
+    [false, new Date('2026-01-01'), null],
+    [false, null, undefined],
+  ])('turns labels to %s when they were enabled at %s', async (labelsEnabled, labelsEnabledAt, stored: unknown) => {
+    const update = jest.fn().mockResolvedValue({ labelsEnabledAt });
+    const controller = new RepositoriesController(
+      { repository: { update } } as unknown as PrismaService,
+      {} as RepositoryConfigurationService,
+      {} as RepositoriesQueryService,
+    );
+
+    await controller.update(
+      { user: { authProvider: 'LOCAL' as const, id: 'admin', role: 'SYSTEM_ADMIN', username: 'admin' } },
+      'repository-1',
+      { labelsEnabled },
+    );
+
+    expect(update).toHaveBeenNthCalledWith(1, { data: {}, where: { id: 'repository-1' } });
+    if (stored === undefined) expect(update).toHaveBeenCalledTimes(1);
+    else expect(update).toHaveBeenLastCalledWith({ data: { labelsEnabledAt: stored }, where: { id: 'repository-1' } });
+  });
+
   it('loads and projects the workflow-run count required by the administration table', async () => {
     const repository = {
       _count: { workflowRuns: 12 },
       createdAt: new Date('2026-09-09T08:00:00.000Z'),
       enabled: true,
       updatesEnabled: false,
+      labelsEnabledAt: null,
       codingProjectKey: null,
       aiTimeLimitMinutes: 30,
       encryptedWebhookSecret: null,

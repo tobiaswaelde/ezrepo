@@ -425,7 +425,17 @@
     "usernameHelp": "Voor het wijzigen van je gebruikersnaam is je huidige wachtwoord vereist.",
     "workflowRunRetention": "Bewaartermijn workflow-runs",
     "workflowRunRetentionHelp": "Voltooide workflow-runs worden na dit aantal dagen verwijderd, tenzij de repository een eigen termijn heeft.",
-    "title": "Instellingen"
+    "title": "Instellingen",
+    "statusLabels": {
+      "title": "Statuslabels",
+      "description": "Een runner zet het label van de huidige status in repository’s met deze automatisering. Laat een naam leeg om geen label te zetten. De runner accepteert alleen namen met het ingestelde voorvoegsel, standaard ezrepo-.",
+      "none": "Geen label",
+      "problems": {
+        "comma": "Een labelnaam mag geen komma bevatten.",
+        "duplicate": "Een andere status gebruikt deze naam al.",
+        "length": "Gebruik maximaal 50 tekens."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Repositorybeheerder",
@@ -989,7 +999,14 @@
     "title": "Repository-instellingen",
     "user": "Gebruiker",
     "workflowFilters": "Workflowfilters",
-    "workflowFiltersDescription": "Uitsluitfilters hebben voorrang op toestaanfilters."
+    "workflowFiltersDescription": "Uitsluitfilters hebben voorrang op toestaanfilters.",
+    "automation": {
+      "title": "Automatisering",
+      "description": "Een runner in je netwerk voert deze stappen uit. ezRepo zelf blijft alleen-lezen.",
+      "labels": "Status als label tonen",
+      "labelsDescription": "Geldt voor statuswijzigingen vanaf nu. De runner heeft een token nodig met het recht om labels te wijzigen.",
+      "error": "De instelling kon niet worden opgeslagen."
+    }
   },
   "securityAlerts": {
     "code": "Code scanning",

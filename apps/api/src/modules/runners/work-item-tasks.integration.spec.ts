@@ -41,7 +41,7 @@ describe('work item tasks integration', () => {
   });
   beforeEach(async () => {
     await new TestDatabaseService(prisma).cleanup();
-    repositoryId = (await fixture.createRepository('first')).id;
+    repositoryId = (await fixture.createRepository('first', { labelsEnabledAt: new Date() })).id;
     admin = await fixture.createUser('admin', 'SYSTEM_ADMIN');
     await prisma.runnerRepository.deleteMany();
     runner = await createRunnerWithToken(prisma, 'n8n', [repositoryId]);
@@ -95,7 +95,7 @@ describe('work item tasks integration', () => {
           create: {
             key: randomUUID(),
             kind,
-            payload: kind === 'LABEL' ? { addLabel: 'ezrepo-approved', removeLabel: null } : {},
+            payload: kind === 'LABEL' ? { addLabel: 'ezrepo-approved' } : {},
           },
         },
       },
@@ -195,12 +195,12 @@ describe('work item tasks integration', () => {
       status: 'FAILED',
     });
     expect(await prisma.workItem.findUnique({ where: { id } })).toMatchObject({ announcedAt: null, state: 'FAILED' });
-    expect((await send('/claim', { kinds: allKinds })).status).toBe(204);
+    expect((await send('/claim', { kinds: ['PLAN', 'IMPLEMENT'] })).status).toBe(204);
   });
 
   it('cancels tasks except labels when the item leaves its status', async () => {
     const id = await createTask('PLAN');
-    await prisma.workItemTask.create({ data: { key: randomUUID(), kind: 'LABEL', payload: {}, workItemId: id } });
+    await prisma.workItem.update({ data: { appliedLabel: 'ezrepo-approved' }, where: { id } });
     const task = await claim(['PLAN']);
 
     const transitions = app.get(WorkItemTransitionService);
@@ -212,7 +212,7 @@ describe('work item tasks integration', () => {
     expect(await heartbeat(task)).toBe(409);
     expect(await finish(task, { outcome: 'SUCCEEDED' })).toBe(409);
     expect(await prisma.workItem.findUnique({ where: { id } })).toMatchObject({ state: 'NEW' });
-    expect((await claim()).kind).toBe('LABEL');
+    expect(await claim()).toMatchObject({ addLabel: null, kind: 'LABEL', removeLabel: 'ezrepo-approved' });
   });
 
   it('stores a repeated result once', async () => {

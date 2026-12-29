@@ -46,6 +46,9 @@ System administrators additionally set the global workflow-run retention period 
 repository-specific retention value overrides the global value. The preview shows the chosen timestamp format before it
 is saved.
 
+**Status labels** sets the label names that a runner uses to show the [status of issues and pull requests](./inbox#status).
+A new name applies from the next status change of an entry, which also removes the label with the previous name.
+
 ## MCP access
 
 MCP access tokens are shown only once at creation. Copy each token directly into a secret manager, give it a descriptive

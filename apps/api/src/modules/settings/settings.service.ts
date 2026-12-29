@@ -7,6 +7,7 @@ import {
 } from '../../jobs/workflow-run-retention.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { ApplicationSettingsDto, UpdateApplicationSettingsDto } from './dto/application-settings.dto.js';
+import { resolveStatusLabels } from './status-labels.js';
 
 const GLOBAL_SETTINGS_KEY = 'global';
 
@@ -31,6 +32,7 @@ export class SettingsService {
       dateTimeFormat: settings?.dateTimeFormat ?? DefaultDateTimeFormat.LOCALE_MEDIUM,
       issueRetentionDays: settings?.issueRetentionDays ?? DEFAULT_WORK_ITEM_RETENTION_DAYS,
       pullRequestRetentionDays: settings?.pullRequestRetentionDays ?? DEFAULT_WORK_ITEM_RETENTION_DAYS,
+      statusLabels: resolveStatusLabels(settings?.statusLabels),
       workflowRunRetentionDays: settings?.workflowRunRetentionDays ?? DEFAULT_WORKFLOW_RUN_RETENTION_DAYS,
     };
   }
@@ -38,19 +40,21 @@ export class SettingsService {
   /**
    * Persist all mutable application-wide settings in the singleton record.
    *
-   * @param input - Mutable global retention and default date/time settings.
+   * @param input - Mutable global retention, label, and default date/time settings.
    * @returns The persisted application settings.
    */
   async update(input: UpdateApplicationSettingsDto): Promise<ApplicationSettingsDto> {
+    const data = { ...input, statusLabels: { ...input.statusLabels } };
     const settings = await this.prisma.applicationSettings.upsert({
-      create: { key: GLOBAL_SETTINGS_KEY, ...input },
-      update: input,
+      create: { key: GLOBAL_SETTINGS_KEY, ...data },
+      update: data,
       where: { key: GLOBAL_SETTINGS_KEY },
     });
     return {
       dateTimeFormat: settings.dateTimeFormat,
       issueRetentionDays: settings.issueRetentionDays,
       pullRequestRetentionDays: settings.pullRequestRetentionDays,
+      statusLabels: resolveStatusLabels(settings.statusLabels),
       workflowRunRetentionDays: settings.workflowRunRetentionDays,
     };
   }

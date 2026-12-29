@@ -425,7 +425,17 @@
     "usernameHelp": "Zmiana nazwy logowania wymaga podania aktualnego hasła.",
     "workflowRunRetention": "Przechowywanie wykonań workflow",
     "workflowRunRetentionHelp": "Ukończone wykonania są usuwane po tej liczbie dni, chyba że repozytorium ma własny okres.",
-    "title": "Ustawienia"
+    "title": "Ustawienia",
+    "statusLabels": {
+      "title": "Etykiety statusu",
+      "description": "Runner ustawia etykietę bieżącego statusu w repozytoriach z tą automatyzacją. Pozostaw nazwę pustą, aby nie ustawiać etykiety. Runner akceptuje tylko nazwy z ustawionym prefiksem, domyślnie ezrepo-.",
+      "none": "Brak etykiety",
+      "problems": {
+        "comma": "Nazwa etykiety nie może zawierać przecinka.",
+        "duplicate": "Inny status używa już tej nazwy.",
+        "length": "Użyj maksymalnie 50 znaków."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Menedżer repozytoriów",
@@ -989,7 +999,14 @@
     "title": "Ustawienia repozytorium",
     "user": "Użytkownik",
     "workflowFilters": "Filtry workflow",
-    "workflowFiltersDescription": "Filtry wykluczające mają pierwszeństwo przed filtrami zezwalającymi."
+    "workflowFiltersDescription": "Filtry wykluczające mają pierwszeństwo przed filtrami zezwalającymi.",
+    "automation": {
+      "title": "Automatyzacja",
+      "description": "Runner w Twojej sieci wykonuje te kroki. Sam ezRepo pozostaje tylko do odczytu.",
+      "labels": "Pokazuj status jako etykietę",
+      "labelsDescription": "Dotyczy zmian statusu od teraz. Runner potrzebuje tokenu z uprawnieniem do zmiany etykiet.",
+      "error": "Nie udało się zapisać ustawienia."
+    }
   },
   "securityAlerts": {
     "code": "Code scanning",

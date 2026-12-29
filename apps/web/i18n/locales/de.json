@@ -425,7 +425,17 @@
     "usernameHelp": "Zum Ändern deines Anmelde-Benutzernamens ist dein aktuelles Passwort erforderlich.",
     "workflowRunRetention": "Aufbewahrung von Workflow-Ausführungen",
     "workflowRunRetentionHelp": "Abgeschlossene Workflow-Ausführungen werden nach dieser Anzahl an Tagen gelöscht, sofern ein Repository keine eigene Aufbewahrungsdauer hat.",
-    "title": "Einstellungen"
+    "title": "Einstellungen",
+    "statusLabels": {
+      "title": "Status-Labels",
+      "description": "Ein Runner setzt in Repositories mit dieser Automatisierung das Label des aktuellen Status. Lass einen Namen leer, um kein Label zu setzen. Der Runner akzeptiert nur Namen mit seinem eingestellten Präfix, standardmäßig ezrepo-.",
+      "none": "Kein Label",
+      "problems": {
+        "comma": "Ein Label-Name darf kein Komma enthalten.",
+        "duplicate": "Ein anderer Status verwendet diesen Namen bereits.",
+        "length": "Verwende höchstens 50 Zeichen."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Repository-Verwaltung",
@@ -989,7 +999,14 @@
     "title": "Repository-Einstellungen",
     "user": "Benutzer",
     "workflowFilters": "Workflow-Filter",
-    "workflowFiltersDescription": "Ausschlussfilter haben Vorrang vor Erlaubnisfiltern."
+    "workflowFiltersDescription": "Ausschlussfilter haben Vorrang vor Erlaubnisfiltern.",
+    "automation": {
+      "title": "Automatisierung",
+      "description": "Ein Runner in deinem Netzwerk führt diese Schritte aus. ezRepo selbst liest nur.",
+      "labels": "Status als Label anzeigen",
+      "labelsDescription": "Gilt für Statusänderungen ab jetzt. Der Runner braucht ein Token mit der Berechtigung, Labels zu ändern.",
+      "error": "Die Einstellung konnte nicht gespeichert werden."
+    }
   },
   "securityAlerts": {
     "code": "Code-Scanning",

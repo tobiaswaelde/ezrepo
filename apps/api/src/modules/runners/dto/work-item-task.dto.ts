@@ -7,6 +7,7 @@ import {
   WorkItemTaskErrorCode,
   WorkItemTaskKind,
 } from '../../../generated/prisma/client.js';
+import type { LabelTaskPayload } from '../../work-item-workflow/label-mirror.service.js';
 import type { RunnerLease } from '../runner-lease.js';
 
 const outcomes = ['SUCCEEDED', 'FAILED'] as const;
@@ -15,6 +16,7 @@ const outcomes = ['SUCCEEDED', 'FAILED'] as const;
 export const workItemTaskInclude = {
   workItem: {
     select: {
+      appliedLabel: true,
       issue: { select: { number: true } },
       kind: true,
       pullRequest: { select: { number: true } },
@@ -24,12 +26,6 @@ export const workItemTaskInclude = {
 } satisfies Prisma.WorkItemTaskInclude;
 
 type WorkItemTaskModel = Prisma.WorkItemTaskGetPayload<{ include: typeof workItemTaskInclude }>;
-
-/** Payload of a LABEL task. */
-export interface LabelTaskPayload {
-  addLabel: string | null;
-  removeLabel: string | null;
-}
 
 /** Selection of the tasks that a runner can perform. */
 export class WorkItemTaskClaimDto {
@@ -63,7 +59,7 @@ export class WorkItemTaskDto {
    * @returns The task without internal state.
    */
   static fromModel(model: WorkItemTaskModel, lease: RunnerLease): WorkItemTaskDto {
-    const { issue, kind, pullRequest, repositoryId } = model.workItem;
+    const { appliedLabel, issue, kind, pullRequest, repositoryId } = model.workItem;
     const task: WorkItemTaskDto = {
       id: model.id,
       itemKind: kind,
@@ -74,9 +70,9 @@ export class WorkItemTaskDto {
       repositoryId,
     };
     if (model.kind === WorkItemTaskKind.LABEL) {
-      const payload = model.payload as unknown as LabelTaskPayload;
-      task.addLabel = payload.addLabel;
-      task.removeLabel = payload.removeLabel;
+      const { addLabel } = model.payload as unknown as LabelTaskPayload;
+      task.addLabel = addLabel;
+      task.removeLabel = appliedLabel === addLabel ? null : appliedLabel;
     }
     return task;
   }

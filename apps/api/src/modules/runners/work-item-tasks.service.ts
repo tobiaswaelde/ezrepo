@@ -9,6 +9,7 @@ import {
 import { Prisma, WorkItemTaskKind, WorkItemTaskStatus } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { ApiTokenPermission } from '../api-tokens/api-token-permissions.js';
+import type { LabelTaskPayload } from '../work-item-workflow/label-mirror.service.js';
 import { WorkItemProgressService } from '../work-item-workflow/work-item-progress.service.js';
 import { WorkItemTransitionService } from '../work-item-workflow/work-item-transition.service.js';
 import { WorkItemTaskDto, workItemTaskInclude, type WorkItemTaskResultDto } from './dto/work-item-task.dto.js';
@@ -76,6 +77,18 @@ export class WorkItemTasksService {
           ${runner.repositoryIds ? Prisma.sql`AND "repository"."id" = ANY(${runner.repositoryIds}::uuid[])` : Prisma.empty}
           AND "task"."kind"::text IN (${Prisma.join([...kinds])})
           AND "repository"."enabled"
+          AND (
+            "task"."kind" <> 'LABEL'
+            OR (
+              "repository"."labelsEnabledAt" IS NOT NULL
+              -- The label to remove is known only after the previous task of the item ended.
+              AND NOT EXISTS (
+                SELECT 1 FROM "work_item_tasks" AS "running"
+                WHERE "running"."workItemId" = "item"."id" AND "running"."id" <> "task"."id"
+                  AND "running"."kind" = 'LABEL' AND "running"."status" = 'LEASED'
+              )
+            )
+          )
           AND (
             "task"."status" = 'AVAILABLE'
             OR (
@@ -146,8 +159,10 @@ export class WorkItemTasksService {
         },
         where: { id },
       });
-      if (failed && task.kind !== WorkItemTaskKind.LABEL)
-        await this.transitions.apply(transaction, item, { type: 'TASK_FAILED' }, {});
+      if (task.kind === WorkItemTaskKind.LABEL) {
+        const { addLabel } = task.payload as unknown as LabelTaskPayload;
+        if (!failed) await transaction.workItem.update({ data: { appliedLabel: addLabel }, where: { id: item.id } });
+      } else if (failed) await this.transitions.apply(transaction, item, { type: 'TASK_FAILED' }, {});
     });
   }
 

@@ -67,6 +67,7 @@ const repositoryFields = [
 export class UpdateRepositoryDto {
   @IsOptional() @IsBoolean() enabled?: boolean;
   @IsOptional() @IsBoolean() updatesEnabled?: boolean;
+  @IsOptional() @IsBoolean() labelsEnabled?: boolean;
   @IsOptional()
   @Matches(/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/)
   codingProjectKey?: string | null;
@@ -103,6 +104,7 @@ const repositoryFieldSchema = {
   enabled: true,
   id: true,
   issueRetentionDays: true,
+  labelsEnabledAt: true,
   lastSyncAt: true,
   members: true,
   name: true,
@@ -400,7 +402,16 @@ export class RepositoriesController {
     @Body() body: UpdateRepositoryDto,
   ): Promise<RepositoryDto> {
     this.assertAdmin(request.user);
-    return RepositoryDto.fromModel(await this.prisma.repository.update({ where: { id }, data: body }));
+    const { labelsEnabled, ...settings } = body;
+    const repository = await this.prisma.repository.update({ where: { id }, data: settings });
+    if (labelsEnabled === undefined || labelsEnabled === null || labelsEnabled === Boolean(repository.labelsEnabledAt))
+      return RepositoryDto.fromModel(repository);
+    return RepositoryDto.fromModel(
+      await this.prisma.repository.update({
+        data: { labelsEnabledAt: labelsEnabled ? new Date() : null },
+        where: { id },
+      }),
+    );
   }
   /**
    * Require the system administrator role before applying an administrative operation.

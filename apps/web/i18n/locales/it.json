@@ -425,7 +425,17 @@
     "usernameHelp": "Per modificare il nome utente è necessaria la password attuale.",
     "workflowRunRetention": "Conservazione delle esecuzioni",
     "workflowRunRetentionHelp": "Le esecuzioni completate vengono eliminate dopo questi giorni, salvo un periodo specifico del repository.",
-    "title": "Impostazioni"
+    "title": "Impostazioni",
+    "statusLabels": {
+      "title": "Etichette di stato",
+      "description": "Un runner imposta l’etichetta dello stato attuale nei repository con questa automazione. Lascia vuoto un nome per non impostare alcuna etichetta. Il runner accetta solo nomi con il prefisso configurato, ezrepo- per impostazione predefinita.",
+      "none": "Nessuna etichetta",
+      "problems": {
+        "comma": "Il nome di un’etichetta non può contenere virgole.",
+        "duplicate": "Un altro stato usa già questo nome.",
+        "length": "Usa al massimo 50 caratteri."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Gestore dei repository",
@@ -989,7 +999,14 @@
     "title": "Impostazioni repository",
     "user": "Utente",
     "workflowFilters": "Filtri workflow",
-    "workflowFiltersDescription": "I filtri di esclusione hanno priorità su quelli di autorizzazione."
+    "workflowFiltersDescription": "I filtri di esclusione hanno priorità su quelli di autorizzazione.",
+    "automation": {
+      "title": "Automazione",
+      "description": "Un runner nella tua rete esegue questi passaggi. ezRepo resta in sola lettura.",
+      "labels": "Mostra lo stato come etichetta",
+      "labelsDescription": "Si applica ai cambi di stato da ora in poi. Il runner ha bisogno di un token con l’autorizzazione a modificare le etichette.",
+      "error": "Impossibile salvare l’impostazione."
+    }
   },
   "securityAlerts": {
     "code": "Code scanning",

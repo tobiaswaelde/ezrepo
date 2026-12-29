@@ -425,7 +425,17 @@
     "usernameHelp": "Alterar o nome de utilizador requer a palavra-passe atual.",
     "workflowRunRetention": "Retenção das execuções",
     "workflowRunRetentionHelp": "As execuções concluídas são eliminadas após estes dias, salvo se o repositório tiver um período próprio.",
-    "title": "Definições"
+    "title": "Definições",
+    "statusLabels": {
+      "title": "Etiquetas de estado",
+      "description": "Um runner define a etiqueta do estado atual nos repositórios com esta automação. Deixa um nome vazio para não definir nenhuma etiqueta. O runner só aceita nomes com o prefixo configurado, ezrepo- por predefinição.",
+      "none": "Sem etiqueta",
+      "problems": {
+        "comma": "O nome de uma etiqueta não pode conter vírgulas.",
+        "duplicate": "Outro estado já usa este nome.",
+        "length": "Usa no máximo 50 caracteres."
+      }
+    }
   },
   "roles": {
     "MANAGER": "Gestor de repositórios",
@@ -989,7 +999,14 @@
     "title": "Definições do repositório",
     "user": "Utilizador",
     "workflowFilters": "Filtros de workflow",
-    "workflowFiltersDescription": "Os filtros de exclusão têm prioridade sobre os filtros de permissão."
+    "workflowFiltersDescription": "Os filtros de exclusão têm prioridade sobre os filtros de permissão.",
+    "automation": {
+      "title": "Automação",
+      "description": "Um runner na tua rede executa estes passos. O próprio ezRepo continua só de leitura.",
+      "labels": "Mostrar o estado como etiqueta",
+      "labelsDescription": "Aplica-se às alterações de estado a partir de agora. O runner precisa de um token com permissão para alterar etiquetas.",
+      "error": "Não foi possível guardar a definição."
+    }
   },
   "securityAlerts": {
     "code": "Code scanning",

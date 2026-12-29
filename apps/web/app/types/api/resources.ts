@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { findStatusLabelProblem } from '../../util/status-labels';
+
 /** ISO-8601 timestamp returned by the ezRepo HTTP API. */
 export type ApiTimestamp = string;
 
@@ -48,11 +50,29 @@ export const defaultDateTimeFormats = ['LOCALE_SHORT', 'LOCALE_MEDIUM', 'ISO'] a
 /** Application-wide date and time presentation supported by the API. */
 export type DefaultDateTimeFormat = (typeof defaultDateTimeFormats)[number];
 
+/** Status of an issue or pull request in the approval workflow. */
+export const workItemStates = [
+  'NEW',
+  'APPROVED',
+  'PLANNED',
+  'IN_PROGRESS',
+  'IN_REVIEW',
+  'DONE',
+  'REJECTED',
+  'FAILED',
+] as const;
+
+export type WorkItemState = (typeof workItemStates)[number];
+
+/** Label name for each status. An empty name disables the label. */
+export type StatusLabels = Record<WorkItemState, string>;
+
 /** Global application settings shared by every authenticated client. */
 export interface ApplicationSettings {
   dateTimeFormat: DefaultDateTimeFormat;
   issueRetentionDays: number;
   pullRequestRetentionDays: number;
+  statusLabels: StatusLabels;
   workflowRunRetentionDays: number;
 }
 
@@ -86,11 +106,18 @@ export interface CreateMcpAccessToken {
   name: string;
 }
 
+/** Validate label names. The form shows localized messages for the same rules. */
+const statusLabelsSchema = z.record(z.enum(workItemStates), z.string()).superRefine((labels, context) => {
+  for (const state of workItemStates)
+    if (findStatusLabelProblem(labels, state)) context.addIssue({ code: 'custom', path: [state] });
+});
+
 /** Validate global settings before sending an administrative update. */
 export const applicationSettingsSchema = z.object({
   dateTimeFormat: z.enum(defaultDateTimeFormats),
   issueRetentionDays: z.number().int().min(1).max(3650),
   pullRequestRetentionDays: z.number().int().min(1).max(3650),
+  statusLabels: statusLabelsSchema,
   workflowRunRetentionDays: z.number().int().min(1).max(3650),
 });
 
@@ -244,6 +271,8 @@ export interface Repository {
   enabled: boolean;
   id: string;
   issueRetentionDays: number | null;
+  /** Time since which a runner mirrors the status as a label; null while disabled. */
+  labelsEnabledAt: ApiTimestamp | null;
   lastSyncAt: ApiTimestamp | null;
   members: RepositoryMemberSummary[];
   name: string;
@@ -905,9 +934,6 @@ export interface HealthResponse {
 
 /** Issue or pull request in the inbox. */
 export type WorkItemKind = 'ISSUE' | 'PULL_REQUEST';
-
-export type WorkItemState =
-  'NEW' | 'APPROVED' | 'PLANNED' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'REJECTED' | 'FAILED';
 
 /** Cause of an automatic status change. */
 export type WorkItemStateReason = 'FOUND' | 'CONTENT_CHANGED' | 'ACCESS_LOST' | 'CLOSED' | 'MERGED' | 'REOPENED';

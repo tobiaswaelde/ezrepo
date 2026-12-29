@@ -10,6 +10,8 @@ model Repository {
   url                      String    @db.VarChar(2048)
   enabled                  Boolean   @default(true)
   updatesEnabled           Boolean   @default(false)
+  /// Null while status labels are disabled.
+  labelsEnabledAt          DateTime?
   codingProjectKey         String?
   aiTimeLimitMinutes       Int       @default(30)
   encryptedWebhookSecret   String?   @db.Text
