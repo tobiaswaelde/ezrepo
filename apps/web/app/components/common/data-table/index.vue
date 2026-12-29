@@ -1,5 +1,6 @@
 <template>
-  <div data-table class="flex min-h-0 min-w-0 flex-1 flex-col">
+  <!-- Long content above the rows scrolls with the page instead of hiding the rows. -->
+  <div data-table class="flex min-w-0 flex-1 flex-col" :class="table.local ? 'min-h-0' : 'min-h-80'">
     <QTableGrouped
       :available-columns="availableColumns"
       :columns="visibleColumns"

@@ -263,6 +263,34 @@ test('offers security updates as a group only with access to alerts', async ({ p
   await expect(page.getByRole('option', { name: 'Security updates' })).toHaveCount(0);
 });
 
+test('keeps the rows reachable below long messages', async ({ page }) => {
+  await mockWorkspace(page);
+  await mockUpdateOverview(page, 1);
+  await page.route('**/api/v1/update-requests/repositories', (route) =>
+    route.fulfill({
+      json: Array.from({ length: 100 }, (_, index) => ({
+        blocker: 'UPDATES_DISABLED',
+        canManage: true,
+        repositoryId: `repository-${index}`,
+        repositoryName: `project-${index}`,
+        repositoryOwner: 'acme',
+      })),
+    }),
+  );
+  await mockTable(page, 'package-updates', { rows: createUpdates(3) });
+  await page.goto('/updates');
+  await expect(page.getByText('project-99')).toBeAttached();
+  await page.getByText('package-000').scrollIntoViewIfNeeded();
+  await expect(
+    page
+      .getByRole('button', { name: /^Approve package-/ })
+      .or(page.getByText('1.0.2'))
+      .first(),
+  ).toBeInViewport();
+  const rows = page.locator('[data-table] [role="region"]');
+  await expect.poll(() => rows.evaluate((element) => element.clientHeight)).toBeGreaterThan(200);
+});
+
 test('groups only the alerts of the opened kind', async ({ page }) => {
   await mockWorkspace(page);
   const alerts = Array.from({ length: 9 }, (_, index) => ({
