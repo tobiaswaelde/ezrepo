@@ -1,0 +1,81 @@
+import type { GuideDefinition } from './types';
+
+/** Guide from the first provider account to the first webhook delivery. */
+export const setupGuide: GuideDefinition = {
+  description: 'guides.setup.description',
+  isWorkflow: true,
+  key: 'setup',
+  route: '/admin/providers',
+  steps: [
+    { completedBy: 'providerAccount', nextLabel: 'guides.setup.begin', text: 'setup.welcome' },
+    {
+      advance: 'click',
+      completedBy: 'providerAccount',
+      route: '/admin/providers',
+      target: 'provider-add',
+      text: 'setup.provider',
+    },
+    {
+      advance: 'condition',
+      completedBy: 'providerAccount',
+      docs: 'providerAccounts',
+      inDialog: true,
+      route: '/admin/providers',
+      target: 'provider-dialog',
+      text: 'setup.providerDialog',
+    },
+    {
+      advance: 'click',
+      completedBy: 'repository',
+      route: '/repositories',
+      target: 'repository-add',
+      text: 'setup.repository',
+    },
+    {
+      advance: 'condition',
+      completedBy: 'repository',
+      docs: 'repository',
+      inDialog: true,
+      route: '/repositories',
+      target: 'repository-dialog',
+      text: 'setup.repositoryDialog',
+    },
+    {
+      advance: 'condition',
+      completedBy: 'webhookConfigured',
+      docs: 'webhook',
+      lastStepLabel: 'guides.setup.withoutWebhook',
+      route: '/repositories/:id',
+      target: 'repository-webhook',
+      text: 'setup.secret',
+    },
+    {
+      completedBy: 'webhookReceived',
+      docs: 'webhook',
+      lastStepLabel: 'guides.setup.withoutWebhook',
+      nextLabel: 'guides.setup.webhookCreated',
+      route: '/repositories/:id',
+      target: 'repository-webhook',
+      text: 'setup.webhook',
+    },
+    {
+      completedBy: 'webhookReceived',
+      docs: 'webhook',
+      nextLabel: 'guides.setup.withoutWaiting',
+      problems: 'guides.setup.problems',
+      route: '/repositories/:id',
+      target: 'repository-webhook',
+      text: 'setup.delivery',
+    },
+    {
+      links: [
+        { label: 'guides.setup.addMembers', to: '/admin/users' },
+        { label: 'guides.setup.addNotifications', to: '/notifications' },
+      ],
+      route: '/',
+      text: 'setup.finished',
+    },
+  ],
+  title: 'guides.setup.title',
+  version: 1,
+};

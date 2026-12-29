@@ -1005,7 +1005,8 @@
       "showSecret": "Show secret",
       "status": "Configuration status",
       "title": "Repository webhook",
-      "unavailable": "Unavailable"
+      "unavailable": "Unavailable",
+      "openProvider": "Open webhooks at the provider"
     }
   },
   "repositoryDetails": {
@@ -1662,6 +1663,44 @@
           "title": "Members",
           "description": "Choose who can see or manage this repository in ezRepo."
         }
+      },
+      "setup": {
+        "welcome": {
+          "title": "Welcome to ezRepo",
+          "description": "Set up your first repository in a few steps. You can skip at any time and continue later from the help."
+        },
+        "provider": {
+          "title": "Add a provider account",
+          "description": "ezRepo uses this account to read your repositories at GitHub, GitLab, Forgejo, or Gitea."
+        },
+        "providerDialog": {
+          "title": "Enter the access",
+          "description": "Choose the provider, enter a name and the access, and save. Read access is sufficient. ezRepo stores the access encrypted."
+        },
+        "repository": {
+          "title": "Add a repository",
+          "description": "The account is connected. Now choose which repositories ezRepo should track."
+        },
+        "repositoryDialog": {
+          "title": "Choose a repository",
+          "description": "First choose the provider account, then at least one repository, and save."
+        },
+        "secret": {
+          "title": "Save a webhook secret",
+          "description": "Generate a secret and save it. For GitLab, generate the token there and paste it here. The provider must be able to reach the public address of ezRepo."
+        },
+        "webhook": {
+          "title": "Create the webhook at the provider",
+          "description": "Open the webhooks at the provider in a new tab. Copy the address and the secret from here, and select the named event."
+        },
+        "delivery": {
+          "title": "First delivery",
+          "description": "Send a test delivery at the provider, or start a workflow. ezRepo detects the delivery by itself."
+        },
+        "finished": {
+          "title": "All set",
+          "description": "ezRepo now tracks your repository, and this page shows its state at a glance. Next, give others access or set up notifications."
+        }
       }
     },
     "help": {
@@ -1689,6 +1728,31 @@
         "title": "Repository details",
         "description": "Activity, sync, and settings of one repository."
       }
+    },
+    "waitsForCompletion": "The guide continues by itself as soon as you are done.",
+    "setup": {
+      "title": "Set up the first repository",
+      "description": "Connect a provider, add a repository, and set up its webhook.",
+      "begin": "Start",
+      "start": "Start the setup",
+      "continue": "Continue the setup",
+      "progress": "{finished} of {total} steps done",
+      "steps": "Setup steps",
+      "done": "done",
+      "open": "open",
+      "conditions": {
+        "providerAccount": "Provider account connected",
+        "repository": "Repository added",
+        "webhookConfigured": "Webhook secret saved",
+        "webhookReceived": "First delivery received"
+      },
+      "withoutWebhook": "Continue without webhook",
+      "webhookCreated": "Webhook is created",
+      "withoutWaiting": "Continue without waiting",
+      "waiting": "Waiting for the first delivery…",
+      "problems": "No delivery yet? Check that the provider can reach your public address, that the secret matches exactly, and that the right event is selected. The provider shows the response to each delivery.",
+      "addMembers": "Manage users",
+      "addNotifications": "Set up notifications"
     }
   }
 }

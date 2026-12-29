@@ -6,15 +6,24 @@
     <ModulesGuidesStepPopover
       v-if="shownStep"
       :key="`bubble-${layer}`"
+      :can-go-back="canGoBack"
       :current="current"
       :description="t(`guides.steps.${shownStep.text}.description`)"
       :docs="shownStep.docs"
-      :offers-to-turn-off="active.offersToTurnOff"
+      :offers-to-turn-off="active.offersToTurnOff && !canGoBack"
+      :hides-next="shownStep.advance === 'condition'"
+      :last-step-label="shownStep.lastStepLabel && t(shownStep.lastStepLabel)"
+      :links="shownStep.links"
+      :next-label="shownStep.nextLabel && t(shownStep.nextLabel)"
+      :problems="showsProblems && shownStep.problems ? t(shownStep.problems) : undefined"
       :sheet="sheet"
       :title="t(`guides.steps.${shownStep.text}.title`)"
       :total="total"
+      :waits-for-progress="Boolean(shownStep.problems)"
       :waits-for-target="waitsForClick"
       @back="back"
+      @follow="follow"
+      @last-step="goToLastStep"
       @next="next"
       @skip="skip"
       @turn-off="turnOff"
@@ -50,10 +59,19 @@ const targetTimeout = 3_000;
 /** Longest time in milliseconds to wait for a page that still loads its data. */
 const loadingTimeout = 15_000;
 const movementDuration = 250;
+/** Height of the bars above a page, which a tall target cannot use. */
+const tallTargetSpace = 120;
+/** Time in milliseconds between two checks of the setup progress. */
+const progressInterval = 5_000;
+/** Time in milliseconds until a step without a result explains typical problems. */
+const problemsDelay = 60_000;
 
 const { t } = useI18n();
 const toast = useToast();
-const { active, back, leaveOut, next, skip, step } = useGuidePlayer();
+const { active, back, canGoBack, checkProgress, goToLastStep, leaveDialog, leaveOut, next, path, pause, skip, step } =
+  useGuidePlayer();
+// The route of the router changes at once, while the route of a component waits for the next page.
+const { currentRoute } = useRouter();
 const { setAutoStart } = useGuides();
 const target = shallowRef<HTMLElement>();
 /** Step in the bubble. It is empty while the guide looks for the next target. */
@@ -63,6 +81,9 @@ const layer = ref(0);
 const highlight = shallowRef<GuideRect>();
 const viewport = shallowRef<GuideSize>({ height: 0, width: 0 });
 const sheet = ref<'bottom' | 'top'>();
+/** Whether the target needs the whole height, so that the bubble has no free side. */
+const needsSheet = ref(false);
+const showsProblems = ref(false);
 const waitsForClick = computed(() => shownStep.value?.advance === 'click' && target.value !== undefined);
 const total = computed(() => (active.value ? active.value.definition.steps.length - active.value.missing.length : 0));
 const current = computed(() => {
@@ -72,6 +93,7 @@ const current = computed(() => {
 });
 
 let frame = 0;
+let isChecking = false;
 let searchStart = 0;
 let movementStart = 0;
 let movementFrom: GuideRect | undefined;
@@ -96,11 +118,17 @@ function startSearch(): void {
 /** Show the current step as soon as its target exists, or use its fallback. */
 function search(now: number): void {
   if (!step.value) return;
-  const { fallback, part, target: name } = step.value;
+  if (path.value && path.value !== currentRoute.value.path) {
+    // The page of the step is still opening.
+    searchStart = now;
+    return;
+  }
+  const { fallback, inDialog, part, target: name } = step.value;
   const element = name ? findGuideTarget(name, part) : undefined;
   if (name && !element) {
     const elapsed = now - searchStart;
     if (elapsed < targetTimeout || (isPageLoading() && elapsed < loadingTimeout)) return;
+    if (inDialog) return void closeStep();
     if (fallback === 'skip') return leaveOut();
   }
   show(element);
@@ -109,7 +137,8 @@ function search(now: number): void {
 /** Show the current step at its target, or in the center without one. */
 function show(element: HTMLElement | undefined): void {
   updateViewport();
-  sheet.value = isNarrow() ? 'bottom' : undefined;
+  needsSheet.value = false;
+  sheet.value = usesSheet() ? 'bottom' : undefined;
   previousTop = undefined;
   movementFrom = highlight.value;
   bubbleFrom = bubble;
@@ -118,13 +147,20 @@ function show(element: HTMLElement | undefined): void {
   shownStep.value = step.value;
   layer.value += 1;
   void nextTick(() => {
-    updateSheetHeight();
-    // The sheet covers a part of narrow screens, so the target moves above it at once.
-    const behavior = isNarrow() || prefersReducedMotion() ? 'instant' : 'smooth';
-    const isTall = element !== undefined && element.offsetHeight > viewport.value.height - getSheetHeight();
-    element?.scrollIntoView({ behavior, block: isTall ? 'start' : 'center', inline: 'nearest' });
-    follow(performance.now());
+    scrollToTarget();
+    moveAlong(performance.now());
   });
+}
+
+/** Move the target into the view. */
+function scrollToTarget(): void {
+  updateSheetHeight();
+  const element = target.value;
+  if (!element) return;
+  // The sheet covers a part of the screen, so the target moves above it at once.
+  const behavior = usesSheet() || prefersReducedMotion() ? 'instant' : 'smooth';
+  const isTall = element.offsetHeight > viewport.value.height - getSheetHeight() - tallTargetSpace;
+  element.scrollIntoView({ behavior, block: isTall ? 'start' : 'center', inline: 'nearest' });
 }
 
 /** Read the size of the browser area. */
@@ -135,8 +171,8 @@ function updateViewport(): void {
 }
 
 /** Tell whether the bubble is a sheet. */
-function isNarrow(): boolean {
-  return viewport.value.width < guideSheetBreakpoint;
+function usesSheet(): boolean {
+  return needsSheet.value || viewport.value.width < guideSheetBreakpoint;
 }
 
 /** Return the height that the sheet covers at the lower edge. */
@@ -153,12 +189,23 @@ function updateSheetHeight(): void {
   root.toggleAttribute('data-guide-sheet', height !== undefined);
 }
 
+/** Tell whether the dialog of the next step is already open, for example after a shortcut. */
+function isNextDialogOpen(): boolean {
+  const following = active.value?.definition.steps[active.value.step + 1];
+  return Boolean(following?.inDialog && following.target && findGuideTarget(following.target));
+}
+
 /** Follow the target, for example while the page scrolls or a dialog opens. */
-function follow(now: number): void {
+function moveAlong(now: number): void {
   // A page can replace its elements while it loads, and a dialog can close.
-  if (target.value && !isVisibleElement(target.value)) return startSearch();
+  if (target.value && !isVisibleElement(target.value)) {
+    if (step.value?.inDialog) void closeStep();
+    else startSearch();
+    return;
+  }
+  if (waitsForClick.value && isNextDialogOpen()) return next();
   updateViewport();
-  if (isNarrow() !== Boolean(sheet.value)) sheet.value = isNarrow() ? 'bottom' : undefined;
+  if (usesSheet() !== Boolean(sheet.value)) sheet.value = usesSheet() ? 'bottom' : undefined;
 
   const progress = prefersReducedMotion() ? 1 : (now - movementStart) / movementDuration;
   const goal = target.value && getHighlight(target.value.getBoundingClientRect(), viewport.value);
@@ -188,14 +235,46 @@ function moveBubble(element: HTMLElement, goal: GuideRect | undefined, progress:
   const size = { height: element.offsetHeight, width: element.offsetWidth };
   const position = { ...placeBubble(goal, size, viewport.value), ...size };
   bubble = bubbleFrom ? interpolateRect({ ...bubbleFrom, ...size }, position, progress) : position;
+  if (goal && progress >= 1 && overlaps(goal, bubble) && goal.top === previousTop) {
+    needsSheet.value = true;
+    sheet.value = 'bottom';
+    previousTop = undefined;
+    void nextTick(scrollToTarget);
+    return;
+  }
+  previousTop = goal?.top;
   document.documentElement.style.setProperty('--guide-bubble-left', `${bubble.left}px`);
   document.documentElement.style.setProperty('--guide-bubble-top', `${bubble.top}px`);
 }
 
+/** Read the progress after the dialog of a step was closed. */
+async function closeStep(): Promise<void> {
+  shownStep.value = undefined;
+  target.value = undefined;
+  isChecking = true;
+  await leaveDialog();
+  isChecking = false;
+}
+
+/** Open the page of the current step. The user can stay on a page with unsaved changes. */
+async function openPage(): Promise<void> {
+  const goal = path.value;
+  if (!goal || goal === currentRoute.value.path) return;
+  if (step.value?.route?.includes(':id') && !active.value?.entryId) return leaveOut();
+  await navigateTo(goal);
+  if (path.value === goal && currentRoute.value.path !== goal) pause();
+}
+
+/** Finish the guide and open a page that it suggests. */
+async function follow(to: string): Promise<void> {
+  next();
+  await navigateTo(to);
+}
+
 /** Search or follow once per frame, because pages scroll, load, and resize without a common event. */
 function update(now: number): void {
-  if (shownStep.value) follow(now);
-  else search(now);
+  if (shownStep.value) moveAlong(now);
+  else if (!isChecking) search(now);
   frame = requestAnimationFrame(update);
 }
 
@@ -277,9 +356,24 @@ watch(
       frame = requestAnimationFrame(update);
     }
     startSearch();
+    void openPage();
   },
   { flush: 'post' },
 );
+watch(step, (_step, _previous, onCleanup) => {
+  showsProblems.value = false;
+  if (!step.value?.completedBy || step.value.inDialog) return;
+  const check = setInterval(() => {
+    if (document.visibilityState === 'visible') void checkProgress();
+  }, progressInterval);
+  const explain = setTimeout(() => {
+    showsProblems.value = true;
+  }, problemsDelay);
+  onCleanup(() => {
+    clearInterval(check);
+    clearTimeout(explain);
+  });
+});
 
 /** End the guide and stop starting others by themselves. */
 function turnOff(): void {

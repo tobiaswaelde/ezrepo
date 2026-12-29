@@ -1005,7 +1005,8 @@
       "showSecret": "Secret anzeigen",
       "status": "Konfigurationsstatus",
       "title": "Repository-Webhook",
-      "unavailable": "Nicht verfügbar"
+      "unavailable": "Nicht verfügbar",
+      "openProvider": "Webhooks beim Anbieter öffnen"
     }
   },
   "repositoryDetails": {
@@ -1662,6 +1663,44 @@
           "title": "Mitglieder",
           "description": "Lege fest, wer dieses Repository in ezRepo sehen oder verwalten darf."
         }
+      },
+      "setup": {
+        "welcome": {
+          "title": "Willkommen bei ezRepo",
+          "description": "Richte in wenigen Schritten dein erstes Repository ein. Du kannst jederzeit überspringen und später in der Hilfe weitermachen."
+        },
+        "provider": {
+          "title": "Anbieter-Konto hinzufügen",
+          "description": "Über dieses Konto liest ezRepo deine Repositories bei GitHub, GitLab, Forgejo oder Gitea."
+        },
+        "providerDialog": {
+          "title": "Zugang eintragen",
+          "description": "Wähle den Anbieter, gib einen Namen und den Zugang ein und speichere. Lesezugriff reicht aus. ezRepo speichert den Zugang verschlüsselt."
+        },
+        "repository": {
+          "title": "Repository hinzufügen",
+          "description": "Das Konto ist verbunden. Wähle jetzt aus, welche Repositories ezRepo beobachten soll."
+        },
+        "repositoryDialog": {
+          "title": "Repository auswählen",
+          "description": "Wähle zuerst das Anbieter-Konto, dann mindestens ein Repository, und speichere."
+        },
+        "secret": {
+          "title": "Webhook-Secret speichern",
+          "description": "Erzeuge ein Secret und speichere es. Bei GitLab erzeugst du das Token dort und fügst es hier ein. Der Anbieter muss die öffentliche Adresse von ezRepo erreichen können."
+        },
+        "webhook": {
+          "title": "Webhook beim Anbieter anlegen",
+          "description": "Öffne die Webhooks beim Anbieter in einem neuen Tab. Übertrage Adresse und Secret von hier und wähle das genannte Ereignis."
+        },
+        "delivery": {
+          "title": "Erste Zustellung",
+          "description": "Sende beim Anbieter eine Testzustellung oder starte einen Workflow. ezRepo erkennt die Zustellung von selbst."
+        },
+        "finished": {
+          "title": "Alles bereit",
+          "description": "ezRepo beobachtet jetzt dein Repository. Hier siehst du den Stand auf einen Blick. Lade als Nächstes andere ein oder lass dich benachrichtigen."
+        }
       }
     },
     "help": {
@@ -1689,6 +1728,31 @@
         "title": "Repository-Details",
         "description": "Aktivität, Synchronisierung und Einstellungen eines Repositories."
       }
+    },
+    "waitsForCompletion": "Es geht automatisch weiter, sobald du fertig bist.",
+    "setup": {
+      "title": "Erstes Repository einrichten",
+      "description": "Verbinde einen Anbieter, füge ein Repository hinzu und richte den Webhook ein.",
+      "begin": "Los geht’s",
+      "start": "Einrichtung starten",
+      "continue": "Einrichtung fortsetzen",
+      "progress": "{finished} von {total} Schritten erledigt",
+      "steps": "Schritte der Einrichtung",
+      "done": "erledigt",
+      "open": "offen",
+      "conditions": {
+        "providerAccount": "Anbieter-Konto verbunden",
+        "repository": "Repository hinzugefügt",
+        "webhookConfigured": "Webhook-Secret gespeichert",
+        "webhookReceived": "Erste Zustellung empfangen"
+      },
+      "withoutWebhook": "Ohne Webhook weiter",
+      "webhookCreated": "Webhook ist angelegt",
+      "withoutWaiting": "Weiter, ohne zu warten",
+      "waiting": "Warte auf die erste Zustellung …",
+      "problems": "Noch keine Zustellung? Prüfe, ob der Anbieter deine öffentliche Adresse erreicht, ob das Secret genau übereinstimmt und ob das richtige Ereignis ausgewählt ist. Der Anbieter zeigt die Antwort jeder Zustellung.",
+      "addMembers": "Benutzer verwalten",
+      "addNotifications": "Benachrichtigungen einrichten"
     }
   }
 }

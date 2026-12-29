@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { pageGuides } from '../../app/guides/index';
+import { guides } from '../../app/guides/index';
 import { getAccessibleGuides } from '../../app/util/guides';
 import { mockGuides } from './guides.fixture';
 import { expectNoHorizontalOverflow, mockWorkspace, repository } from './workspace.fixture';
@@ -121,7 +121,7 @@ for (const role of ['VIEWER', 'MANAGER', 'SYSTEM_ADMIN'] as const) {
     const keys = await help
       .locator('[data-guide-entry]')
       .evaluateAll((entries) => entries.map((entry) => entry.getAttribute('data-guide-entry')));
-    expect(keys).toEqual(getAccessibleGuides(pageGuides, role).map(({ key }) => key));
+    expect(keys).toEqual(getAccessibleGuides(guides, role).map(({ key }) => key));
     await expectNoHorizontalOverflow(page);
     await page.screenshot({ animations: 'disabled', path: testInfo.outputPath(`help-${role}.png`) });
   });

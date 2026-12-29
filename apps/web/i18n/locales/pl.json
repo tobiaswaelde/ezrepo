@@ -1005,7 +1005,8 @@
       "showSecret": "Pokaż sekret",
       "status": "Stan konfiguracji",
       "title": "Webhook repozytorium",
-      "unavailable": "Niedostępne"
+      "unavailable": "Niedostępne",
+      "openProvider": "Otwórz webhooki u dostawcy"
     }
   },
   "repositoryDetails": {
@@ -1662,6 +1663,44 @@
           "title": "Członkowie",
           "description": "Określ, kto może wyświetlać to repozytorium lub nim zarządzać w ezRepo."
         }
+      },
+      "setup": {
+        "welcome": {
+          "title": "Witamy w ezRepo",
+          "description": "Skonfiguruj pierwsze repozytorium w kilku krokach. Możesz pominąć w dowolnym momencie i wrócić później z pomocy."
+        },
+        "provider": {
+          "title": "Dodaj konto dostawcy",
+          "description": "ezRepo używa tego konta do odczytu repozytoriów w GitHub, GitLab, Forgejo lub Gitea."
+        },
+        "providerDialog": {
+          "title": "Podaj dane dostępu",
+          "description": "Wybierz dostawcę, podaj nazwę i dane dostępu, a następnie zapisz. Wystarczy dostęp do odczytu. ezRepo przechowuje dane dostępu w postaci zaszyfrowanej."
+        },
+        "repository": {
+          "title": "Dodaj repozytorium",
+          "description": "Konto jest połączone. Wybierz teraz repozytoria, które ezRepo ma śledzić."
+        },
+        "repositoryDialog": {
+          "title": "Wybierz repozytorium",
+          "description": "Wybierz najpierw konto dostawcy, potem co najmniej jedno repozytorium i zapisz."
+        },
+        "secret": {
+          "title": "Zapisz sekret webhooka",
+          "description": "Wygeneruj sekret i zapisz go. W przypadku GitLab wygeneruj token tam i wklej go tutaj. Dostawca musi mieć dostęp do publicznego adresu ezRepo."
+        },
+        "webhook": {
+          "title": "Utwórz webhook u dostawcy",
+          "description": "Otwórz webhooki u dostawcy w nowej karcie. Skopiuj stąd adres i sekret oraz wybierz wskazane zdarzenie."
+        },
+        "delivery": {
+          "title": "Pierwsze dostarczenie",
+          "description": "Wyślij u dostawcy testowe dostarczenie lub uruchom workflow. ezRepo samo wykryje dostarczenie."
+        },
+        "finished": {
+          "title": "Wszystko gotowe",
+          "description": "ezRepo śledzi teraz Twoje repozytorium, a ta strona pokazuje jego stan. Następnie daj dostęp innym lub skonfiguruj powiadomienia."
+        }
       }
     },
     "help": {
@@ -1689,6 +1728,31 @@
         "title": "Szczegóły repozytorium",
         "description": "Aktywność, synchronizacja i ustawienia repozytorium."
       }
+    },
+    "waitsForCompletion": "Przewodnik przejdzie dalej sam, gdy skończysz.",
+    "setup": {
+      "title": "Konfiguracja pierwszego repozytorium",
+      "description": "Połącz dostawcę, dodaj repozytorium i skonfiguruj webhook.",
+      "begin": "Rozpocznij",
+      "start": "Rozpocznij konfigurację",
+      "continue": "Kontynuuj konfigurację",
+      "progress": "Ukończone kroki: {finished} z {total}",
+      "steps": "Kroki konfiguracji",
+      "done": "gotowe",
+      "open": "do zrobienia",
+      "conditions": {
+        "providerAccount": "Połączono konto dostawcy",
+        "repository": "Dodano repozytorium",
+        "webhookConfigured": "Zapisano sekret webhooka",
+        "webhookReceived": "Odebrano pierwsze dostarczenie"
+      },
+      "withoutWebhook": "Kontynuuj bez webhooka",
+      "webhookCreated": "Webhook jest utworzony",
+      "withoutWaiting": "Kontynuuj bez czekania",
+      "waiting": "Oczekiwanie na pierwsze dostarczenie…",
+      "problems": "Nadal brak dostarczenia? Sprawdź, czy dostawca ma dostęp do Twojego publicznego adresu, czy sekret jest identyczny i czy wybrano właściwe zdarzenie. Dostawca pokazuje odpowiedź na każde dostarczenie.",
+      "addMembers": "Zarządzaj użytkownikami",
+      "addNotifications": "Skonfiguruj powiadomienia"
     }
   }
 }

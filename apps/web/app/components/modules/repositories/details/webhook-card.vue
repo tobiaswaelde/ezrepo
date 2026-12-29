@@ -71,6 +71,7 @@
         color="neutral"
         icon="i-lucide-book-open"
         variant="subtle"
+        :actions="providerActions"
         :description="$t(`repositories.webhook.instructions.${configuration.providerType}`)"
         :title="$t('repositories.webhook.providerSetup')"
       />
@@ -163,18 +164,22 @@
 </template>
 
 <script setup lang="ts">
+import type { ButtonProps } from '#ui/types';
 import { computed, reactive, ref, watch } from 'vue';
 
 import { defineEmits, defineProps } from 'vue';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useDateTime } from '~/composables/use-date-time';
 import type { RepositoryWebhookConfiguration } from '~/types/api/resources';
+import { getWebhookSettingsUrl } from '~/util/webhook-settings';
 
 const props = defineProps<{
   configuration?: RepositoryWebhookConfiguration;
   loadError: boolean;
   loading: boolean;
   repositoryId: string;
+  /** Address of the repository at the provider. */
+  repositoryUrl: string;
 }>();
 const emit = defineEmits<{ updated: [configuration: RepositoryWebhookConfiguration] }>();
 
@@ -199,6 +204,21 @@ const lastDelivery = computed(() =>
   props.configuration?.lastDeliveryAt
     ? formatDateTime(props.configuration.lastDeliveryAt)
     : t('repositories.webhook.neverDelivered'),
+);
+const providerActions = computed<ButtonProps[]>(() =>
+  props.configuration
+    ? [
+        {
+          color: 'neutral',
+          label: t('repositories.webhook.openProvider'),
+          rel: 'noreferrer',
+          target: '_blank',
+          to: getWebhookSettingsUrl(props.repositoryUrl, props.configuration.providerType),
+          trailingIcon: 'i-tabler-external-link',
+          variant: 'soft',
+        },
+      ]
+    : [],
 );
 const publicCallbackUrl = computed(() => {
   if (!props.configuration) return false;

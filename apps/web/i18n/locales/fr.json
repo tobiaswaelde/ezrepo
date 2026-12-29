@@ -1005,7 +1005,8 @@
       "showSecret": "Afficher le secret",
       "status": "État de la configuration",
       "title": "Webhook du dépôt",
-      "unavailable": "Indisponible"
+      "unavailable": "Indisponible",
+      "openProvider": "Ouvrir les webhooks chez le fournisseur"
     }
   },
   "repositoryDetails": {
@@ -1662,6 +1663,44 @@
           "title": "Membres",
           "description": "Choisissez qui peut voir ou gérer ce dépôt dans ezRepo."
         }
+      },
+      "setup": {
+        "welcome": {
+          "title": "Bienvenue dans ezRepo",
+          "description": "Configurez votre premier dépôt en quelques étapes. Vous pouvez ignorer le guide à tout moment et le reprendre depuis l’aide."
+        },
+        "provider": {
+          "title": "Ajouter un compte fournisseur",
+          "description": "ezRepo utilise ce compte pour lire vos dépôts sur GitHub, GitLab, Forgejo ou Gitea."
+        },
+        "providerDialog": {
+          "title": "Saisir l’accès",
+          "description": "Choisissez le fournisseur, saisissez un nom et l’accès, puis enregistrez. Un accès en lecture suffit. ezRepo stocke l’accès chiffré."
+        },
+        "repository": {
+          "title": "Ajouter un dépôt",
+          "description": "Le compte est connecté. Choisissez maintenant les dépôts qu’ezRepo doit suivre."
+        },
+        "repositoryDialog": {
+          "title": "Choisir un dépôt",
+          "description": "Choisissez d’abord le compte fournisseur, puis au moins un dépôt, et enregistrez."
+        },
+        "secret": {
+          "title": "Enregistrer un secret pour le webhook",
+          "description": "Générez un secret et enregistrez-le. Pour GitLab, générez le jeton là-bas et collez-le ici. Le fournisseur doit pouvoir atteindre l’adresse publique d’ezRepo."
+        },
+        "webhook": {
+          "title": "Créer le webhook chez le fournisseur",
+          "description": "Ouvrez les webhooks du fournisseur dans un nouvel onglet. Copiez d’ici l’adresse et le secret, puis sélectionnez l’événement indiqué."
+        },
+        "delivery": {
+          "title": "Première livraison",
+          "description": "Envoyez une livraison de test chez le fournisseur ou lancez un workflow. ezRepo détecte la livraison automatiquement."
+        },
+        "finished": {
+          "title": "Tout est prêt",
+          "description": "ezRepo suit maintenant votre dépôt, et cette page montre son état en un coup d’œil. Donnez ensuite accès à d’autres personnes ou configurez les notifications."
+        }
       }
     },
     "help": {
@@ -1689,6 +1728,31 @@
         "title": "Détails du dépôt",
         "description": "Activité, synchronisation et réglages d’un dépôt."
       }
+    },
+    "waitsForCompletion": "Le guide continue de lui-même dès que vous avez terminé.",
+    "setup": {
+      "title": "Configurer le premier dépôt",
+      "description": "Connectez un fournisseur, ajoutez un dépôt et configurez son webhook.",
+      "begin": "Commencer",
+      "start": "Démarrer la configuration",
+      "continue": "Poursuivre la configuration",
+      "progress": "{finished} étapes sur {total} terminées",
+      "steps": "Étapes de la configuration",
+      "done": "terminé",
+      "open": "à faire",
+      "conditions": {
+        "providerAccount": "Compte fournisseur connecté",
+        "repository": "Dépôt ajouté",
+        "webhookConfigured": "Secret du webhook enregistré",
+        "webhookReceived": "Première livraison reçue"
+      },
+      "withoutWebhook": "Continuer sans webhook",
+      "webhookCreated": "Le webhook est créé",
+      "withoutWaiting": "Continuer sans attendre",
+      "waiting": "En attente de la première livraison…",
+      "problems": "Toujours aucune livraison ? Vérifiez que le fournisseur atteint votre adresse publique, que le secret est identique et que le bon événement est sélectionné. Le fournisseur affiche la réponse à chaque livraison.",
+      "addMembers": "Gérer les utilisateurs",
+      "addNotifications": "Configurer les notifications"
     }
   }
 }

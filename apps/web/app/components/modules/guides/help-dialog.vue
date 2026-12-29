@@ -28,6 +28,9 @@
                 {{ $t(guide.title) }}
               </span>
               <span class="block text-sm text-muted">{{ describe(guide, isUnavailable) }}</span>
+              <span v-if="guide.isWorkflow && progress" class="block text-sm text-toned">
+                {{ $t('guides.setup.progress', { finished: finishedSteps, total: setupSteps.length }) }}
+              </span>
             </span>
             <UBadge v-if="own" class="shrink-0" variant="subtle" :color="statusColors[getStatus(guide)]">
               {{ $t(`guides.help.status.${getStatus(guide)}`) }}
@@ -64,6 +67,7 @@ import { ref, watch } from 'vue';
 import { useDialogFocus } from '~/composables/app/dialog-focus';
 import { useGuideHelp } from '~/composables/app/guide-help';
 import { useGuides } from '~/composables/app/guides';
+import { useSetupProgress } from '~/composables/app/setup-progress';
 import type { GuideDefinition } from '~/guides/types';
 
 const statusColors = { finished: 'success', new: 'primary', skipped: 'neutral', updated: 'info' } as const;
@@ -73,6 +77,7 @@ const toast = useToast();
 const dialogFocus = useDialogFocus();
 const { failed, guides, loadEntries, open, play } = useGuideHelp();
 const { getStatus, load, own, reset, setAutoStart } = useGuides();
+const { finishedSteps, progress, refresh, setupSteps } = useSetupProgress();
 const saving = ref(false);
 const resetting = ref(false);
 
@@ -112,5 +117,6 @@ watch(open, (isOpen) => {
   if (!isOpen) return;
   void load();
   void loadEntries();
+  if (guides.value.some(({ guide }) => guide.isWorkflow)) void refresh();
 });
 </script>

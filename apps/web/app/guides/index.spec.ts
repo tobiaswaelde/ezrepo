@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { canUseGuide } from '../../../api/src/modules/guides/guide-keys';
 import { getAccessibleGuides, needsEntry } from '../util/guides';
-import { pageGuides } from './index';
+import { guides, pageGuides } from './index';
 
 const locales = join(import.meta.dirname, '../../i18n/locales');
 
@@ -24,17 +24,23 @@ describe('page guides', () => {
   });
 
   it.each(['VIEWER', 'MANAGER', 'SYSTEM_ADMIN'] as const)('give a %s the guides that the API stores', (role) => {
-    const accessible = getAccessibleGuides(pageGuides, role).map(({ key }) => key);
-    expect(accessible).toEqual(pageGuides.map(({ key }) => key).filter((key) => canUseGuide(role, key)));
+    const accessible = getAccessibleGuides(guides, role).map(({ key }) => key);
+    expect(accessible).toEqual(guides.map(({ key }) => key).filter((key) => canUseGuide(role, key)));
   });
 
   it.each(readdirSync(locales))('have all their texts in %s', (file) => {
     const messages: unknown = JSON.parse(readFileSync(join(locales, file), 'utf8'));
-    const keys = pageGuides.flatMap(({ description, key, steps, title, ...guide }) => [
+    const keys = guides.flatMap(({ description, key, steps, title, ...guide }) => [
       title,
       description,
       ...(needsEntry(guide) ? [`guides.help.needsEntry.${key}`] : []),
-      ...steps.flatMap(({ text }) => [`guides.steps.${text}.title`, `guides.steps.${text}.description`]),
+      ...steps.flatMap(({ lastStepLabel, links, nextLabel, problems, text }) => [
+        `guides.steps.${text}.title`,
+        `guides.steps.${text}.description`,
+        ...[lastStepLabel, nextLabel, problems, ...(links ?? []).map(({ label }) => label)].filter(
+          (label) => label !== undefined,
+        ),
+      ]),
     ]);
     expect(keys.filter((key) => typeof getText(messages, key) !== 'string')).toEqual([]);
   });

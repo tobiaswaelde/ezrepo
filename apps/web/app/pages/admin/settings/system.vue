@@ -120,6 +120,7 @@
         </div>
       </UForm>
     </UCard>
+    <ModulesGuidesSetupCard />
   </div>
 </template>
 

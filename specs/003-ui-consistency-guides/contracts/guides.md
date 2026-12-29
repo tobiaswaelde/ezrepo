@@ -19,15 +19,25 @@ If a request for the state fails, no guide starts by itself. The help window sti
 A guide has `key`, `version`, `route`, `title`, `description`, and `steps`. The rule for its page in `util/access.ts` also
 decides who can use it. A step has:
 
-| Property   | Meaning                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
-| `target`   | Value of `data-guide`, or none for a centered bubble                                                    |
-| `text`     | Key of title and description in the locale files                                                        |
-| `advance`  | `button` (default), `click` on the target, or `condition`, for example an open dialog or setup progress |
-| `fallback` | `center` (default) or `skip` if the target is missing after 3 seconds                                   |
-| `part`     | Optional part of a table: `header`, or `row` for the first entry                                        |
-| `access`   | Lowest role that sees the step. Everyone with access to the page by default                             |
-| `docs`     | Optional key of the documentation links                                                                 |
+| Property        | Meaning                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------- |
+| `target`        | Value of `data-guide`, or none for a centered bubble                                                 |
+| `text`          | Key of title and description in the locale files                                                     |
+| `advance`       | `button` (default), `click` on the target, or `condition` for a step that only an action finishes    |
+| `completedBy`   | Part of the setup progress that finishes the step. Finished steps are left out                       |
+| `route`         | Page of a step in a workflow. The guide opens it                                                     |
+| `inDialog`      | The target is a dialog. If it closes without a result, the guide goes back to the step that opens it |
+| `fallback`      | `center` (default) or `skip` if the target is missing after 3 seconds                                |
+| `part`          | Optional part of a table: `header`, or `row` for the first entry                                     |
+| `access`        | Lowest role that sees the step. Everyone with access to the page by default                          |
+| `docs`          | Optional key of the documentation links                                                              |
+| `nextLabel`     | Optional text of the button that continues                                                           |
+| `lastStepLabel` | Optional second button that goes to the last step, for example "Continue without webhook"            |
+| `problems`      | Optional help that appears after 60 seconds                                                          |
+| `links`         | Optional pages to continue with                                                                      |
+
+A guide with `isWorkflow` leads across several pages. It pauses without a result when the user leaves the page of its
+current step, and continues from the help window or the settings.
 
 ## Setup guide `setup`
 
@@ -78,7 +88,8 @@ At most 5 steps each. Access is the rule of the page.
 - The bubble shows title, text, progress such as "2 of 4", an optional documentation link, "Back", "Next", and "Skip". Escape skips.
 - The first automatic guide also has the option "Do not show guides automatically".
 - Focus moves to the bubble and returns to the element that had it. Title and text are announced. For steps with an action, Tab reaches bubble and target.
-- The target is scrolled into view. The bubble never covers it. Below 640 pixels, the bubble is a sheet at the lower edge.
+- The target is scrolled into view. The bubble never covers it. Below 640 pixels, or beside a target that
+  needs the whole height, the bubble is a sheet at the lower edge.
 - A click on the dimmed area does nothing, so that no progress is lost by accident.
 
 ## Help window

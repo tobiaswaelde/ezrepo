@@ -1,5 +1,6 @@
 import { settingsGuide } from './administration';
 import { dashboardGuide } from './dashboard';
+import { setupGuide } from './setup';
 import type { GuideDefinition } from './types';
 import { repositoriesGuide, repositoryDetailsGuide } from './workspace';
 
@@ -10,3 +11,6 @@ export const pageGuides: readonly GuideDefinition[] = [
   repositoryDetailsGuide,
   settingsGuide,
 ];
+
+/** All guides in the order of the help window. */
+export const guides: readonly GuideDefinition[] = [setupGuide, ...pageGuides];

@@ -13,7 +13,7 @@
     }"
   >
     <template #content>
-      <div class="space-y-4 p-4">
+      <div class="mx-auto max-w-2xl space-y-4 p-4">
         <div class="space-y-1.5">
           <div class="flex items-start justify-between gap-3">
             <h2 class="font-semibold text-highlighted">{{ title }}</h2>
@@ -22,9 +22,14 @@
           <div :id="descriptionId" class="space-y-1.5 text-sm text-toned">
             <p>{{ description }}</p>
             <p v-if="waitsForTarget" class="font-medium text-highlighted">{{ t('guides.selectTarget') }}</p>
+            <p v-else-if="hidesNext" class="font-medium text-highlighted">{{ t('guides.waitsForCompletion') }}</p>
+            <p v-if="waitsForProgress" class="flex items-center gap-2 text-muted" role="status">
+              <UIcon class="size-4 animate-spin motion-reduce:animate-none" name="i-lucide-loader-circle" />
+              {{ t('guides.setup.waiting') }}
+            </p>
+            <p v-if="problems" class="text-warning" data-guide-problems role="status">{{ problems }}</p>
           </div>
         </div>
-        <CommonDocsLink v-if="docs" :area="docs" />
         <UButton
           v-if="offersToTurnOff"
           class="-mx-2.5"
@@ -34,11 +39,24 @@
           :label="t('guides.turnOff')"
           @click="emit('turnOff')"
         />
-        <div class="flex items-center gap-2">
+        <div v-if="links" class="flex flex-wrap gap-2">
+          <UButton
+            v-for="link in links"
+            :key="link.to"
+            color="neutral"
+            size="sm"
+            trailing-icon="i-lucide-arrow-right"
+            variant="soft"
+            :label="t(link.label)"
+            @click="emit('follow', link.to)"
+          />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
           <UButton color="neutral" size="sm" variant="ghost" :label="t('guides.skip')" @click="emit('skip')" />
+          <CommonDocsLink v-if="docs" :area="docs" />
           <span class="flex-1" />
           <UButton
-            v-if="current > 1"
+            v-if="canGoBack"
             color="neutral"
             size="sm"
             variant="soft"
@@ -46,9 +64,17 @@
             @click="emit('back')"
           />
           <UButton
-            v-if="!waitsForTarget"
+            v-if="lastStepLabel"
+            color="neutral"
             size="sm"
-            :label="current < total ? t('guides.next') : t('guides.finish')"
+            variant="soft"
+            :label="lastStepLabel"
+            @click="emit('lastStep')"
+          />
+          <UButton
+            v-if="!waitsForTarget && !hidesNext"
+            size="sm"
+            :label="nextLabel ?? (current < total ? t('guides.next') : t('guides.finish'))"
             @click="emit('next')"
           />
         </div>
@@ -64,19 +90,33 @@ import type { DocsArea } from '~/util/docs-links';
 import { findGuideBubble } from '~/util/guide-targets';
 
 const props = defineProps<{
+  canGoBack?: boolean;
   current: number;
   description: string;
   docs?: Exclude<DocsArea, 'databaseUpdate'>;
+  /** Whether only the action of the user continues the guide. */
+  hidesNext?: boolean;
+  /** Text of an additional button that goes to the last step. */
+  lastStepLabel?: string;
+  /** Pages to continue with. */
+  links?: readonly { label: string; to: string }[];
+  nextLabel?: string;
   offersToTurnOff?: boolean;
+  /** Help for a step that takes longer than expected. */
+  problems?: string;
   /** Edge of the screen where the bubble is a sheet. */
   sheet?: 'bottom' | 'top';
   title: string;
   total: number;
+  /** Whether the guide waits for an event outside of ezRepo. */
+  waitsForProgress?: boolean;
   /** Whether a click on the target continues the guide instead of the button. */
   waitsForTarget?: boolean;
 }>();
 const emit = defineEmits<{
   back: [];
+  follow: [to: string];
+  lastStep: [];
   next: [];
   skip: [];
   turnOff: [];

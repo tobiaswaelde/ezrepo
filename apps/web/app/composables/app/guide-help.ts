@@ -1,9 +1,9 @@
 import { computed, ref } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import { useGuides } from '~/composables/app/guides';
+import { useGuides, useSetupGuide } from '~/composables/app/guides';
 import type { GuideDefinition } from '~/guides/types';
-import { isDialogOpen, waitForPage } from '~/util/guide-targets';
+import { isDialogOpen, waitForDialog, waitForPage } from '~/util/guide-targets';
 import { getGuidePath, matchesGuide, needsEntry } from '~/util/guides';
 
 /** Entry that a guide explains: its identifier, nothing without one, or an unknown one while it loads. */
@@ -19,6 +19,7 @@ export function useGuideHelp() {
   const api = useEzRepoApi();
   const router = useRouter();
   const { accessibleGuides, active, end, start } = useGuides();
+  const { startSetup } = useSetupGuide();
   const { open } = useHelpWindow();
   const entries = ref<Record<string, GuideEntry>>({});
   const failed = ref(false);
@@ -31,7 +32,7 @@ export function useGuideHelp() {
 
   const guides = computed(() =>
     accessibleGuides.value.map((guide) => {
-      const isReady = !needsEntry(guide) || matchesGuide(guide, router.currentRoute.value.path);
+      const isReady = guide.isWorkflow || !needsEntry(guide) || matchesGuide(guide, router.currentRoute.value.path);
       const entry = entries.value[guide.key];
       return {
         guide,
@@ -61,9 +62,14 @@ export function useGuideHelp() {
   async function play(guide: GuideDefinition): Promise<void> {
     const isCurrent = () => matchesGuide(guide, router.currentRoute.value.path);
     open.value = false;
+    if (guide.isWorkflow) {
+      await waitForDialog();
+      return startSetup();
+    }
     if (!isCurrent()) await navigateTo(getGuidePath(guide, entries.value[guide.key] ?? undefined));
     // The user can stay on a page with unsaved changes.
     if (!isCurrent()) return;
+    await waitForDialog();
     await waitForPage(() => isCurrent() && !open.value);
     if (isCurrent() && !isDialogOpen()) start(guide);
   }

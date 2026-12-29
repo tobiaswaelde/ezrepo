@@ -58,6 +58,7 @@
           :load-error="webhookConfigurationError"
           :loading="webhookConfigurationLoading"
           :repository-id="repository.id"
+          :repository-url="repository.url"
           @updated="emit('webhookUpdated', $event)"
         />
         <div v-if="isAdmin" class="grid gap-4 lg:grid-cols-2">

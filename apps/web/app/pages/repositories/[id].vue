@@ -77,7 +77,8 @@
           :load-error="webhookConfigurationError"
           :loading="webhookConfigurationLoading"
           :repository-id="repository.id"
-          @updated="webhookConfiguration = $event"
+          :repository-url="repository.url"
+          @updated="handleWebhookUpdated"
         />
         <ModulesRepositoriesDetailsUpdatesCard
           data-guide="repository-updates"
@@ -99,6 +100,7 @@ import axios from 'axios';
 import { computed, ref, watch } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
+import { useGuidePlayer } from '~/composables/app/guides';
 import { usePageErrors } from '~/composables/app/page-errors';
 import { useAuthStore } from '~/store/auth';
 import type { Repository, RepositoryDetail, RepositoryWebhookConfiguration } from '~/types/api/resources';
@@ -110,6 +112,7 @@ const { t } = useI18n();
 const api = useEzRepoApi();
 const auth = useAuthStore();
 const toast = useToast();
+const { checkProgress } = useGuidePlayer();
 const repositoryId = computed(() => String(route.params.id));
 const repository = ref<RepositoryDetail>();
 const loading = ref(true);
@@ -168,6 +171,12 @@ async function loadWebhookConfiguration(id: string): Promise<void> {
 /** Retain detail-only synchronization metadata after a repository settings update. */
 function handleRepositoryUpdated(updatedRepository: Repository): void {
   if (repository.value) repository.value = { ...repository.value, ...updatedRepository };
+}
+
+/** Show the new webhook state, and let a guide continue that waits for it. */
+function handleWebhookUpdated(configuration: RepositoryWebhookConfiguration): void {
+  webhookConfiguration.value = configuration;
+  void checkProgress();
 }
 
 /** Refresh provider-owned repository identity without discarding page status data. */

@@ -1005,7 +1005,8 @@
       "showSecret": "Secret tonen",
       "status": "Configuratiestatus",
       "title": "Repositorywebhook",
-      "unavailable": "Niet beschikbaar"
+      "unavailable": "Niet beschikbaar",
+      "openProvider": "Webhooks bij de provider openen"
     }
   },
   "repositoryDetails": {
@@ -1662,6 +1663,44 @@
           "title": "Leden",
           "description": "Bepaal wie deze repository in ezRepo mag bekijken of beheren."
         }
+      },
+      "setup": {
+        "welcome": {
+          "title": "Welkom bij ezRepo",
+          "description": "Stel in enkele stappen je eerste repository in. Je kunt altijd overslaan en later via de hulp verdergaan."
+        },
+        "provider": {
+          "title": "Provideraccount toevoegen",
+          "description": "ezRepo gebruikt dit account om je repository’s bij GitHub, GitLab, Forgejo of Gitea te lezen."
+        },
+        "providerDialog": {
+          "title": "Toegang invoeren",
+          "description": "Kies de provider, vul een naam en de toegang in en sla op. Leestoegang is voldoende. ezRepo bewaart de toegang versleuteld."
+        },
+        "repository": {
+          "title": "Repository toevoegen",
+          "description": "Het account is verbonden. Kies nu welke repository’s ezRepo moet volgen."
+        },
+        "repositoryDialog": {
+          "title": "Repository kiezen",
+          "description": "Kies eerst het provideraccount, dan minstens één repository, en sla op."
+        },
+        "secret": {
+          "title": "Webhookgeheim opslaan",
+          "description": "Genereer een geheim en sla het op. Bij GitLab genereer je het token daar en plak je het hier. De provider moet het openbare adres van ezRepo kunnen bereiken."
+        },
+        "webhook": {
+          "title": "Webhook bij de provider aanmaken",
+          "description": "Open de webhooks bij de provider in een nieuw tabblad. Kopieer het adres en het geheim van hier en kies de genoemde gebeurtenis."
+        },
+        "delivery": {
+          "title": "Eerste levering",
+          "description": "Verstuur bij de provider een testlevering of start een workflow. ezRepo herkent de levering vanzelf."
+        },
+        "finished": {
+          "title": "Alles klaar",
+          "description": "ezRepo volgt nu je repository en deze pagina toont de stand in één oogopslag. Geef daarna anderen toegang of stel meldingen in."
+        }
       }
     },
     "help": {
@@ -1689,6 +1728,31 @@
         "title": "Repositorydetails",
         "description": "Activiteit, synchronisatie en instellingen van een repository."
       }
+    },
+    "waitsForCompletion": "De rondleiding gaat vanzelf verder zodra je klaar bent.",
+    "setup": {
+      "title": "Eerste repository instellen",
+      "description": "Verbind een provider, voeg een repository toe en stel de webhook in.",
+      "begin": "Starten",
+      "start": "Installatie starten",
+      "continue": "Installatie voortzetten",
+      "progress": "{finished} van {total} stappen klaar",
+      "steps": "Installatiestappen",
+      "done": "klaar",
+      "open": "open",
+      "conditions": {
+        "providerAccount": "Provideraccount verbonden",
+        "repository": "Repository toegevoegd",
+        "webhookConfigured": "Webhookgeheim opgeslagen",
+        "webhookReceived": "Eerste levering ontvangen"
+      },
+      "withoutWebhook": "Doorgaan zonder webhook",
+      "webhookCreated": "Webhook is aangemaakt",
+      "withoutWaiting": "Doorgaan zonder te wachten",
+      "waiting": "Wachten op de eerste levering…",
+      "problems": "Nog geen levering? Controleer of de provider je openbare adres bereikt, of het geheim exact overeenkomt en of de juiste gebeurtenis is gekozen. De provider toont het antwoord op elke levering.",
+      "addMembers": "Gebruikers beheren",
+      "addNotifications": "Meldingen instellen"
     }
   }
 }

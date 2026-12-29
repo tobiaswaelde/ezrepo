@@ -41,6 +41,11 @@ export function isDialogOpen(): boolean {
   return document.querySelector('[role="dialog"]:not([data-guide-bubble]), [role="alertdialog"]') !== null;
 }
 
+/** Wait until the closing dialog has left the page. */
+export async function waitForDialog(): Promise<void> {
+  for (let check = 0; check < 20 && isDialogOpen(); check += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
 /**
  * Wait until a page has loaded its data. A page that takes too long is not waited for any longer.
  *
