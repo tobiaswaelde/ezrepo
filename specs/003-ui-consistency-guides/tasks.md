@@ -44,7 +44,7 @@ No common blocking tasks. The foundations of a story are its first tasks.
 - [x] T005 [P] [US1] Detect missing migrations in `apps/api/src/modules/health/schema-state.service.ts`, report them in `/api/health`, and refuse dependent requests and background jobs with a global guard. Follow `data-model.md` for `SchemaState.ok`, `SchemaState.outdated`, and `SchemaState.unknown`.
   - Depends on: T001. Requirements: FR-005.
   - Acceptance: Integration tests with PostgreSQL cover a missing, an unfinished, a rolled back, and an additional migration, a missing migration table, and recovery without a restart. Health, version, and the public session routes stay reachable. The response is 503 with `DATABASE_SCHEMA_OUTDATED`. Webhook deliveries receive an error that the provider can repeat. The Docker image contains the migrations.
-- [ ] T006 [P] [US1] Replace database details in converted Query Kit errors in `apps/api/src/prisma/prisma-exception.filter.ts` and `apps/api/src/filters/http-exception.filter.ts`.
+- [x] T006 [P] [US1] Replace database details in converted Query Kit errors in `apps/api/src/prisma/prisma-exception.filter.ts` and `apps/api/src/filters/http-exception.filter.ts`.
   - Depends on: T001. Requirements: FR-007.
   - Acceptance: Tests with a missing column and an invalid filter return no table or column name. The details are in the log, without secrets. Validation messages for wrong fields stay helpful.
 - [ ] T007 [US1] Show the missing database update as one banner in `apps/web/app/layouts/` and in `apps/web/app/components/layout/api-status-bar.vue`, and recognize the code in `apps/web/app/composables/api/api.ts`.

@@ -1,9 +1,17 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Response } from 'express';
+
+import {
+  describeDatabaseError,
+  isConvertedDatabaseError,
+  mapConvertedDatabaseError,
+} from '../prisma/prisma-exception.filter.js';
 
 /** Produces a stable response shape for unhandled HTTP and application errors. */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(HttpExceptionFilter.name);
+
   /**
    * Translate an exception into the stable HTTP error response.
    *
@@ -15,6 +23,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = host.switchToHttp().getResponse<Response>();
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const payload = exception instanceof HttpException ? exception.getResponse() : undefined;
+    if (isConvertedDatabaseError(payload)) {
+      const mapped = mapConvertedDatabaseError(payload);
+      this.logger.error(describeDatabaseError(payload.code, payload.data));
+      response.status(mapped.status).json({ error: mapped.error, message: mapped.message, statusCode: mapped.status });
+      return;
+    }
     const message =
       typeof payload === 'object' && payload && 'message' in payload ? payload.message : 'Internal server error';
 
