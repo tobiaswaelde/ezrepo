@@ -9,8 +9,7 @@ import { apiReference } from '@scalar/nestjs-api-reference';
 import { AppModule } from './app.module.js';
 import { ENV } from './config/env.js';
 import { getCorsOrigins, jsonBodyLimit, parseQueryString, validationOptions } from './config/http.js';
-import { HttpExceptionFilter } from './filters/http-exception.filter.js';
-import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
+import { registerExceptionFilters } from './filters/register-exception-filters.js';
 
 /**
  * Configure and start the Nest HTTP API, validation, documentation, and graceful shutdown.
@@ -31,7 +30,7 @@ export async function bootstrap(): Promise<void> {
   app.enableCors({ origin: getCorsOrigins(ENV.CORS_ORIGIN) });
   app.useGlobalPipes(new ValidationPipe(validationOptions));
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
-  app.useGlobalFilters(new PrismaExceptionFilter(), new HttpExceptionFilter());
+  registerExceptionFilters(app);
 
   const document = SwaggerModule.createDocument(
     app,
