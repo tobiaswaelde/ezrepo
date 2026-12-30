@@ -850,6 +850,7 @@
       "requestedBy": "Requested by"
     },
     "push": {
+      "blocked": "Je browser blokkeert meldingen van ezRepo. Sta ze toe in de site-instellingen van de browser en probeer het opnieuw.",
       "description": "{count} browsers zijn geregistreerd voor je account.",
       "disable": "Uitschakelen op dit apparaat",
       "enable": "Inschakelen op dit apparaat",

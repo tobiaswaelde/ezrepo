@@ -884,6 +884,7 @@
       }
     },
     "push": {
+      "blocked": "Dein Browser blockiert Benachrichtigungen von ezRepo. Erlaube sie in den Website-Einstellungen des Browsers und versuche es erneut.",
       "description": "{count} Browser-Geräte sind für dein Konto registriert.",
       "disable": "Auf diesem Gerät deaktivieren",
       "enable": "Auf diesem Gerät aktivieren",

@@ -850,6 +850,7 @@
       "requestedBy": "Requested by"
     },
     "push": {
+      "blocked": "Przeglądarka blokuje powiadomienia z ezRepo. Zezwól na nie w ustawieniach witryny w przeglądarce i spróbuj ponownie.",
       "description": "Liczba przeglądarek zarejestrowanych na Twoim koncie: {count}.",
       "disable": "Wyłącz na tym urządzeniu",
       "enable": "Włącz na tym urządzeniu",

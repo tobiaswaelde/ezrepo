@@ -850,6 +850,7 @@
       "requestedBy": "Requested by"
     },
     "push": {
+      "blocked": "Votre navigateur bloque les notifications d’ezRepo. Autorisez-les dans les paramètres du site du navigateur, puis réessayez.",
       "description": "{count} navigateurs sont enregistrés pour votre compte.",
       "disable": "Désactiver sur cet appareil",
       "enable": "Activer sur cet appareil",

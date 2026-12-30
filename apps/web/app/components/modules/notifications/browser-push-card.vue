@@ -5,7 +5,7 @@
     color="error"
     icon="i-lucide-circle-alert"
     variant="subtle"
-    :title="t('notifications.push.error')"
+    :title="t(push.error.value === 'BLOCKED' ? 'notifications.push.blocked' : 'notifications.push.error')"
   />
   <UCard data-guide="browser-push" :ui="{ body: 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between' }">
     <div class="flex min-w-0 items-start gap-3">

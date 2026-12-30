@@ -884,6 +884,7 @@
       }
     },
     "push": {
+      "blocked": "Your browser blocks notifications from ezRepo. Allow them in the site settings of the browser and try again.",
       "description": "{count} browser devices are registered for your account.",
       "disable": "Disable on this device",
       "enable": "Enable on this device",

@@ -53,7 +53,7 @@ No common blocking tasks.
 
 **Independent Test**: Enable a device after the server lost its record, after a change of the VAPID keys, and with a denied permission.
 
-- [ ] T004 [US3] Compare the subscription with the server and the current key, replace it when needed, wait for the active service worker, and tell apart denied permission and other errors in `apps/web/app/composables/app/browser-push.ts`. Extend `apps/web/tests/e2e/browser-push.spec.ts`.
+- [x] T004 [US3] Compare the subscription with the server and the current key, replace it when needed, wait for the active service worker, and tell apart denied permission and other errors in `apps/web/app/composables/app/browser-push.ts`. Extend `apps/web/tests/e2e/browser-push.spec.ts`.
   - Depends on: T003. Requirements: FR-007, FR-008, FR-009, FR-010, FR-011.
   - Acceptance: The tests cover an unknown subscription, a changed key, a denied permission, a failed request, a starting service worker, and disabling.
 

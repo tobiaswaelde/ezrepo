@@ -850,6 +850,7 @@
       "requestedBy": "Requested by"
     },
     "push": {
+      "blocked": "Il browser blocca le notifiche di ezRepo. Consentile nelle impostazioni del sito del browser e riprova.",
       "description": "{count} browser sono registrati per il tuo account.",
       "disable": "Disattiva su questo dispositivo",
       "enable": "Attiva su questo dispositivo",
