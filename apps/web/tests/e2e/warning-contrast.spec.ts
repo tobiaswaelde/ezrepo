@@ -138,3 +138,12 @@ test('show a readable hint in the automation settings', async ({ page }) => {
     'Enter the project under “Coding agent” first. Until then, issues cannot be approved.',
   ]);
 });
+
+test('show a readable notice about missing provider accounts', async ({ page }) => {
+  await mockWorkspace(page);
+  await mockTable(page, 'provider-accounts', { rows: [] });
+  await page.goto('/repositories?dialog=add');
+  await expectReadableWarnings(page, 'missing-provider', [
+    'Add and enable a provider account before adding a repository.',
+  ]);
+});

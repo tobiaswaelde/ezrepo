@@ -37,7 +37,7 @@ No common blocking tasks.
 
 **Independent Test**: Open the dialog without an enabled provider account in light mode.
 
-- [ ] T002 [US2] Use `variant="subtle"` and the icon `i-lucide-triangle-alert` for the notice in `apps/web/app/components/modules/repositories/add-dialog.vue`, and extend `apps/web/tests/e2e/warning-contrast.spec.ts`.
+- [x] T002 [US2] Use `variant="subtle"` and the icon `i-lucide-triangle-alert` for the notice in `apps/web/app/components/modules/repositories/add-dialog.vue`, and extend `apps/web/tests/e2e/warning-contrast.spec.ts`.
   - Depends on: T001. Requirements: FR-001, FR-005, FR-006.
   - Acceptance: The test opens the dialog and measures the notice in both modes. No component uses a solid warning style anymore.
 
