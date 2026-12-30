@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Send each affected field as a list, a number, and an object.
 
-- [ ] T001 [US1] Trim only strings in the nine DTO files listed in `specs/008-invalid-string-input/plan.md`, and add `apps/api/src/config/string-input.spec.ts`.
+- [x] T001 [US1] Trim only strings in the nine DTO files listed in `specs/008-invalid-string-input/plan.md`, and add `apps/api/src/config/string-input.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-002, FR-003.
   - Acceptance: The test runs every affected DTO through the production validation options. Lists, numbers, objects, and `null` for a required name are rejected with a message that names the field. Strings are trimmed, and an omitted search stays allowed. The test fails without the fix.
 

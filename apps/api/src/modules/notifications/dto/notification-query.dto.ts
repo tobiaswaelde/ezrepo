@@ -8,7 +8,7 @@ class NotificationSearchQueryDto<TTypeMap extends BaseDelegateTypeMap> extends Q
   @IsOptional()
   @IsString()
   @MaxLength(1024)
-  @Transform(({ value }: { value: string }) => value.trim())
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   search?: string;
 }
 

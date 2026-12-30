@@ -11,6 +11,6 @@ export class SecurityAlertQueryDto extends QueryDTO<SecurityAlertTypeMap> {
   @IsOptional()
   @IsString()
   @MaxLength(1024)
-  @Transform(({ value }: { value: string }) => value.trim())
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   search?: string;
 }
