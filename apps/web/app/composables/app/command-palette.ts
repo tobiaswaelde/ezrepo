@@ -51,12 +51,20 @@ export function useCommandActions() {
     };
   }
 
-  /** Describe an action that opens the dialog of a page through its address. */
-  function createAddAction(id: string, path: string, icon: string, label: string, description: string) {
+  /** Describe an action that opens the dialog of a page through its address. The page can use other names for it. */
+  function createAddAction(
+    id: string,
+    path: string,
+    icon: string,
+    label: string,
+    description: string,
+    keywords: string[],
+  ) {
     return {
       description,
       icon,
       id: `action:${id}`,
+      keywords,
       label,
       onSelect: closeBefore(() => {
         const query = route.path === path ? route.query : {};
@@ -82,8 +90,9 @@ export function useCommandActions() {
             'add-repository',
             '/repositories',
             'i-lucide-git-fork',
-            t('commandPalette.addRepository'),
+            t('repositories.add'),
             t('commandPalette.addRepositoryDescription'),
+            [t('repositories.addDialogTitle')],
           ),
           createAddAction(
             'add-provider',
@@ -91,6 +100,7 @@ export function useCommandActions() {
             'i-lucide-plug-zap',
             t('commandPalette.addProvider'),
             t('commandPalette.addProviderDescription'),
+            [t('providers.add'), t('providers.addDialogTitle')],
           ),
           createAddAction(
             'add-channel',
@@ -98,6 +108,7 @@ export function useCommandActions() {
             'i-lucide-bell-plus',
             t('commandPalette.addChannel'),
             t('commandPalette.addChannelDescription'),
+            [t('notifications.channels.add'), t('notifications.channels.createTitle')],
           ),
         ]
       : []),

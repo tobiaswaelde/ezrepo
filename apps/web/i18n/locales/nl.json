@@ -54,7 +54,6 @@
     "actions": "Acties",
     "addProvider": "Provideraccount toevoegen",
     "addProviderDescription": "Koppel een alleen-lezen workflowprovider.",
-    "addRepository": "Repositories toevoegen",
     "addRepositoryDescription": "Vind repositories via een geconfigureerde provider.",
     "description": "Vind pagina’s, acties, repositories, issues, pull requests en meer.",
     "noResults": "Geen resultaten gevonden.",
