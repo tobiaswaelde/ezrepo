@@ -738,7 +738,7 @@
       "saveError": "The notification channel could not be saved.",
       "secretPreserved": "The existing write-only destination remains unchanged.",
       "test": "Send test notification",
-      "testFailure": "The test notification failed.",
+      "testFailure": "De testmelding is mislukt.",
       "testSuccess": "The test notification was delivered."
     },
     "columns": {
@@ -762,6 +762,19 @@
       "workflow": "Workflow",
       "deliveryMode": "Bezorging",
       "digest": "Samenvatting"
+    },
+    "deliveryErrors": {
+      "channelDisabled": "Het kanaal is uitgeschakeld. Schakel het eerst in.",
+      "credentialsRejected": "De service heeft de inloggegevens geweigerd. Controleer het token of wachtwoord.",
+      "invalidConfiguration": "De bestemming van het kanaal is ongeldig. Vervang de configuratie.",
+      "notAllowed": "De service staat dit bericht niet toe. Controleer de rechten van het token of de bot.",
+      "rateLimited": "De service heeft te veel berichten ontvangen. Probeer het later opnieuw.",
+      "recipientNotFound": "De service heeft de ontvanger niet gevonden. Controleer de chat-ID, het topic of het adres.",
+      "rejected": "De service heeft het bericht geweigerd.",
+      "serviceError": "De service heeft een interne fout gemeld. Probeer het later opnieuw.",
+      "timeout": "De service heeft niet op tijd gereageerd.",
+      "unknown": "De bezorging is om een onbekende reden mislukt.",
+      "unreachable": "De service is niet bereikbaar. Controleer het adres en de netwerkverbinding."
     },
     "deliveryKinds": {
       "EVENT": "Event",

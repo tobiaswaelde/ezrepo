@@ -8,6 +8,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { NotificationChannel } from '../../generated/prisma/client.js';
 import { CredentialEncryptionService } from '../../security/credential-encryption.service.js';
+import { AppriseDeliveryError, toAppriseDeliveryError } from './apprise-delivery-error.js';
 import {
   formatNotificationMessage,
   formatNotificationTitle,
@@ -33,10 +34,10 @@ export class AppriseNotificationAdapter implements NotificationChannelAdapter {
    * @param channel - Persisted notification destination and required transport configuration.
    * @param payload - Notification content shared across delivery transports.
    * @returns A promise that resolves when the operation completes.
-   * @throws Error - Apprise notification delivery failed.
+   * @throws AppriseDeliveryError - The delivery failed. The error contains a category, but no output of Apprise.
    */
   async send(channel: NotificationChannel, payload: NotificationContent): Promise<void> {
-    if (!channel.encryptedUrl) throw new Error('Apprise notification delivery failed.');
+    if (!channel.encryptedUrl) throw new AppriseDeliveryError('INVALID_CONFIGURATION');
 
     const directory = await mkdtemp(join(tmpdir(), 'ezrepo-apprise-'));
     const configurationPath = join(directory, 'channel.conf');
@@ -45,6 +46,8 @@ export class AppriseNotificationAdapter implements NotificationChannelAdapter {
       await execFileAsync(
         'apprise',
         [
+          // Apprise reports the reason of a failure only in its debug output, which must never be stored or logged.
+          '-vvv',
           '--config',
           configurationPath,
           '--title',
@@ -54,10 +57,10 @@ export class AppriseNotificationAdapter implements NotificationChannelAdapter {
           '--notification-type',
           this.notificationType(payload),
         ],
-        { timeout: 30_000 },
+        { maxBuffer: 10 * 1024 * 1024, timeout: 30_000 },
       );
-    } catch {
-      throw new Error('Apprise notification delivery failed.');
+    } catch (error) {
+      throw toAppriseDeliveryError(error);
     } finally {
       await rm(directory, { force: true, recursive: true });
     }

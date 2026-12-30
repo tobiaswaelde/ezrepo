@@ -53,7 +53,9 @@
         </span>
       </template>
       <template #finalError-cell="{ item }">
-        <span class="line-clamp-2 max-w-72 text-sm text-error">{{ item.finalError ?? '—' }}</span>
+        <span class="line-clamp-2 max-w-72 text-sm text-error">
+          {{ item.finalError ? formatNotificationError(item.finalError) : '—' }}
+        </span>
       </template>
       <template #actions-cell="{ item }">
         <div class="flex justify-end">
@@ -75,6 +77,7 @@
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
 import { computed, onMounted, ref } from 'vue';
 import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
+import { useNotificationError } from '~/composables/app/notification-error';
 import { usePageErrors } from '~/composables/app/page-errors';
 import { useTableGroups } from '~/composables/app/table-groups';
 import { useDateTime } from '~/composables/use-date-time';
@@ -87,6 +90,7 @@ type DeliveryRow = NotificationDelivery & Record<string, unknown>;
 type DeliveryColumn = ColumnDefinition<DeliveryRow> & { header: string; id: string };
 const { t } = useI18n();
 const { formatDateTime } = useDateTime();
+const { formatNotificationError } = useNotificationError();
 const { enumField } = useTableGroups();
 const detailsOpen = ref(false);
 const selectedDelivery = ref<NotificationDelivery | null>(null);

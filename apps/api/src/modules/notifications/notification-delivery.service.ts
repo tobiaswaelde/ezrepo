@@ -11,6 +11,7 @@ import {
 import { JobRunnerService } from '../../jobs/job-runner.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { whereWorkItemView } from '../work-item-workflow/work-item-view.js';
+import { AppriseDeliveryError } from './apprise-delivery-error.js';
 import { AppriseNotificationAdapter } from './apprise-notification.adapter.js';
 import { BrowserPushService } from './browser-push.service.js';
 import { groupBy } from './group-by.js';
@@ -126,9 +127,9 @@ export class NotificationDeliveryService {
     const channelAlreadyDelivered = attempts.some(
       (attempt) => attempt.deliveredAt && !attempt.browserPushSubscriptionId,
     );
-    const delivered =
+    const error =
       channel.type !== NotificationChannelType.BROWSER_PUSH && channelAlreadyDelivered
-        ? true
+        ? null
         : await this.deliverChannel(
             deliveries.map(({ id }) => id),
             channel,
@@ -138,8 +139,8 @@ export class NotificationDeliveryService {
             attempts.some(({ deliveredAt }) => deliveredAt),
           );
 
-    await this.finish(deliveries, delivered, attemptNumber, delivered ? null : 'The notification channel failed.');
-    if (!delivered) this.logger.warn(`Notification delivery ${deliveries.map(({ id }) => id).join(', ')} failed.`);
+    await this.finish(deliveries, error === null, attemptNumber, error);
+    if (error) this.logger.warn(`Notification delivery ${deliveries.map(({ id }) => id).join(', ')} failed: ${error}`);
   }
 
   /**
@@ -151,7 +152,7 @@ export class NotificationDeliveryService {
    * @param attempt - One-based delivery or synchronization attempt number.
    * @param deliveredSubscriptionIds - Device subscriptions already delivered successfully and excluded from retries.
    * @param reachedBefore - Whether an earlier attempt reached a device, even if its subscription was removed since.
-   * @returns Whether delivery succeeded for all remaining required targets.
+   * @returns The sanitized failure, or null when delivery succeeded for all remaining required targets.
    */
   private async deliverChannel(
     deliveryIds: string[],
@@ -160,10 +161,18 @@ export class NotificationDeliveryService {
     attempt: number,
     deliveredSubscriptionIds: Set<string>,
     reachedBefore: boolean,
-  ): Promise<boolean> {
-    return channel.type === NotificationChannelType.BROWSER_PUSH
-      ? this.deliverBrowserPush(deliveryIds, channel, payload, attempt, deliveredSubscriptionIds, reachedBefore)
-      : this.deliverApprise(deliveryIds, channel, payload, attempt);
+  ): Promise<string | null> {
+    if (channel.type !== NotificationChannelType.BROWSER_PUSH)
+      return this.deliverApprise(deliveryIds, channel, payload, attempt);
+    const delivered = await this.deliverBrowserPush(
+      deliveryIds,
+      channel,
+      payload,
+      attempt,
+      deliveredSubscriptionIds,
+      reachedBefore,
+    );
+    return delivered ? null : 'The notification channel failed.';
   }
 
   /**
@@ -173,21 +182,22 @@ export class NotificationDeliveryService {
    * @param channel - Persisted notification destination and required transport configuration.
    * @param payload - Notification content shared across delivery transports.
    * @param attempt - One-based delivery or synchronization attempt number.
-   * @returns Whether the Apprise send and successful attempt recording completed.
+   * @returns The sanitized failure, or null after the Apprise send and the attempt recording completed.
    */
   private async deliverApprise(
     deliveryIds: string[],
     channel: DeliveryChannel,
     payload: NotificationContent,
     attempt: number,
-  ): Promise<boolean> {
+  ): Promise<string | null> {
     try {
       await this.apprise.send(channel, payload);
       await this.createAttempts(deliveryIds, channel.id, attempt, true);
-      return true;
+      return null;
     } catch (error) {
-      await this.createAttempts(deliveryIds, channel.id, attempt, false, this.errorMessage(error));
-      return false;
+      const message = this.errorMessage(error);
+      await this.createAttempts(deliveryIds, channel.id, attempt, false, message);
+      return message;
     }
   }
 
@@ -398,8 +408,6 @@ export class NotificationDeliveryService {
    * @returns A sanitized notification failure message.
    */
   private errorMessage(error: unknown): string {
-    return error instanceof Error && error.message === 'Apprise notification delivery failed.'
-      ? error.message
-      : 'Notification delivery failed.';
+    return error instanceof AppriseDeliveryError ? error.message : 'Notification delivery failed.';
   }
 }
