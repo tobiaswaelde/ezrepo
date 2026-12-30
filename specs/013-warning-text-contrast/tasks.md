@@ -45,7 +45,7 @@ No common blocking tasks.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T003 Run `specs/013-warning-text-contrast/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/`.
+- [x] T003 Run `specs/013-warning-text-contrast/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/`.
   - Depends on: T001, T002. Requirements: All.
   - Acceptance: All listed checks pass. `changeset status` lists the change. Checks that could not run are reported.
 
