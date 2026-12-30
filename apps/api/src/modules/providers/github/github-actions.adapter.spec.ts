@@ -492,18 +492,75 @@ describe('GitHubActionsAdapter security alerts', () => {
       'https://api.github.com/repos/octo/ezrepo/secret-scanning/alerts?page=1&per_page=100',
     ]);
   });
+
+  it.each([400, 422])('keeps the other alert kinds available when one is rejected with status %i', async (status) => {
+    const fetchFn = createAlertServer({
+      'code-scanning': () => new Response(null, { status }),
+      dependabot: () => new Response(JSON.stringify(dependabotAlerts(1, 1))),
+    });
+
+    await expect(new GitHubActionsAdapter(fetchFn).listSecurityAlerts(context, repository)).resolves.toMatchObject([
+      { alerts: [{ providerAlertId: '1' }], availability: 'AVAILABLE', kind: 'DEPENDENCY' },
+      {
+        alerts: [],
+        availability: 'UNAVAILABLE',
+        kind: 'CODE',
+        reason: 'The provider rejected the request for this alert type.',
+      },
+      { alerts: [], availability: 'AVAILABLE', kind: 'SECRET' },
+    ]);
+  });
+
+  it('does not report a partial list when a later page is rejected', async () => {
+    const fetchFn = createAlertServer({
+      dependabot: (url) =>
+        url.searchParams.has('after')
+          ? new Response(null, { status: 422 })
+          : new Response(JSON.stringify(dependabotAlerts(1, 100)), {
+              headers: { link: '<https://api.github.com/alerts?per_page=100&after=next>; rel="next"' },
+            }),
+    });
+
+    const [dependency] = await new GitHubActionsAdapter(fetchFn).listSecurityAlerts(context, repository);
+
+    expect(dependency).toMatchObject({ alerts: [], availability: 'UNAVAILABLE', kind: 'DEPENDENCY' });
+  });
+
+  it.each<{ headers: Record<string, string>; status: number }>([
+    { headers: {}, status: 401 },
+    { headers: { 'x-ratelimit-remaining': '0' }, status: 403 },
+    { headers: {}, status: 408 },
+    { headers: {}, status: 425 },
+    { headers: {}, status: 429 },
+    { headers: {}, status: 500 },
+  ])('keeps failing for account-wide and temporary errors with status $status', async ({ headers, status }) => {
+    const fetchFn = createAlertServer({ dependabot: () => new Response(null, { headers, status }) });
+
+    await expect(new GitHubActionsAdapter(fetchFn).listSecurityAlerts(context, repository)).rejects.toMatchObject({
+      status,
+    });
+  });
+
+  it('keeps failing for network errors', async () => {
+    const fetchFn = createAlertServer({
+      'secret-scanning': () => {
+        throw new TypeError('fetch failed');
+      },
+    });
+
+    await expect(new GitHubActionsAdapter(fetchFn).listSecurityAlerts(context, repository)).rejects.toThrow(TypeError);
+  });
 });
 
 type AlertEndpoint = 'code-scanning' | 'dependabot' | 'secret-scanning';
 
 /** Answer alert requests by URL and reject `page` for Dependabot alerts like GitHub does. */
 function createAlertServer(handlers: Partial<Record<AlertEndpoint, (url: URL) => Response>>) {
-  return jest.fn((input: string) => {
+  return jest.fn(async (input: string) => {
     const url = new URL(input);
     const endpoint = url.pathname.split('/').at(-2) as AlertEndpoint;
-    if (endpoint === 'dependabot' && url.searchParams.has('page'))
-      return Promise.resolve(new Response(null, { status: 400 }));
-    return Promise.resolve(handlers[endpoint]?.(url) ?? new Response('[]'));
+    if (endpoint === 'dependabot' && url.searchParams.has('page')) return new Response(null, { status: 400 });
+    return handlers[endpoint]?.(url) ?? new Response('[]');
   });
 }
 

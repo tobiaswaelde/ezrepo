@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: The GitHub adapter tests with a server that answers 400 to `page` for Dependabot alerts.
 
-- [ ] T001 [US1] Read Dependabot alerts through the `rel="next"` link in `apps/api/src/modules/providers/github/github-actions.adapter.ts`, and extend `apps/api/src/modules/providers/github/github-actions.adapter.spec.ts`.
+- [x] T001 [US1] Read Dependabot alerts through the `rel="next"` link in `apps/api/src/modules/providers/github/github-actions.adapter.ts`, and extend `apps/api/src/modules/providers/github/github-actions.adapter.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-002, FR-005.
   - Acceptance: The tests answer by URL. They cover a rejected `page`, an empty list, several pages with every alert exactly once, a full last page without a further request, and a link to a foreign host whose host is never requested. Code scanning and secret scanning still send `page`.
 

@@ -26,6 +26,9 @@ import { PROVIDER_FETCH, buildWorkflowRunScopeKey, providerWebhookSyncScopes } f
 import { ProviderRequestError, providerRequestError } from '../provider-request.error.js';
 import { isWorkflowRunAwaitingApproval, normalizeWorkflowRunStatus } from '../workflow-status.js';
 
+/** Client errors that concern the whole account or are worth retrying, so they must fail the synchronization. */
+const accountOrRetryableClientErrors = [401, 408, 425];
+
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 interface GitHubRepositoryResponse {
@@ -566,7 +569,10 @@ export class GitHubActionsAdapter implements ProviderAdapter {
   }
 
   /**
-   * Convert feature and permission failures into a sanitized per-kind availability result.
+   * Convert permanent rejections of one alert kind into a sanitized per-kind availability result.
+   *
+   * Invalid credentials, rate limits, and temporary failures are rethrown to keep their normal failure and retry
+   * behavior.
    *
    * @param kind - Normalized alert kind being read.
    * @param read - Provider read operation for that alert kind.
@@ -580,15 +586,31 @@ export class GitHubActionsAdapter implements ProviderAdapter {
     try {
       return { alerts: await read(), availability: 'AVAILABLE', kind, reason: null };
     } catch (error) {
-      if (error instanceof ProviderRequestError && !error.rateLimited && [403, 404].includes(error.status))
-        return {
-          alerts: [],
-          availability: 'UNAVAILABLE',
-          kind,
-          reason: 'Provider permissions, features, or licensing do not allow this alert type.',
-        };
-      throw error;
+      if (!(error instanceof ProviderRequestError) || !this.isPermanentRejection(error)) throw error;
+      return {
+        alerts: [],
+        availability: 'UNAVAILABLE',
+        kind,
+        reason: [403, 404].includes(error.status)
+          ? 'Provider permissions, features, or licensing do not allow this alert type.'
+          : 'The provider rejected the request for this alert type.',
+      };
     }
+  }
+
+  /**
+   * Decide whether a failed request stays rejected on a retry and only concerns the requested resource.
+   *
+   * @param error - Provider failure to classify.
+   * @returns Whether the failure is a permanent client error unrelated to credentials and rate limits.
+   */
+  private isPermanentRejection(error: ProviderRequestError): boolean {
+    return (
+      !error.rateLimited &&
+      error.status >= 400 &&
+      error.status < 500 &&
+      !accountOrRetryableClientErrors.includes(error.status)
+    );
   }
 
   /**
