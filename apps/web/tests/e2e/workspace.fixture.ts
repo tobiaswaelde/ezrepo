@@ -141,7 +141,7 @@ const responses: Record<string, unknown> = {
   },
   // Automatic guides would cover the pages of other tests.
   'auth/me/guides': { autoStart: false, states: [] },
-  'browser-push': { available: false, publicKey: null, subscriptionCount: 0 },
+  'browser-push': { available: false, endpointHashes: [], publicKey: null, subscriptionCount: 0 },
   'dashboard/awaiting-approval': [],
   'dashboard/failures': [],
   'dashboard/latest-runs': [],

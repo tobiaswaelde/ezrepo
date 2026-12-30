@@ -41,7 +41,7 @@ No common blocking tasks.
   - Depends on: None. Requirements: FR-003, FR-004, FR-005, FR-006.
   - Acceptance: The tests cover accepted, expired, rejected, and unreachable push services, mixed results, and retries after a device was reached. They check that no secret is logged.
 
-- [ ] T003 [US2] Return the endpoint hashes of the current user in `apps/api/src/modules/notifications/browser-push.service.ts` and `dto/browser-push.dto.ts`, and update `apps/web/app/types/api/resources.ts` with the test fixtures.
+- [x] T003 [US2] Return the endpoint hashes of the current user in `apps/api/src/modules/notifications/browser-push.service.ts` and `dto/browser-push.dto.ts`, and update `apps/web/app/types/api/resources.ts` with the test fixtures.
   - Depends on: None. Requirements: FR-007.
   - Acceptance: The status contains only the hashes of the current user. The API specs, lint, and typecheck pass.
 

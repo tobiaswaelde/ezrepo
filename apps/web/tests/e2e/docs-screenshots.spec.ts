@@ -397,7 +397,7 @@ test('shows synchronization jobs', async ({ page }, testInfo) => {
 test('shows notification channels', async ({ page }, testInfo) => {
   await openWorkspace(page);
   await page.route('**/api/v1/browser-push', (route) =>
-    route.fulfill({ json: { available: true, publicKey: 'invented', subscriptionCount: 1 } }),
+    route.fulfill({ json: { available: true, endpointHashes: [], publicKey: 'invented', subscriptionCount: 1 } }),
   );
   const channel = {
     browserRecipients: [],

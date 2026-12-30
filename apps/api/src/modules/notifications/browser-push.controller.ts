@@ -27,10 +27,10 @@ export class BrowserPushController {
   constructor(private readonly browserPush: BrowserPushService) {}
 
   /**
-   * Return browser push availability, the public VAPID key, and the current user subscription count.
+   * Return browser push availability, the public VAPID key, and the devices of the current user.
    *
    * @param request - Incoming request with the authentication or webhook context required by this endpoint.
-   * @returns Push availability, the non-secret public key, and the user subscription count.
+   * @returns Push availability, the non-secret public key, and the devices of the user as endpoint hashes.
    */
   @Get()
   @ApiOperation({ summary: 'Get browser-push availability and enrollment status' })

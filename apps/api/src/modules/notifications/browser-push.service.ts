@@ -13,7 +13,7 @@ import { ENV } from '../../config/env.js';
 import type { BrowserPushSubscription } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CredentialEncryptionService } from '../../security/credential-encryption.service.js';
-import type { RegisterBrowserPushSubscriptionDto } from './dto/browser-push.dto.js';
+import type { BrowserPushStatusDto, RegisterBrowserPushSubscriptionDto } from './dto/browser-push.dto.js';
 import { formatNotificationTitle, type NotificationContent } from './notification-channel-adapter.js';
 
 /** Outcome for one device. An expired subscription is neither delivered nor recorded as an attempt. */
@@ -47,13 +47,19 @@ export class BrowserPushService {
    * Return non-secret Web Push setup metadata for the current user.
    *
    * @param userId - Local user identifier targeted by the operation.
-   * @returns Push availability, the non-secret public key, and the user subscription count.
+   * @returns Push availability, the non-secret public key, and the devices of the user as endpoint hashes.
    */
-  async status(userId: string) {
+  async status(userId: string): Promise<BrowserPushStatusDto> {
+    const subscriptions = await this.prisma.browserPushSubscription.findMany({
+      orderBy: { createdAt: 'asc' },
+      select: { endpointHash: true },
+      where: { userId },
+    });
     return {
       available: this.available,
+      endpointHashes: subscriptions.map(({ endpointHash }) => endpointHash),
       publicKey: this.available ? ENV.WEB_PUSH_VAPID_PUBLIC_KEY : null,
-      subscriptionCount: await this.prisma.browserPushSubscription.count({ where: { userId } }),
+      subscriptionCount: subscriptions.length,
     };
   }
 

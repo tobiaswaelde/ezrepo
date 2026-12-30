@@ -25,7 +25,6 @@ describe('BrowserPushService', () => {
   function createService(existingUserId?: string) {
     const prisma = {
       browserPushSubscription: {
-        count: jest.fn().mockResolvedValue(0),
         findUnique: jest.fn().mockResolvedValue(existingUserId ? { userId: existingUserId } : null),
         upsert: jest.fn().mockResolvedValue(undefined),
       },
@@ -69,6 +68,24 @@ describe('BrowserPushService', () => {
         keys: { auth: 'auth-secret', p256dh: 'public-key' },
       }),
     ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('identifies the devices of the user by the hash of their endpoint', async () => {
+    const findMany = jest.fn().mockResolvedValue([{ endpointHash: 'hash-1' }, { endpointHash: 'hash-2' }]);
+    const service = new BrowserPushService(
+      { browserPushSubscription: { findMany } } as unknown as PrismaService,
+      {} as CredentialEncryptionService,
+    );
+
+    await expect(service.status('user-a')).resolves.toEqual({
+      available: true,
+      endpointHashes: ['hash-1', 'hash-2'],
+      publicKey: 'vapid-public-key',
+      subscriptionCount: 2,
+    });
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ select: { endpointHash: true }, where: { userId: 'user-a' } }),
+    );
   });
 
   describe('sendToUser', () => {
