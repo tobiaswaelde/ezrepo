@@ -76,16 +76,4 @@ Common fields are `id`, `leaseId`, `leaseExpiresAt`, `kind`, `repositoryId`, `it
 - ezRepo encloses the issue text in markers and states that it is data from a third party.
 - The runner adds the location of the result file. The agent writes the plan, or the title and description of the pull request, to this file.
 
-Built-in planning prompt:
-
-```text
-Create a plan for issue #{{issue.number}} in {{repository}} with the coding-workflow skill and Spec Kit.
-The issue is approved. Create the specification, the plan, and the tasks, and do not implement anything.
-You are on the branch {{branch}} and have no access to GitHub. Do not create an issue, a branch, or a pull request.
-The runner commits your files and posts your summary on the issue.
-List open questions in the summary instead of waiting for an answer.
-
-{{issue.title}}
-
-{{issue.body}}
-```
+The built-in prompts are in `apps/api/src/modules/prompt-templates/prompt-text.ts`. They use the Spec Kit skills of the repository and need no skills in the container.

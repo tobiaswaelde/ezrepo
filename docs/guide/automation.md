@@ -246,9 +246,9 @@ Before you turn on agent tasks, limit what a push to a branch `ezrepo/issue-…`
    ./check.sh ezrepo.example.com:443 n8n.example.com:443
    ```
 
-For the built-in prompt, install your skills in the home directory of the container, for example with
-`docker compose exec agent bash`. Without them, change the [prompt](#prompts-for-agents) so that it describes the plan
-that you want.
+The built-in [prompts](#prompts-for-agents) use the skills of [Spec Kit](https://github.com/github/spec-kit) in your
+repository, so you do not have to install skills in the container. Without Spec Kit, the agent writes the specification,
+the plan, and the tasks itself.
 
 ### 3. Prepare the host {#prepare-the-agent-host}
 
