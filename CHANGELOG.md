@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.6.0
+
+### Minor Changes
+
+- c175b1c: Let an agent plan approved issues in GitHub repositories. After your approval, a runner in your own network starts OpenCode,
+  Claude Code, Codex, or your own script in an isolated container. It commits the plan to a new branch and posts it on the
+  issue. You read the plan in the inbox, approve it, or request changes in the same chat. The automation is off by default.
+
+  System administrators choose the agent of a repository under **Coding agent** and change the prompts for agents under
+  **Settings** > **Prompts**. Managers can change the prompts of their repositories. The guide "Automation" describes the
+  setup and the risks, including a check of the workflows that start with every push.
+
+  This release changes the database. Run the migrations as described in the upgrade instructions. If you use the runner for
+  package updates, copy the new file `changes.mjs` next to `apply.mjs` when you update its scripts.
+
+### Patch Changes
+
+- bd5bebd: Show the full names of the inbox views on narrow phones. Some browsers cut off the German label "Zu entscheiden".
+- 219736d: Add a test environment for contributors with ezRepo, n8n, and a Cloudflare Tunnel that publishes only the webhooks. The
+  published images do not change.
+
 ## 1.5.0
 
 ### Minor Changes
