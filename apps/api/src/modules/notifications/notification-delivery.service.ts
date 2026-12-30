@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 
 import { ENV } from '../../config/env.js';
@@ -135,6 +135,7 @@ export class NotificationDeliveryService {
             await this.createContent(deliveries),
             attemptNumber,
             deliveredSubscriptionIds,
+            attempts.some(({ deliveredAt }) => deliveredAt),
           );
 
     await this.finish(deliveries, delivered, attemptNumber, delivered ? null : 'The notification channel failed.');
@@ -149,6 +150,7 @@ export class NotificationDeliveryService {
    * @param payload - Notification content shared across delivery transports.
    * @param attempt - One-based delivery or synchronization attempt number.
    * @param deliveredSubscriptionIds - Device subscriptions already delivered successfully and excluded from retries.
+   * @param reachedBefore - Whether an earlier attempt reached a device, even if its subscription was removed since.
    * @returns Whether delivery succeeded for all remaining required targets.
    */
   private async deliverChannel(
@@ -157,9 +159,10 @@ export class NotificationDeliveryService {
     payload: NotificationContent,
     attempt: number,
     deliveredSubscriptionIds: Set<string>,
+    reachedBefore: boolean,
   ): Promise<boolean> {
     return channel.type === NotificationChannelType.BROWSER_PUSH
-      ? this.deliverBrowserPush(deliveryIds, channel, payload, attempt, deliveredSubscriptionIds)
+      ? this.deliverBrowserPush(deliveryIds, channel, payload, attempt, deliveredSubscriptionIds, reachedBefore)
       : this.deliverApprise(deliveryIds, channel, payload, attempt);
   }
 
@@ -196,7 +199,8 @@ export class NotificationDeliveryService {
    * @param payload - Notification content shared across delivery transports.
    * @param attempt - One-based delivery or synchronization attempt number.
    * @param deliveredSubscriptionIds - Device subscriptions already delivered successfully and excluded from retries.
-   * @returns Whether all remaining browser targets were delivered without recipient failures.
+   * @param reachedBefore - Whether an earlier attempt reached a device, even if its subscription was removed since.
+   * @returns Whether at least one device was reached and no remaining device or recipient failed.
    */
   private async deliverBrowserPush(
     deliveryIds: string[],
@@ -204,13 +208,15 @@ export class NotificationDeliveryService {
     payload: NotificationContent,
     attempt: number,
     deliveredSubscriptionIds: Set<string>,
+    reachedBefore: boolean,
   ): Promise<boolean> {
     if (channel.recipients.length === 0) {
       await this.createAttempts(deliveryIds, channel.id, attempt, false, 'Browser push recipients are missing.');
       return false;
     }
     let delivered = true;
-    let recipientFailure = false;
+    let reached = reachedBefore;
+    let recipientError: string | null = null;
     for (const { user } of channel.recipients) {
       try {
         const results = await this.browserPush.sendToUser(user.id, payload, deliveredSubscriptionIds);
@@ -224,16 +230,17 @@ export class NotificationDeliveryService {
             result.error,
             result.subscriptionId,
           );
-          if (!result.delivered) delivered = false;
+          if (result.delivered) reached = true;
+          else delivered = false;
         }
-      } catch {
-        recipientFailure = true;
+      } catch (error) {
+        recipientError = error instanceof ServiceUnavailableException ? error.message : 'Browser push delivery failed.';
         delivered = false;
       }
     }
-    if (recipientFailure)
-      await this.createAttempts(deliveryIds, channel.id, attempt, false, 'Browser push delivery failed.');
-    return delivered;
+    if (delivered && !reached) recipientError = 'All browser push subscriptions of the recipients have expired.';
+    if (recipientError) await this.createAttempts(deliveryIds, channel.id, attempt, false, recipientError);
+    return delivered && reached;
   }
 
   /**

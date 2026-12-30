@@ -37,7 +37,7 @@ No common blocking tasks.
 
 **Independent Test**: Send to subscriptions that the push service accepts, reports as expired, or rejects.
 
-- [ ] T002 [US2] Report expired subscriptions as not delivered and log the status code in `apps/api/src/modules/notifications/browser-push.service.ts`, require one reached device in `apps/api/src/modules/notifications/notification-delivery.service.ts`, and extend both specs.
+- [x] T002 [US2] Report expired subscriptions as not delivered and log the status code in `apps/api/src/modules/notifications/browser-push.service.ts`, require one reached device in `apps/api/src/modules/notifications/notification-delivery.service.ts`, and extend both specs.
   - Depends on: None. Requirements: FR-003, FR-004, FR-005, FR-006.
   - Acceptance: The tests cover accepted, expired, rejected, and unreachable push services, mixed results, and retries after a device was reached. They check that no secret is logged.
 
