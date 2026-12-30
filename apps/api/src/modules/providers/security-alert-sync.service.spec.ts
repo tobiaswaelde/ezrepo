@@ -110,6 +110,39 @@ describe('SecurityAlertSyncService', () => {
     );
   });
 
+  it('keeps stored alerts and other kinds untouched when one kind is unavailable', async () => {
+    const prisma = createPrisma();
+    const notifications = { emitSecurityAlertEvent: jest.fn() };
+    const [, code, secret] = results(dependencyAlert);
+    const adapter = {
+      listSecurityAlerts: jest
+        .fn()
+        .mockResolvedValue([
+          { alerts: [], availability: 'UNAVAILABLE', kind: 'DEPENDENCY', reason: 'Rejected.' },
+          { ...code, alerts: [{ ...dependencyAlert, kind: 'CODE' }] },
+          secret,
+        ]),
+    } as unknown as ProviderAdapter;
+    prisma.securityAlertSyncState.findUnique.mockResolvedValue({ baselineEstablished: true });
+    prisma.securityAlert.findUnique.mockResolvedValue({ state: 'OPEN' });
+    const service = new SecurityAlertSyncService(
+      prisma as unknown as PrismaService,
+      notifications as unknown as NotificationsService,
+      { refresh: jest.fn() } as unknown as SecurityUpdateService,
+    );
+
+    await expect(service.synchronize(context, repository, adapter)).resolves.toEqual(['DEPENDENCY']);
+
+    expect(prisma.securityAlert.upsert).toHaveBeenCalledTimes(1);
+    expect(prisma.securityAlert.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ create: expect.objectContaining({ kind: 'CODE' }) }),
+    );
+    expect(prisma.securityAlertSyncState.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ update: { availability: 'UNAVAILABLE', reason: 'Rejected.' } }),
+    );
+    expect(notifications.emitSecurityAlertEvent).not.toHaveBeenCalled();
+  });
+
   it('records unsupported providers without turning them into warnings', async () => {
     const prisma = createPrisma();
     const service = new SecurityAlertSyncService(

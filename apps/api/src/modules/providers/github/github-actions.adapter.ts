@@ -26,6 +26,9 @@ import { PROVIDER_FETCH, buildWorkflowRunScopeKey, providerWebhookSyncScopes } f
 import { ProviderRequestError, providerRequestError } from '../provider-request.error.js';
 import { isWorkflowRunAwaitingApproval, normalizeWorkflowRunStatus } from '../workflow-status.js';
 
+/** Client errors that concern the whole account or are worth retrying, so they must fail the synchronization. */
+const accountOrRetryableClientErrors = [401, 408, 425];
+
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 interface GitHubRepositoryResponse {
@@ -406,7 +409,7 @@ export class GitHubActionsAdapter implements ProviderAdapter {
     const base = `/repos/${repository.owner}/${repository.name}`;
     return Promise.all([
       this.readAlertKind('DEPENDENCY', () =>
-        this.listAlertPages<GitHubDependabotAlert>(context, `${base}/dependabot/alerts`).then((alerts) =>
+        this.listCursorPages<GitHubDependabotAlert>(context, `${base}/dependabot/alerts`).then((alerts) =>
           alerts.map((alert) => this.toDependabotAlert(alert)),
         ),
       ),
@@ -457,9 +460,24 @@ export class GitHubActionsAdapter implements ProviderAdapter {
    * @throws TypeError - When the provider request fails at the network layer.
    */
   private async request<T>(context: ProviderAccountContext, path: string): Promise<T> {
+    const response = await this.requestResponse(context, path);
+    return (await response.json()) as T;
+  }
+
+  /**
+   * Perform an authenticated read-only provider request and keep its headers available.
+   *
+   * @param context - Provider account credentials and instance configuration for this request.
+   * @param path - Provider API path relative to the configured instance.
+   * @returns The successful provider response.
+   * @throws ProviderRequestError - When a provider read fails, including rate limiting; status and retry metadata are
+   * preserved.
+   * @throws TypeError - When the provider request fails at the network layer.
+   */
+  private async requestResponse(context: ProviderAccountContext, path: string): Promise<Response> {
     const response = await this.fetchFn(this.url(context, path), { headers: this.headers(context) });
     if (!response.ok) throw providerRequestError('GitHub', response);
-    return (await response.json()) as T;
+    return response;
   }
 
   /**
@@ -516,7 +534,45 @@ export class GitHubActionsAdapter implements ProviderAdapter {
   }
 
   /**
-   * Convert feature and permission failures into a sanitized per-kind availability result.
+   * Read a complete GitHub collection whose endpoint rejects the `page` parameter and only accepts cursors.
+   *
+   * @typeParam T - Provider record type preserved in the result.
+   * @param context - Provider account credentials and instance configuration.
+   * @param path - GitHub API path of the collection.
+   * @returns All records collected across provider pages.
+   * @throws ProviderRequestError - When a provider read fails, including rate limiting; status and retry metadata are
+   * preserved.
+   * @throws TypeError - When the provider request fails at the network layer.
+   */
+  private async listCursorPages<T>(context: ProviderAccountContext, path: string): Promise<T[]> {
+    const items: T[] = [];
+    let query: string | null = 'per_page=100';
+    while (query) {
+      const response = await this.requestResponse(context, `${path}?${query}`);
+      items.push(...((await response.json()) as T[]));
+      query = this.nextPageQuery(response.headers);
+    }
+    return items;
+  }
+
+  /**
+   * Extract the query string of the next page from a `Link` header.
+   *
+   * Host and path of the link are ignored so that the access token is only sent to the configured instance.
+   *
+   * @param headers - Response headers of the current page.
+   * @returns The query string of the next page, or null when the current page is the last one.
+   */
+  private nextPageQuery(headers: Headers): string | null {
+    const nextUrl = /<([^>]*)>\s*;\s*rel="next"/.exec(headers.get('link') ?? '')?.[1];
+    return nextUrl?.split('?')[1] ?? null;
+  }
+
+  /**
+   * Convert permanent rejections of one alert kind into a sanitized per-kind availability result.
+   *
+   * Invalid credentials, rate limits, and temporary failures are rethrown to keep their normal failure and retry
+   * behavior.
    *
    * @param kind - Normalized alert kind being read.
    * @param read - Provider read operation for that alert kind.
@@ -530,15 +586,31 @@ export class GitHubActionsAdapter implements ProviderAdapter {
     try {
       return { alerts: await read(), availability: 'AVAILABLE', kind, reason: null };
     } catch (error) {
-      if (error instanceof ProviderRequestError && !error.rateLimited && [403, 404].includes(error.status))
-        return {
-          alerts: [],
-          availability: 'UNAVAILABLE',
-          kind,
-          reason: 'Provider permissions, features, or licensing do not allow this alert type.',
-        };
-      throw error;
+      if (!(error instanceof ProviderRequestError) || !this.isPermanentRejection(error)) throw error;
+      return {
+        alerts: [],
+        availability: 'UNAVAILABLE',
+        kind,
+        reason: [403, 404].includes(error.status)
+          ? 'Provider permissions, features, or licensing do not allow this alert type.'
+          : 'The provider rejected the request for this alert type.',
+      };
     }
+  }
+
+  /**
+   * Decide whether a failed request stays rejected on a retry and only concerns the requested resource.
+   *
+   * @param error - Provider failure to classify.
+   * @returns Whether the failure is a permanent client error unrelated to credentials and rate limits.
+   */
+  private isPermanentRejection(error: ProviderRequestError): boolean {
+    return (
+      !error.rateLimited &&
+      error.status >= 400 &&
+      error.status < 500 &&
+      !accountOrRetryableClientErrors.includes(error.status)
+    );
   }
 
   /**
