@@ -1510,6 +1510,11 @@
       "entry": "Selected entry"
     }
   },
+  "unavailable": {
+    "title": "ezRepo is temporarily unavailable",
+    "description": "ezRepo does not answer at the moment. This page stays open, so you can try again shortly.",
+    "retry": "Try again"
+  },
   "databaseUpdate": {
     "title": "Database update missing",
     "description": "ezRepo cannot load data until its database is updated. Please contact an administrator.",

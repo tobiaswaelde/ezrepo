@@ -1510,6 +1510,11 @@
       "entry": "Entrée sélectionnée"
     }
   },
+  "unavailable": {
+    "title": "ezRepo est temporairement indisponible",
+    "description": "ezRepo ne répond pas pour le moment. Cette page reste ouverte pour que vous puissiez réessayer dans un instant.",
+    "retry": "Réessayer"
+  },
   "databaseUpdate": {
     "title": "Mise à jour de la base de données manquante",
     "description": "ezRepo ne peut pas charger de données tant que la base de données n’est pas à jour. Contactez un administrateur.",

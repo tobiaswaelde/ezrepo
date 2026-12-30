@@ -1510,6 +1510,11 @@
       "entry": "Voce selezionata"
     }
   },
+  "unavailable": {
+    "title": "ezRepo non è temporaneamente disponibile",
+    "description": "ezRepo non risponde in questo momento. Questa pagina resta aperta, così puoi riprovare tra poco.",
+    "retry": "Riprova"
+  },
   "databaseUpdate": {
     "title": "Aggiornamento del database mancante",
     "description": "ezRepo non può caricare i dati finché il database non viene aggiornato. Contatta un amministratore.",

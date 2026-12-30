@@ -1510,6 +1510,11 @@
       "entry": "Wybrany wpis"
     }
   },
+  "unavailable": {
+    "title": "ezRepo jest chwilowo niedostępne",
+    "description": "ezRepo w tej chwili nie odpowiada. Ta strona pozostaje otwarta, aby można było za chwilę spróbować ponownie.",
+    "retry": "Spróbuj ponownie"
+  },
   "databaseUpdate": {
     "title": "Brak aktualizacji bazy danych",
     "description": "ezRepo nie może wczytać danych, dopóki baza danych nie zostanie zaktualizowana. Skontaktuj się z administratorem.",
