@@ -51,4 +51,5 @@ Open **Notifications** > **Delivery history** as a system administrator. It show
 and why it failed. Send a test from the channel list. A channel with a digest sends its messages
 [later](./notifications#delivery-and-digests).
 
-For browser push, see [Problems with browser push](./notifications#problems-with-browser-push).
+For the reasons, see [Problems with a destination](./notifications#problems-with-a-destination). For browser push, see
+[Problems with browser push](./notifications#problems-with-browser-push).

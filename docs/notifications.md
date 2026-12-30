@@ -80,6 +80,23 @@ is write-only in the API and never returned to the web application, logs, delive
 Editing a channel preserves its existing destination unless **Replace destination configuration** is selected.
 Changing a channel type requires deleting and recreating the channel.
 
+### Problems with a destination
+
+A failed test shows the reason. **Delivery history** and the log of the API contain the same reason. If the service
+returned a status code, it follows in parentheses.
+
+| Reason                                    | Solution                                                                          |
+| ----------------------------------------- | --------------------------------------------------------------------------------- |
+| The service rejected the credentials      | Replace the token or password                                                     |
+| The service did not find the recipient    | Check the chat ID, topic, or address. A Telegram user must write to the bot first |
+| The service does not allow this message   | Give the token or bot the permission to send, or add the bot to the chat          |
+| The service received too many messages    | Try again later or use a digest                                                   |
+| The service is not reachable              | Check the server address, DNS, and firewall of the API                            |
+| The service did not respond in time       | Check the service and try again                                                   |
+| The destination of the channel is invalid | Select **Replace destination configuration** and enter it again                   |
+
+ezRepo never stores or logs the output of Apprise, because it can contain tokens.
+
 ## Browser push
 
 Browser push shows notifications of ezRepo in the browser, even when no page of ezRepo is open. It is a native transport

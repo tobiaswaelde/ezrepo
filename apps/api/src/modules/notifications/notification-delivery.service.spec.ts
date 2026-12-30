@@ -1,11 +1,16 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { execFile } from 'node:child_process';
+
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 
 import { NotificationDeliveryStatus } from '../../generated/prisma/client.js';
 import type { JobRunnerService } from '../../jobs/job-runner.service.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
-import type { AppriseNotificationAdapter } from './apprise-notification.adapter.js';
+import { AppriseDeliveryError } from './apprise-delivery-error.js';
+import { AppriseNotificationAdapter } from './apprise-notification.adapter.js';
 import type { BrowserPushService } from './browser-push.service.js';
 import { NotificationDeliveryService, notificationRetryDelayMs } from './notification-delivery.service.js';
+
+jest.mock('node:child_process', () => ({ execFile: jest.fn() }));
 
 describe('NotificationDeliveryService', () => {
   it('uses bounded exponential retry delays', () => {
@@ -50,7 +55,7 @@ describe('NotificationDeliveryService', () => {
       },
       notificationDeliveryAttempt: { createMany: jest.fn().mockResolvedValue(undefined) },
     };
-    const apprise = { send: jest.fn().mockRejectedValue(new Error('Apprise notification delivery failed.')) };
+    const apprise = { send: jest.fn().mockRejectedValue(new AppriseDeliveryError('CREDENTIALS_REJECTED', 401)) };
     const service = new NotificationDeliveryService(
       prisma as unknown as PrismaService,
       {} as JobRunnerService,
@@ -64,7 +69,7 @@ describe('NotificationDeliveryService', () => {
       data: [
         expect.objectContaining({
           attempt: 1,
-          error: 'Apprise notification delivery failed.',
+          error: 'The notification service rejected the credentials (401).',
           notificationChannelId: 'channel-a',
           notificationDeliveryId: 'delivery-a',
         }),
@@ -74,6 +79,61 @@ describe('NotificationDeliveryService', () => {
       data: expect.objectContaining({ status: NotificationDeliveryStatus.PENDING }),
       where: { id: { in: ['delivery-a'] } },
     });
+  });
+
+  it.each([
+    [
+      'a rejected token',
+      `Failed to send Telegram notification to 987654321: Unauthorized, error=401.`,
+      'The notification service rejected the credentials (401).',
+    ],
+    ['an unknown failure', 'Something else happened.', 'Apprise notification delivery failed.'],
+  ])('stores and logs the same reason without a secret after %s', async (_case, warning, reason) => {
+    const url = 'tgram://123456789:SECRET-TOKEN/987654321';
+    const output = `2026-12-30 22:00:00,000 - DEBUG - POST URL: ${url}\n2026-12-30 22:00:00,000 - WARNING - ${warning}\n`;
+    const run = jest.mocked(execFile).mockImplementation(((...input: unknown[]) => {
+      const callback = input.at(-1) as (error: Error) => void;
+      callback(Object.assign(new Error(`Command failed: ${url}`), { code: 1, stderr: url, stdout: output }));
+    }) as never);
+    const logs = (['log', 'warn', 'error', 'debug'] as const).map((level) =>
+      jest.spyOn(Logger.prototype, level).mockImplementation(() => undefined),
+    );
+    const prisma = {
+      notificationDelivery: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            attempts: [],
+            createdAt: new Date('2026-12-30T22:00:00.000Z'),
+            id: 'delivery-a',
+            kind: 'TEST',
+            notificationChannel: { enabled: true, encryptedUrl: 'encrypted', id: 'channel-a', type: 'TELEGRAM' },
+          },
+        ]),
+        updateMany: jest.fn().mockResolvedValue(undefined),
+      },
+      notificationDeliveryAttempt: { createMany: jest.fn().mockResolvedValue(undefined) },
+    };
+    try {
+      await new NotificationDeliveryService(
+        prisma as unknown as PrismaService,
+        {} as JobRunnerService,
+        new AppriseNotificationAdapter({ decrypt: () => url } as never),
+        {} as BrowserPushService,
+      ).deliverPending(['delivery-a']);
+
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(run.mock.calls[0]![1])).not.toContain('SECRET-TOKEN');
+      const attempts = prisma.notificationDeliveryAttempt.createMany.mock.calls;
+      const updates = prisma.notificationDelivery.updateMany.mock.calls;
+      const messages = logs.flatMap((log) => log.mock.calls);
+      expect(attempts).toEqual([[{ data: [expect.objectContaining({ error: reason })] }]]);
+      expect(updates).toEqual([[expect.objectContaining({ data: expect.objectContaining({ finalError: reason }) })]]);
+      expect(messages).toEqual([[`Notification delivery delivery-a failed: ${reason}`]]);
+      expect(JSON.stringify([attempts, updates, messages])).not.toMatch(/SECRET-TOKEN|tgram|987654321/);
+    } finally {
+      run.mockReset();
+      logs.forEach((log) => log.mockRestore());
+    }
   });
 
   it('excludes browser devices that succeeded during an earlier retry attempt', async () => {

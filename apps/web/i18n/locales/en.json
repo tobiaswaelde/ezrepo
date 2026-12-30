@@ -763,6 +763,19 @@
       "deliveryMode": "Delivery",
       "digest": "Digest"
     },
+    "deliveryErrors": {
+      "channelDisabled": "The channel is disabled. Enable it first.",
+      "credentialsRejected": "The service rejected the credentials. Check the token or password.",
+      "invalidConfiguration": "The destination of the channel is invalid. Replace its configuration.",
+      "notAllowed": "The service does not allow this message. Check the permissions of the token or bot.",
+      "rateLimited": "The service received too many messages. Try again later.",
+      "recipientNotFound": "The service did not find the recipient. Check the chat ID, topic, or address.",
+      "rejected": "The service rejected the message.",
+      "serviceError": "The service reported an internal error. Try again later.",
+      "timeout": "The service did not respond in time.",
+      "unknown": "The delivery failed for an unknown reason.",
+      "unreachable": "The service is not reachable. Check the address and the network connection."
+    },
     "deliveryKinds": {
       "EVENT": "Event",
       "TEST": "Test",

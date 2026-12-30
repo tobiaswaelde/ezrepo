@@ -47,7 +47,12 @@
             <dd>@{{ delivery.requestedByUsername }}</dd>
           </div>
         </dl>
-        <UAlert v-if="delivery.finalError" color="error" variant="subtle" :description="delivery.finalError" />
+        <UAlert
+          v-if="delivery.finalError"
+          color="error"
+          variant="subtle"
+          :description="formatNotificationError(delivery.finalError)"
+        />
         <div>
           <h3 class="mb-2 font-semibold">{{ $t('notifications.historyView.attempts') }}</h3>
           <div class="divide-y divide-default rounded-lg border border-default">
@@ -59,7 +64,7 @@
               <div>
                 <p class="font-medium">{{ attempt.notificationChannelName }}</p>
                 <p v-if="attempt.deviceLabel" class="line-clamp-1 text-xs text-muted">{{ attempt.deviceLabel }}</p>
-                <p v-if="attempt.error" class="text-xs text-error">{{ attempt.error }}</p>
+                <p v-if="attempt.error" class="text-xs text-error">{{ formatNotificationError(attempt.error) }}</p>
               </div>
               <div class="shrink-0 text-right text-xs text-muted">
                 <p>{{ $t('notifications.historyView.attemptNumber', { count: attempt.attempt }) }}</p>
@@ -75,9 +80,11 @@
 
 <script setup lang="ts">
 import { defineModel, defineProps } from 'vue';
+import { useNotificationError } from '~/composables/app/notification-error';
 import { useDateTime } from '~/composables/use-date-time';
 import type { NotificationDelivery } from '~/types/api/resources';
 defineProps<{ delivery: NotificationDelivery | null }>();
 const open = defineModel<boolean>('open', { required: true });
 const { formatDateTime } = useDateTime();
+const { formatNotificationError } = useNotificationError();
 </script>

@@ -738,7 +738,7 @@
       "saveError": "The notification channel could not be saved.",
       "secretPreserved": "The existing write-only destination remains unchanged.",
       "test": "Send test notification",
-      "testFailure": "The test notification failed.",
+      "testFailure": "La notificación de prueba falló.",
       "testSuccess": "The test notification was delivered."
     },
     "columns": {
@@ -762,6 +762,19 @@
       "workflow": "Workflow",
       "deliveryMode": "Entrega",
       "digest": "Resumen"
+    },
+    "deliveryErrors": {
+      "channelDisabled": "El canal está desactivado. Actívalo primero.",
+      "credentialsRejected": "El servicio rechazó las credenciales. Comprueba el token o la contraseña.",
+      "invalidConfiguration": "El destino del canal no es válido. Sustituye su configuración.",
+      "notAllowed": "El servicio no permite este mensaje. Comprueba los permisos del token o del bot.",
+      "rateLimited": "El servicio recibió demasiados mensajes. Inténtalo más tarde.",
+      "recipientNotFound": "El servicio no encontró al destinatario. Comprueba el ID de chat, el tema o la dirección.",
+      "rejected": "El servicio rechazó el mensaje.",
+      "serviceError": "El servicio notificó un error interno. Inténtalo más tarde.",
+      "timeout": "El servicio no respondió a tiempo.",
+      "unknown": "La entrega falló por un motivo desconocido.",
+      "unreachable": "No se puede acceder al servicio. Comprueba la dirección y la conexión de red."
     },
     "deliveryKinds": {
       "EVENT": "Event",

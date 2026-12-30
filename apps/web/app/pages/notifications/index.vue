@@ -111,6 +111,7 @@ import { FilterFieldType, type FilterField, type SortingField } from '@querry-ki
 import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { useBrowserPush } from '~/composables/app/browser-push';
+import { useNotificationError } from '~/composables/app/notification-error';
 import { usePageErrors } from '~/composables/app/page-errors';
 import { addDialogName, useQueryDialog } from '~/composables/app/query-dialog';
 import { useTableGroups } from '~/composables/app/table-groups';
@@ -129,6 +130,7 @@ const api = useEzRepoApi();
 const auth = useAuthStore();
 const push = useBrowserPush();
 const { formatDateTime } = useDateTime();
+const { formatNotificationError } = useNotificationError();
 const { enumField } = useTableGroups();
 const { isPending, run: runPendingAction } = usePendingActions();
 const dialogOpen = useQueryDialog(addDialogName, {
@@ -245,6 +247,9 @@ async function testChannel(channel: NotificationChannel): Promise<void> {
     const { data } = await api.notificationChannels.test(channel.id);
     toast.add({
       color: data.status === 'DELIVERED' ? 'success' : 'error',
+      // The reasons of browser push belong to the devices and are part of the delivery history.
+      description:
+        data.finalError && channel.type !== 'BROWSER_PUSH' ? formatNotificationError(data.finalError) : undefined,
       title: t(
         data.status === 'DELIVERED' ? 'notifications.channels.testSuccess' : 'notifications.channels.testFailure',
       ),

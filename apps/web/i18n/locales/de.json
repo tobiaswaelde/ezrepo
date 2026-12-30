@@ -763,6 +763,19 @@
       "deliveryMode": "Zustellung",
       "digest": "Sammelmeldung"
     },
+    "deliveryErrors": {
+      "channelDisabled": "Der Kanal ist deaktiviert. Aktiviere ihn zuerst.",
+      "credentialsRejected": "Der Dienst hat die Zugangsdaten abgelehnt. Prüfe das Token oder Passwort.",
+      "invalidConfiguration": "Das Ziel des Kanals ist ungültig. Ersetze die Konfiguration.",
+      "notAllowed": "Der Dienst erlaubt diese Nachricht nicht. Prüfe die Berechtigungen des Tokens oder Bots.",
+      "rateLimited": "Der Dienst hat zu viele Nachrichten erhalten. Versuche es später erneut.",
+      "recipientNotFound": "Der Dienst hat den Empfänger nicht gefunden. Prüfe Chat-ID, Topic oder Adresse.",
+      "rejected": "Der Dienst hat die Nachricht abgelehnt.",
+      "serviceError": "Der Dienst hat einen internen Fehler gemeldet. Versuche es später erneut.",
+      "timeout": "Der Dienst hat nicht rechtzeitig geantwortet.",
+      "unknown": "Die Zustellung ist aus einem unbekannten Grund fehlgeschlagen.",
+      "unreachable": "Der Dienst ist nicht erreichbar. Prüfe die Adresse und die Netzwerkverbindung."
+    },
     "deliveryKinds": {
       "EVENT": "Ereignis",
       "TEST": "Test",

@@ -3,6 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { TestDatabaseService } from '../../prisma/test-database.service.js';
 import type { CredentialEncryptionService } from '../../security/credential-encryption.service.js';
 import { WorkflowFilterService } from '../repositories/workflow-filter.service.js';
+import { AppriseDeliveryError } from './apprise-delivery-error.js';
 import type { AppriseNotificationAdapter } from './apprise-notification.adapter.js';
 import type { BrowserPushService } from './browser-push.service.js';
 import { NotificationChannelUrlService } from './notification-channel-url.service.js';
@@ -154,7 +155,7 @@ describe('notification digest integration', () => {
     await openIssue(1);
     await openIssue(2);
     await makeDue();
-    send.mockRejectedValueOnce(new Error('Apprise notification delivery failed.'));
+    send.mockRejectedValueOnce(new AppriseDeliveryError());
 
     await deliveries.deliverPending();
     await deliveries.deliverPending();

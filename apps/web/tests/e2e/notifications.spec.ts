@@ -102,7 +102,7 @@ test('shows global channel events and system-wide delivery history', async ({ pa
                 createdAt: '2026-09-14T10:00:00Z',
                 deliveredAt: null,
                 deviceLabel: null,
-                error: 'Apprise notification delivery failed.',
+                error: 'The notification service rejected the credentials (401).',
                 id: 'attempt-1',
                 notificationChannelId: 'channel-1',
                 notificationChannelName: 'Operations',
@@ -112,7 +112,7 @@ test('shows global channel events and system-wide delivery history', async ({ pa
             createdAt: '2026-09-14T10:00:00Z',
             dueAt: '2026-09-14T11:00:00Z',
             eventType: 'WORKFLOW_RUN_FAILED',
-            finalError: 'The notification channel failed.',
+            finalError: 'The notification service rejected the credentials (401).',
             id: 'delivery-1',
             kind: 'EVENT',
             nextAttemptAt: null,
@@ -181,7 +181,7 @@ test('shows global channel events and system-wide delivery history', async ({ pa
   await expect(page.getByText('deploy-production')).toBeVisible();
   await page.getByRole('button', { name: 'View delivery details' }).click();
   await expect(page.getByRole('dialog', { name: 'Delivery details' })).toContainText(
-    'Apprise notification delivery failed.',
+    'The service rejected the credentials. Check the token or password. (401)',
   );
   await expect(page.getByRole('dialog', { name: 'Delivery details' })).toContainText('Digest');
   await page.setViewportSize({ height: 844, width: 390 });
@@ -262,3 +262,55 @@ test('creates and edits an hourly Telegram channel', async ({ page }) => {
   await page.getByRole('button', { name: 'Edit channel' }).click();
   await expect(editDialog.getByRole('combobox', { name: 'Send immediately from severity' })).toHaveText('Never');
 });
+
+for (const [locale, button, title, reason] of [
+  [
+    'en',
+    'Send test notification',
+    'The test notification failed.',
+    'The service rejected the credentials. Check the token or password. (401)',
+  ],
+  [
+    'de',
+    'Testbenachrichtigung senden',
+    'Die Testbenachrichtigung ist fehlgeschlagen.',
+    'Der Dienst hat die Zugangsdaten abgelehnt. Prüfe das Token oder Passwort. (401)',
+  ],
+] as const) {
+  test(`shows why a test notification failed (${locale})`, async ({ context, page, baseURL }) => {
+    await context.addCookies([{ name: 'ezrepo-locale', url: baseURL!, value: locale }]);
+    await mockShell(page);
+    await page.route('**/api/v1/notification-channels/query**', (route) =>
+      route.fulfill({
+        json: {
+          items: [
+            {
+              browserRecipients: [],
+              canManage: true,
+              deliveryMode: 'IMMEDIATE',
+              enabled: true,
+              eventSubscriptions: [],
+              id: 'channel-1',
+              name: 'Phone',
+              type: 'TELEGRAM',
+              updatedAt: '2026-12-27T10:00:00Z',
+              urlScheme: 'tgram',
+            },
+          ],
+          meta: pageMeta,
+        },
+      }),
+    );
+    await page.route('**/api/v1/notification-channels/channel-1/test', (route) =>
+      route.fulfill({
+        json: { finalError: 'The notification service rejected the credentials (401).', status: 'FAILED' },
+      }),
+    );
+
+    await page.goto('/notifications');
+    await page.getByRole('button', { name: button }).click();
+
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+    await expect(page.getByText(reason, { exact: true })).toBeVisible();
+  });
+}

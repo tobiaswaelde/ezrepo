@@ -738,7 +738,7 @@
       "saveError": "The notification channel could not be saved.",
       "secretPreserved": "The existing write-only destination remains unchanged.",
       "test": "Send test notification",
-      "testFailure": "The test notification failed.",
+      "testFailure": "La notification de test a échoué.",
       "testSuccess": "The test notification was delivered."
     },
     "columns": {
@@ -762,6 +762,19 @@
       "workflow": "Workflow",
       "deliveryMode": "Envoi",
       "digest": "Résumé"
+    },
+    "deliveryErrors": {
+      "channelDisabled": "Le canal est désactivé. Activez-le d’abord.",
+      "credentialsRejected": "Le service a refusé les identifiants. Vérifiez le jeton ou le mot de passe.",
+      "invalidConfiguration": "La destination du canal n’est pas valide. Remplacez sa configuration.",
+      "notAllowed": "Le service n’autorise pas ce message. Vérifiez les autorisations du jeton ou du bot.",
+      "rateLimited": "Le service a reçu trop de messages. Réessayez plus tard.",
+      "recipientNotFound": "Le service n’a pas trouvé le destinataire. Vérifiez l’ID de chat, le sujet ou l’adresse.",
+      "rejected": "Le service a refusé le message.",
+      "serviceError": "Le service a signalé une erreur interne. Réessayez plus tard.",
+      "timeout": "Le service n’a pas répondu à temps.",
+      "unknown": "L’envoi a échoué pour une raison inconnue.",
+      "unreachable": "Le service est injoignable. Vérifiez l’adresse et la connexion réseau."
     },
     "deliveryKinds": {
       "EVENT": "Event",
