@@ -447,4 +447,74 @@ describe('GitHubActionsAdapter security alerts', () => {
       { availability: 'UNAVAILABLE', kind: 'SECRET' },
     ]);
   });
+
+  it('reads every Dependabot alert through cursors without sending the page parameter', async () => {
+    const fetchFn = createAlertServer({
+      dependabot: (url) =>
+        url.searchParams.get('after') === 'cursor=='
+          ? new Response(JSON.stringify(dependabotAlerts(101, 200)), {
+              headers: { link: '<https://api.github.com/repositories/1/dependabot/alerts?before=x>; rel="prev"' },
+            })
+          : new Response(JSON.stringify(dependabotAlerts(1, 100)), {
+              headers: {
+                link:
+                  '<https://api.github.com/repositories/1/dependabot/alerts?before=x>; rel="prev", ' +
+                  '<https://attacker.test/alerts?per_page=100&after=cursor%3D%3D>; rel="next"',
+              },
+            }),
+    });
+
+    const [dependency] = await new GitHubActionsAdapter(fetchFn).listSecurityAlerts(context, repository);
+
+    expect(dependency).toMatchObject({ availability: 'AVAILABLE', kind: 'DEPENDENCY' });
+    expect(dependency!.alerts.map(({ providerAlertId }) => providerAlertId)).toEqual(
+      Array.from({ length: 200 }, (_, index) => String(index + 1)),
+    );
+    const urls = fetchFn.mock.calls.map(([url]) => url);
+    expect(urls.filter((url) => url.includes('/dependabot/'))).toEqual([
+      'https://api.github.com/repos/octo/ezrepo/dependabot/alerts?per_page=100',
+      'https://api.github.com/repos/octo/ezrepo/dependabot/alerts?per_page=100&after=cursor%3D%3D',
+    ]);
+    expect(urls.every((url) => new URL(url).host === 'api.github.com')).toBe(true);
+  });
+
+  it('accepts an empty Dependabot list and keeps page numbers for the other alert kinds', async () => {
+    const fetchFn = createAlertServer({});
+
+    await expect(new GitHubActionsAdapter(fetchFn).listSecurityAlerts(context, repository)).resolves.toMatchObject([
+      { alerts: [], availability: 'AVAILABLE', kind: 'DEPENDENCY' },
+      { alerts: [], availability: 'AVAILABLE', kind: 'CODE' },
+      { alerts: [], availability: 'AVAILABLE', kind: 'SECRET' },
+    ]);
+    expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
+      'https://api.github.com/repos/octo/ezrepo/dependabot/alerts?per_page=100',
+      'https://api.github.com/repos/octo/ezrepo/code-scanning/alerts?page=1&per_page=100',
+      'https://api.github.com/repos/octo/ezrepo/secret-scanning/alerts?page=1&per_page=100',
+    ]);
+  });
 });
+
+type AlertEndpoint = 'code-scanning' | 'dependabot' | 'secret-scanning';
+
+/** Answer alert requests by URL and reject `page` for Dependabot alerts like GitHub does. */
+function createAlertServer(handlers: Partial<Record<AlertEndpoint, (url: URL) => Response>>) {
+  return jest.fn((input: string) => {
+    const url = new URL(input);
+    const endpoint = url.pathname.split('/').at(-2) as AlertEndpoint;
+    if (endpoint === 'dependabot' && url.searchParams.has('page'))
+      return Promise.resolve(new Response(null, { status: 400 }));
+    return Promise.resolve(handlers[endpoint]?.(url) ?? new Response('[]'));
+  });
+}
+
+/** Create minimal Dependabot alerts with consecutive numbers. */
+function dependabotAlerts(first: number, last: number) {
+  return Array.from({ length: last - first + 1 }, (_, index) => ({
+    created_at: '2026-09-01T00:00:00Z',
+    dependency: { manifest_path: 'package.json', package: { ecosystem: 'npm', name: 'vite' } },
+    html_url: `https://github.test/dependabot/${first + index}`,
+    number: first + index,
+    state: 'open',
+    updated_at: '2026-09-02T00:00:00Z',
+  }));
+}

@@ -406,7 +406,7 @@ export class GitHubActionsAdapter implements ProviderAdapter {
     const base = `/repos/${repository.owner}/${repository.name}`;
     return Promise.all([
       this.readAlertKind('DEPENDENCY', () =>
-        this.listAlertPages<GitHubDependabotAlert>(context, `${base}/dependabot/alerts`).then((alerts) =>
+        this.listCursorPages<GitHubDependabotAlert>(context, `${base}/dependabot/alerts`).then((alerts) =>
           alerts.map((alert) => this.toDependabotAlert(alert)),
         ),
       ),
@@ -457,9 +457,24 @@ export class GitHubActionsAdapter implements ProviderAdapter {
    * @throws TypeError - When the provider request fails at the network layer.
    */
   private async request<T>(context: ProviderAccountContext, path: string): Promise<T> {
+    const response = await this.requestResponse(context, path);
+    return (await response.json()) as T;
+  }
+
+  /**
+   * Perform an authenticated read-only provider request and keep its headers available.
+   *
+   * @param context - Provider account credentials and instance configuration for this request.
+   * @param path - Provider API path relative to the configured instance.
+   * @returns The successful provider response.
+   * @throws ProviderRequestError - When a provider read fails, including rate limiting; status and retry metadata are
+   * preserved.
+   * @throws TypeError - When the provider request fails at the network layer.
+   */
+  private async requestResponse(context: ProviderAccountContext, path: string): Promise<Response> {
     const response = await this.fetchFn(this.url(context, path), { headers: this.headers(context) });
     if (!response.ok) throw providerRequestError('GitHub', response);
-    return (await response.json()) as T;
+    return response;
   }
 
   /**
@@ -513,6 +528,41 @@ export class GitHubActionsAdapter implements ProviderAdapter {
       if (result.length < 100) break;
     }
     return items;
+  }
+
+  /**
+   * Read a complete GitHub collection whose endpoint rejects the `page` parameter and only accepts cursors.
+   *
+   * @typeParam T - Provider record type preserved in the result.
+   * @param context - Provider account credentials and instance configuration.
+   * @param path - GitHub API path of the collection.
+   * @returns All records collected across provider pages.
+   * @throws ProviderRequestError - When a provider read fails, including rate limiting; status and retry metadata are
+   * preserved.
+   * @throws TypeError - When the provider request fails at the network layer.
+   */
+  private async listCursorPages<T>(context: ProviderAccountContext, path: string): Promise<T[]> {
+    const items: T[] = [];
+    let query: string | null = 'per_page=100';
+    while (query) {
+      const response = await this.requestResponse(context, `${path}?${query}`);
+      items.push(...((await response.json()) as T[]));
+      query = this.nextPageQuery(response.headers);
+    }
+    return items;
+  }
+
+  /**
+   * Extract the query string of the next page from a `Link` header.
+   *
+   * Host and path of the link are ignored so that the access token is only sent to the configured instance.
+   *
+   * @param headers - Response headers of the current page.
+   * @returns The query string of the next page, or null when the current page is the last one.
+   */
+  private nextPageQuery(headers: Headers): string | null {
+    const nextUrl = /<([^>]*)>\s*;\s*rel="next"/.exec(headers.get('link') ?? '')?.[1];
+    return nextUrl?.split('?')[1] ?? null;
   }
 
   /**
