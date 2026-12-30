@@ -37,7 +37,7 @@ No common blocking tasks.
 
 **Independent Test**: The GitHub adapter tests with one rejected alert type.
 
-- [ ] T002 [US2] Return `UNAVAILABLE` for permanent 4xx errors in `readAlertKind` in `apps/api/src/modules/providers/github/github-actions.adapter.ts`, and extend `apps/api/src/modules/providers/github/github-actions.adapter.spec.ts` and `apps/api/src/modules/providers/security-alert-sync.service.spec.ts`.
+- [x] T002 [US2] Return `UNAVAILABLE` for permanent 4xx errors in `readAlertKind` in `apps/api/src/modules/providers/github/github-actions.adapter.ts`, and extend `apps/api/src/modules/providers/github/github-actions.adapter.spec.ts` and `apps/api/src/modules/providers/security-alert-sync.service.spec.ts`.
   - Depends on: T001, because both change the same files. Requirements: FR-003, FR-004.
   - Acceptance: Tests show that 400 and 422 mark only one type as unavailable, also when a later page is rejected. 401, 408, 425, 429, 403 with a rate limit, 500, and network errors are still thrown. An unavailable type leaves stored alerts unchanged, sends no notification, and is returned as a warning.
 
@@ -45,7 +45,7 @@ No common blocking tasks.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T003 Run the automated checks of `specs/006-dependabot-alert-pagination/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/` with the Changesets CLI.
+- [x] T003 Run the automated checks of `specs/006-dependabot-alert-pagination/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/` with the Changesets CLI.
   - Depends on: T001, T002. Requirements: All.
   - Acceptance: All API tests that need no database, lint, and type check pass. `changeset status` lists the change. The check with a real GitHub account is reported as open.
 
