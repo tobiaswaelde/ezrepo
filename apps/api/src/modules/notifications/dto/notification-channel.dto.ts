@@ -183,7 +183,7 @@ export class NotificationChannelDto {
    * @param canManage - Whether administrative channel details may be exposed.
    * @returns The explicit public DTO projected from the supplied record.
    */
-  static fromModel(model: NotificationChannelWithRelations, canManage = false): NotificationChannelDto {
+  static fromModel(model: NotificationChannelWithRelations, canManage: boolean): NotificationChannelDto {
     return {
       id: model.id,
       name: model.name,
