@@ -54,7 +54,6 @@
     "actions": "Akcje",
     "addProvider": "Dodaj konto dostawcy",
     "addProviderDescription": "Połącz dostawcę przepływów pracy tylko do odczytu.",
-    "addRepository": "Dodaj repozytoria",
     "addRepositoryDescription": "Wyszukaj repozytoria przez skonfigurowanego dostawcę.",
     "description": "Znajdź strony, akcje, repozytoria, zgłoszenia, pull requesty i nie tylko.",
     "noResults": "Nie znaleziono wyników.",

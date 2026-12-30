@@ -54,7 +54,6 @@
     "actions": "Aktionen",
     "addProvider": "Anbieter-Konto hinzufügen",
     "addProviderDescription": "Verbinde einen schreibgeschützten Workflow-Anbieter.",
-    "addRepository": "Repositories hinzufügen",
     "addRepositoryDescription": "Finde Repositories über einen konfigurierten Anbieter.",
     "description": "Finde Seiten, Aktionen, Repositories, Issues, Pull Requests und mehr.",
     "noResults": "Keine Treffer gefunden.",

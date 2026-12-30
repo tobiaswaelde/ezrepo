@@ -54,7 +54,6 @@
     "actions": "Actions",
     "addProvider": "Add provider account",
     "addProviderDescription": "Connect a read-only workflow provider.",
-    "addRepository": "Add repositories",
     "addRepositoryDescription": "Discover repositories through a configured provider.",
     "description": "Find pages, actions, repositories, issues, pull requests, and more.",
     "noResults": "No results found.",

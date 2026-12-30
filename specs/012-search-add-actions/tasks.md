@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Enter the text of the button and the title of the dialog for all three add actions.
 
-- [ ] T001 [US1] Use the text of the button for the repository action and add the names of the button and the dialog as search terms in `apps/web/app/composables/app/command-palette.ts` and `apps/web/app/components/layout/command-palette.vue`. Remove `commandPalette.addRepository` from `apps/web/i18n/locales/*.json`, and extend `apps/web/tests/e2e/command-palette.spec.ts`.
+- [x] T001 [US1] Use the text of the button for the repository action and add the names of the button and the dialog as search terms in `apps/web/app/composables/app/command-palette.ts` and `apps/web/app/components/layout/command-palette.vue`. Remove `commandPalette.addRepository` from `apps/web/i18n/locales/*.json`, and extend `apps/web/tests/e2e/command-palette.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-002, FR-003, FR-004.
   - Acceptance: Tests find each of the three actions by its own name, the name of its button, and the title of its dialog, in English and in one other language where the names differ. Viewers still see none of them.
 

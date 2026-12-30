@@ -54,7 +54,6 @@
     "actions": "Azioni",
     "addProvider": "Aggiungi account provider",
     "addProviderDescription": "Collega un provider di workflow in sola lettura.",
-    "addRepository": "Aggiungi repository",
     "addRepositoryDescription": "Scopri repository tramite un provider configurato.",
     "description": "Trova pagine, azioni, repository, issue, pull request e altro.",
     "noResults": "Nessun risultato trovato.",

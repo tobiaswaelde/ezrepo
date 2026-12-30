@@ -54,7 +54,6 @@
     "actions": "Actions",
     "addProvider": "Ajouter un compte fournisseur",
     "addProviderDescription": "Connectez un fournisseur de workflows en lecture seule.",
-    "addRepository": "Ajouter des dépôts",
     "addRepositoryDescription": "Découvrez des dépôts via un fournisseur configuré.",
     "description": "Trouvez des pages, actions, dépôts, tickets, pull requests et plus encore.",
     "noResults": "Aucun résultat trouvé.",

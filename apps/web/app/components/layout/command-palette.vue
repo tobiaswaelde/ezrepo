@@ -126,12 +126,14 @@ const resultAnnouncement = computed(() => {
   return isSearching.value ? t('layout.searchLoading') : t('layout.searchResultCount', { count: resultCount.value });
 });
 
-/** Select the commands whose name or description contains the input, best matches first. */
+/** Select the commands whose name, description, or further names contain the input, best matches first. */
 function filterCommands(commands: CommandPaletteItem[]): CommandPaletteItem[] {
   const term = query.value.trim().toLocaleLowerCase();
   if (!term) return commands;
-  const matches = commands.filter(({ description, label }) =>
-    `${label} ${description ?? ''}`.toLocaleLowerCase().includes(term),
+  const matches = commands.filter(({ description, keywords, label }) =>
+    [label, description, ...((keywords as string[] | undefined) ?? [])].some((text) =>
+      text?.toLocaleLowerCase().includes(term),
+    ),
   );
   return rankSearchResults(
     matches,

@@ -54,7 +54,6 @@
     "actions": "Acciones",
     "addProvider": "Añadir cuenta de proveedor",
     "addProviderDescription": "Conecta un proveedor de flujos de trabajo de solo lectura.",
-    "addRepository": "Añadir repositorios",
     "addRepositoryDescription": "Descubre repositorios mediante un proveedor configurado.",
     "description": "Encuentra páginas, acciones, repositorios, incidencias, pull requests y más.",
     "noResults": "No se encontraron resultados.",

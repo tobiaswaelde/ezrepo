@@ -257,7 +257,7 @@ test('hides administrative results and actions from viewers', async ({ page }) =
   await expect(palette.getByRole('option', { name: 'Dashboard', exact: true })).toBeVisible();
   await expect(palette.getByText('Provider accounts', { exact: true })).toHaveCount(0);
   await expect(palette.getByText('Add provider account', { exact: true })).toHaveCount(0);
-  await expect(palette.getByText('Add repositories', { exact: true })).toHaveCount(0);
+  await expect(palette.getByText('Add repository', { exact: true })).toHaveCount(0);
   await expect(palette.getByText('Add notification channel', { exact: true })).toHaveCount(0);
   await expect(palette.getByRole('option', { name: 'Sign out' })).toBeVisible();
 
@@ -265,6 +265,11 @@ test('hides administrative results and actions from viewers', async ({ page }) =
   await expect(palette.getByText('No results found.')).toBeVisible();
   expect(requests).toHaveLength(4);
   expect(requests.some(({ pathname }) => pathname.endsWith('/provider-accounts'))).toBe(false);
+
+  for (const text of ['Add channel', 'Add repository']) {
+    await input.fill(text);
+    await expect(palette.getByText('No results found.')).toBeVisible();
+  }
 });
 
 test('keeps the shortcuts quiet in inputs and while another dialog is open', async ({ page }) => {
@@ -299,7 +304,7 @@ test('keeps the shortcuts quiet in inputs and while another dialog is open', asy
 
 const addDialogs = [
   { command: 'Add provider account', path: '/admin/providers', title: 'Add provider account' },
-  { command: 'Add repositories', path: '/repositories', title: 'Add repositories' },
+  { command: 'Add repository', path: '/repositories', title: 'Add repositories' },
   { command: 'Add notification channel', path: '/notifications', title: 'Add notification channel' },
 ];
 
@@ -343,6 +348,48 @@ for (const { command, path, title } of addDialogs) {
     await expect(page).not.toHaveURL(/dialog=/);
     await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+}
+
+const addActionNames = [
+  {
+    language: 'English',
+    names: {
+      'Add notification channel': ['Add notification channel', 'Add channel'],
+      'Add provider account': ['Add provider account', 'add provider'],
+      'Add repository': ['Add repository', 'Add repositories', 'add repo'],
+    },
+    search: 'Search',
+  },
+  {
+    language: 'Deutsch',
+    names: {
+      'Anbieter-Konto hinzufügen': ['Anbieter-Konto hinzufügen', 'Anbieter hinzufügen'],
+      'Benachrichtigungskanal hinzufügen': ['Benachrichtigungskanal hinzufügen', 'Kanal hinzufügen'],
+      'Repository hinzufügen': ['Repository hinzufügen', 'Repositories hinzufügen'],
+    },
+    search: 'Suche',
+  },
+];
+
+for (const { language, names, search } of addActionNames) {
+  test(`finds the add actions by the names of their buttons and dialogs in ${language}`, async ({ page }) => {
+    await mockWorkspace(page);
+    await page.goto('/');
+    const { palette: englishPalette, trigger } = searchParts(page);
+    await trigger.click();
+    await englishPalette.getByRole('option', { name: 'Change language' }).click();
+    await englishPalette.getByRole('option', { name: language }).click();
+    await page.getByRole('button', { name: search, exact: true }).click();
+    const palette = page.getByRole('dialog', { name: search });
+
+    for (const [action, terms] of Object.entries(names)) {
+      for (const term of terms) {
+        await palette.locator('input').fill(term);
+        await expect(palette.getByRole('option'), term).toHaveCount(1);
+        await expect(palette.getByRole('option'), term).toContainText(action);
+      }
+    }
   });
 }
 
