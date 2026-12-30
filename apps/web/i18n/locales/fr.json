@@ -54,7 +54,6 @@
     "actions": "Actions",
     "addProvider": "Ajouter un compte fournisseur",
     "addProviderDescription": "Connectez un fournisseur de workflows en lecture seule.",
-    "addRepository": "Ajouter des dépôts",
     "addRepositoryDescription": "Découvrez des dépôts via un fournisseur configuré.",
     "description": "Trouvez des pages, actions, dépôts, tickets, pull requests et plus encore.",
     "noResults": "Aucun résultat trouvé.",
@@ -1519,6 +1518,11 @@
       "channelOptions": "Destinataires et dépôts",
       "entry": "Entrée sélectionnée"
     }
+  },
+  "unavailable": {
+    "title": "ezRepo est temporairement indisponible",
+    "description": "ezRepo ne répond pas pour le moment. Cette page reste ouverte pour que vous puissiez réessayer dans un instant.",
+    "retry": "Réessayer"
   },
   "databaseUpdate": {
     "title": "Mise à jour de la base de données manquante",

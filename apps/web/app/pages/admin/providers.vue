@@ -107,7 +107,7 @@ import type { ColumnDefinition } from '~/types/table';
 type ProviderAccountRow = ProviderAccount & Record<string, unknown>;
 type ProviderTableColumn = ColumnDefinition<ProviderAccountRow> & { header: string; id: string };
 
-definePageMeta({ fullWidth: true });
+definePageMeta({ fullWidth: true, middleware: 'admin' });
 
 const { t } = useI18n();
 const { formatDateTime } = useDateTime();

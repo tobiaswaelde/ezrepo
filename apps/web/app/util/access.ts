@@ -6,7 +6,7 @@ type UserRole = AuthenticatedUser['role'];
 export type AccessLevel = 'MANAGER' | 'SIGNED_IN' | 'SYSTEM_ADMIN';
 
 /** Pages that need more than a signed-in user, including the pages below them. */
-const restrictedPages: Readonly<Record<string, AccessLevel>> = {
+export const restrictedPages: Readonly<Record<string, AccessLevel>> = {
   '/admin/providers': 'SYSTEM_ADMIN',
   '/admin/settings/authentication': 'SYSTEM_ADMIN',
   '/admin/settings/prompts': 'SYSTEM_ADMIN',

@@ -54,7 +54,6 @@
     "actions": "Akcje",
     "addProvider": "Dodaj konto dostawcy",
     "addProviderDescription": "Połącz dostawcę przepływów pracy tylko do odczytu.",
-    "addRepository": "Dodaj repozytoria",
     "addRepositoryDescription": "Wyszukaj repozytoria przez skonfigurowanego dostawcę.",
     "description": "Znajdź strony, akcje, repozytoria, zgłoszenia, pull requesty i nie tylko.",
     "noResults": "Nie znaleziono wyników.",
@@ -1519,6 +1518,11 @@
       "channelOptions": "Odbiorcy i repozytoria",
       "entry": "Wybrany wpis"
     }
+  },
+  "unavailable": {
+    "title": "ezRepo jest chwilowo niedostępne",
+    "description": "ezRepo w tej chwili nie odpowiada. Ta strona pozostaje otwarta, aby można było za chwilę spróbować ponownie.",
+    "retry": "Spróbuj ponownie"
   },
   "databaseUpdate": {
     "title": "Brak aktualizacji bazy danych",

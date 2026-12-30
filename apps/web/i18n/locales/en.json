@@ -54,7 +54,6 @@
     "actions": "Actions",
     "addProvider": "Add provider account",
     "addProviderDescription": "Connect a read-only workflow provider.",
-    "addRepository": "Add repositories",
     "addRepositoryDescription": "Discover repositories through a configured provider.",
     "description": "Find pages, actions, repositories, issues, pull requests, and more.",
     "noResults": "No results found.",
@@ -1519,6 +1518,11 @@
       "channelOptions": "Recipients and repositories",
       "entry": "Selected entry"
     }
+  },
+  "unavailable": {
+    "title": "ezRepo is temporarily unavailable",
+    "description": "ezRepo does not answer at the moment. This page stays open, so you can try again shortly.",
+    "retry": "Try again"
   },
   "databaseUpdate": {
     "title": "Database update missing",

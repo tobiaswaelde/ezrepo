@@ -54,7 +54,6 @@
     "actions": "Aktionen",
     "addProvider": "Anbieter-Konto hinzufügen",
     "addProviderDescription": "Verbinde einen schreibgeschützten Workflow-Anbieter.",
-    "addRepository": "Repositories hinzufügen",
     "addRepositoryDescription": "Finde Repositories über einen konfigurierten Anbieter.",
     "description": "Finde Seiten, Aktionen, Repositories, Issues, Pull Requests und mehr.",
     "noResults": "Keine Treffer gefunden.",
@@ -1519,6 +1518,11 @@
       "channelOptions": "Empfänger und Repositories",
       "entry": "Ausgewählter Eintrag"
     }
+  },
+  "unavailable": {
+    "title": "ezRepo ist vorübergehend nicht verfügbar",
+    "description": "ezRepo antwortet gerade nicht. Diese Seite bleibt geöffnet, damit du es gleich noch einmal versuchen kannst.",
+    "retry": "Erneut versuchen"
   },
   "databaseUpdate": {
     "title": "Datenbank-Update fehlt",

@@ -106,7 +106,7 @@ type UserRole = User['role'];
 type UserRow = User & Record<string, unknown>;
 type UserTableColumn = ColumnDefinition<UserRow> & { header: string; id: string };
 
-definePageMeta({ fullWidth: true });
+definePageMeta({ fullWidth: true, middleware: 'admin' });
 
 const { t } = useI18n();
 const { formatDateTime } = useDateTime();

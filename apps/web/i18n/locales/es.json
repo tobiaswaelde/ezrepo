@@ -54,7 +54,6 @@
     "actions": "Acciones",
     "addProvider": "Añadir cuenta de proveedor",
     "addProviderDescription": "Conecta un proveedor de flujos de trabajo de solo lectura.",
-    "addRepository": "Añadir repositorios",
     "addRepositoryDescription": "Descubre repositorios mediante un proveedor configurado.",
     "description": "Encuentra páginas, acciones, repositorios, incidencias, pull requests y más.",
     "noResults": "No se encontraron resultados.",
@@ -1519,6 +1518,11 @@
       "channelOptions": "Destinatarios y repositorios",
       "entry": "Entrada seleccionada"
     }
+  },
+  "unavailable": {
+    "title": "ezRepo no está disponible temporalmente",
+    "description": "ezRepo no responde en este momento. Esta página permanece abierta para que puedas volver a intentarlo en breve.",
+    "retry": "Reintentar"
   },
   "databaseUpdate": {
     "title": "Falta la actualización de la base de datos",

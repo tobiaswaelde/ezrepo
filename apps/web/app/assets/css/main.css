@@ -12,6 +12,20 @@
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Only the utility classes for text use this color. Backgrounds, borders, and charts keep the brighter `warning`. */
+@theme inline {
+  --text-color-warning: var(--ui-text-warning);
+}
+
+/* Yellow text needs a dark shade to be readable on the light backgrounds of alerts and badges. */
+:root {
+  --ui-text-warning: var(--ui-color-warning-800);
+}
+
+.dark {
+  --ui-text-warning: var(--ui-warning);
+}
+
 html,
 body,
 #__nuxt {

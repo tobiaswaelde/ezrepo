@@ -41,6 +41,8 @@
             <UAlert
               v-if="!providerAccountsLoading && !providerAccountsError && providerOptions.length === 0"
               color="warning"
+              icon="i-lucide-triangle-alert"
+              variant="subtle"
               :title="$t('repositories.noEnabledProviders')"
             />
           </div>

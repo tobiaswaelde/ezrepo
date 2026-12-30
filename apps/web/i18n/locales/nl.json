@@ -54,7 +54,6 @@
     "actions": "Acties",
     "addProvider": "Provideraccount toevoegen",
     "addProviderDescription": "Koppel een alleen-lezen workflowprovider.",
-    "addRepository": "Repositories toevoegen",
     "addRepositoryDescription": "Vind repositories via een geconfigureerde provider.",
     "description": "Vind pagina’s, acties, repositories, issues, pull requests en meer.",
     "noResults": "Geen resultaten gevonden.",
@@ -1519,6 +1518,11 @@
       "channelOptions": "Ontvangers en repositories",
       "entry": "Geselecteerd item"
     }
+  },
+  "unavailable": {
+    "title": "ezRepo is tijdelijk niet beschikbaar",
+    "description": "ezRepo antwoordt op dit moment niet. Deze pagina blijft geopend, zodat je het zo meteen opnieuw kunt proberen.",
+    "retry": "Opnieuw proberen"
   },
   "databaseUpdate": {
     "title": "Database-update ontbreekt",

@@ -54,7 +54,6 @@
     "actions": "Azioni",
     "addProvider": "Aggiungi account provider",
     "addProviderDescription": "Collega un provider di workflow in sola lettura.",
-    "addRepository": "Aggiungi repository",
     "addRepositoryDescription": "Scopri repository tramite un provider configurato.",
     "description": "Trova pagine, azioni, repository, issue, pull request e altro.",
     "noResults": "Nessun risultato trovato.",
@@ -1519,6 +1518,11 @@
       "channelOptions": "Destinatari e repository",
       "entry": "Voce selezionata"
     }
+  },
+  "unavailable": {
+    "title": "ezRepo non è temporaneamente disponibile",
+    "description": "ezRepo non risponde in questo momento. Questa pagina resta aperta, così puoi riprovare tra poco.",
+    "retry": "Riprova"
   },
   "databaseUpdate": {
     "title": "Aggiornamento del database mancante",

@@ -35,13 +35,16 @@ describe('Notification channel delivery settings', () => {
   });
 
   it('exposes the delivery settings without the encrypted destination', () => {
-    const dto = NotificationChannelDto.fromModel({
-      deliveryMode: 'HOURLY',
-      encryptedUrl: 'encrypted-url',
-      eventSubscriptions: [],
-      recipients: [],
-      urgentSeverity: 'CRITICAL',
-    } as never);
+    const dto = NotificationChannelDto.fromModel(
+      {
+        deliveryMode: 'HOURLY',
+        encryptedUrl: 'encrypted-url',
+        eventSubscriptions: [],
+        recipients: [],
+        urgentSeverity: 'CRITICAL',
+      } as never,
+      false,
+    );
     expect(dto).toMatchObject({ deliveryMode: 'HOURLY', urgentSeverity: 'CRITICAL' });
     expect(JSON.stringify(dto)).not.toContain('encrypted-url');
   });

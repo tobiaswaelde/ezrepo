@@ -130,7 +130,7 @@ test.describe('wide screens', () => {
     const text = await page.getByText(title, { exact: true }).evaluate((element) => getComputedStyle(element).color);
     const theme = await page.evaluate((name) => {
       const probe = document.body.appendChild(document.createElement('span'));
-      probe.style.color = `var(--ui-${name})`;
+      probe.style.color = name === 'warning' ? 'var(--ui-text-warning)' : `var(--ui-${name})`;
       const value = getComputedStyle(probe).color;
       probe.remove();
       return value;
