@@ -2,19 +2,32 @@ import { computed, ref } from 'vue';
 
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 
+/** Reason why browser push cannot be used, or `READY`. */
+export type BrowserPushState =
+  'INSECURE_CONNECTION' | 'LOADING' | 'LOAD_ERROR' | 'NOT_CONFIGURED' | 'READY' | 'UNSUPPORTED_BROWSER';
+
 /** Manage the authenticated user's PushSubscription for the current browser. */
 export function useBrowserPush() {
   const api = useEzRepoApi();
-  const available = ref(false);
-  const currentDeviceEnabled = ref(false);
-  const error = ref(false);
   const loadError = ref(false);
-  const loading = ref(false);
-  const publicKey = ref<string | null>(null);
+  const loaded = ref(false);
+  const available = ref(false);
   const subscriptionCount = ref(0);
   const supported = computed(
     () => import.meta.client && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
   );
+  /** Browsers hide the service worker on insecure pages, so the connection is checked before the support. */
+  const state = computed<BrowserPushState>(() => {
+    if (loadError.value) return 'LOAD_ERROR';
+    if (!loaded.value) return 'LOADING';
+    if (!available.value) return 'NOT_CONFIGURED';
+    if (!window.isSecureContext) return 'INSECURE_CONNECTION';
+    return supported.value ? 'READY' : 'UNSUPPORTED_BROWSER';
+  });
+  const currentDeviceEnabled = ref(false);
+  const error = ref(false);
+  const loading = ref(false);
+  const publicKey = ref<string | null>(null);
 
   async function registration(): Promise<ServiceWorkerRegistration> {
     return (
@@ -24,23 +37,24 @@ export function useBrowserPush() {
 
   /** Refresh server availability and the current browser's local subscription state. */
   async function refresh(): Promise<void> {
-    loadError.value = false;
     try {
       const { data } = await api.browserPush.status();
       available.value = data.available;
       publicKey.value = data.publicKey;
       subscriptionCount.value = data.subscriptionCount;
-      if (supported.value && available.value)
-        currentDeviceEnabled.value = Boolean(await (await registration()).pushManager.getSubscription());
-      else currentDeviceEnabled.value = false;
+      loaded.value = true;
+      loadError.value = false;
     } catch {
       loadError.value = true;
+      return;
     }
+    currentDeviceEnabled.value =
+      state.value === 'READY' && Boolean(await (await registration()).pushManager.getSubscription());
   }
 
   /** Request permission and register the current browser under the current user. */
   async function enable(): Promise<void> {
-    if (!supported.value || !available.value || !publicKey.value) return;
+    if (state.value !== 'READY' || !publicKey.value) return;
     loading.value = true;
     error.value = false;
     try {
@@ -91,8 +105,8 @@ export function useBrowserPush() {
     loadError,
     loading,
     refresh,
+    state,
     subscriptionCount,
-    supported,
   };
 }
 

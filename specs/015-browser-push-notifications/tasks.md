@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Open the page without VAPID keys, with a failed status request, over HTTP, and in a browser without push support.
 
-- [ ] T001 [US1] Show the state in `apps/web/app/components/modules/notifications/browser-push-card.vue`, determine it in `apps/web/app/composables/app/browser-push.ts`, add the texts to all locale files, and cover it in `apps/web/tests/e2e/browser-push.spec.ts`.
+- [x] T001 [US1] Show the state in `apps/web/app/components/modules/notifications/browser-push-card.vue`, determine it in `apps/web/app/composables/app/browser-push.ts`, add the texts to all locale files, and cover it in `apps/web/tests/e2e/browser-push.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-002, FR-014.
   - Acceptance: The tests cover all four reasons and the normal state for administrators and other users. Screenshots in light and dark mode at 1280 and 360 pixels are checked.
 

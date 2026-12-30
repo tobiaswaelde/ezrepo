@@ -888,6 +888,14 @@
       "disable": "Disable on this device",
       "enable": "Enable on this device",
       "error": "Browser notifications could not be updated.",
+      "setUp": "How to set it up",
+      "states": {
+        "INSECURE_CONNECTION": "Browser notifications need a secure connection. Open ezRepo with an HTTPS address.",
+        "LOAD_ERROR": "The status of browser notifications could not be loaded.",
+        "NOT_CONFIGURED": "Browser notifications are not set up yet. Please contact an administrator.",
+        "NOT_CONFIGURED_ADMIN": "The API has no keys for browser notifications. Set {variables} and recreate the API container.",
+        "UNSUPPORTED_BROWSER": "This browser does not support push notifications. On an iPhone or iPad, add ezRepo to the Home Screen first."
+      },
       "title": "Browser notifications",
       "unavailable": "Browser push unavailable"
     },
