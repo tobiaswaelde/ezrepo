@@ -9,7 +9,7 @@ export type McpAccessTokenStatus = 'ACTIVE' | 'EXPIRED' | 'REVOKED';
 /** Validated request for creating a user-owned MCP access token. */
 export class CreateMcpAccessTokenDto {
   @ApiProperty({ maxLength: 100, minLength: 1 })
-  @Transform(({ value }: { value: string }) => value.trim())
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MinLength(1)
   @MaxLength(100)
