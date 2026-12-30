@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.7.0
+
+### Minor Changes
+
+- c6349c5: Collapse the groups in the sidebar by default. Only the group of the current page is expanded, and a collapsed group shows the combined counter of its pages.
+
+### Patch Changes
+
+- 0319467: Open the dashboard instead of an error page when users without the administrator role open the address of the users or provider accounts page.
+- 13ed520: Explain why browser push is unavailable, repair outdated devices, and report browser push as delivered only when a device was reached.
+- 074c45a: Return the correct value of `canManage` when an administrator creates or updates a notification channel through the API.
+- 0e0ffe8: Synchronize GitHub repositories with Dependabot alerts again. If GitHub rejects one type of security alert, the other types and workflow runs are still synchronized.
+- e29fb0f: Show the reason why an approval is not possible yet as a warning in the inbox.
+- e29fb0f: Show the buttons and filter fields of the inbox in the default size on wide screens, and wrap the decision buttons when there is not enough space.
+- 9e20cc7: Answer requests with a repeated search term or a token name that is not text with a validation message instead of an internal error.
+- 8a315f6: Announce the switch for OIDC sign-in in the authentication settings with its name and description to screen readers.
+- 6f75ee9: Explain in the automation guide how to show the chats of the agent under their project in OpenChamber.
+- 1618cb4: Update the Query Kit tables to 4.3.4. The switches that show or hide table columns now have unique names for screen readers, and the fix for grouped tables comes from the released package instead of a local patch.
+- 7e48ccb: Make warning alerts, badges, and hints readable in light mode.
+- 189afce: Find the actions for adding a repository, provider account, or notification channel in the search by the text of their button too.
+- 3d413be: Describe the complete workflow in the built-in prompts for agents, so that they no longer need the coding-workflow skill.
+- f7afaec: Remove the update banner. New versions of the web application now take effect without a prompt, and open pages keep unsaved input.
+- 8d1e47a: Keep the opened page and offer to try again while ezRepo is temporarily unavailable, instead of opening the sign-in page.
+- 44142e7: Describe which tokens ezRepo and the n8n workflows need, how one token covers all repositories, and where to enter each one.
+
 ## 1.6.0
 
 ### Minor Changes
