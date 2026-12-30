@@ -1511,6 +1511,11 @@
       "entry": "Geselecteerd item"
     }
   },
+  "unavailable": {
+    "title": "ezRepo is tijdelijk niet beschikbaar",
+    "description": "ezRepo antwoordt op dit moment niet. Deze pagina blijft geopend, zodat je het zo meteen opnieuw kunt proberen.",
+    "retry": "Opnieuw proberen"
+  },
   "databaseUpdate": {
     "title": "Database-update ontbreekt",
     "description": "ezRepo kan geen gegevens laden totdat de database is bijgewerkt. Neem contact op met een beheerder.",

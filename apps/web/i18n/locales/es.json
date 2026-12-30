@@ -1511,6 +1511,11 @@
       "entry": "Entrada seleccionada"
     }
   },
+  "unavailable": {
+    "title": "ezRepo no está disponible temporalmente",
+    "description": "ezRepo no responde en este momento. Esta página permanece abierta para que puedas volver a intentarlo en breve.",
+    "retry": "Reintentar"
+  },
   "databaseUpdate": {
     "title": "Falta la actualización de la base de datos",
     "description": "ezRepo no puede cargar datos hasta que se actualice la base de datos. Ponte en contacto con un administrador.",

@@ -1511,6 +1511,11 @@
       "entry": "Ausgewählter Eintrag"
     }
   },
+  "unavailable": {
+    "title": "ezRepo ist vorübergehend nicht verfügbar",
+    "description": "ezRepo antwortet gerade nicht. Diese Seite bleibt geöffnet, damit du es gleich noch einmal versuchen kannst.",
+    "retry": "Erneut versuchen"
+  },
   "databaseUpdate": {
     "title": "Datenbank-Update fehlt",
     "description": "ezRepo kann keine Daten laden, bis die Datenbank aktualisiert ist. Bitte wende dich an die Administration.",

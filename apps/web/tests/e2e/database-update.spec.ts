@@ -124,17 +124,3 @@ test('shows the normal page after the update', async ({ page }) => {
   await expect(page.getByText('No matching work items.')).toBeVisible();
   await expect(page.locator('[data-page-error]')).toHaveCount(0);
 });
-
-test('keeps the session when the user cannot be loaded for a moment', async ({ page }) => {
-  await mockWorkspace(page);
-  let fail = true;
-  await page.route('**/api/v1/auth/me', (route) =>
-    fail ? route.fulfill({ json: {}, status: 500 }) : route.fallback(),
-  );
-  await page.goto('/issues');
-  await expect(page).toHaveURL(/\/auth\/signin$/);
-
-  fail = false;
-  await page.goto('/issues');
-  await expect(page.getByText('No matching work items.')).toBeVisible();
-});

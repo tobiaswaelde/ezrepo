@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Let the request for the current user fail with 429, open a page, let it succeed, and try again.
 
-- [ ] T001 [US1] Remember in `apps/web/app/store/auth.ts` that the session could not be checked, keep the address in `apps/web/app/middleware/{routing.global,admin,manager}.ts`, show `apps/web/app/components/layout/unavailable.vue` from `apps/web/app/app.vue`, add the texts to all locale files in `apps/web/i18n/locales`, and cover it in `apps/web/tests/e2e/unavailable.spec.ts` and `apps/web/tests/e2e/database-update.spec.ts`.
+- [x] T001 [US1] Remember in `apps/web/app/store/auth.ts` that the session could not be checked, keep the address in `apps/web/app/middleware/{routing.global,admin,manager}.ts`, show `apps/web/app/components/layout/unavailable.vue` from `apps/web/app/app.vue`, add the texts to all locale files in `apps/web/i18n/locales`, and cover it in `apps/web/tests/e2e/unavailable.spec.ts` and `apps/web/tests/e2e/database-update.spec.ts`.
   - Depends on: None. Requirements: FR-001 to FR-007.
   - Acceptance: The tests cover 429, 500, and a network error, both results of trying again, the loading state, 401, protected pages, and a failing setup status. They fail without the change. Screenshots in light and dark mode at 1280 and 360 pixels are checked.
 
