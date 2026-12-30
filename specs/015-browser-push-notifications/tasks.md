@@ -77,7 +77,7 @@ No common blocking tasks.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T007 Run `specs/015-browser-push-notifications/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/`.
+- [x] T007 Run `specs/015-browser-push-notifications/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/`.
   - Depends on: T001, T002, T003, T004, T005, T006. Requirements: All.
   - Acceptance: All listed checks pass. `changeset status` lists the change. Checks that could not run are reported.
 
