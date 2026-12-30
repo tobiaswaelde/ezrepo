@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Open every administration page as a viewer, a manager, and an administrator.
 
-- [ ] T001 [US1] Set `middleware: 'admin'` in `apps/web/app/pages/admin/users.vue` and `apps/web/app/pages/admin/providers.vue`, and add `apps/web/tests/e2e/page-access.spec.ts`.
+- [x] T001 [US1] Set `middleware: 'admin'` in `apps/web/app/pages/admin/users.vue` and `apps/web/app/pages/admin/providers.vue`, and add `apps/web/tests/e2e/page-access.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-002, FR-003.
   - Acceptance: The tests open all pages that `apps/web/app/util/access.ts` restricts to administrators, as a viewer and as a manager. Each ends on the dashboard, and no request for users or provider accounts is sent. An administrator still opens both pages.
 

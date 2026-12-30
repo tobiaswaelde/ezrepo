@@ -42,6 +42,7 @@ Both pages get the existing `admin` middleware. See [research.md](./research.md)
 | ------------------------------- | --------------------------------------------------- |
 | `app/pages/admin/users.vue`     | `middleware: 'admin'` in `definePageMeta`           |
 | `app/pages/admin/providers.vue` | `middleware: 'admin'` in `definePageMeta`           |
+| `app/util/access.ts`            | Exports the list of restricted pages for the test   |
 | `tests/e2e/page-access.spec.ts` | New test for all pages restricted to administrators |
 
 Paths are relative to `apps/web`. There are no text changes.
