@@ -318,6 +318,10 @@ in the isolated network: copy `openchamber.env.example` to `openchamber.env`, en
 other computers in your network, set `OPENCHAMBER_LISTEN` in the file `.env`, or use your reverse proxy. Do not publish it
 on the internet, because it offers a terminal.
 
+OpenChamber lists the chats of the agent under **In work**, not under their project. To see them in both places, open
+**Customize sections** in the sidebar and turn on **Also in projects** for **In work**. To move a single chat back to its
+project, select **Mark done** in its menu. This deletes nothing.
+
 OpenChamber shows only chats of OpenCode. To continue a chat of Claude Code or Codex, open a shell in the container, change
 to `/projects/<directory>.ezrepo/<folder of the issue>`, and run `claude --resume <ID>` or `codex resume <ID>`.
 
