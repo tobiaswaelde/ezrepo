@@ -44,13 +44,15 @@
         :title="$t('settings.oidc.saved')"
       />
 
-      <div class="flex items-center justify-between gap-4 rounded-md bg-elevated p-4" data-guide="oidc-enable">
-        <div>
-          <p class="font-medium">{{ $t('settings.oidc.enable') }}</p>
-          <p class="text-sm text-muted">{{ $t('settings.oidc.enableHelp') }}</p>
-        </div>
+      <UFormField
+        class="place-items-center gap-4 rounded-md bg-elevated p-4"
+        data-guide="oidc-enable"
+        orientation="horizontal"
+        :description="$t('settings.oidc.enableHelp')"
+        :label="$t('settings.oidc.enable')"
+      >
         <USwitch v-model="form.enabled" :disabled="saving" />
-      </div>
+      </UFormField>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <UFormField :label="$t('settings.oidc.providerName')">

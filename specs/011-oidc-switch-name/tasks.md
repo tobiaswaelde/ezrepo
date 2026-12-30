@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Read the name and the description of the switch from the accessibility tree.
 
-- [ ] T001 [US1] Connect the label and the help text to the switch in `apps/web/app/components/modules/settings/oidc-card.vue`, and extend `apps/web/tests/e2e/oidc.spec.ts`.
+- [x] T001 [US1] Connect the label and the help text to the switch in `apps/web/app/components/modules/settings/oidc-card.vue`, and extend `apps/web/tests/e2e/oidc.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-002, FR-003.
   - Acceptance: The test finds the switch by its role and name, checks its description, and changes it by selecting the label. Screenshots in light and dark mode are checked at a wide and a narrow width.
 
