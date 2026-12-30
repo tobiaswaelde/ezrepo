@@ -37,7 +37,7 @@ No common blocking tasks.
 
 **Independent Test**: Read the troubleshooting page and compare it with a measurement against the real API.
 
-- [ ] T002 [US2] Describe the message and the request limit in `docs/troubleshooting.md`.
+- [x] T002 [US2] Describe the message and the request limit in `docs/troubleshooting.md`.
   - Depends on: T001. Requirements: FR-008.
   - Acceptance: The text matches the measured behavior, and the documentation check passes.
 

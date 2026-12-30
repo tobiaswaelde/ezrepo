@@ -12,6 +12,18 @@ everything else stays usable. A part without data shows **Not available**.
 
 If the message stays, check the [health endpoint](./deployment#first-deployment) and the log of the API.
 
+## ezRepo is temporarily unavailable
+
+ezRepo could not check your session, so it shows this message instead of the page. You are not signed out. Wait a moment
+and select **Try again** to open the page.
+
+If the message stays, the API does not run, cannot be reached through the reverse proxy, or cannot reach its database. Check
+the [health endpoint](./deployment#first-deployment) and the log of the API.
+
+The message also appears when the API received too many requests. Each endpoint accepts 120 requests per minute from the
+same address and then answers with the status `429` for up to one minute. Opening a page sends only one to three requests to
+the same endpoint. Behind a reverse proxy, all users share this limit.
+
 ## Database update missing
 
 ezRepo was updated, but its database was not. No page loads data until the update is finished. System administrators see a
