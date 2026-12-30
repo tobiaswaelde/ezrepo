@@ -937,6 +937,8 @@ export interface NotificationDelivery {
 /** Browser-push feature availability and enrollment summary for the current user. */
 export interface BrowserPushStatus {
   available: boolean;
+  /** SHA-256 hash of each endpoint that is registered for the current user. */
+  endpointHashes: string[];
   publicKey: string | null;
   subscriptionCount: number;
 }

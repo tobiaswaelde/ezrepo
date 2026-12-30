@@ -50,3 +50,5 @@ state stays, check that the reverse proxy forwards `/socket.io/*` as shown in
 Open **Notifications** > **Delivery history** as a system administrator. It shows whether ezRepo tried to send the message
 and why it failed. Send a test from the channel list. A channel with a digest sends its messages
 [later](./notifications#delivery-and-digests).
+
+For browser push, see [Problems with browser push](./notifications#problems-with-browser-push).

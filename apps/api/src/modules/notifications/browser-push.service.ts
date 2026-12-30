@@ -1,15 +1,22 @@
 import { createHash } from 'node:crypto';
 
-import { BadRequestException, ForbiddenException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import * as webPush from 'web-push';
 
 import { ENV } from '../../config/env.js';
 import type { BrowserPushSubscription } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CredentialEncryptionService } from '../../security/credential-encryption.service.js';
-import type { RegisterBrowserPushSubscriptionDto } from './dto/browser-push.dto.js';
+import type { BrowserPushStatusDto, RegisterBrowserPushSubscriptionDto } from './dto/browser-push.dto.js';
 import { formatNotificationTitle, type NotificationContent } from './notification-channel-adapter.js';
 
+/** Outcome for one device. An expired subscription is neither delivered nor recorded as an attempt. */
 export interface BrowserPushDeliveryResult {
   delivered: boolean;
   error: string | null;
@@ -20,6 +27,7 @@ export interface BrowserPushDeliveryResult {
 /** Manages current-user browser subscriptions and native Web Push delivery. */
 @Injectable()
 export class BrowserPushService {
+  private readonly logger = new Logger(BrowserPushService.name);
   readonly available = Boolean(
     ENV.WEB_PUSH_VAPID_PUBLIC_KEY && ENV.WEB_PUSH_VAPID_PRIVATE_KEY && ENV.WEB_PUSH_VAPID_SUBJECT,
   );
@@ -39,13 +47,19 @@ export class BrowserPushService {
    * Return non-secret Web Push setup metadata for the current user.
    *
    * @param userId - Local user identifier targeted by the operation.
-   * @returns Push availability, the non-secret public key, and the user subscription count.
+   * @returns Push availability, the non-secret public key, and the devices of the user as endpoint hashes.
    */
-  async status(userId: string) {
+  async status(userId: string): Promise<BrowserPushStatusDto> {
+    const subscriptions = await this.prisma.browserPushSubscription.findMany({
+      orderBy: { createdAt: 'asc' },
+      select: { endpointHash: true },
+      where: { userId },
+    });
     return {
       available: this.available,
+      endpointHashes: subscriptions.map(({ endpointHash }) => endpointHash),
       publicKey: this.available ? ENV.WEB_PUSH_VAPID_PUBLIC_KEY : null,
-      subscriptionCount: await this.prisma.browserPushSubscription.count({ where: { userId } }),
+      subscriptionCount: subscriptions.length,
     };
   }
 
@@ -126,6 +140,8 @@ export class BrowserPushService {
   /**
    * Send one browser notification and retire subscriptions rejected as expired by the push provider.
    *
+   * Only the status or error code of a failure is logged and returned, because other details can contain the endpoint.
+   *
    * @param subscription - Persisted browser subscription with encrypted endpoint and keys.
    * @param payload - Notification content shared across delivery transports.
    * @returns The per-subscription delivery outcome and whether an attempt should be recorded.
@@ -163,17 +179,32 @@ export class BrowserPushService {
       );
       return { delivered: true, error: null, recordAttempt: true, subscriptionId: subscription.id };
     } catch (error) {
-      if (error instanceof webPush.WebPushError && [404, 410].includes(error.statusCode)) {
-        await this.prisma.browserPushSubscription.delete({ where: { id: subscription.id } });
-        return { delivered: true, error: null, recordAttempt: false, subscriptionId: subscription.id };
+      const statusCode = error instanceof webPush.WebPushError ? error.statusCode : null;
+      if (statusCode === 404 || statusCode === 410) {
+        this.logger.log(`Browser push subscription ${subscription.id} expired with status ${statusCode}.`);
+        await this.prisma.browserPushSubscription.deleteMany({ where: { id: subscription.id } });
+        return { delivered: false, error: null, recordAttempt: false, subscriptionId: subscription.id };
       }
+      const reason = statusCode === null ? this.errorCode(error) : `status ${statusCode}`;
+      this.logger.warn(`Browser push for subscription ${subscription.id} failed with ${reason}.`);
       return {
         delivered: false,
-        error: 'Browser push delivery failed.',
+        error: `Browser push delivery failed with ${reason}.`,
         recordAttempt: true,
         subscriptionId: subscription.id,
       };
     }
+  }
+
+  /**
+   * Name a failure without an answer of the push service by its code, such as ECONNREFUSED.
+   *
+   * @param error - Failure raised before the push service answered.
+   * @returns The error code, or a general description without details of the failure.
+   */
+  private errorCode(error: unknown): string {
+    const code = error instanceof Error && 'code' in error ? error.code : null;
+    return typeof code === 'string' && /^[A-Z0-9_]+$/.test(code) ? `code ${code}` : 'an unexpected error';
   }
 
   /**

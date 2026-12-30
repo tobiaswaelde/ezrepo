@@ -5,6 +5,11 @@ import { IsObject, IsUrl, MaxLength } from 'class-validator';
 export class BrowserPushStatusDto {
   @ApiProperty()
   available!: boolean;
+  @ApiProperty({
+    description: 'SHA-256 hash of each endpoint of the current user, so that a browser can recognize its own device.',
+    type: [String],
+  })
+  endpointHashes!: string[];
   @ApiPropertyOptional()
   publicKey!: string | null;
   @ApiProperty()

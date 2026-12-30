@@ -849,12 +849,21 @@
       "requestedBy": "Requested by"
     },
     "push": {
-      "description": "{count} browser devices are registered for your account.",
-      "disable": "Disable on this device",
-      "enable": "Enable on this device",
-      "error": "Browser notifications could not be updated.",
-      "title": "Browser notifications",
-      "unavailable": "Browser push unavailable"
+      "blocked": "Przeglądarka blokuje powiadomienia z ezRepo. Zezwól na nie w ustawieniach witryny w przeglądarce i spróbuj ponownie.",
+      "description": "Liczba przeglądarek zarejestrowanych na Twoim koncie: {count}.",
+      "disable": "Wyłącz na tym urządzeniu",
+      "enable": "Włącz na tym urządzeniu",
+      "error": "Nie udało się zaktualizować powiadomień przeglądarki.",
+      "setUp": "Jak to skonfigurować",
+      "states": {
+        "INSECURE_CONNECTION": "Powiadomienia przeglądarki wymagają bezpiecznego połączenia. Otwórz ezRepo pod adresem HTTPS.",
+        "LOAD_ERROR": "Nie udało się wczytać stanu powiadomień przeglądarki.",
+        "NOT_CONFIGURED": "Powiadomienia przeglądarki nie są jeszcze skonfigurowane. Skontaktuj się z administratorem.",
+        "NOT_CONFIGURED_ADMIN": "API nie ma kluczy do powiadomień przeglądarki. Ustaw {variables} i utwórz ponownie kontener API.",
+        "UNSUPPORTED_BROWSER": "Ta przeglądarka nie obsługuje powiadomień push. Na iPhonie lub iPadzie najpierw dodaj ezRepo do ekranu początkowego."
+      },
+      "title": "Powiadomienia przeglądarki",
+      "unavailable": "Powiadomienia push niedostępne"
     },
     "rulesView": {
       "add": "Add rule",

@@ -849,12 +849,21 @@
       "requestedBy": "Requested by"
     },
     "push": {
-      "description": "{count} browser devices are registered for your account.",
-      "disable": "Disable on this device",
-      "enable": "Enable on this device",
-      "error": "Browser notifications could not be updated.",
-      "title": "Browser notifications",
-      "unavailable": "Browser push unavailable"
+      "blocked": "Je browser blokkeert meldingen van ezRepo. Sta ze toe in de site-instellingen van de browser en probeer het opnieuw.",
+      "description": "{count} browsers zijn geregistreerd voor je account.",
+      "disable": "Uitschakelen op dit apparaat",
+      "enable": "Inschakelen op dit apparaat",
+      "error": "De browsermeldingen konden niet worden bijgewerkt.",
+      "setUp": "Zo stel je het in",
+      "states": {
+        "INSECURE_CONNECTION": "Browsermeldingen hebben een beveiligde verbinding nodig. Open ezRepo met een HTTPS-adres.",
+        "LOAD_ERROR": "De status van de browsermeldingen kon niet worden geladen.",
+        "NOT_CONFIGURED": "Browsermeldingen zijn nog niet ingesteld. Neem contact op met een beheerder.",
+        "NOT_CONFIGURED_ADMIN": "De API heeft geen sleutels voor browsermeldingen. Stel {variables} in en maak de API-container opnieuw aan.",
+        "UNSUPPORTED_BROWSER": "Deze browser ondersteunt geen pushmeldingen. Voeg ezRepo op een iPhone of iPad eerst toe aan het beginscherm."
+      },
+      "title": "Browsermeldingen",
+      "unavailable": "Pushmeldingen niet beschikbaar"
     },
     "rulesView": {
       "add": "Add rule",

@@ -849,12 +849,21 @@
       "requestedBy": "Requested by"
     },
     "push": {
-      "description": "{count} browser devices are registered for your account.",
-      "disable": "Disable on this device",
-      "enable": "Enable on this device",
-      "error": "Browser notifications could not be updated.",
-      "title": "Browser notifications",
-      "unavailable": "Browser push unavailable"
+      "blocked": "O seu navegador bloqueia as notificações do ezRepo. Permita-as nas definições do site no navegador e tente novamente.",
+      "description": "{count} navegadores estão registados na sua conta.",
+      "disable": "Desativar neste dispositivo",
+      "enable": "Ativar neste dispositivo",
+      "error": "Não foi possível atualizar as notificações do navegador.",
+      "setUp": "Como configurar",
+      "states": {
+        "INSECURE_CONNECTION": "As notificações do navegador precisam de uma ligação segura. Abra o ezRepo com um endereço HTTPS.",
+        "LOAD_ERROR": "Não foi possível carregar o estado das notificações do navegador.",
+        "NOT_CONFIGURED": "As notificações do navegador ainda não estão configuradas. Contacte um administrador.",
+        "NOT_CONFIGURED_ADMIN": "A API não tem chaves para as notificações do navegador. Defina {variables} e recrie o contentor da API.",
+        "UNSUPPORTED_BROWSER": "Este navegador não suporta notificações push. Num iPhone ou iPad, adicione primeiro o ezRepo ao ecrã principal."
+      },
+      "title": "Notificações do navegador",
+      "unavailable": "Notificações push indisponíveis"
     },
     "rulesView": {
       "add": "Add rule",

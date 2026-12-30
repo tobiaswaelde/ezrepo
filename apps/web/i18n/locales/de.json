@@ -883,10 +883,19 @@
       }
     },
     "push": {
+      "blocked": "Dein Browser blockiert Benachrichtigungen von ezRepo. Erlaube sie in den Website-Einstellungen des Browsers und versuche es erneut.",
       "description": "{count} Browser-Geräte sind für dein Konto registriert.",
       "disable": "Auf diesem Gerät deaktivieren",
       "enable": "Auf diesem Gerät aktivieren",
       "error": "Die Browser-Benachrichtigungen konnten nicht aktualisiert werden.",
+      "setUp": "So richtest du es ein",
+      "states": {
+        "INSECURE_CONNECTION": "Browser-Benachrichtigungen brauchen eine sichere Verbindung. Öffne ezRepo über eine HTTPS-Adresse.",
+        "LOAD_ERROR": "Der Status der Browser-Benachrichtigungen konnte nicht geladen werden.",
+        "NOT_CONFIGURED": "Browser-Benachrichtigungen sind noch nicht eingerichtet. Bitte wende dich an die Administration.",
+        "NOT_CONFIGURED_ADMIN": "Der API fehlen die Schlüssel für Browser-Benachrichtigungen. Setze {variables} und erstelle den API-Container neu.",
+        "UNSUPPORTED_BROWSER": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Füge ezRepo auf einem iPhone oder iPad zuerst zum Home-Bildschirm hinzu."
+      },
       "title": "Browser-Benachrichtigungen",
       "unavailable": "Browser-Push nicht verfügbar"
     },

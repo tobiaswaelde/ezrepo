@@ -79,7 +79,7 @@ async function mockApplication(page: Page): Promise<void> {
   await page.route('**/api/v1/notification-deliveries', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/v1/notification-deliveries/query**', (route) => route.fulfill({ json: emptyPage }));
   await page.route('**/api/v1/browser-push', (route) =>
-    route.fulfill({ json: { available: false, publicKey: null, subscriptionCount: 0 } }),
+    route.fulfill({ json: { available: false, endpointHashes: [], publicKey: null, subscriptionCount: 0 } }),
   );
 }
 

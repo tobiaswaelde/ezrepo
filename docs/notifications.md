@@ -82,20 +82,64 @@ Changing a channel type requires deleting and recreating the channel.
 
 ## Browser push
 
-Browser push is a native ezRepo transport and does not use Apprise. Configure all three variables to enable it:
+Browser push shows notifications of ezRepo in the browser, even when no page of ezRepo is open. It is a native transport
+and does not use Apprise.
 
-```dotenv
-WEB_PUSH_VAPID_PUBLIC_KEY=...
-WEB_PUSH_VAPID_PRIVATE_KEY=...
-WEB_PUSH_VAPID_SUBJECT=mailto:admin@example.com
-```
+### Set up browser push
 
-Generate the VAPID key pair with `npx web-push generate-vapid-keys`. The subject must be a `mailto:` or `https:`
-URI. If the variables are omitted, browser push is shown as unavailable.
+1. Generate a VAPID key pair:
 
-Each user explicitly enables push per browser with **Enable on this device** on the **Notifications** page. Subscription endpoints and keys are
-encrypted and deduplicated by a non-secret fingerprint. A browser-push channel belongs to its creator and sends to
-all browsers that creator has enabled. Expired subscriptions reported with HTTP 404 or 410 are removed.
+   ```bash
+   npx web-push generate-vapid-keys
+   ```
+
+2. Add all three variables to `.env`. The subject must be a `mailto:` or `https:` URI. The API does not start with only
+   some of them.
+
+   ```dotenv
+   WEB_PUSH_VAPID_PUBLIC_KEY=...
+   WEB_PUSH_VAPID_PRIVATE_KEY=...
+   WEB_PUSH_VAPID_SUBJECT=mailto:admin@example.com
+   ```
+
+3. Recreate the API container. A restart does not read the changed `.env`.
+
+   ```bash
+   docker compose up --detach --wait
+   ```
+
+4. Open ezRepo with its HTTPS address. Browsers allow push only over a secure connection, except on `localhost`.
+5. Select **Enable on this device** on the **Notifications** page and allow notifications in the browser.
+6. Add a channel of the type **Browser push**, select its recipients, and send a test from the channel list.
+
+The API sends the messages through the push service of each browser vendor, so it needs outgoing HTTPS connections.
+
+### Recipients and devices
+
+A browser push channel sends to the recipients that are selected in the channel, on every device that they have enabled.
+Each user enables push for each browser separately. On an iPhone or iPad, add ezRepo to the Home Screen first.
+
+A delivery counts as delivered only when at least one device was reached and no device failed. ezRepo removes a
+subscription when the push service reports it as expired.
+
+Endpoints and keys of the devices are encrypted. ezRepo identifies a device by a hash of its endpoint.
+
+### Problems with browser push
+
+| Message                                                       | Solution                                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| The API has no keys                                           | Set the three variables and recreate the API container             |
+| Browser notifications need a secure connection                | Open ezRepo with its HTTPS address                                 |
+| Your browser blocks notifications                             | Allow notifications for ezRepo in the site settings of the browser |
+| No browser push subscriptions are registered                  | At least one recipient has no enabled device                       |
+| All browser push subscriptions of the recipients have expired | Every recipient enables the device again                           |
+| Browser push delivery failed with status 401 or 403           | The keys have changed. Enable each device again                    |
+
+**Delivery history** shows the result of each attempt. The log of the API contains the status code of the push service, but
+no endpoints or keys.
+
+After a change of the VAPID keys, select **Enable on this device** again on each device. The page replaces the old
+subscription.
 
 ## Existing channels
 

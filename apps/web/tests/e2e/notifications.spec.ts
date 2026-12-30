@@ -25,7 +25,7 @@ async function mockShell(page: Page): Promise<void> {
   );
   await page.route('**/api/v1/dashboard/**', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/v1/browser-push', (route) =>
-    route.fulfill({ json: { available: false, publicKey: null, subscriptionCount: 0 } }),
+    route.fulfill({ json: { available: false, endpointHashes: [], publicKey: null, subscriptionCount: 0 } }),
   );
   await page.route('**/api/v1/notification-channels/manageable-repositories', (route) =>
     route.fulfill({ json: [{ id: 'repository-1', name: 'ezrepo', owner: 'tobiaswaelde' }] }),

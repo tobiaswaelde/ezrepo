@@ -1,49 +1,7 @@
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <div class="border-b border-default p-4 sm:px-6">
-      <UAlert
-        v-if="push.error.value"
-        class="mb-4"
-        color="error"
-        icon="i-lucide-circle-alert"
-        variant="subtle"
-        :title="$t('notifications.push.error')"
-      />
-      <UCard
-        data-guide="browser-push"
-        :ui="{ body: 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between' }"
-      >
-        <div class="flex min-w-0 items-start gap-3">
-          <UIcon class="mt-0.5 size-6 shrink-0 text-primary" name="i-lucide-monitor-smartphone" />
-          <div>
-            <p class="font-semibold">{{ $t('notifications.push.title') }}</p>
-            <p class="text-sm text-muted">
-              {{
-                $t('notifications.push.description', {
-                  count: push.subscriptionCount.value,
-                })
-              }}
-            </p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <CommonDocsLink area="browserPush" />
-          <UButton
-            color="neutral"
-            :disabled="!push.supported.value || !push.available.value"
-            :icon="push.currentDeviceEnabled.value ? 'i-lucide-bell-off' : 'i-lucide-bell-ring'"
-            :label="
-              !push.available.value
-                ? $t('notifications.push.unavailable')
-                : push.currentDeviceEnabled.value
-                  ? $t('notifications.push.disable')
-                  : $t('notifications.push.enable')
-            "
-            :loading="push.loading.value"
-            @click="push.currentDeviceEnabled.value ? push.disable() : push.enable()"
-          />
-        </div>
-      </UCard>
+      <ModulesNotificationsBrowserPushCard :push="push" />
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-2 border-b border-default p-3 sm:px-4">

@@ -849,12 +849,21 @@
       "requestedBy": "Requested by"
     },
     "push": {
-      "description": "{count} browser devices are registered for your account.",
-      "disable": "Disable on this device",
-      "enable": "Enable on this device",
-      "error": "Browser notifications could not be updated.",
-      "title": "Browser notifications",
-      "unavailable": "Browser push unavailable"
+      "blocked": "Votre navigateur bloque les notifications d’ezRepo. Autorisez-les dans les paramètres du site du navigateur, puis réessayez.",
+      "description": "{count} navigateurs sont enregistrés pour votre compte.",
+      "disable": "Désactiver sur cet appareil",
+      "enable": "Activer sur cet appareil",
+      "error": "Les notifications du navigateur n’ont pas pu être mises à jour.",
+      "setUp": "Comment les configurer",
+      "states": {
+        "INSECURE_CONNECTION": "Les notifications du navigateur nécessitent une connexion sécurisée. Ouvrez ezRepo avec une adresse HTTPS.",
+        "LOAD_ERROR": "L’état des notifications du navigateur n’a pas pu être chargé.",
+        "NOT_CONFIGURED": "Les notifications du navigateur ne sont pas encore configurées. Contactez un administrateur.",
+        "NOT_CONFIGURED_ADMIN": "L’API n’a pas de clés pour les notifications du navigateur. Définissez {variables} et recréez le conteneur de l’API.",
+        "UNSUPPORTED_BROWSER": "Ce navigateur ne prend pas en charge les notifications push. Sur un iPhone ou un iPad, ajoutez d’abord ezRepo à l’écran d’accueil."
+      },
+      "title": "Notifications du navigateur",
+      "unavailable": "Notifications push indisponibles"
     },
     "rulesView": {
       "add": "Add rule",
