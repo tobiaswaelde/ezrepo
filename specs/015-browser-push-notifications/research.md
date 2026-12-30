@@ -34,3 +34,9 @@
 - **Decision**: Send the message with `ServiceWorker.deliverPushMessage` to the production build.
 - **Rationale**: It runs the real service worker and shows a real notification without a connection to the push service of Google.
 - **Limit**: The way through the push service of a browser vendor has to be checked once in a real installation.
+
+## Check of the complete way
+
+- **Method**: A local API with VAPID keys sent a test and an issue event to a local HTTPS server in the role of the push service. The server decrypted the messages, and the production build in Chromium received them.
+- **Finding**: Both notifications appeared with title, text, and link. With 403, 410, and without a subscription, the delivery failed with the matching reason, and the log contained the status code but neither the endpoint nor the response.
+- **Limit**: Only the creation of the subscription by the push service of the browser vendor was replaced, because the test environment cannot reach it.

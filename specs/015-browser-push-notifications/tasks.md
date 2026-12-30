@@ -69,7 +69,7 @@ No common blocking tasks.
   - Depends on: None. Requirements: FR-012.
   - Acceptance: A push message shows the notification in Chromium. A click focuses an open page or opens a new one.
 
-- [ ] T006 [US4] Correct the recipients and describe the setup, the states, and typical failures in `docs/notifications.md` and `docs/troubleshooting.md`.
+- [x] T006 [US4] Correct the recipients and describe the setup, the states, and typical failures in `docs/notifications.md` and `docs/troubleshooting.md`.
   - Depends on: T001, T004. Requirements: FR-013.
   - Acceptance: The text matches the behavior, names HTTPS and the recreation of the container, and the documentation check passes.
 
