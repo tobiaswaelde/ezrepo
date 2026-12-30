@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Measure the contrast of warning texts and icons on pages with alerts, badges, buttons, and hints.
 
-- [ ] T001 [US1] Define a text color for warnings in `apps/web/app/assets/css/main.css`, and add `apps/web/tests/e2e/warning-contrast.spec.ts`.
+- [x] T001 [US1] Define a text color for warnings in `apps/web/app/assets/css/main.css`, and add `apps/web/tests/e2e/warning-contrast.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-002, FR-003, FR-004, FR-005.
   - Acceptance: The test measures the rendered colors on pages with an alert, badges, a button, and hints. It requires 4.5:1 for text and 3:1 for icons in both modes, and that the text color in dark mode is still the warning color. It fails without the change. Screenshots in both modes are checked.
 
