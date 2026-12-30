@@ -65,7 +65,7 @@ No common blocking tasks.
 
 **Independent Test**: Deliver a push message to the production build in a real browser and click the notification.
 
-- [ ] T005 [US4] Cover the `push` and `notificationclick` handlers of `apps/web/public/notification-sw.js` in `apps/web/tests/pwa/notifications.spec.ts` with the production build.
+- [x] T005 [US4] Cover the `push` and `notificationclick` handlers of `apps/web/public/notification-sw.js` in `apps/web/tests/pwa/notifications.spec.ts` with the production build.
   - Depends on: None. Requirements: FR-012.
   - Acceptance: A push message shows the notification in Chromium. A click focuses an open page or opens a new one.
 
