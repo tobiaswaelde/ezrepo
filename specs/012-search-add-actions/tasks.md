@@ -33,7 +33,7 @@ No common blocking tasks.
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T002 Run `specs/012-search-add-actions/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/`.
+- [x] T002 Run `specs/012-search-add-actions/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/`.
   - Depends on: T001. Requirements: All.
   - Acceptance: All listed checks pass. `changeset status` lists the change. Checks that could not run are reported.
 
