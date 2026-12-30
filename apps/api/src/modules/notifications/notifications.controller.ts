@@ -12,6 +12,7 @@ import type { AuthenticatedUser } from '../auth/types.js';
 import {
   CreateNotificationChannelDto,
   NotificationChannelDto,
+  type NotificationChannelWithRelations,
   NotificationRulePreviewDto,
   NotificationRulePreviewInputDto,
   UpdateNotificationChannelDto,
@@ -158,9 +159,7 @@ export class NotificationsController {
   @ApiOperation({ summary: 'List visible notification channels' })
   @ApiOkResponse({ type: NotificationChannelDto, isArray: true })
   async list(@Req() request: AuthenticatedRequest): Promise<NotificationChannelDto[]> {
-    return (await this.notifications.listChannels()).map((channel) =>
-      NotificationChannelDto.fromModel(channel, request.user.role === 'SYSTEM_ADMIN'),
-    );
+    return (await this.notifications.listChannels()).map((channel) => this.toDto(request.user, channel));
   }
 
   /**
@@ -181,7 +180,7 @@ export class NotificationsController {
     @Req() request: AuthenticatedRequest,
     @Body() input: CreateNotificationChannelDto,
   ): Promise<NotificationChannelDto> {
-    return NotificationChannelDto.fromModel(await this.notifications.createChannel(request.user, input));
+    return this.toDto(request.user, await this.notifications.createChannel(request.user, input));
   }
 
   /**
@@ -225,7 +224,7 @@ export class NotificationsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() input: UpdateNotificationChannelDto,
   ): Promise<NotificationChannelDto> {
-    return NotificationChannelDto.fromModel(await this.notifications.updateChannel(request.user, id, input));
+    return this.toDto(request.user, await this.notifications.updateChannel(request.user, id, input));
   }
 
   /**
@@ -243,5 +242,16 @@ export class NotificationsController {
   @ApiNoContentResponse()
   async remove(@Req() request: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.notifications.deleteChannel(request.user, id);
+  }
+
+  /**
+   * Map a channel together with the permission of the caller to manage it.
+   *
+   * @param user - Authenticated user receiving the channel.
+   * @param channel - Loaded channel with its subscriptions and recipients.
+   * @returns The public channel representation for this user.
+   */
+  private toDto(user: AuthenticatedUser, channel: NotificationChannelWithRelations): NotificationChannelDto {
+    return NotificationChannelDto.fromModel(channel, user.role === 'SYSTEM_ADMIN');
   }
 }

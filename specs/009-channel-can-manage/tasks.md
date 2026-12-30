@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Create, update, and list a channel as a system administrator and compare `canManage`.
 
-- [ ] T001 [US1] Pass the permission of the caller in `create`, `update`, and `list` of `apps/api/src/modules/notifications/notifications.controller.ts`, require it in `apps/api/src/modules/notifications/dto/notification-channel.dto.ts`, and add `apps/api/src/modules/notifications/notifications.controller.spec.ts`.
+- [x] T001 [US1] Pass the permission of the caller in `create`, `update`, and `list` of `apps/api/src/modules/notifications/notifications.controller.ts`, require it in `apps/api/src/modules/notifications/dto/notification-channel.dto.ts`, and add `apps/api/src/modules/notifications/notifications.controller.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-002, FR-003.
   - Acceptance: Tests show `true` for administrators after creating, updating, and listing, and `false` for viewers in the list. The type check rejects a call without the permission.
 
