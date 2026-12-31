@@ -60,7 +60,8 @@ A user clicks anywhere in a row to open its item, in every table whose items hav
 
 ### Edge Cases
 
-- A selected update is approved by somebody else or is no longer offered: it leaves the selection with the next refresh of its row.
+- A selected update is approved by somebody else: it leaves the selection with the next refresh of its row.
+- A selected update is no longer offered: it stays selected, because the table cannot tell this from a changed page or filter. Its approval fails with a message, and the other updates are approved.
 - Selected updates on other pages of the table or outside of a changed filter stay selected. The bar shows their number.
 - The column with the link is hidden: the row still opens the item.
 - Group rows still open and close their group.

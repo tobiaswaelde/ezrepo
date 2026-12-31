@@ -38,7 +38,7 @@ No tasks.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T005 Update `docs/guide`, run `specs/016-approve-updates-from-the-table/quickstart.md`, and add one Changeset.
+- [x] T005 Update `docs/guide`, run `specs/016-approve-updates-from-the-table/quickstart.md`, and add one Changeset.
   - Depends on: T001 to T004. Requirements: All.
   - Acceptance: All listed checks pass. Screenshots in light and dark mode at 1440 and 390 pixels are checked. Checks that could not run are reported.
 
