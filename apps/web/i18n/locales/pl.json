@@ -830,6 +830,14 @@
       "MEDIUM": "Średni lub wyższy",
       "NONE": "Nigdy"
     },
+    "eventGroups": {
+      "WORKFLOW_RUNS": "Uruchomienia workflow",
+      "PULL_REQUESTS": "Pull requesty",
+      "ISSUES": "Zgłoszenia",
+      "SECURITY_ALERTS": "Alerty bezpieczeństwa",
+      "PACKAGE_UPDATES": "Aktualizacje pakietów",
+      "INBOX": "Skrzynka"
+    },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
       "CODE_ALERT_RESOLVED": "Code scanning alert resolved",

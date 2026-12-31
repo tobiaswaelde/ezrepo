@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Open the dialog for a new channel and compare the headings and events with the specification.
 
-- [ ] T001 [US1] Define the groups in `apps/web/app/util/notification-event-groups.ts`, move the section with the events from `apps/web/app/components/modules/notifications/channel-dialog.vue` to `channel-events.vue` in the same folder, and add the headings to `apps/web/i18n/locales/*.json`. Cover the assignment in `apps/web/app/util/notification-event-groups.spec.ts` and the headings in `apps/web/tests/e2e/notifications.spec.ts`.
+- [x] T001 [US1] Define the groups in `apps/web/app/util/notification-event-groups.ts`, move the section with the events from `apps/web/app/components/modules/notifications/channel-dialog.vue` to `channel-events.vue` in the same folder, and add the headings to `apps/web/i18n/locales/*.json`. Cover the assignment in `apps/web/app/util/notification-event-groups.spec.ts` and the headings in `apps/web/tests/e2e/notifications.spec.ts`.
   - Depends on: None. Requirements: FR-001, FR-005, FR-007, FR-008.
   - Acceptance: Every event appears once, and a type check fails for an event without a group. Saving an unchanged channel sends the same events and filters.
 

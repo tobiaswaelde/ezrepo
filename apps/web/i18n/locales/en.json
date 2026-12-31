@@ -833,6 +833,14 @@
       "urgentSeverity": "Send immediately from severity",
       "urgentSeverityHelp": "Security alerts of at least this severity skip the digest. Exposed secrets without a severity count as high."
     },
+    "eventGroups": {
+      "WORKFLOW_RUNS": "Workflow runs",
+      "PULL_REQUESTS": "Pull requests",
+      "ISSUES": "Issues",
+      "SECURITY_ALERTS": "Security alerts",
+      "PACKAGE_UPDATES": "Package updates",
+      "INBOX": "Inbox"
+    },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
       "CODE_ALERT_RESOLVED": "Code scanning alert resolved",

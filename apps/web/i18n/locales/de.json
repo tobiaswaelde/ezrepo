@@ -833,6 +833,14 @@
       "urgentSeverity": "Sofort senden ab Schweregrad",
       "urgentSeverityHelp": "Sicherheitswarnungen ab diesem Schweregrad warten nicht auf die Sammelmeldung. Offengelegte Secrets ohne Schweregrad gelten als hoch."
     },
+    "eventGroups": {
+      "WORKFLOW_RUNS": "Workflow-Läufe",
+      "PULL_REQUESTS": "Pull Requests",
+      "ISSUES": "Issues",
+      "SECURITY_ALERTS": "Sicherheitswarnungen",
+      "PACKAGE_UPDATES": "Paket-Updates",
+      "INBOX": "Inbox"
+    },
     "events": {
       "CODE_ALERT_OPENED": "Code-Scanning-Warnung geöffnet",
       "CODE_ALERT_RESOLVED": "Code-Scanning-Warnung behoben",

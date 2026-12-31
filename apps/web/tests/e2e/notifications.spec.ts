@@ -161,6 +161,16 @@ test('shows global channel events and system-wide delivery history', async ({ pa
   await addChannel.click();
   const dialog = page.getByRole('dialog', { name: 'Add notification channel' });
   await expect(dialog.getByText('Events', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('heading', { level: 4 })).toHaveText([
+    'Workflow runs',
+    'Pull requests',
+    'Issues',
+    'Security alerts',
+    'Package updates',
+    'Inbox',
+  ]);
+  const securityEvents = dialog.getByRole('group', { name: 'Security alerts' });
+  await expect(securityEvents.getByRole('checkbox', { name: /alert (opened|resolved)$/ })).toHaveCount(6);
   await expect(dialog.getByRole('checkbox', { name: 'Dependency alert opened' })).toBeVisible();
   await expect(dialog.getByRole('checkbox', { name: 'Secret scanning alert resolved' })).toBeVisible();
   await expect(dialog.locator(':focus')).toHaveCount(1);
