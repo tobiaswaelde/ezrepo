@@ -78,6 +78,7 @@ describe('update requests integration', () => {
   it('records the approval of exact versions and queues one job', async () => {
     const patch = await fixture.createPackageUpdate(first.id, 'alpha');
     const minor = await fixture.createPackageUpdate(first.id, 'beta', { newVersion: '1.1.0', updateType: 'MINOR' });
+    await fixture.createPackageUpdate(first.id, 'gamma');
 
     const { body, status } = await approve('manager', patch, minor);
 
@@ -93,12 +94,13 @@ describe('update requests integration', () => {
       state: 'QUEUED',
       updateType: 'MINOR',
     });
-    const overview = await fetch(`${baseUrl}/package-updates?fields=id,packageName,activeRequestId`, {
+    const overview = await fetch(`${baseUrl}/package-updates?fields=id,packageName,activeRequestId,activeRequestState`, {
       headers: { authorization: `Bearer ${tokens.viewer}` },
     });
     expect(((await overview.json()) as { items: object[] }).items).toMatchObject([
-      { activeRequestId: body.id },
-      { activeRequestId: body.id },
+      { activeRequestId: body.id, activeRequestState: 'QUEUED' },
+      { activeRequestId: body.id, activeRequestState: 'QUEUED' },
+      { activeRequestId: null, activeRequestState: null },
     ]);
   });
 

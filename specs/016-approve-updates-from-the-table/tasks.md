@@ -17,7 +17,7 @@ No tasks.
 
 ## Phase 2: Foundational
 
-- [ ] T001 [US2] Return `activeRequestState` in `apps/api/src/modules/package-updates` and add it to `apps/web/app/types/api/resources.ts`.
+- [x] T001 [US2] Return `activeRequestState` in `apps/api/src/modules/package-updates` and add it to `apps/web/app/types/api/resources.ts`.
   - Depends on: None. Requirements: FR-006.
   - Acceptance: The integration test reads the state as a viewer, and null without an active request.
 
