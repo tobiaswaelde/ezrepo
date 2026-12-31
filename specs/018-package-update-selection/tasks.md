@@ -63,7 +63,7 @@ No tasks.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T006 Describe the selection, the state, and the clicks in `docs/guide/package-updates.md` and `docs/guide/tables-search.md`, and adapt the guide texts of the page if they no longer match.
+- [x] T006 Describe the selection, the state, and the clicks in `docs/guide/package-updates.md` and `docs/guide/tables-search.md`, and adapt the guide texts of the page if they no longer match.
   - Depends on: T003, T004, T005. Requirements: All.
   - Acceptance: The text matches the behavior, and the documentation check passes.
 
