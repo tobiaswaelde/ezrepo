@@ -111,8 +111,18 @@ test('keeps the behavior of links, controls, and selected text', async ({ contex
   await expect(page).toHaveURL(/\/issues$/);
   expect(context.pages()).toHaveLength(2);
 
-  await page.locator('tbody a[data-row-link]').focus();
+  await page.locator('tbody').getByRole('link', { name: 'Item 1' }).focus();
   await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/issues\/issue-1$/);
+});
+
+test('opens the item while the column with its link is hidden', async ({ page }) => {
+  const cell = await openTable(page, issues);
+  await page.getByRole('button', { name: 'Table options' }).click();
+  await page.getByRole('switch', { name: 'Toggle column visibility: Title' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('tbody').getByRole('link', { name: 'Item 1' })).toHaveCount(0);
+  await cell.click();
   await expect(page).toHaveURL(/\/issues\/issue-1$/);
 });
 

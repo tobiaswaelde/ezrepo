@@ -1,45 +1,57 @@
-/** Elements with an own reaction to a click. */
-const controls = 'a, button, input, label, select, textarea, [contenteditable], [role="button"], [role="checkbox"]';
+const controls =
+  'a, button, input, label, select, summary, textarea, [contenteditable], [role="button"], [role="checkbox"], [role="switch"]';
+
+/** Attribute of a hidden element in each cell that contains the address of the item. */
+export const rowLinkAttribute = 'data-row-link';
 
 /**
- * Open the item of a table row with a click on a free area of the row.
+ * Find the address of the item whose row was clicked.
  *
- * A row takes part when it contains a link with the attribute `data-row-link`. The link stays the only element for the
- * keyboard and screen readers.
+ * Clicks on a control, next to a checkbox, or at the end of a text selection belong to these and open nothing.
  *
- * @returns Listeners for an element around the table.
+ * @param event - Click inside of a table.
+ * @returns The address, or undefined when the click must not open an item.
  */
-export function useRowLink() {
-  /** Return the marked link of the row below the pointer, unless a control was used. */
-  function findLink({ target }: MouseEvent): HTMLAnchorElement | null {
-    if (!(target instanceof Element) || target.closest(controls)) return null;
-    return target.closest('tbody tr')?.querySelector<HTMLAnchorElement>('a[data-row-link]') ?? null;
+export function getRowLink(event: MouseEvent): string | undefined {
+  const { target } = event;
+  if (event.defaultPrevented || !(target instanceof Element) || target.closest(controls)) return undefined;
+  if (target.closest('td')?.querySelector('[role="checkbox"], input[type="checkbox"]')) return undefined;
+  const row = target.closest('tbody tr');
+  const link = row?.querySelector(`[${rowLinkAttribute}]`)?.getAttribute(rowLinkAttribute);
+  if (!row || !link) return undefined;
+  const selection = window.getSelection();
+  return selection?.toString() && selection.containsNode(row, true) ? undefined : link;
+}
+
+/**
+ * Open the item of a clicked row like a link.
+ *
+ * The real link in the row remains the way for keyboards and screen readers, so rows get no role and no tab stop.
+ *
+ * @returns Listeners for the element that contains the table.
+ */
+export function useRowLink(): Record<'auxclick' | 'click' | 'mousedown', (event: MouseEvent) => void> {
+  const router = useRouter();
+
+  function openTab(link: string): void {
+    window.open(router.resolve(link).href, '_blank', 'noopener');
   }
 
-  function openInNewTab(link: HTMLAnchorElement): void {
-    window.open(link.href, '_blank', 'noopener');
-  }
-
-  /** Follow the link, or open it in a new tab like a link would do. */
-  function onClick(event: MouseEvent): void {
-    if (event.defaultPrevented || event.shiftKey || event.altKey) return;
-    const link = findLink(event);
-    if (!link || window.getSelection()?.isCollapsed === false) return;
-    if (event.ctrlKey || event.metaKey) openInNewTab(link);
-    else link.click();
-  }
-
-  /** Open a new tab with the middle mouse button. */
-  function onAuxclick(event: MouseEvent): void {
-    if (event.button !== 1 || event.defaultPrevented) return;
-    const link = findLink(event);
-    if (link) openInNewTab(link);
-  }
-
-  /** Keep the middle mouse button from starting the automatic scrolling of the browser. */
-  function onMousedown(event: MouseEvent): void {
-    if (event.button === 1 && findLink(event)) event.preventDefault();
-  }
-
-  return { onAuxclick, onClick, onMousedown };
+  return {
+    auxclick: (event) => {
+      const link = event.button === 1 ? getRowLink(event) : undefined;
+      if (link) openTab(link);
+    },
+    click: (event) => {
+      // Shift extends a text selection, and Alt downloads links in some browsers.
+      const link = event.shiftKey || event.altKey ? undefined : getRowLink(event);
+      if (!link) return;
+      if (event.ctrlKey || event.metaKey) openTab(link);
+      else void router.push(link);
+    },
+    mousedown: (event) => {
+      // Some systems start scrolling with the middle button.
+      if (event.button === 1 && getRowLink(event)) event.preventDefault();
+    },
+  };
 }

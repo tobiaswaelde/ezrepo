@@ -65,6 +65,7 @@
       :key="String(canApprove)"
       flexible-column="packageName"
       :empty="$t('packageUpdates.empty')"
+      :item-link="(item) => (item.activeRequestId ? `/updates/${item.activeRequestId}` : undefined)"
       :label="$t('packageUpdates.title')"
       :table="table"
     >
@@ -118,14 +119,10 @@
       </template>
       <template #actions-cell="{ item }">
         <div class="flex justify-end">
-          <UButton
+          <ModulesUpdatesRequestStateLink
             v-if="item.activeRequestId && item.activeRequestState"
-            data-row-link
-            size="sm"
-            variant="soft"
-            :color="getColor(item.activeRequestState)"
-            :label="$t(`updateRequests.states.${item.activeRequestState}`)"
-            :to="`/updates/${item.activeRequestId}`"
+            :request-id="item.activeRequestId"
+            :state="item.activeRequestState"
           />
           <UButton
             v-else-if="canSelect(item)"
@@ -183,7 +180,7 @@ const toast = useToast();
 const api = useEzRepoApi();
 const route = useRoute();
 const { formatDateTime } = useDateTime();
-const { getColor, isActive } = useUpdateRequestState();
+const { isActive } = useUpdateRequestState();
 const visibility = useDocumentVisibility();
 const { commonFields, enumField } = useTableGroups();
 const search = ref('');

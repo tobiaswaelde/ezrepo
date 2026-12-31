@@ -24,11 +24,12 @@
     <CommonDataTable
       flexible-column="name"
       :empty="$t('repositories.empty')"
+      :item-link="(item) => `/repositories/${item.id}`"
       :label="$t('repositories.title')"
       :table="table"
     >
       <template #name-cell="{ item }">
-        <NuxtLink class="font-medium hover:underline" data-row-link :to="`/repositories/${item.id}`">
+        <NuxtLink class="font-medium hover:underline" :to="`/repositories/${item.id}`">
           {{ item.name }}
         </NuxtLink>
       </template>

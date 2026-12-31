@@ -57,12 +57,18 @@
         :title="$t('workItems.summary')"
       />
     </div>
-    <CommonDataTable flexible-column="title" :empty="$t('workItems.empty')" :label="pageTitle" :table="table">
+    <CommonDataTable
+      flexible-column="title"
+      :empty="$t('workItems.empty')"
+      :item-link="(item) => `/${endpoint}/${item.id}`"
+      :label="pageTitle"
+      :table="table"
+    >
       <template #number-cell="{ item }">
         <span class="font-mono text-xs">#{{ item.number }}</span>
       </template>
       <template #title-cell="{ item }">
-        <NuxtLink class="font-medium hover:underline" data-row-link :to="`/${endpoint}/${item.id}`">
+        <NuxtLink class="font-medium hover:underline" :to="`/${endpoint}/${item.id}`">
           {{ item.title }}
         </NuxtLink>
       </template>

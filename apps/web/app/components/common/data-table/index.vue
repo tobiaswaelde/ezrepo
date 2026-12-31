@@ -3,12 +3,10 @@
   <div
     data-table
     data-guide="table"
-    class="flex min-w-0 flex-1 flex-col [&_tr:has(a[data-row-link])]:cursor-pointer"
+    class="flex min-w-0 flex-1 flex-col"
     :aria-busy="loading"
     :class="table.local ? 'min-h-0' : 'min-h-80'"
-    @auxclick="rowLink.onAuxclick"
-    @click="rowLink.onClick"
-    @mousedown="rowLink.onMousedown"
+    v-on="rowLinkListeners"
   >
     <QTableGrouped
       :available-columns="availableColumns"
@@ -19,7 +17,7 @@
       :table="view"
       :ui="{
         th: 'first:pl-6 whitespace-nowrap',
-        tr: 'bg-default',
+        tr: 'bg-default has-data-row-link:cursor-pointer has-data-row-link:hover:bg-elevated',
         td: 'first:pl-6 data-pinned:bg-inherit',
         ...ui,
       }"
@@ -33,6 +31,7 @@
       <template #cell="{ field, item }">
         <CellContent v-if="slots[`${field}-cell`]" :item="item" :render="slots[`${field}-cell`]!" />
         <template v-else>{{ item[field] }}</template>
+        <span v-if="itemLink?.(item)" hidden :data-row-link="itemLink(item)" />
       </template>
       <template #group-toggle="{ node, triggerProps }">
         <button
@@ -84,10 +83,15 @@ import { computed, defineComponent, type PropType, type VNode } from 'vue';
 import type { DataTable } from '~/composables/api/data-table';
 import { useRowLink } from '~/composables/app/row-link';
 
-const { table } = defineProps<{
+const { itemLink, table } = defineProps<{
   empty: string;
   /** Column that takes the free space while the rows are grouped. */
   flexibleColumn?: string;
+  /**
+   * Address in ezRepo that a click on the row opens. The row must also contain a link to it, because rows are not
+   * available to keyboards and screen readers.
+   */
+  itemLink?: (item: TItem) => string | undefined;
   label: string;
   table: DataTable<TItem>;
   ui?: Record<string, string>;
@@ -109,7 +113,7 @@ const CellContent = defineComponent({
 });
 
 const { n } = useI18n();
-const rowLink = useRowLink();
+const rowLinkListeners = useRowLink();
 const { columnDefinition, columns, error, groupFields, loading } = table;
 const view = {
   ...table,
