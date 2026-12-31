@@ -94,9 +94,12 @@ describe('update requests integration', () => {
       state: 'QUEUED',
       updateType: 'MINOR',
     });
-    const overview = await fetch(`${baseUrl}/package-updates?fields=id,packageName,activeRequestId,activeRequestState`, {
-      headers: { authorization: `Bearer ${tokens.viewer}` },
-    });
+    const overview = await fetch(
+      `${baseUrl}/package-updates?fields=id,packageName,activeRequestId,activeRequestState`,
+      {
+        headers: { authorization: `Bearer ${tokens.viewer}` },
+      },
+    );
     expect(((await overview.json()) as { items: object[] }).items).toMatchObject([
       { activeRequestId: body.id, activeRequestState: 'QUEUED' },
       { activeRequestId: body.id, activeRequestState: 'QUEUED' },
