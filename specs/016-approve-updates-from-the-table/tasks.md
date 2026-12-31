@@ -23,7 +23,7 @@ No tasks.
 
 ## Phase 3: User Story 3 - Open an item by clicking its row (Priority: P2)
 
-- [ ] T002 [US3] Add `itemLink` to `apps/web/app/components/common/data-table/index.vue` and set it in the tables of repositories, work items, and security alerts.
+- [x] T002 [US3] Add `itemLink` to `apps/web/app/components/common/data-table/index.vue` and set it in the tables of repositories, work items, and security alerts.
   - Depends on: None. Requirements: FR-008, FR-009.
   - Acceptance: Browser tests cover all four tables with items, new tabs, controls, selected text, group rows, and rows without a page.
 

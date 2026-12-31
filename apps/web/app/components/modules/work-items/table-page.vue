@@ -57,7 +57,13 @@
         :title="$t('workItems.summary')"
       />
     </div>
-    <CommonDataTable flexible-column="title" :empty="$t('workItems.empty')" :label="pageTitle" :table="table">
+    <CommonDataTable
+      flexible-column="title"
+      :empty="$t('workItems.empty')"
+      :item-link="(item) => `/${endpoint}/${item.id}`"
+      :label="pageTitle"
+      :table="table"
+    >
       <template #number-cell="{ item }">
         <span class="font-mono text-xs">#{{ item.number }}</span>
       </template>

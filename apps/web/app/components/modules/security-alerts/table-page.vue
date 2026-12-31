@@ -59,7 +59,13 @@
       />
     </div>
 
-    <CommonDataTable flexible-column="title" :empty="$t('securityAlerts.empty')" :label="pageTitle" :table="table">
+    <CommonDataTable
+      flexible-column="title"
+      :empty="$t('securityAlerts.empty')"
+      :item-link="(item) => `/alerts/${item.id}`"
+      :label="pageTitle"
+      :table="table"
+    >
       <template #title-cell="{ item }">
         <NuxtLink class="font-medium hover:underline" :to="`/alerts/${item.id}`">
           {{ item.title }}

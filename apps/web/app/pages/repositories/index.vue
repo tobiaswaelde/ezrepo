@@ -24,6 +24,7 @@
     <CommonDataTable
       flexible-column="name"
       :empty="$t('repositories.empty')"
+      :item-link="(item) => `/repositories/${item.id}`"
       :label="$t('repositories.title')"
       :table="table"
     >
