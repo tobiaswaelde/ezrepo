@@ -204,6 +204,7 @@ test('groups runs that need attention by repository', async ({ page }) => {
 function createUpdates(count: number): TableRow[] {
   return Array.from({ length: count }, (_, index) => ({
     activeRequestId: null,
+    activeRequestState: null,
     createdAt: timestamp,
     currentVersion: '1.0.0',
     fixesSecurityAlert: index % 4 === 0,

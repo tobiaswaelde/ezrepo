@@ -53,7 +53,7 @@ export class PackageUpdatesController {
     return ResourceQuery.query({
       ability,
       include: {
-        activeRequestItem: { select: { updateRequestId: true } },
+        activeRequestItem: { select: { updateRequest: { select: { state: true } }, updateRequestId: true } },
         repository: { select: { name: true, owner: true } },
       },
       map: (update: PackageUpdateResourceModel) => PackageUpdateDto.fromModel(update, ability),

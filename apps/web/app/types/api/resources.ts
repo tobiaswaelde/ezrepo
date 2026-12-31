@@ -605,6 +605,8 @@ export type PackageUpdateType = 'MAJOR' | 'MINOR' | 'PATCH';
 
 export interface PackageUpdate {
   activeRequestId: string | null;
+  /** State of the active request; null without one. */
+  activeRequestState: UpdateRequestState | null;
   createdAt: ApiTimestamp;
   currentVersion: string;
   fixesSecurityAlert: boolean | null;

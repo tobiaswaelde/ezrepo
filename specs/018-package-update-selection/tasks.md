@@ -17,7 +17,7 @@ No tasks.
 
 ## Phase 2: Foundational
 
-- [ ] T001 Return `activeRequestState` in `apps/api/src/modules/package-updates/dto/package-update.dto.ts` and `package-updates.controller.ts`, extend `apps/api/src/modules/update-requests/update-requests.integration.spec.ts`, and add the field to `apps/web/app/types/api/resources.ts` and the test fixtures.
+- [x] T001 Return `activeRequestState` in `apps/api/src/modules/package-updates/dto/package-update.dto.ts` and `package-updates.controller.ts`, extend `apps/api/src/modules/update-requests/update-requests.integration.spec.ts`, and add the field to `apps/web/app/types/api/resources.ts` and the test fixtures.
   - Depends on: None. Requirements: FR-008.
   - Acceptance: The answer matches `contracts/package-update-state.md` with an active, a finished, and without a request.
 
