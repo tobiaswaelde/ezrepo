@@ -126,11 +126,12 @@ async function mockRequest(page: Page, request: () => object): Promise<void> {
   await page.route('**/api/v1/update-requests/request-1', (route) => route.fulfill({ json: request() }));
 }
 
-test('approves a selected bundle and shows the waiting runner', async ({ page }, testInfo) => {
+test('approves a selected bundle and stays in the table', async ({ page }, testInfo) => {
   let approved: unknown;
+  const vite = createUpdate('update-1', 'vite', 'PATCH');
   await mockShell(page, {
     updates: [
-      createUpdate('update-1', 'vite', 'PATCH'),
+      vite,
       createUpdate('update-2', 'vitest', 'MINOR'),
       createUpdate('update-3', 'nuxt', 'MAJOR'),
       createUpdate('update-4', 'eslint', 'PATCH', 'request-9'),
@@ -138,6 +139,7 @@ test('approves a selected bundle and shows the waiting runner', async ({ page },
   });
   await page.route(/\/api\/v1\/update-requests$/, (route) => {
     approved = route.request().postDataJSON();
+    vite.activeRequestId = 'request-1';
     return route.fulfill({ json: createRequest(), status: 201 });
   });
   await mockRequest(page, () => createRequest());
@@ -154,8 +156,11 @@ test('approves a selected bundle and shows the waiting runner', async ({ page },
   await dialog.getByRole('checkbox', { name: 'vitest' }).click();
   await dialog.getByRole('button', { name: 'Approve', exact: true }).click();
 
-  await expect(page).toHaveURL(/\/updates\/request-1$/);
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/updates$/);
+  await expect(page.getByText('Approved updates: 1', { exact: true })).toBeVisible();
   expect(approved).toEqual({ packageUpdateIds: ['update-1'] });
+  await page.getByRole('row', { name: /vite/ }).getByRole('link', { name: 'View progress' }).click();
   await expect(page.getByRole('heading', { name: 'vite 1.0.0 → 1.0.1' })).toBeVisible();
   await expect(page.getByText('Waiting for the runner')).toBeVisible();
   await expect(page.getByText(/Last runner contact: .*2026/)).toBeVisible();
@@ -167,10 +172,109 @@ test('approves a major update individually and explains the second confirmation'
   await page.goto('/updates');
 
   await page.getByRole('button', { name: 'Approve nuxt 2.0.0' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Approve major update' });
+  const dialog = page.getByRole('dialog', { name: 'Approve updates' });
   await expect(dialog.getByText(/you confirm the merge again/)).toBeVisible();
   await dialog.getByRole('button', { name: 'Approve' }).click();
-  await expect(dialog.getByText('The update could not be approved.', { exact: false })).toBeVisible();
+  await expect(dialog.getByText('These updates could not be approved.', { exact: false })).toBeVisible();
+});
+
+const otherRepository = { repositoryId: 'repository-2', repositoryName: 'website', repositoryOwner: 'tobiaswaelde' };
+
+test('approves updates of several repositories and offers failed ones again', async ({ page }, testInfo) => {
+  const updates = [
+    createUpdate('update-1', 'vite', 'PATCH'),
+    { ...createUpdate('update-2', 'vite', 'MAJOR'), newVersion: '3.0.0' },
+    createUpdate('update-3', 'nuxt', 'MAJOR'),
+    { ...createUpdate('update-4', 'vitest', 'MINOR'), ...otherRepository },
+    { ...createUpdate('update-5', 'eslint', 'PATCH'), repositoryId: 'repository-3', repositoryName: 'read-only' },
+    createUpdate('update-6', 'pinia', 'PATCH', 'request-9'),
+  ];
+  await mockShell(page, { repositories: [status, { ...status, ...otherRepository }], updates });
+  const requests: string[][] = [];
+  let available = false;
+  await page.route(/\/api\/v1\/update-requests$/, (route) => {
+    const { packageUpdateIds: ids } = route.request().postDataJSON() as { packageUpdateIds: string[] };
+    requests.push(ids);
+    if (ids.includes('update-4') && !available) return route.fulfill({ json: {}, status: 409 });
+    for (const update of updates) if (ids.includes(update.id)) update.activeRequestId = 'request-1';
+    // The API approved the major update, but its answer got lost.
+    return ids.includes('update-3') ? route.abort() : route.fulfill({ json: createRequest(), status: 201 });
+  });
+  await page.goto('/updates');
+
+  const all = page.getByRole('checkbox', { name: 'Select all shown updates' });
+  const rows = page.getByRole('checkbox', { name: /^Select (?!all)/ });
+  await expect(rows).toHaveCount(4);
+  await all.click();
+  await expect(page.getByRole('checkbox', { name: 'Select vite 1.0.1' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Select vite 3.0.0' })).not.toBeChecked();
+  await expect(all).toBeChecked();
+  const bar = page.getByRole('region', { name: 'Selection' });
+  await expect(bar).toContainText('3 selected');
+  await page.getByRole('checkbox', { name: 'Select vite 3.0.0' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Select vite 1.0.1' })).not.toBeChecked();
+  await expect(bar).toContainText('3 selected');
+  await page.getByRole('checkbox', { name: 'Select vite 1.0.1' }).click();
+
+  await bar.getByRole('button', { name: 'Approve selection' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Approve updates' });
+  const planned = dialog.getByRole('list', { name: 'Planned pull requests' }).locator('> li');
+  await expect(planned).toHaveText([
+    /tobiaswaelde\/website.*vitest/s,
+    /tobiaswaelde\/ezrepo.*vite.*1\.0\.0 → 1\.0\.1/s,
+    /tobiaswaelde\/ezrepo.*you confirm the merge again.*nuxt/s,
+  ]);
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('approval-plan.png') });
+  await dialog.getByRole('button', { name: 'Approve 3 updates' }).click();
+
+  await expect(dialog.getByText('These updates could not be approved.', { exact: false })).toBeVisible();
+  await expect(planned).toHaveText([/website.*vitest/s]);
+  expect(requests).toEqual([['update-4'], ['update-1'], ['update-3']]);
+  await dialog.getByRole('button', { name: 'Close' }).last().click();
+  await expect(bar).toContainText('1 selected');
+  await expect(page.getByRole('link', { name: 'View progress' })).toHaveCount(3);
+
+  available = true;
+  await bar.getByRole('button', { name: 'Approve selection' }).click();
+  await expect(dialog.getByText('These updates could not be approved.', { exact: false })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Approve', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(bar).toHaveCount(0);
+  await expect(page).toHaveURL(/\/updates$/);
+  expect(requests.slice(3)).toEqual([['update-4']]);
+});
+
+test('keeps the selection when the page changes', async ({ page }) => {
+  await mockShell(page);
+  await page.route(/\/api\/v1\/package-updates(?:\?.*)?$/, (route) => {
+    const current = Number(new URL(route.request().url()).searchParams.get('page') ?? 1);
+    const update =
+      current === 1 ? createUpdate('update-1', 'vite', 'PATCH') : createUpdate('update-2', 'nuxt', 'PATCH');
+    return route.fulfill({
+      json: {
+        items: [update],
+        meta: {
+          hasNextPage: current === 1,
+          hasPrevPage: current > 1,
+          itemCount: 26,
+          page: current,
+          pageCount: 2,
+          perPage: 25,
+        },
+      },
+    });
+  });
+  await page.goto('/updates');
+  await page.getByRole('checkbox', { name: 'Select vite 1.0.1' }).click();
+  await page.getByRole('button', { name: 'Page 2' }).click();
+  await page.getByRole('checkbox', { name: 'Select nuxt 1.0.1' }).click();
+  const bar = page.getByRole('region', { name: 'Selection' });
+  await expect(bar).toContainText('2 selected');
+  await page.getByRole('button', { name: 'Page 1' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Select vite 1.0.1' })).toBeChecked();
+  await bar.getByRole('button', { name: 'Clear selection' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Select vite 1.0.1' })).not.toBeChecked();
+  await expect(bar).toHaveCount(0);
 });
 
 test('confirms the merge of the displayed commit', async ({ page }, testInfo) => {
@@ -315,6 +419,7 @@ test('explains why approval is unavailable and lists recent approvals', async ({
   await expect(page.getByText('No pull request with checks was found.')).toBeVisible();
   await expect(page.getByRole('row', { name: /vitest/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Approve/ })).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: /^Select/ })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Approved updates' }).getByRole('link')).toContainText('Needs help');
   await page.screenshot({ path: testInfo.outputPath('updates-blocked.png') });
 });
@@ -329,6 +434,7 @@ test('shows viewers the progress without any action', async ({ page }) => {
   await page.goto('/updates');
   await expect(page.getByRole('row', { name: /vite/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Approve/ })).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: /^Select/ })).toHaveCount(0);
 
   await page.goto('/updates/request-1');
   await expect(page.getByText('Waiting for confirmation')).toBeVisible();

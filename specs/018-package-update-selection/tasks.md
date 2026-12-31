@@ -31,7 +31,7 @@ No tasks.
   - Depends on: None. Requirements: FR-004.
   - Acceptance: The tests cover several repositories, individual major updates, two versions of one package, the limit of 200, and an empty selection.
 
-- [ ] T003 [US1] Add the selection in `apps/web/app/composables/app/update-selection.ts`, `selection-bar.vue`, and `approval-plan-dialog.vue`, use them in `table-page.vue`, and stay in the table after each approval, also in `approval-dialog.vue` (all in `apps/web/app/components/modules/updates/`). Add the texts to `apps/web/i18n/locales/*.json` and extend `apps/web/tests/e2e/update-requests.spec.ts`.
+- [x] T003 [US1] Add the selection in `apps/web/app/composables/app/update-selection.ts`, `selection-bar.vue`, and `approval-plan-dialog.vue`, use them in `table-page.vue`, and stay in the table after each approval, also in `approval-dialog.vue` (all in `apps/web/app/components/modules/updates/`). Add the texts to `apps/web/i18n/locales/*.json` and extend `apps/web/tests/e2e/update-requests.spec.ts`.
   - Depends on: T002. Requirements: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-013, FR-014.
   - Acceptance: The tests cover several repositories, a partial failure with a second try, a lost answer, a kept selection after a change of the page, and users without permission. Screenshots in light and dark mode at 1280 and 360 pixels are checked.
 

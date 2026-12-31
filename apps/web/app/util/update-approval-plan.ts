@@ -29,7 +29,8 @@ function targetOf(update: PackageUpdate): string {
  * @returns One request per repository for patch and minor updates, followed by one for each of its major updates.
  */
 export function planUpdateApprovals(updates: readonly PackageUpdate[]): PlannedUpdateRequest[] {
-  return [...Map.groupBy(updates, ({ repositoryId }) => repositoryId).values()].flatMap((group) => {
+  return [...new Set(updates.map(({ repositoryId }) => repositoryId))].flatMap((id) => {
+    const group = updates.filter(({ repositoryId }) => repositoryId === id);
     const { repositoryName, repositoryOwner } = group[0]!;
     const bundle = group.filter(({ updateType }) => updateType !== 'MAJOR');
     const chunks = Array.from({ length: Math.ceil(bundle.length / maximumUpdates) }, (_, index) =>
