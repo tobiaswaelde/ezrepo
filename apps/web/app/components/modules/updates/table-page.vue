@@ -120,6 +120,7 @@
         <div class="flex justify-end">
           <UButton
             v-if="item.activeRequestId && item.activeRequestState"
+            data-row-link
             size="sm"
             variant="soft"
             :color="getColor(item.activeRequestState)"

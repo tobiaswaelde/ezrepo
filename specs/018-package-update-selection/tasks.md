@@ -55,7 +55,7 @@ No tasks.
 
 **Independent Test**: Click a free area of a row in each affected table, with and without a modifier key.
 
-- [ ] T005 [US3] Handle clicks on rows with a marked link in `apps/web/app/composables/app/row-link.ts` and `apps/web/app/components/common/data-table/index.vue`. Mark the links in `modules/work-items/table-page.vue`, `modules/security-alerts/table-page.vue`, and `modules/updates/table-page.vue` below `apps/web/app/components/`, and in `apps/web/app/pages/repositories/index.vue`. Cover them in `apps/web/tests/e2e/row-links.spec.ts`.
+- [x] T005 [US3] Handle clicks on rows with a marked link in `apps/web/app/composables/app/row-link.ts` and `apps/web/app/components/common/data-table/index.vue`. Mark the links in `modules/work-items/table-page.vue`, `modules/security-alerts/table-page.vue`, and `modules/updates/table-page.vue` below `apps/web/app/components/`, and in `apps/web/app/pages/repositories/index.vue`. Cover them in `apps/web/tests/e2e/row-links.spec.ts`.
   - Depends on: T004. Requirements: FR-009, FR-010, FR-011, FR-012.
   - Acceptance: The tests cover all five tables, controls, a text selection, Ctrl, Cmd, the middle button, groups, the keyboard, and rows without a page.
 

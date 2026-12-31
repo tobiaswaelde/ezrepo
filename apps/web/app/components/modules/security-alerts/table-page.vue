@@ -61,7 +61,7 @@
 
     <CommonDataTable flexible-column="title" :empty="$t('securityAlerts.empty')" :label="pageTitle" :table="table">
       <template #title-cell="{ item }">
-        <NuxtLink class="font-medium hover:underline" :to="`/alerts/${item.id}`">
+        <NuxtLink class="font-medium hover:underline" data-row-link :to="`/alerts/${item.id}`">
           {{ item.title }}
         </NuxtLink>
       </template>

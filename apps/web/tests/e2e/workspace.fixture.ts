@@ -33,7 +33,7 @@ export const repository = {
 const workItemIssue = createItem('item-1');
 const workItemPullRequest = createItem('item-2', { kind: 'PULL_REQUEST' });
 
-const securityAlert = {
+export const securityAlert = {
   description: 'Upgrade the affected dependency.',
   ecosystem: 'npm',
   fixedVersion: '7.1.2',
