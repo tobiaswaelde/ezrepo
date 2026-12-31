@@ -45,7 +45,7 @@ No common blocking tasks.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T003 Run `specs/016-notification-event-groups/quickstart.md` and add one Changeset (`minor` for `ezrepo`) in `.changeset/`.
+- [x] T003 Run `specs/016-notification-event-groups/quickstart.md` and add one Changeset (`minor` for `ezrepo`) in `.changeset/`.
   - Depends on: T001, T002. Requirements: All.
   - Acceptance: All listed checks pass. Checks that could not run are reported.
 
