@@ -35,6 +35,9 @@ administrators.
 
 ## Filter and sort
 
+Click a row to open its repository, issue, pull request, alert, or approved update. Hold `Ctrl` or `Cmd`, or use the
+middle mouse button, to open it in a new tab.
+
 The buttons above a table open its filters, sorting, grouping, and options. **Table options** hides, moves, and pins
 columns. ezRepo remembers these settings in the browser for each table. **Reset layout** restores the columns.
 

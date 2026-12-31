@@ -107,6 +107,17 @@ You can approve updates in ezRepo and let the runner apply them in GitHub reposi
 ezRepo itself never writes to a provider. It only offers jobs to the runner, and the runner decides with its own
 allowlist which repositories it changes.
 
+### Approve and follow updates
+
+1. Select the updates in the table, also of several repositories, and select **Approve selection**. The checkbox in the
+   header selects all visible updates. If a package has several new versions, you can select one of them.
+2. Check the pull requests in the dialog and approve them. If one approval fails, its updates stay selected.
+3. Follow the progress in the table. The last column shows the state of each approved update, for example
+   **Checks running** or **Waiting for confirmation**, and refreshes about every 15 seconds. Click the row to open the
+   details, to confirm a merge, or to cancel the update.
+
+A finished update disappears from the table. **Approved updates** above the table lists the latest results.
+
 ### Prepare the repository
 
 The repository needs at least one GitHub Actions workflow that runs for pull requests. Without successful checks, the
