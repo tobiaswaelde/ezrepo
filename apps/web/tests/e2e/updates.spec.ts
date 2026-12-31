@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const updates = [
   {
     activeRequestId: null,
+    activeRequestState: null,
     createdAt: '2026-12-27T01:00:00.000Z',
     currentVersion: '7.1.0',
     fixesSecurityAlert: true,
@@ -18,6 +19,7 @@ const updates = [
   },
   {
     activeRequestId: null,
+    activeRequestState: null,
     createdAt: '2026-12-27T01:00:00.000Z',
     currentVersion: '5.4.0',
     fixesSecurityAlert: false,

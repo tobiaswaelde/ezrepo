@@ -29,10 +29,10 @@ No tasks.
 
 ## Phase 4: User Stories 1 and 2 - Approve and follow updates in the table (Priority: P1) 🎯 MVP
 
-- [ ] T003 [US1] Add the selection, the bar, and the split approval to `apps/web/app/components/modules/updates`, stay in the table after an approval, and add the texts to all locale files.
+- [x] T003 [US1] Add the selection, the bar, and the split approval to `apps/web/app/components/modules/updates`, stay in the table after an approval, and add the texts to all locale files.
   - Depends on: T001. Requirements: FR-001 to FR-005, FR-010.
   - Acceptance: Unit tests cover the split. Browser tests cover several repositories, a partial failure, two versions of a package, and users without permission.
-- [ ] T004 [US2] Show the state in the row and refresh it while a request is active.
+- [x] T004 [US2] Show the state in the row and refresh it while a request is active.
   - Depends on: T001 to T003. Requirements: FR-007, FR-008.
   - Acceptance: Browser tests cover a changed state, a finished update, and no requests without an active update.
 
