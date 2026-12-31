@@ -1292,7 +1292,6 @@
     "noBundle": "Brak aktualizacji patch lub minor dla tego repozytorium.",
     "confirm": "Zatwierdź aktualizacje: {count}",
     "approveError": "Nie udało się zatwierdzić aktualizacji. Być może już trwa lub nie jest już dostępna.",
-    "inProgress": "Zobacz postęp",
     "unavailableTitle": "Zatwierdzanie nie wszędzie jest dostępne",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Aktualizacje są obsługiwane tylko w repozytoriach GitHub.",

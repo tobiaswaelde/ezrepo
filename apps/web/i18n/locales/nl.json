@@ -1292,7 +1292,6 @@
     "noBundle": "Er zijn geen patch- of minor-updates voor deze repository.",
     "confirm": "{count} updates goedkeuren",
     "approveError": "De update kon niet worden goedgekeurd. Misschien loopt die al of is die niet meer beschikbaar.",
-    "inProgress": "Voortgang bekijken",
     "unavailableTitle": "Goedkeuren is niet overal mogelijk",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Updates worden alleen ondersteund voor GitHub-repository's.",

@@ -43,7 +43,7 @@ No tasks.
 
 **Independent Test**: Approve an update, change its state on the server, and wait.
 
-- [ ] T004 [US2] Show the state with its link and refresh the table and the recent approvals in `apps/web/app/components/modules/updates/table-page.vue`. Extend `apps/web/tests/e2e/update-requests.spec.ts`.
+- [x] T004 [US2] Show the state with its link and refresh the table and the recent approvals in `apps/web/app/components/modules/updates/table-page.vue`. Extend `apps/web/tests/e2e/update-requests.spec.ts`.
   - Depends on: T001, T003. Requirements: FR-008, FR-014.
   - Acceptance: The tests cover a changed state, a kept selection, a finished request, no requests without an active one or in the background, and a viewer.
 

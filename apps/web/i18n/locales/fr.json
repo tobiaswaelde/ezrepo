@@ -1292,7 +1292,6 @@
     "noBundle": "Aucune mise à jour patch ou minor n’est disponible pour ce dépôt.",
     "confirm": "Approuver {count} mises à jour",
     "approveError": "La mise à jour n’a pas pu être approuvée. Elle est peut-être déjà en cours ou n’est plus disponible.",
-    "inProgress": "Voir la progression",
     "unavailableTitle": "L’approbation n’est pas disponible partout",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Les mises à jour sont prises en charge uniquement pour les dépôts GitHub.",

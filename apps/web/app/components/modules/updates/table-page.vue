@@ -117,23 +117,25 @@
         <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(item.createdAt) }}</span>
       </template>
       <template #actions-cell="{ item }">
-        <UButton
-          v-if="item.activeRequestId"
-          color="neutral"
-          size="sm"
-          variant="soft"
-          :label="$t('updateRequests.inProgress')"
-          :to="`/updates/${item.activeRequestId}`"
-        />
-        <UButton
-          v-else-if="canSelect(item)"
-          icon="i-lucide-check"
-          size="sm"
-          variant="soft"
-          :aria-label="`${$t('updateRequests.approve')} ${item.packageName} ${item.newVersion}`"
-          :label="$t('updateRequests.approve')"
-          @click="openPlan([item])"
-        />
+        <div class="flex justify-end">
+          <UButton
+            v-if="item.activeRequestId && item.activeRequestState"
+            size="sm"
+            variant="soft"
+            :color="getColor(item.activeRequestState)"
+            :label="$t(`updateRequests.states.${item.activeRequestState}`)"
+            :to="`/updates/${item.activeRequestId}`"
+          />
+          <UButton
+            v-else-if="canSelect(item)"
+            icon="i-lucide-check"
+            size="sm"
+            variant="soft"
+            :aria-label="`${$t('updateRequests.approve')} ${item.packageName} ${item.newVersion}`"
+            :label="$t('updateRequests.approve')"
+            @click="openPlan([item])"
+          />
+        </div>
       </template>
     </CommonDataTable>
     <ModulesUpdatesSelectionBar
@@ -155,13 +157,14 @@
 
 <script setup lang="ts">
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
-import { refDebounced } from '@vueuse/core';
+import { refDebounced, useDocumentVisibility, useIntervalFn } from '@vueuse/core';
 
 import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { usePageErrors } from '~/composables/app/page-errors';
 import { useTableGroups } from '~/composables/app/table-groups';
 import { useUpdateSelection } from '~/composables/app/update-selection';
+import { useUpdateRequestState } from '~/composables/enums/update-request-state';
 import { useDateTime } from '~/composables/use-date-time';
 import type {
   PackageUpdate,
@@ -173,11 +176,14 @@ import type { ColumnDefinition } from '~/types/table';
 
 type UpdateRow = PackageUpdate & Record<string, unknown>;
 type UpdateColumn = ColumnDefinition<UpdateRow> & { header: string; id: string };
+const refreshIntervalMs = 15_000;
 const { t } = useI18n();
 const toast = useToast();
 const api = useEzRepoApi();
 const route = useRoute();
 const { formatDateTime } = useDateTime();
+const { getColor, isActive } = useUpdateRequestState();
+const visibility = useDocumentVisibility();
 const { commonFields, enumField } = useTableGroups();
 const search = ref('');
 const debouncedSearch = refDebounced(search, 250);
@@ -267,7 +273,14 @@ const table = useDataTable<UpdateRow>({
   endpoint: 'package-updates',
   groupFields,
   name: 'package-updates',
-  staticFields: ['id', 'repositoryId', 'repositoryOwner', 'fixesSecurityAlert', 'activeRequestId'],
+  staticFields: [
+    'id',
+    'repositoryId',
+    'repositoryOwner',
+    'fixesSecurityAlert',
+    'activeRequestId',
+    'activeRequestState',
+  ],
   staticFilter,
 });
 const { error: tableError, grouping, initialize, items, loading, refresh, refreshing, reload } = table;
@@ -362,10 +375,26 @@ async function handleApproved(approvedIds: string[]): Promise<void> {
   await Promise.all([reload(), loadOverview(), loadRequests()]);
 }
 
+let updatingProgress = false;
+
+/** Show the current progress while an approved update is running and somebody can see the page. */
+async function updateProgress(): Promise<void> {
+  const running =
+    items.value.some(({ activeRequestId }) => activeRequestId) || requests.value.some(({ state }) => isActive(state));
+  if (!running || updatingProgress || visibility.value !== 'visible') return;
+  updatingProgress = true;
+  try {
+    await Promise.all([reload(), loadRequests()]);
+  } finally {
+    updatingProgress = false;
+  }
+}
+
 async function refreshAll(): Promise<void> {
   await Promise.all([refresh(), loadOverview(), loadRequests()]);
 }
 
+useIntervalFn(() => void updateProgress(), refreshIntervalMs);
 onMounted(() => {
   void initialize();
   void loadOverview();

@@ -1292,7 +1292,6 @@
     "noBundle": "Für dieses Repository gibt es keine Patch- oder Minor-Updates.",
     "confirm": "{count} Updates freigeben",
     "approveError": "Das Update konnte nicht freigegeben werden. Vielleicht läuft es schon oder ist nicht mehr verfügbar.",
-    "inProgress": "Fortschritt ansehen",
     "unavailableTitle": "Freigaben sind nicht überall möglich",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Updates werden nur für GitHub-Repositories unterstützt.",

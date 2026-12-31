@@ -1292,7 +1292,6 @@
     "noBundle": "Nessun aggiornamento patch o minor disponibile per questo repository.",
     "confirm": "Approva {count} aggiornamenti",
     "approveError": "Impossibile approvare l'aggiornamento. Potrebbe essere già in corso o non più disponibile.",
-    "inProgress": "Vedi avanzamento",
     "unavailableTitle": "L'approvazione non è disponibile ovunque",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Gli aggiornamenti sono supportati solo per i repository GitHub.",
