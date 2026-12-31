@@ -121,6 +121,7 @@ const entries: Record<string, object> = {
   'package-updates': {
     ...base,
     activeRequestId: null,
+    activeRequestState: null,
     createdAt: timestamp,
     currentVersion: '1.0.0',
     fixesSecurityAlert: false,

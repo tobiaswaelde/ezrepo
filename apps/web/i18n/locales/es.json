@@ -772,6 +772,7 @@
       "recipientNotFound": "El servicio no encontró al destinatario. Comprueba el ID de chat, el tema o la dirección.",
       "rejected": "El servicio rechazó el mensaje.",
       "serviceError": "El servicio notificó un error interno. Inténtalo más tarde.",
+      "subscriptionsExpired": "Todos los navegadores registrados han caducado. Vuelve a activarlos. Es posible que el sistema operativo también bloquee las notificaciones del navegador: comprueba su configuración de notificaciones y el modo de concentración.",
       "timeout": "El servicio no respondió a tiempo.",
       "unknown": "La entrega falló por un motivo desconocido.",
       "unreachable": "No se puede acceder al servicio. Comprueba la dirección y la conexión de red."
@@ -830,6 +831,14 @@
       "MEDIUM": "Media o superior",
       "NONE": "Nunca"
     },
+    "eventGroups": {
+      "WORKFLOW_RUNS": "Ejecuciones de workflows",
+      "PULL_REQUESTS": "Pull requests",
+      "ISSUES": "Incidencias",
+      "SECURITY_ALERTS": "Alertas de seguridad",
+      "PACKAGE_UPDATES": "Actualizaciones de paquetes",
+      "INBOX": "Bandeja de entrada"
+    },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
       "CODE_ALERT_RESOLVED": "Code scanning alert resolved",
@@ -875,6 +884,7 @@
         "NOT_CONFIGURED_ADMIN": "La API no tiene claves para las notificaciones del navegador. Define {variables} y vuelve a crear el contenedor de la API.",
         "UNSUPPORTED_BROWSER": "Este navegador no admite notificaciones push. En un iPhone o iPad, añade primero ezRepo a la pantalla de inicio."
       },
+      "systemHint": "¿No recibes notificaciones en este dispositivo? Es posible que tu sistema operativo las bloquee para el navegador.",
       "title": "Notificaciones del navegador",
       "unavailable": "Notificaciones push no disponibles"
     },
@@ -1265,16 +1275,23 @@
     "approveBundle": "Aprobar actualizaciones patch y minor",
     "bundleTitle": "Aprobar actualizaciones patch y minor",
     "bundleDescription": "Todas las actualizaciones seleccionadas van en una sola pull request. Se fusiona cuando se superan todas las comprobaciones.",
-    "majorTitle": "Aprobar actualización major",
-    "majorDescription": "La actualización recibe su propia pull request. Cuando se superen las comprobaciones, confirmarás la fusión de nuevo.",
-    "singleTitle": "Aprobar actualización",
-    "singleDescription": "La actualización recibe una pull request. Se fusiona cuando se superan todas las comprobaciones.",
+    "planTitle": "Aprobar actualizaciones",
+    "planDescription": "El runner crea una pull request por entrada. Se fusiona cuando se superan todas las comprobaciones.",
+    "planMajor": "Actualización major: cuando se superen las comprobaciones, confirmarás la fusión de nuevo.",
+    "plannedPullRequests": "Pull requests previstas",
+    "planError": "No se pudieron aprobar estas actualizaciones. Puede que ya estén en curso o que ya no estén disponibles.",
+    "selection": "Selección",
+    "selected": "Seleccionadas: {count}",
+    "clearSelection": "Quitar selección",
+    "approveSelection": "Aprobar selección",
+    "selectUpdate": "Seleccionar {package} {version}",
+    "selectShown": "Seleccionar todas las actualizaciones mostradas",
+    "approved": "Actualizaciones aprobadas: {count}",
     "repository": "Repositorio",
     "selectAll": "Seleccionar todo",
     "noBundle": "No hay actualizaciones patch o minor para este repositorio.",
     "confirm": "Aprobar {count} actualizaciones",
     "approveError": "No se pudo aprobar la actualización. Puede que ya esté en curso o que ya no esté disponible.",
-    "inProgress": "Ver progreso",
     "unavailableTitle": "La aprobación no está disponible en todos los repositorios",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Las actualizaciones solo se admiten en repositorios de GitHub.",

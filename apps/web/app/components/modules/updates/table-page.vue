@@ -26,11 +26,11 @@
         @click="refreshAll"
       />
       <UButton
-        v-if="approvableRepositories.length > 0"
+        v-if="canApprove"
         data-guide="update-approve"
         icon="i-lucide-list-checks"
         :label="$t('updateRequests.approveBundle')"
-        @click="openApproval()"
+        @click="bundleOpen = true"
       />
       <CommonDataTableToolbar :filter-fields="filterFields" :sort-fields="sortableFields" :table="table" />
     </template>
@@ -60,12 +60,30 @@
       />
     </div>
 
+    <!-- The table decides only once whether it has a leading column, so it starts again with the permission. -->
     <CommonDataTable
+      :key="String(canApprove)"
       flexible-column="packageName"
       :empty="$t('packageUpdates.empty')"
       :label="$t('packageUpdates.title')"
       :table="table"
     >
+      <template v-if="canApprove" #leading-header="{ items: shown }">
+        <UCheckbox
+          :aria-label="$t('updateRequests.selectShown')"
+          :disabled="approvable(shown).length === 0"
+          :model-value="selection.stateOf(approvable(shown))"
+          @update:model-value="selection.toggleAll(approvable(shown))"
+        />
+      </template>
+      <template v-if="canApprove" #leading="{ item }">
+        <UCheckbox
+          v-if="item && canSelect(item)"
+          :aria-label="$t('updateRequests.selectUpdate', { package: item.packageName, version: item.newVersion })"
+          :model-value="selection.selectedIds.value.has(item.id)"
+          @update:model-value="selection.toggle(item)"
+        />
+      </template>
       <template #packageName-cell="{ item }">
         <div class="flex items-center gap-2">
           <span class="font-medium text-highlighted">{{ item.packageName }}</span>
@@ -99,44 +117,55 @@
         <span class="whitespace-nowrap text-sm text-muted">{{ formatDateTime(item.createdAt) }}</span>
       </template>
       <template #actions-cell="{ item }">
-        <UButton
-          v-if="item.activeRequestId"
-          color="neutral"
-          size="sm"
-          variant="soft"
-          :label="$t('updateRequests.inProgress')"
-          :to="`/updates/${item.activeRequestId}`"
-        />
-        <UButton
-          v-else-if="approvableIds.has(item.repositoryId)"
-          icon="i-lucide-check"
-          size="sm"
-          variant="soft"
-          :aria-label="`${$t('updateRequests.approve')} ${item.packageName} ${item.newVersion}`"
-          :label="$t('updateRequests.approve')"
-          @click="openApproval(item)"
-        />
+        <div class="flex justify-end">
+          <UButton
+            v-if="item.activeRequestId && item.activeRequestState"
+            data-row-link
+            size="sm"
+            variant="soft"
+            :color="getColor(item.activeRequestState)"
+            :label="$t(`updateRequests.states.${item.activeRequestState}`)"
+            :to="`/updates/${item.activeRequestId}`"
+          />
+          <UButton
+            v-else-if="canSelect(item)"
+            icon="i-lucide-check"
+            size="sm"
+            variant="soft"
+            :aria-label="`${$t('updateRequests.approve')} ${item.packageName} ${item.newVersion}`"
+            :label="$t('updateRequests.approve')"
+            @click="openPlan([item])"
+          />
+        </div>
       </template>
     </CommonDataTable>
+    <ModulesUpdatesSelectionBar
+      v-if="selection.selected.value.length > 0"
+      :count="selection.selected.value.length"
+      @approve="openPlan(selection.selected.value)"
+      @clear="selection.clear()"
+    />
   </LayoutPage>
 
   <ModulesUpdatesApprovalDialog
-    v-model:open="approvalOpen"
+    v-model:open="bundleOpen"
     :initial-repository-id="repositoryId"
     :repositories="approvableRepositories"
-    :update="selectedUpdate"
-    @approved="showRequest"
+    @approved="handleApproved"
   />
+  <ModulesUpdatesApprovalPlanDialog v-model:open="planOpen" :updates="plannedUpdates" @finished="handleApproved" />
 </template>
 
 <script setup lang="ts">
 import { FilterFieldType, type FilterField, type SortingField } from '@querry-kit/nuxt-ui/types';
-import { refDebounced } from '@vueuse/core';
+import { refDebounced, useDocumentVisibility, useIntervalFn } from '@vueuse/core';
 
 import { useDataTable, type DataTableGroupField } from '~/composables/api/data-table';
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
 import { usePageErrors } from '~/composables/app/page-errors';
 import { useTableGroups } from '~/composables/app/table-groups';
+import { useUpdateSelection } from '~/composables/app/update-selection';
+import { useUpdateRequestState } from '~/composables/enums/update-request-state';
 import { useDateTime } from '~/composables/use-date-time';
 import type {
   PackageUpdate,
@@ -148,10 +177,14 @@ import type { ColumnDefinition } from '~/types/table';
 
 type UpdateRow = PackageUpdate & Record<string, unknown>;
 type UpdateColumn = ColumnDefinition<UpdateRow> & { header: string; id: string };
+const refreshIntervalMs = 15_000;
 const { t } = useI18n();
+const toast = useToast();
 const api = useEzRepoApi();
 const route = useRoute();
 const { formatDateTime } = useDateTime();
+const { getColor, isActive } = useUpdateRequestState();
+const visibility = useDocumentVisibility();
 const { commonFields, enumField } = useTableGroups();
 const search = ref('');
 const debouncedSearch = refDebounced(search, 250);
@@ -162,12 +195,15 @@ const overviewError = ref(false);
 const repositoryStatuses = ref<UpdateRepositoryStatus[]>([]);
 const requests = ref<UpdateRequest[]>([]);
 const requestsError = ref(false);
-const approvalOpen = ref(false);
-const selectedUpdate = ref<PackageUpdate>();
+const bundleOpen = ref(false);
+const planOpen = ref(false);
+const plannedUpdates = ref<PackageUpdate[]>([]);
+const selection = useUpdateSelection();
 const approvableRepositories = computed(() =>
   repositoryStatuses.value.filter(({ blocker, canManage }) => canManage && !blocker),
 );
 const approvableIds = computed(() => new Set(approvableRepositories.value.map((status) => status.repositoryId)));
+const canApprove = computed(() => approvableRepositories.value.length > 0);
 const canReadSecurity = computed(() => typeof overview.value?.security === 'number');
 const repositoryId = computed(() =>
   typeof route.query.repositoryId === 'string' ? route.query.repositoryId : undefined,
@@ -238,10 +274,17 @@ const table = useDataTable<UpdateRow>({
   endpoint: 'package-updates',
   groupFields,
   name: 'package-updates',
-  staticFields: ['id', 'repositoryId', 'repositoryOwner', 'fixesSecurityAlert', 'activeRequestId'],
+  staticFields: [
+    'id',
+    'repositoryId',
+    'repositoryOwner',
+    'fixesSecurityAlert',
+    'activeRequestId',
+    'activeRequestState',
+  ],
   staticFilter,
 });
-const { error: tableError, grouping, initialize, loading, refresh, refreshing } = table;
+const { error: tableError, grouping, initialize, items, loading, refresh, refreshing, reload } = table;
 const summaryMetrics = computed(() => [
   {
     icon: 'i-lucide-package-open',
@@ -300,24 +343,68 @@ async function loadRequests(): Promise<void> {
   }
 }
 
-/** Open the approval of one update, or of a bundle when no update is given. */
-function openApproval(update?: PackageUpdate): void {
-  selectedUpdate.value = update;
-  approvalOpen.value = true;
+/** Decide whether the user can approve an update now. */
+function canSelect(update: PackageUpdate): boolean {
+  return !update.activeRequestId && approvableIds.value.has(update.repositoryId);
 }
 
-async function showRequest(request: UpdateRequest): Promise<void> {
-  await navigateTo(`/updates/${request.id}`);
+/** Return the shown updates that the user can approve. */
+function approvable(updates: unknown): PackageUpdate[] {
+  return (updates as PackageUpdate[]).filter(canSelect);
+}
+
+/** Show the planned pull requests for updates before they are approved. */
+function openPlan(updates: PackageUpdate[]): void {
+  plannedUpdates.value = updates;
+  planOpen.value = true;
+}
+
+/** Stop offering updates, for example because they were approved. */
+function removeUpdates(ids: ReadonlySet<string>): void {
+  selection.clear(ids);
+  // A closing dialog keeps its content.
+  if (planOpen.value) plannedUpdates.value = plannedUpdates.value.filter(({ id }) => !ids.has(id));
+}
+
+/** Stay in the table and show the new state of approved updates. */
+async function handleApproved(approvedIds: string[]): Promise<void> {
+  if (approvedIds.length > 0) {
+    removeUpdates(new Set(approvedIds));
+    toast.add({ color: 'success', title: t('updateRequests.approved', { count: approvedIds.length }) });
+  }
+  // A failed approval can still have reached the API, so the table is loaded again in every case.
+  await Promise.all([reload(), loadOverview(), loadRequests()]);
+}
+
+let updatingProgress = false;
+
+/** Show the current progress while an approved update is running and somebody can see the page. */
+async function updateProgress(): Promise<void> {
+  const running =
+    items.value.some(({ activeRequestId }) => activeRequestId) || requests.value.some(({ state }) => isActive(state));
+  if (!running || updatingProgress || visibility.value !== 'visible') return;
+  updatingProgress = true;
+  try {
+    await Promise.all([reload(), loadRequests()]);
+  } finally {
+    updatingProgress = false;
+  }
 }
 
 async function refreshAll(): Promise<void> {
   await Promise.all([refresh(), loadOverview(), loadRequests()]);
 }
 
+useIntervalFn(() => void updateProgress(), refreshIntervalMs);
 onMounted(() => {
   void initialize();
   void loadOverview();
 });
 watch(repositoryId, () => void loadRequests(), { immediate: true });
+// Updates that somebody else approved, or whose answer got lost, are in progress and cannot be approved again.
+watch(items, (updates) => {
+  removeUpdates(new Set(updates.filter(({ activeRequestId }) => activeRequestId).map(({ id }) => id)));
+  if (plannedUpdates.value.length === 0) planOpen.value = false;
+});
 useHead({ title: computed(() => t('packageUpdates.title')) });
 </script>

@@ -4,6 +4,7 @@ import { parseNotificationError } from './notification-error';
 
 describe('notification error presentation', () => {
   it.each([
+    ['All browser push subscriptions of the recipients have expired.', 'subscriptionsExpired', null],
     ['The notification service rejected the credentials (401).', 'credentialsRejected', '401'],
     ['The notification service did not find the recipient (400).', 'recipientNotFound', '400'],
     ['The notification service does not allow this message (403).', 'notAllowed', '403'],

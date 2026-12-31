@@ -283,6 +283,7 @@ test('shows package updates', async ({ page }, testInfo) => {
       const [packageName, currentVersion, newVersion, updateType] = packages[index]!;
       return {
         activeRequestId: null,
+        activeRequestState: null,
         createdAt: minutesAgo(570),
         currentVersion,
         fixesSecurityAlert: index === 0,

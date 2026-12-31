@@ -772,6 +772,7 @@
       "recipientNotFound": "De service heeft de ontvanger niet gevonden. Controleer de chat-ID, het topic of het adres.",
       "rejected": "De service heeft het bericht geweigerd.",
       "serviceError": "De service heeft een interne fout gemeld. Probeer het later opnieuw.",
+      "subscriptionsExpired": "Alle geregistreerde browsers zijn verlopen. Schakel ze opnieuw in. Mogelijk blokkeert ook het besturingssysteem meldingen van de browser: controleer de meldingsinstellingen en de focusmodus.",
       "timeout": "De service heeft niet op tijd gereageerd.",
       "unknown": "De bezorging is om een onbekende reden mislukt.",
       "unreachable": "De service is niet bereikbaar. Controleer het adres en de netwerkverbinding."
@@ -830,6 +831,14 @@
       "MEDIUM": "Gemiddeld of hoger",
       "NONE": "Nooit"
     },
+    "eventGroups": {
+      "WORKFLOW_RUNS": "Workflow-uitvoeringen",
+      "PULL_REQUESTS": "Pull requests",
+      "ISSUES": "Issues",
+      "SECURITY_ALERTS": "Beveiligingsmeldingen",
+      "PACKAGE_UPDATES": "Pakketupdates",
+      "INBOX": "Inbox"
+    },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
       "CODE_ALERT_RESOLVED": "Code scanning alert resolved",
@@ -875,6 +884,7 @@
         "NOT_CONFIGURED_ADMIN": "De API heeft geen sleutels voor browsermeldingen. Stel {variables} in en maak de API-container opnieuw aan.",
         "UNSUPPORTED_BROWSER": "Deze browser ondersteunt geen pushmeldingen. Voeg ezRepo op een iPhone of iPad eerst toe aan het beginscherm."
       },
+      "systemHint": "Geen meldingen op dit apparaat? Mogelijk blokkeert je besturingssysteem ze voor de browser.",
       "title": "Browsermeldingen",
       "unavailable": "Pushmeldingen niet beschikbaar"
     },
@@ -1265,16 +1275,23 @@
     "approveBundle": "Patch- en minor-updates goedkeuren",
     "bundleTitle": "Patch- en minor-updates goedkeuren",
     "bundleDescription": "Alle geselecteerde updates komen in één pull request. Die wordt samengevoegd zodra alle controles slagen.",
-    "majorTitle": "Major-update goedkeuren",
-    "majorDescription": "De update krijgt een eigen pull request. Nadat de controles zijn geslaagd, bevestig je het samenvoegen nogmaals.",
-    "singleTitle": "Update goedkeuren",
-    "singleDescription": "De update krijgt een pull request. Die wordt samengevoegd zodra alle controles slagen.",
+    "planTitle": "Updates goedkeuren",
+    "planDescription": "De runner maakt één pull request per item. Die wordt samengevoegd zodra alle controles slagen.",
+    "planMajor": "Major-update: nadat de controles zijn geslaagd, bevestig je het samenvoegen nogmaals.",
+    "plannedPullRequests": "Geplande pull requests",
+    "planError": "Deze updates konden niet worden goedgekeurd. Misschien lopen ze al of zijn ze niet meer beschikbaar.",
+    "selection": "Selectie",
+    "selected": "{count} geselecteerd",
+    "clearSelection": "Selectie wissen",
+    "approveSelection": "Selectie goedkeuren",
+    "selectUpdate": "{package} {version} selecteren",
+    "selectShown": "Alle getoonde updates selecteren",
+    "approved": "Goedgekeurde updates: {count}",
     "repository": "Repository",
     "selectAll": "Alles selecteren",
     "noBundle": "Er zijn geen patch- of minor-updates voor deze repository.",
     "confirm": "{count} updates goedkeuren",
     "approveError": "De update kon niet worden goedgekeurd. Misschien loopt die al of is die niet meer beschikbaar.",
-    "inProgress": "Voortgang bekijken",
     "unavailableTitle": "Goedkeuren is niet overal mogelijk",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Updates worden alleen ondersteund voor GitHub-repository's.",

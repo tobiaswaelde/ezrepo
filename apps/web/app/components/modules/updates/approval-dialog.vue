@@ -1,9 +1,9 @@
 <template>
   <UModal
     v-model:open="open"
-    :description="$t(`updateRequests.${mode}Description`)"
+    :description="$t('updateRequests.bundleDescription')"
     :dismissible="!saving"
-    :title="$t(`updateRequests.${mode}Title`)"
+    :title="$t('updateRequests.bundleTitle')"
   >
     <template #body>
       <div class="space-y-4">
@@ -14,7 +14,7 @@
           variant="subtle"
           :title="$t(saveError ? 'updateRequests.approveError' : 'packageUpdates.loadError')"
         />
-        <UFormField v-if="!update" :label="$t('updateRequests.repository')">
+        <UFormField :label="$t('updateRequests.repository')">
           <USelect v-model="repositoryId" class="w-full" :disabled="saving" :items="repositoryItems" />
         </UFormField>
 
@@ -35,7 +35,6 @@
           <ul class="max-h-[50vh] divide-y divide-default overflow-y-auto">
             <li v-for="choice in choices" :key="choice.id" class="flex items-start gap-3 py-2">
               <UCheckbox
-                v-if="!update"
                 class="mt-0.5"
                 :aria-label="choice.packageName"
                 :disabled="saving"
@@ -79,18 +78,16 @@
 
 <script setup lang="ts">
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import type { PackageUpdate, UpdateRepositoryStatus, UpdateRequestDetail } from '~/types/api/resources';
+import type { PackageUpdate, UpdateRepositoryStatus } from '~/types/api/resources';
 
 const props = defineProps<{
   /** Repository that a new bundle starts with. */
   initialRepositoryId?: string;
   /** Repositories in which the user can approve updates. */
   repositories: UpdateRepositoryStatus[];
-  /** Single update to approve; without it, the dialog offers a bundle. */
-  update?: PackageUpdate;
 }>();
 const open = defineModel<boolean>('open', { required: true });
-const emit = defineEmits<{ approved: [request: UpdateRequestDetail] }>();
+const emit = defineEmits<{ approved: [approvedIds: string[]] }>();
 
 const api = useEzRepoApi();
 const repositoryId = ref<string>();
@@ -100,10 +97,6 @@ const loading = ref(false);
 const loadError = ref(false);
 const saving = ref(false);
 const saveError = ref(false);
-const mode = computed(() => {
-  if (!props.update) return 'bundle';
-  return props.update.updateType === 'MAJOR' ? 'major' : 'single';
-});
 const repositoryItems = computed(() =>
   props.repositories.map((repository) => ({
     label: `${repository.repositoryOwner}/${repository.repositoryName}`,
@@ -119,10 +112,6 @@ watch(open, (isOpen) => {
   if (!isOpen) return;
   saveError.value = false;
   loadError.value = false;
-  if (props.update) {
-    setChoices([props.update]);
-    return;
-  }
   const initial = props.repositories.find((repository) => repository.repositoryId === props.initialRepositoryId);
   const nextId = (initial ?? props.repositories[0])?.repositoryId;
   // A changed selection loads its updates through the watcher below.
@@ -130,7 +119,7 @@ watch(open, (isOpen) => {
   else repositoryId.value = nextId;
 });
 watch(repositoryId, () => {
-  if (open.value && !props.update) void loadBundle();
+  if (open.value) void loadBundle();
 });
 
 /** Offer updates and select all of them. */
@@ -171,9 +160,9 @@ async function approve(): Promise<void> {
   saving.value = true;
   saveError.value = false;
   try {
-    const request = (await api.updateRequests.approve(selectedIds.value)).data;
+    await api.updateRequests.approve(selectedIds.value);
     open.value = false;
-    emit('approved', request);
+    emit('approved', selectedIds.value);
   } catch {
     saveError.value = true;
   } finally {

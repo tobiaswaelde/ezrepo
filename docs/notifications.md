@@ -26,6 +26,9 @@ Each channel subscribes to at least one event:
 - issues and pull requests that need your decision, or whose status changed automatically, with a link to the
   [inbox](./guide/inbox)
 
+The dialog groups the events by area. Select the name of an area to turn all of its events on or off. The filters of its
+events stay.
+
 Every event can be limited to selected repositories. Workflow events also accept workflow patterns such as `deploy-*`.
 Without filters, the subscription applies to every tracked repository and workflow. **Preview matching runs** shows
 recent workflow runs that match the draft.
@@ -126,7 +129,8 @@ and does not use Apprise.
    ```
 
 4. Open ezRepo with its HTTPS address. Browsers allow push only over a secure connection, except on `localhost`.
-5. Select **Enable on this device** on the **Notifications** page and allow notifications in the browser.
+5. Select **Enable on this device** on the **Notifications** page and allow notifications in the browser. The operating
+   system must also [allow notifications from the browser](#notifications-blocked-by-the-operating-system).
 6. Add a channel of the type **Browser push**, select its recipients, and send a test from the channel list.
 
 The API sends the messages through the push service of each browser vendor, so it needs outgoing HTTPS connections.
@@ -143,20 +147,35 @@ Endpoints and keys of the devices are encrypted. ezRepo identifies a device by a
 
 ### Problems with browser push
 
-| Message                                                       | Solution                                                           |
-| ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| The API has no keys                                           | Set the three variables and recreate the API container             |
-| Browser notifications need a secure connection                | Open ezRepo with its HTTPS address                                 |
-| Your browser blocks notifications                             | Allow notifications for ezRepo in the site settings of the browser |
-| No browser push subscriptions are registered                  | At least one recipient has no enabled device                       |
-| All browser push subscriptions of the recipients have expired | Every recipient enables the device again                           |
-| Browser push delivery failed with status 401 or 403           | The keys have changed. Enable each device again                    |
+| Message                                                       | Solution                                                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| The API has no keys                                           | Set the three variables and recreate the API container                                    |
+| Browser notifications need a secure connection                | Open ezRepo with its HTTPS address                                                        |
+| Your browser blocks notifications                             | Allow notifications for ezRepo in the site settings of the browser                        |
+| No browser push subscriptions are registered                  | At least one recipient has no enabled device                                              |
+| All browser push subscriptions of the recipients have expired | Every recipient enables the device again. If it expires again, check the operating system |
+| Browser push delivery failed with status 401 or 403           | The keys have changed. Enable each device again                                           |
 
 **Delivery history** shows the result of each attempt. The log of the API contains the status code of the push service, but
 no endpoints or keys.
 
+If a test is delivered but no notification appears, check the operating system as well.
+
 After a change of the VAPID keys, select **Enable on this device** again on each device. The page replaces the old
 subscription.
+
+### Notifications blocked by the operating system
+
+The operating system can block notifications from the browser even if the browser allows them for ezRepo. The browser does
+not report this to ezRepo. It may hide the notifications, or its subscriptions may expire soon after you enable the
+device.
+
+- **macOS**: Open **System Settings** > **Notifications**, select the browser, and turn on **Allow notifications**. Check
+  that no **Focus** is active.
+- **Windows 11**: Open **Settings** > **System** > **Notifications**. Turn on notifications in general and for the browser,
+  and turn off **Do not disturb**. Windows 10 calls the page **Notifications & actions** and the mode **Focus assist**.
+
+Then select **Enable on this device** again and send a test.
 
 ## Existing channels
 

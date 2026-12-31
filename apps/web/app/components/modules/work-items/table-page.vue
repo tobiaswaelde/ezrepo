@@ -62,7 +62,7 @@
         <span class="font-mono text-xs">#{{ item.number }}</span>
       </template>
       <template #title-cell="{ item }">
-        <NuxtLink class="font-medium hover:underline" :to="`/${endpoint}/${item.id}`">
+        <NuxtLink class="font-medium hover:underline" data-row-link :to="`/${endpoint}/${item.id}`">
           {{ item.title }}
         </NuxtLink>
       </template>

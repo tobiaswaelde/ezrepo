@@ -772,6 +772,7 @@
       "recipientNotFound": "Der Dienst hat den Empfänger nicht gefunden. Prüfe Chat-ID, Topic oder Adresse.",
       "rejected": "Der Dienst hat die Nachricht abgelehnt.",
       "serviceError": "Der Dienst hat einen internen Fehler gemeldet. Versuche es später erneut.",
+      "subscriptionsExpired": "Alle registrierten Browser-Geräte sind abgelaufen. Aktiviere sie erneut. Möglicherweise blockiert auch das Betriebssystem Benachrichtigungen des Browsers: Prüfe dessen Benachrichtigungseinstellungen und den Fokusmodus.",
       "timeout": "Der Dienst hat nicht rechtzeitig geantwortet.",
       "unknown": "Die Zustellung ist aus einem unbekannten Grund fehlgeschlagen.",
       "unreachable": "Der Dienst ist nicht erreichbar. Prüfe die Adresse und die Netzwerkverbindung."
@@ -832,6 +833,14 @@
       "deliveryModeHelp": "Sammelmeldungen kommen zur vollen Stunde oder täglich um 8:00 Uhr Serverzeit.",
       "urgentSeverity": "Sofort senden ab Schweregrad",
       "urgentSeverityHelp": "Sicherheitswarnungen ab diesem Schweregrad warten nicht auf die Sammelmeldung. Offengelegte Secrets ohne Schweregrad gelten als hoch."
+    },
+    "eventGroups": {
+      "WORKFLOW_RUNS": "Workflow-Läufe",
+      "PULL_REQUESTS": "Pull Requests",
+      "ISSUES": "Issues",
+      "SECURITY_ALERTS": "Sicherheitswarnungen",
+      "PACKAGE_UPDATES": "Paket-Updates",
+      "INBOX": "Inbox"
     },
     "events": {
       "CODE_ALERT_OPENED": "Code-Scanning-Warnung geöffnet",
@@ -909,6 +918,7 @@
         "NOT_CONFIGURED_ADMIN": "Der API fehlen die Schlüssel für Browser-Benachrichtigungen. Setze {variables} und erstelle den API-Container neu.",
         "UNSUPPORTED_BROWSER": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Füge ezRepo auf einem iPhone oder iPad zuerst zum Home-Bildschirm hinzu."
       },
+      "systemHint": "Keine Benachrichtigungen auf diesem Gerät? Möglicherweise blockiert dein Betriebssystem sie für den Browser.",
       "title": "Browser-Benachrichtigungen",
       "unavailable": "Browser-Push nicht verfügbar"
     },
@@ -1265,16 +1275,23 @@
     "approveBundle": "Patch- und Minor-Updates freigeben",
     "bundleTitle": "Patch- und Minor-Updates freigeben",
     "bundleDescription": "Alle ausgewählten Updates kommen in einen Pull Request. Er wird zusammengeführt, sobald alle Prüfungen bestanden sind.",
-    "majorTitle": "Major-Update freigeben",
-    "majorDescription": "Das Update bekommt einen eigenen Pull Request. Nach bestandenen Prüfungen bestätigst du den Merge noch einmal.",
-    "singleTitle": "Update freigeben",
-    "singleDescription": "Das Update bekommt einen Pull Request. Er wird zusammengeführt, sobald alle Prüfungen bestanden sind.",
+    "planTitle": "Updates freigeben",
+    "planDescription": "Der Runner erstellt pro Eintrag einen Pull Request. Er wird zusammengeführt, sobald alle Prüfungen bestanden sind.",
+    "planMajor": "Major-Update: Nach bestandenen Prüfungen bestätigst du den Merge noch einmal.",
+    "plannedPullRequests": "Geplante Pull Requests",
+    "planError": "Diese Updates konnten nicht freigegeben werden. Vielleicht laufen sie schon oder sind nicht mehr verfügbar.",
+    "selection": "Auswahl",
+    "selected": "{count} ausgewählt",
+    "clearSelection": "Auswahl aufheben",
+    "approveSelection": "Auswahl freigeben",
+    "selectUpdate": "{package} {version} auswählen",
+    "selectShown": "Alle angezeigten Updates auswählen",
+    "approved": "Freigegebene Updates: {count}",
     "repository": "Repository",
     "selectAll": "Alle auswählen",
     "noBundle": "Für dieses Repository gibt es keine Patch- oder Minor-Updates.",
     "confirm": "{count} Updates freigeben",
     "approveError": "Das Update konnte nicht freigegeben werden. Vielleicht läuft es schon oder ist nicht mehr verfügbar.",
-    "inProgress": "Fortschritt ansehen",
     "unavailableTitle": "Freigaben sind nicht überall möglich",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Updates werden nur für GitHub-Repositories unterstützt.",

@@ -772,6 +772,7 @@
       "recipientNotFound": "The service did not find the recipient. Check the chat ID, topic, or address.",
       "rejected": "The service rejected the message.",
       "serviceError": "The service reported an internal error. Try again later.",
+      "subscriptionsExpired": "All registered browser devices have expired. Enable them again. The operating system may also block notifications from the browser: check its notification settings and the focus mode.",
       "timeout": "The service did not respond in time.",
       "unknown": "The delivery failed for an unknown reason.",
       "unreachable": "The service is not reachable. Check the address and the network connection."
@@ -832,6 +833,14 @@
       "deliveryModeHelp": "Digests are sent at the full hour or daily at 8:00 AM server time.",
       "urgentSeverity": "Send immediately from severity",
       "urgentSeverityHelp": "Security alerts of at least this severity skip the digest. Exposed secrets without a severity count as high."
+    },
+    "eventGroups": {
+      "WORKFLOW_RUNS": "Workflow runs",
+      "PULL_REQUESTS": "Pull requests",
+      "ISSUES": "Issues",
+      "SECURITY_ALERTS": "Security alerts",
+      "PACKAGE_UPDATES": "Package updates",
+      "INBOX": "Inbox"
     },
     "events": {
       "CODE_ALERT_OPENED": "Code scanning alert opened",
@@ -909,6 +918,7 @@
         "NOT_CONFIGURED_ADMIN": "The API has no keys for browser notifications. Set {variables} and recreate the API container.",
         "UNSUPPORTED_BROWSER": "This browser does not support push notifications. On an iPhone or iPad, add ezRepo to the Home Screen first."
       },
+      "systemHint": "No notifications on this device? Your operating system may block them for the browser.",
       "title": "Browser notifications",
       "unavailable": "Browser push unavailable"
     },
@@ -1265,16 +1275,23 @@
     "approveBundle": "Approve patch and minor updates",
     "bundleTitle": "Approve patch and minor updates",
     "bundleDescription": "All selected updates go into one pull request. It is merged when all checks pass.",
-    "majorTitle": "Approve major update",
-    "majorDescription": "The update gets its own pull request. After the checks pass, you confirm the merge again.",
-    "singleTitle": "Approve update",
-    "singleDescription": "The update gets a pull request. It is merged when all checks pass.",
+    "planTitle": "Approve updates",
+    "planDescription": "The runner creates one pull request per entry. It is merged when all checks pass.",
+    "planMajor": "Major update: after the checks pass, you confirm the merge again.",
+    "plannedPullRequests": "Planned pull requests",
+    "planError": "These updates could not be approved. They may already be in progress or no longer be available.",
+    "selection": "Selection",
+    "selected": "{count} selected",
+    "clearSelection": "Clear selection",
+    "approveSelection": "Approve selection",
+    "selectUpdate": "Select {package} {version}",
+    "selectShown": "Select all shown updates",
+    "approved": "Approved updates: {count}",
     "repository": "Repository",
     "selectAll": "Select all",
     "noBundle": "No patch or minor updates are available for this repository.",
     "confirm": "Approve {count} updates",
     "approveError": "The update could not be approved. It may already be in progress or no longer be available.",
-    "inProgress": "View progress",
     "unavailableTitle": "Approval is not available everywhere",
     "blockers": {
       "PROVIDER_NOT_SUPPORTED": "Updates are supported only for GitHub repositories.",

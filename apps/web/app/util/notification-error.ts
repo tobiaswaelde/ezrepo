@@ -1,4 +1,5 @@
 const errorKinds = {
+  'All browser push subscriptions of the recipients have expired': 'subscriptionsExpired',
   'Apprise notification delivery failed': 'unknown',
   'Notification delivery failed': 'unknown',
   'The destination of the notification channel is invalid': 'invalidConfiguration',

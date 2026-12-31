@@ -3,9 +3,12 @@
   <div
     data-table
     data-guide="table"
-    class="flex min-w-0 flex-1 flex-col"
+    class="flex min-w-0 flex-1 flex-col [&_tr:has(a[data-row-link])]:cursor-pointer"
     :aria-busy="loading"
     :class="table.local ? 'min-h-0' : 'min-h-80'"
+    @auxclick="rowLink.onAuxclick"
+    @click="rowLink.onClick"
+    @mousedown="rowLink.onMousedown"
   >
     <QTableGrouped
       :available-columns="availableColumns"
@@ -79,6 +82,7 @@ import type { GroupedTableColumn } from '@querry-kit/nuxt-ui/types';
 import { computed, defineComponent, type PropType, type VNode } from 'vue';
 
 import type { DataTable } from '~/composables/api/data-table';
+import { useRowLink } from '~/composables/app/row-link';
 
 const { table } = defineProps<{
   empty: string;
@@ -105,6 +109,7 @@ const CellContent = defineComponent({
 });
 
 const { n } = useI18n();
+const rowLink = useRowLink();
 const { columnDefinition, columns, error, groupFields, loading } = table;
 const view = {
   ...table,

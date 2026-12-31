@@ -161,6 +161,16 @@ test('shows global channel events and system-wide delivery history', async ({ pa
   await addChannel.click();
   const dialog = page.getByRole('dialog', { name: 'Add notification channel' });
   await expect(dialog.getByText('Events', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('heading', { level: 4 })).toHaveText([
+    'Workflow runs',
+    'Pull requests',
+    'Issues',
+    'Security alerts',
+    'Package updates',
+    'Inbox',
+  ]);
+  const securityEvents = dialog.getByRole('group', { name: 'Security alerts' });
+  await expect(securityEvents.getByRole('checkbox', { name: /alert (opened|resolved)$/ })).toHaveCount(6);
   await expect(dialog.getByRole('checkbox', { name: 'Dependency alert opened' })).toBeVisible();
   await expect(dialog.getByRole('checkbox', { name: 'Secret scanning alert resolved' })).toBeVisible();
   await expect(dialog.locator(':focus')).toHaveCount(1);
@@ -263,21 +273,127 @@ test('creates and edits an hourly Telegram channel', async ({ page }) => {
   await expect(editDialog.getByRole('combobox', { name: 'Send immediately from severity' })).toHaveText('Never');
 });
 
-for (const [locale, button, title, reason] of [
+test('selects and clears the events of a group', async ({ page }) => {
+  await mockShell(page);
+  let saved: { eventSubscriptions: unknown[] } | undefined;
+  await page.route('**/api/v1/notification-channels/query**', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            browserRecipients: [],
+            canManage: true,
+            deliveryMode: 'IMMEDIATE',
+            enabled: true,
+            eventSubscriptions: [
+              { eventType: 'WORKFLOW_RUN_FAILED', repositoryIds: ['repository-1'], workflowPatterns: ['deploy-*'] },
+              { eventType: 'WORK_ITEM_ACTION_REQUIRED', repositoryIds: [], workflowPatterns: [] },
+              { eventType: 'WORK_ITEM_STATUS_CHANGED', repositoryIds: [], workflowPatterns: [] },
+            ],
+            id: 'channel-1',
+            name: 'Phone',
+            type: 'TELEGRAM',
+            updatedAt: '2026-12-27T10:00:00Z',
+            urlScheme: 'tgram',
+          },
+        ],
+        meta: pageMeta,
+      },
+    }),
+  );
+  await page.route('**/api/v1/notification-channels/channel-1', async (route) => {
+    saved = route.request().postDataJSON();
+    await route.fulfill({ json: {} });
+  });
+  await page.setViewportSize({ height: 800, width: 360 });
+  await page.goto('/notifications');
+  await page.getByRole('button', { name: 'Edit channel' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit notification channel' });
+  const workflows = dialog.getByRole('checkbox', { name: 'Workflow runs', exact: true });
+  const issues = dialog.getByRole('checkbox', { name: 'Issues', exact: true });
+  await expect(workflows).toHaveAttribute('aria-checked', 'mixed');
+  await expect(dialog.getByRole('checkbox', { name: 'Inbox', exact: true })).toBeChecked();
+  await expect(issues).not.toBeChecked();
+
+  await workflows.click();
+  await expect(workflows).toBeChecked();
+  await expect(dialog.getByRole('checkbox', { name: 'Workflow succeeded' })).toBeChecked();
+  const patterns = dialog.getByRole('group', { name: 'Workflow runs' }).getByLabel('Workflow patterns');
+  await expect(patterns).toHaveCount(3);
+  await expect(patterns.nth(1)).toHaveValue('deploy-*');
+  await workflows.click();
+  await expect(workflows).not.toBeChecked();
+  await expect(patterns).toHaveCount(0);
+  await workflows.click();
+  await expect(patterns.nth(1)).toHaveValue('deploy-*');
+  await dialog.getByRole('checkbox', { name: 'Workflow succeeded' }).click();
+  await expect(workflows).toHaveAttribute('aria-checked', 'mixed');
+
+  await issues.focus();
+  await page.keyboard.press('Space');
+  await expect(issues).toBeChecked();
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  expect(saved?.eventSubscriptions).toEqual([
+    { eventType: 'WORKFLOW_RUN_FAILED', repositoryIds: ['repository-1'], workflowPatterns: ['deploy-*'] },
+    { eventType: 'WORKFLOW_RUN_RECOVERED', repositoryIds: [], workflowPatterns: [] },
+    { eventType: 'ISSUE_OPENED', repositoryIds: [], workflowPatterns: [] },
+    { eventType: 'ISSUE_CLOSED', repositoryIds: [], workflowPatterns: [] },
+    { eventType: 'ISSUE_REOPENED', repositoryIds: [], workflowPatterns: [] },
+    { eventType: 'WORK_ITEM_ACTION_REQUIRED', repositoryIds: [], workflowPatterns: [] },
+    { eventType: 'WORK_ITEM_STATUS_CHANGED', repositoryIds: [], workflowPatterns: [] },
+  ]);
+});
+
+for (const [locale, button, title, reason, type, finalError] of [
   [
     'en',
     'Send test notification',
     'The test notification failed.',
     'The service rejected the credentials. Check the token or password. (401)',
+    'TELEGRAM',
+    'The notification service rejected the credentials (401).',
   ],
   [
     'de',
     'Testbenachrichtigung senden',
     'Die Testbenachrichtigung ist fehlgeschlagen.',
     'Der Dienst hat die Zugangsdaten abgelehnt. Prüfe das Token oder Passwort. (401)',
+    'TELEGRAM',
+    'The notification service rejected the credentials (401).',
+  ],
+  [
+    'en',
+    'Send test notification',
+    'The test notification failed.',
+    'All registered browser devices have expired. Enable them again. The operating system may also block notifications from the browser: check its notification settings and the focus mode.',
+    'BROWSER_PUSH',
+    'All browser push subscriptions of the recipients have expired.',
+  ],
+  [
+    'de',
+    'Testbenachrichtigung senden',
+    'Die Testbenachrichtigung ist fehlgeschlagen.',
+    'Alle registrierten Browser-Geräte sind abgelaufen. Aktiviere sie erneut. Möglicherweise blockiert auch das Betriebssystem Benachrichtigungen des Browsers: Prüfe dessen Benachrichtigungseinstellungen und den Fokusmodus.',
+    'BROWSER_PUSH',
+    'All browser push subscriptions of the recipients have expired.',
+  ],
+  [
+    'en',
+    'Send test notification',
+    'The test notification failed.',
+    null,
+    'BROWSER_PUSH',
+    'The notification channel failed.',
   ],
 ] as const) {
-  test(`shows why a test notification failed (${locale})`, async ({ context, page, baseURL }) => {
+  test(`shows why a test notification failed (${type}, ${locale}, ${finalError})`, async ({
+    context,
+    page,
+    baseURL,
+  }) => {
     await context.addCookies([{ name: 'ezrepo-locale', url: baseURL!, value: locale }]);
     await mockShell(page);
     await page.route('**/api/v1/notification-channels/query**', (route) =>
@@ -292,7 +408,7 @@ for (const [locale, button, title, reason] of [
               eventSubscriptions: [],
               id: 'channel-1',
               name: 'Phone',
-              type: 'TELEGRAM',
+              type,
               updatedAt: '2026-12-27T10:00:00Z',
               urlScheme: 'tgram',
             },
@@ -303,7 +419,7 @@ for (const [locale, button, title, reason] of [
     );
     await page.route('**/api/v1/notification-channels/channel-1/test', (route) =>
       route.fulfill({
-        json: { finalError: 'The notification service rejected the credentials (401).', status: 'FAILED' },
+        json: { finalError, status: 'FAILED' },
       }),
     );
 
@@ -311,6 +427,7 @@ for (const [locale, button, title, reason] of [
     await page.getByRole('button', { name: button }).click();
 
     await expect(page.getByText(title, { exact: true })).toBeVisible();
-    await expect(page.getByText(reason, { exact: true })).toBeVisible();
+    if (reason) await expect(page.getByText(reason, { exact: true })).toBeVisible();
+    else await expect(page.getByText(finalError)).toHaveCount(0);
   });
 }

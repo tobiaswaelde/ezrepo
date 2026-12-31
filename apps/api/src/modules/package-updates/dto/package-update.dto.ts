@@ -4,13 +4,18 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CaslAction } from '../../../casl/casl-action.js';
 import { CaslSubject } from '../../../casl/casl-subject.js';
 import type { AppAbility } from '../../../casl/types.js';
-import type { PackageUpdate, PackageUpdateType, Repository } from '../../../generated/prisma/client.js';
+import {
+  type PackageUpdate,
+  type PackageUpdateType,
+  type Repository,
+  UpdateRequestState,
+} from '../../../generated/prisma/client.js';
 
 const outdatedAfterMs = 48 * 60 * 60_000;
 
 /** Package update with the repository data shown in the overview. */
 export type PackageUpdateResourceModel = PackageUpdate & {
-  activeRequestItem: { updateRequestId: string } | null;
+  activeRequestItem: { updateRequest: { state: UpdateRequestState }; updateRequestId: string } | null;
   repository: Pick<Repository, 'name' | 'owner'>;
 };
 
@@ -45,6 +50,12 @@ export class PackageUpdateDto {
   fixesSecurityAlert!: boolean | null;
   @ApiPropertyOptional({ description: 'Active request for this update.', format: 'uuid', nullable: true, type: String })
   activeRequestId!: string | null;
+  @ApiPropertyOptional({
+    description: 'State of the active request; null without an active request.',
+    enum: UpdateRequestState,
+    nullable: true,
+  })
+  activeRequestState!: UpdateRequestState | null;
   @ApiProperty({ format: 'date-time' }) createdAt!: Date;
 
   /**
@@ -61,6 +72,7 @@ export class PackageUpdateDto {
     );
     return {
       activeRequestId: model.activeRequestItem?.updateRequestId ?? null,
+      activeRequestState: model.activeRequestItem?.updateRequest.state ?? null,
       createdAt: model.createdAt,
       currentVersion: model.currentVersion,
       fixesSecurityAlert: canReadAlerts ? model.fixesSecurityAlert : null,

@@ -204,6 +204,7 @@ test('groups runs that need attention by repository', async ({ page }) => {
 function createUpdates(count: number): TableRow[] {
   return Array.from({ length: count }, (_, index) => ({
     activeRequestId: null,
+    activeRequestState: null,
     createdAt: timestamp,
     currentVersion: '1.0.0',
     fixesSecurityAlert: index % 4 === 0,
@@ -262,8 +263,9 @@ test('approves the update of a group from a later batch', async ({ page }) => {
     .toBe(40);
   await page.getByRole('button', { name: 'Approve package-079 1.0.79' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('listitem')).toHaveCount(1);
-  await expect(dialog.getByRole('listitem')).toContainText('package-079');
+  // One planned pull request with one update.
+  await expect(dialog.getByRole('list', { name: 'Planned pull requests' }).locator('> li')).toHaveCount(1);
+  await expect(dialog.getByText(/^package-/)).toHaveText(['package-079']);
   await dialog.getByRole('button', { name: 'Approve' }).click();
   await expect.poll(() => JSON.stringify(approvals)).toContain('"update-79"');
   expect(JSON.stringify(approvals)).not.toContain('update-77');
