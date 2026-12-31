@@ -67,7 +67,7 @@ No tasks.
   - Depends on: T003, T004, T005. Requirements: All.
   - Acceptance: The text matches the behavior, and the documentation check passes.
 
-- [ ] T007 Run `specs/018-package-update-selection/quickstart.md` with the complete browser suite and add one Changeset (`minor` for `ezrepo`) in `.changeset/`.
+- [x] T007 Run `specs/018-package-update-selection/quickstart.md` with the complete browser suite and add one Changeset (`minor` for `ezrepo`) in `.changeset/`.
   - Depends on: T001, T002, T003, T004, T005, T006. Requirements: All.
   - Acceptance: All listed checks pass. Checks that could not run are reported.
 
