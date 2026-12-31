@@ -73,6 +73,7 @@ test('explains a browser without push support', async ({ page }) => {
   await mockConfigured(page);
   await page.goto('/notifications');
   await expect(card(page)).toContainText('This browser does not support push notifications.');
+  await expect(card(page)).not.toContainText('operating system');
 });
 
 test('offers to enable the device when push is available', async ({ page }) => {
@@ -80,6 +81,7 @@ test('offers to enable the device when push is available', async ({ page }) => {
   await mockConfigured(page);
   await page.goto('/notifications');
   await expect(card(page)).toContainText('0 browser devices are registered for your account.');
+  await expect(card(page)).toContainText('Your operating system may block them for the browser.');
   await expect(card(page).getByRole('button', { name: 'Enable on this device' })).toBeEnabled();
 });
 

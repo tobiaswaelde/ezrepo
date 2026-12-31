@@ -2,7 +2,6 @@
   <UButton
     size="sm"
     variant="soft"
-    :aria-label="`${$t(`updateRequests.states.${state}`)}, ${$t('updateRequests.inProgress')}`"
     :color="getColor(state)"
     :icon="getIcon(state)"
     :label="$t(`updateRequests.states.${state}`)"

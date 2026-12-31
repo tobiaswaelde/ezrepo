@@ -37,6 +37,8 @@ type NotificationDeliveryModel = Prisma.NotificationDeliveryGetPayload<{ include
 type DeliveryChannel = NotificationDeliveryModel['notificationChannel'];
 
 const maximumAttempts = 3;
+const channelFailed = 'The notification channel failed.';
+const subscriptionsExpired = 'All browser push subscriptions of the recipients have expired.';
 
 /**
  * Return the bounded exponential delay before a subsequent delivery attempt.
@@ -164,15 +166,7 @@ export class NotificationDeliveryService {
   ): Promise<string | null> {
     if (channel.type !== NotificationChannelType.BROWSER_PUSH)
       return this.deliverApprise(deliveryIds, channel, payload, attempt);
-    const delivered = await this.deliverBrowserPush(
-      deliveryIds,
-      channel,
-      payload,
-      attempt,
-      deliveredSubscriptionIds,
-      reachedBefore,
-    );
-    return delivered ? null : 'The notification channel failed.';
+    return this.deliverBrowserPush(deliveryIds, channel, payload, attempt, deliveredSubscriptionIds, reachedBefore);
   }
 
   /**
@@ -210,7 +204,7 @@ export class NotificationDeliveryService {
    * @param attempt - One-based delivery or synchronization attempt number.
    * @param deliveredSubscriptionIds - Device subscriptions already delivered successfully and excluded from retries.
    * @param reachedBefore - Whether an earlier attempt reached a device, even if its subscription was removed since.
-   * @returns Whether at least one device was reached and no remaining device or recipient failed.
+   * @returns The sanitized failure, or null when at least one device was reached and no device or recipient failed.
    */
   private async deliverBrowserPush(
     deliveryIds: string[],
@@ -219,10 +213,10 @@ export class NotificationDeliveryService {
     attempt: number,
     deliveredSubscriptionIds: Set<string>,
     reachedBefore: boolean,
-  ): Promise<boolean> {
+  ): Promise<string | null> {
     if (channel.recipients.length === 0) {
       await this.createAttempts(deliveryIds, channel.id, attempt, false, 'Browser push recipients are missing.');
-      return false;
+      return channelFailed;
     }
     let delivered = true;
     let reached = reachedBefore;
@@ -248,9 +242,10 @@ export class NotificationDeliveryService {
         delivered = false;
       }
     }
-    if (delivered && !reached) recipientError = 'All browser push subscriptions of the recipients have expired.';
+    if (delivered && !reached) recipientError = subscriptionsExpired;
     if (recipientError) await this.createAttempts(deliveryIds, channel.id, attempt, false, recipientError);
-    return delivered && reached;
+    if (delivered) return reached ? null : subscriptionsExpired;
+    return channelFailed;
   }
 
   /**

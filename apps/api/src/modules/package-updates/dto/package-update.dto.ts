@@ -50,7 +50,11 @@ export class PackageUpdateDto {
   fixesSecurityAlert!: boolean | null;
   @ApiPropertyOptional({ description: 'Active request for this update.', format: 'uuid', nullable: true, type: String })
   activeRequestId!: string | null;
-  @ApiPropertyOptional({ description: 'State of the active request.', enum: UpdateRequestState, nullable: true })
+  @ApiPropertyOptional({
+    description: 'State of the active request; null without an active request.',
+    enum: UpdateRequestState,
+    nullable: true,
+  })
   activeRequestState!: UpdateRequestState | null;
   @ApiProperty({ format: 'date-time' }) createdAt!: Date;
 

@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Approve Updates from the Table
+# Specification Quality Checklist: Approve Package Updates from the Table and Open Rows with a Click
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-31

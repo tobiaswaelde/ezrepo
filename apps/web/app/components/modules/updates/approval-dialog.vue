@@ -1,9 +1,9 @@
 <template>
   <UModal
     v-model:open="open"
-    :description="$t(`updateRequests.${mode}Description`)"
+    :description="$t('updateRequests.bundleDescription')"
     :dismissible="!saving"
-    :title="$t(`updateRequests.${mode}Title`)"
+    :title="$t('updateRequests.bundleTitle')"
   >
     <template #body>
       <div class="space-y-4">
@@ -12,9 +12,9 @@
           color="error"
           icon="i-lucide-circle-alert"
           variant="subtle"
-          :title="$t(errorText)"
+          :title="$t(saveError ? 'updateRequests.approveError' : 'packageUpdates.loadError')"
         />
-        <UFormField v-if="!updates" :label="$t('updateRequests.repository')">
+        <UFormField :label="$t('updateRequests.repository')">
           <USelect v-model="repositoryId" class="w-full" :disabled="saving" :items="repositoryItems" />
         </UFormField>
 
@@ -26,39 +26,28 @@
         </p>
         <template v-else>
           <UCheckbox
-            v-if="!updates && choices.length > 1"
+            v-if="choices.length > 1"
             :disabled="saving"
             :label="$t('updateRequests.selectAll')"
             :model-value="selectAll"
             @update:model-value="toggleAll"
           />
-          <div class="max-h-[50vh] space-y-4 overflow-y-auto">
-            <section v-for="(group, index) in displayedGroups" :key="group.key">
-              <h3 v-if="mode === 'selection'" class="text-sm font-semibold wrap-anywhere">
-                {{ $t('updateRequests.pullRequestNumber', { number: index + 1 }) }} · {{ group.repository }}
-              </h3>
-              <ul class="divide-y divide-default">
-                <li v-for="choice in group.updates" :key="choice.id" class="flex items-start gap-3 py-2">
-                  <UCheckbox
-                    v-if="!updates"
-                    class="mt-0.5"
-                    :aria-label="choice.packageName"
-                    :disabled="saving"
-                    :model-value="selectedIds.includes(choice.id)"
-                    @update:model-value="toggle(choice.id)"
-                  />
-                  <div class="min-w-0 flex-1 text-sm">
-                    <p class="font-medium wrap-anywhere">{{ choice.packageName }}</p>
-                    <p class="font-mono text-xs">{{ choice.currentVersion }} → {{ choice.newVersion }}</p>
-                    <p class="font-mono text-xs text-muted wrap-anywhere">{{ choice.manifest }}</p>
-                  </div>
-                  <UBadge v-if="mode === 'selection' && choice.updateType === 'MAJOR'" color="warning" variant="subtle">
-                    {{ $t('packageUpdates.types.MAJOR') }}
-                  </UBadge>
-                </li>
-              </ul>
-            </section>
-          </div>
+          <ul class="max-h-[50vh] divide-y divide-default overflow-y-auto">
+            <li v-for="choice in choices" :key="choice.id" class="flex items-start gap-3 py-2">
+              <UCheckbox
+                class="mt-0.5"
+                :aria-label="choice.packageName"
+                :disabled="saving"
+                :model-value="selectedIds.includes(choice.id)"
+                @update:model-value="toggle(choice.id)"
+              />
+              <div class="min-w-0 text-sm">
+                <p class="font-medium wrap-anywhere">{{ choice.packageName }}</p>
+                <p class="font-mono text-xs">{{ choice.currentVersion }} → {{ choice.newVersion }}</p>
+                <p class="font-mono text-xs text-muted wrap-anywhere">{{ choice.manifest }}</p>
+              </div>
+            </li>
+          </ul>
         </template>
       </div>
     </template>
@@ -89,22 +78,16 @@
 
 <script setup lang="ts">
 import { useEzRepoApi } from '~/composables/api/ezrepo-api';
-import type { PackageUpdate, UpdateRepositoryStatus, UpdateRequestDetail } from '~/types/api/resources';
-import { groupUpdates } from '~/util/update-approval';
+import type { PackageUpdate, UpdateRepositoryStatus } from '~/types/api/resources';
 
 const props = defineProps<{
   /** Repository that a new bundle starts with. */
   initialRepositoryId?: string;
   /** Repositories in which the user can approve updates. */
   repositories: UpdateRepositoryStatus[];
-  /** Updates selected in the table; without them, the dialog offers a bundle of one repository. */
-  updates?: PackageUpdate[];
 }>();
 const open = defineModel<boolean>('open', { required: true });
-const emit = defineEmits<{
-  /** One pull request was approved. The dialog may still approve others. */
-  approved: [request: UpdateRequestDetail, updates: PackageUpdate[]];
-}>();
+const emit = defineEmits<{ approved: [approvedIds: string[]] }>();
 
 const api = useEzRepoApi();
 const repositoryId = ref<string>();
@@ -114,18 +97,6 @@ const loading = ref(false);
 const loadError = ref(false);
 const saving = ref(false);
 const saveError = ref(false);
-const partlyApproved = ref(false);
-const mode = computed(() => {
-  if (!props.updates) return 'bundle';
-  if (props.updates.length > 1 || partlyApproved.value) return 'selection';
-  return props.updates[0]?.updateType === 'MAJOR' ? 'major' : 'single';
-});
-const errorText = computed(() => {
-  if (!saveError.value) return 'packageUpdates.loadError';
-  return partlyApproved.value ? 'updateRequests.partialError' : 'updateRequests.approveError';
-});
-// A bundle also lists the updates that are not selected.
-const displayedGroups = computed(() => groupUpdates(choices.value));
 const repositoryItems = computed(() =>
   props.repositories.map((repository) => ({
     label: `${repository.repositoryOwner}/${repository.repositoryName}`,
@@ -141,11 +112,6 @@ watch(open, (isOpen) => {
   if (!isOpen) return;
   saveError.value = false;
   loadError.value = false;
-  partlyApproved.value = false;
-  if (props.updates) {
-    setChoices(props.updates);
-    return;
-  }
   const initial = props.repositories.find((repository) => repository.repositoryId === props.initialRepositoryId);
   const nextId = (initial ?? props.repositories[0])?.repositoryId;
   // A changed selection loads its updates through the watcher below.
@@ -153,7 +119,7 @@ watch(open, (isOpen) => {
   else repositoryId.value = nextId;
 });
 watch(repositoryId, () => {
-  if (open.value && !props.updates) void loadBundle();
+  if (open.value) void loadBundle();
 });
 
 /** Offer updates and select all of them. */
@@ -189,29 +155,18 @@ async function loadBundle(): Promise<void> {
   }
 }
 
-/** Approve exactly the displayed versions with one request for each pull request, and keep those that failed. */
+/** Approve exactly the displayed versions. */
 async function approve(): Promise<void> {
   saving.value = true;
   saveError.value = false;
-  const selected = choices.value.filter(({ id }) => selectedIds.value.includes(id));
-  const approvedIds = new Set<string>();
-  for (const { updates } of groupUpdates(selected)) {
-    try {
-      const request = (await api.updateRequests.approve(updates.map(({ id }) => id))).data;
-      for (const { id } of updates) approvedIds.add(id);
-      emit('approved', request, updates);
-    } catch {
-      saveError.value = true;
-    }
-  }
-  saving.value = false;
-  if (!saveError.value) {
+  try {
+    await api.updateRequests.approve(selectedIds.value);
     open.value = false;
-    return;
+    emit('approved', selectedIds.value);
+  } catch {
+    saveError.value = true;
+  } finally {
+    saving.value = false;
   }
-  if (approvedIds.size === 0) return;
-  partlyApproved.value = true;
-  choices.value = choices.value.filter(({ id }) => !approvedIds.has(id));
-  selectedIds.value = selectedIds.value.filter((id) => !approvedIds.has(id));
 }
 </script>

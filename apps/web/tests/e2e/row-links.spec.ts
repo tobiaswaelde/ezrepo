@@ -1,117 +1,148 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { createItem } from './inbox.fixture';
 import { group, groupBy, mockTable, type TableRow } from './tables.fixture';
-import { mockWorkspace } from './workspace.fixture';
+import { mockWorkspace, repository, securityAlert } from './workspace.fixture';
 
-const timestamp = '2026-09-12T08:00:00.000Z';
-const row: TableRow = {
-  author: null,
-  authorId: null,
-  enabled: true,
-  id: 'item-1',
-  kind: 'DEPENDENCY',
-  labels: [],
-  lastSyncAt: timestamp,
-  members: [],
-  name: 'shop',
-  number: '1',
-  owner: 'acme',
-  path: null,
-  providerType: 'GITHUB',
-  providerUpdatedAt: timestamp,
-  providerUrl: 'https://github.test/acme/shop/1',
+const update = {
+  activeRequestId: 'request-1',
+  activeRequestState: 'CHECKING',
+  createdAt: '2026-12-27T01:00:00.000Z',
+  currentVersion: '1.0.0',
+  fixesSecurityAlert: false,
+  id: 'update-1',
+  manager: 'npm',
+  manifest: 'package.json',
+  newVersion: '1.0.1',
+  packageName: 'vite',
   repositoryId: 'repository-1',
-  repositoryName: 'shop',
-  repositoryOwner: 'acme',
-  severity: 'HIGH',
-  state: 'OPEN',
-  title: 'Entry 1',
-  url: 'https://github.test/acme/shop/1',
-  workflowApprovalRequired: false,
-  workflowStatus: 'SUCCESS',
+  repositoryName: 'ezrepo',
+  repositoryOwner: 'tobiaswaelde',
+  updateType: 'PATCH',
 };
+const tables = [
+  {
+    cell: 'example/shop',
+    endpoint: 'issues',
+    item: { ...createItem('item-1').issue, id: 'issue-1' },
+    path: '/issues',
+    target: '/issues/issue-1',
+  },
+  {
+    cell: 'example/shop',
+    endpoint: 'pull-requests',
+    item: { ...createItem('item-2', { kind: 'PULL_REQUEST' }).pullRequest, id: 'pull-request-1' },
+    path: '/pull-requests',
+    target: '/pull-requests/pull-request-1',
+  },
+  {
+    cell: 'tobiaswaelde/ezrepo',
+    endpoint: 'security-alerts',
+    item: securityAlert,
+    path: '/alerts/dependencies',
+    target: '/alerts/alert-1',
+  },
+  {
+    cell: 'tobiaswaelde',
+    endpoint: 'repositories',
+    item: { ...repository, members: [], workflowRunCount: 0 },
+    path: '/repositories',
+    target: '/repositories/repository-1',
+  },
+  {
+    cell: 'tobiaswaelde/ezrepo',
+    endpoint: 'package-updates',
+    item: update,
+    path: '/updates',
+    target: '/updates/request-1',
+  },
+];
+const issues = tables[0]!;
 
-/** Open the issues with one entry and return the cell that shows its repository. */
-async function openIssues(page: Page) {
+/** Open a table with the given rows and return the cell with the repository of the first row. */
+async function openTable(
+  page: Page,
+  { cell, endpoint, item, path }: (typeof tables)[number],
+  items: TableRow[] = [item],
+): Promise<Locator> {
   await mockWorkspace(page);
-  await mockTable(page, 'issues', { labels: { repositoryId: { 'repository-1': 'acme/shop' } }, rows: [row] });
-  await page.goto('/issues');
-  const cell = page.getByRole('cell', { name: 'acme/shop' });
-  await expect(cell).toBeVisible();
-  return cell;
+  await mockTable(page, endpoint, { rows: items });
+  await page.goto(path);
+  return page.locator('[data-table]').getByRole('cell', { exact: true, name: cell }).first();
 }
 
-for (const { cell, endpoint, path, target } of [
-  { cell: 'acme/shop', endpoint: 'issues', path: '/issues', target: '/issues/item-1' },
-  { cell: 'acme/shop', endpoint: 'pull-requests', path: '/pull-requests', target: '/pull-requests/item-1' },
-  { cell: 'acme/shop', endpoint: 'security-alerts', path: '/alerts/dependencies', target: '/alerts/item-1' },
-  { cell: 'acme', endpoint: 'repositories', path: '/repositories', target: '/repositories/item-1' },
-])
-  test(`opens an item of ${path} by a click on its row`, async ({ page }) => {
-    await mockWorkspace(page);
-    await mockTable(page, endpoint, { rows: [row] });
-    await page.goto(path);
-    await page.getByRole('cell', { exact: true, name: cell }).click();
-    await expect(page).toHaveURL(target);
+for (const table of tables)
+  test(`opens the item of a row in ${table.path}`, async ({ page }) => {
+    const cell = await openTable(page, table);
+    await expect(cell).toHaveCSS('cursor', 'pointer');
+    await expect(page.locator('tbody tr').first()).not.toHaveAttribute('tabindex');
+    await cell.click();
+    await expect(page).toHaveURL(new RegExp(`${table.target}$`));
   });
 
-test('opens a new tab with a modifier or the middle button', async ({ context, page }) => {
-  const cell = await openIssues(page);
-  for (const options of [{ modifiers: ['ControlOrMeta' as const] }, { button: 'middle' as const }]) {
+for (const { name, options } of [
+  { name: 'Ctrl', options: { modifiers: ['Control'] } },
+  { name: 'Cmd', options: { modifiers: ['Meta'] } },
+  { name: 'the middle button', options: { button: 'middle' } },
+] as const)
+  test(`opens a new tab with ${name}`, async ({ context, page }) => {
+    const cell = await openTable(page, issues);
     const opened = context.waitForEvent('page');
-    await cell.click(options);
-    const tab = await opened;
-    await expect(tab).toHaveURL(/\/issues\/item-1$/);
-    await tab.close();
-  }
-  await expect(page).toHaveURL('/issues');
-});
-
-test('keeps links, buttons, and selected text of a row', async ({ context, page }) => {
-  await context.route('https://github.test/**', (route) => route.fulfill({ body: 'Provider' }));
-  const cell = await openIssues(page);
-  const opened = context.waitForEvent('page');
-  await page
-    .getByRole('row', { name: /Entry 1/ })
-    .getByRole('link', { name: 'Open in provider' })
-    .click();
-  await expect(await opened).toHaveURL('https://github.test/acme/shop/1');
-  expect(context.pages()).toHaveLength(2);
-  await expect(page).toHaveURL('/issues');
-
-  const text = (await cell.getByText('acme/shop').or(cell).last().boundingBox())!;
-  await page.mouse.move(text.x + 1, text.y + text.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(text.x + text.width - 1, text.y + text.height / 2, { steps: 5 });
-  await page.mouse.up();
-  expect(await page.evaluate(() => window.getSelection()?.toString())).toContain('acme');
-  // A started navigation would have requested the issue by now.
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 300)));
-  await expect(page).toHaveURL('/issues');
-  await page.getByRole('cell', { exact: true, name: '#1' }).click();
-  await expect(page).toHaveURL('/issues/item-1');
-});
-
-test('opens items inside of groups, while a group row only toggles its group', async ({ page }) => {
-  await openIssues(page);
-  await groupBy(page, 'Repository');
-  await group(page, 'acme/shop', 1).click();
-  await expect(page.getByRole('link', { name: 'Entry 1' })).toBeVisible();
-  await expect(page).toHaveURL('/issues');
-  await page.getByRole('cell', { exact: true, name: '#1' }).click();
-  await expect(page).toHaveURL('/issues/item-1');
-});
-
-test('does nothing for rows without a page in ezRepo', async ({ page }) => {
-  await mockWorkspace(page);
-  await mockTable(page, 'workflow-runs', {
-    rows: [
-      { ...row, completedAt: timestamp, displayTitle: 'Run 1', durationMs: 1, status: 'SUCCESS', workflowName: 'CI' },
-    ],
+    await cell.click({ ...options, modifiers: 'modifiers' in options ? [...options.modifiers] : undefined });
+    await expect.poll(async () => (await opened).url()).toMatch(/\/issues\/issue-1$/);
+    await expect(page).toHaveURL(/\/issues$/);
+    expect(context.pages()).toHaveLength(2);
   });
-  await page.goto('/workflow-runs');
-  const cell = page.getByRole('cell', { name: 'acme/shop' });
+
+test('keeps the behavior of links, controls, and selected text', async ({ context, page }) => {
+  const cell = await openTable(page, issues);
+  const { height, width, x, y } = (await cell.boundingBox())!;
+  await page.mouse.move(x + 18, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width - 18, y + height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).not.toBe('');
+  await expect(page).toHaveURL(/\/issues$/);
+
+  await context.route('https://github.test/**', (route) => route.fulfill({ body: 'provider' }));
+  const opened = context.waitForEvent('page');
+  await page.locator('tbody').getByRole('link', { name: 'Open in provider' }).click();
+  await opened;
+  await expect(page).toHaveURL(/\/issues$/);
+  expect(context.pages()).toHaveLength(2);
+
+  await page.locator('tbody').getByRole('link', { name: 'Item 1' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/issues\/issue-1$/);
+});
+
+test('opens the item while the column with its link is hidden', async ({ page }) => {
+  const cell = await openTable(page, issues);
+  await page.getByRole('button', { name: 'Table options' }).click();
+  await page.getByRole('switch', { name: 'Toggle column visibility: Title' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('tbody').getByRole('link', { name: 'Item 1' })).toHaveCount(0);
   await cell.click();
-  await expect(page).toHaveURL('/workflow-runs');
-  await expect(page.getByRole('row').filter({ has: cell })).toHaveCSS('cursor', 'auto');
+  await expect(page).toHaveURL(/\/issues\/issue-1$/);
+});
+
+test('ignores rows without a page', async ({ page }) => {
+  const table = tables.at(-1)!;
+  const cell = await openTable(page, table, [{ ...update, activeRequestId: null, activeRequestState: null }]);
+  await expect(cell).not.toHaveCSS('cursor', 'pointer');
+  await cell.click();
+  await expect(page).toHaveURL(/\/updates$/);
+});
+
+test('opens and closes a group with a click on its row and opens the item in it', async ({ page }) => {
+  await openTable(page, issues);
+  await groupBy(page, 'State');
+  const toggle = group(page, 'Open', 1);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('tbody tr').first().getByRole('cell').last().click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page).toHaveURL(/\/issues$/);
+
+  await page.locator('tbody').getByRole('cell', { exact: true, name: issues.cell }).click();
+  await expect(page).toHaveURL(/\/issues\/issue-1$/);
 });

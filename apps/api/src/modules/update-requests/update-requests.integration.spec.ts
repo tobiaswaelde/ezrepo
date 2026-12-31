@@ -75,10 +75,18 @@ describe('update requests integration', () => {
     return send(user, '', { packageUpdateIds: updates.map(({ id }) => id) });
   }
 
+  /** List the visible updates of the viewer with their active requests. */
+  async function listUpdates(): Promise<object[]> {
+    const response = await fetch(
+      `${baseUrl}/package-updates?fields=id,packageName,activeRequestId,activeRequestState`,
+      { headers: { authorization: `Bearer ${tokens.viewer}` } },
+    );
+    return ((await response.json()) as { items: object[] }).items;
+  }
+
   it('records the approval of exact versions and queues one job', async () => {
     const patch = await fixture.createPackageUpdate(first.id, 'alpha');
     const minor = await fixture.createPackageUpdate(first.id, 'beta', { newVersion: '1.1.0', updateType: 'MINOR' });
-    await fixture.createPackageUpdate(first.id, 'gamma');
 
     const { body, status } = await approve('manager', patch, minor);
 
@@ -94,17 +102,8 @@ describe('update requests integration', () => {
       state: 'QUEUED',
       updateType: 'MINOR',
     });
-    const overview = await fetch(
-      `${baseUrl}/package-updates?fields=id,packageName,activeRequestId,activeRequestState`,
-      {
-        headers: { authorization: `Bearer ${tokens.viewer}` },
-      },
-    );
-    expect(((await overview.json()) as { items: object[] }).items).toMatchObject([
-      { activeRequestId: body.id, activeRequestState: 'QUEUED' },
-      { activeRequestId: body.id, activeRequestState: 'QUEUED' },
-      { activeRequestId: null, activeRequestState: null },
-    ]);
+    const active = { activeRequestId: body.id, activeRequestState: 'QUEUED' };
+    expect(await listUpdates()).toMatchObject([active, active]);
   });
 
   it('starts only one update when an approval is given twice', async () => {
@@ -196,6 +195,7 @@ describe('update requests integration', () => {
       status: 200,
     });
     expect((await send('manager', `/${body.id}/cancel`, {})).status).toBe(409);
+    expect(await listUpdates()).toMatchObject([{ activeRequestId: null, activeRequestState: null }]);
     expect((await approve('manager', update)).status).toBe(201);
   });
 
