@@ -37,7 +37,7 @@ No common blocking tasks.
 
 **Independent Test**: Select a group, clear one of its events, and use the checkbox of the group again.
 
-- [ ] T002 [US2] Add the checkbox of each group in `apps/web/app/components/modules/notifications/channel-events.vue`, extend `apps/web/tests/e2e/notifications.spec.ts`, and describe it in `docs/notifications.md`.
+- [x] T002 [US2] Add the checkbox of each group in `apps/web/app/components/modules/notifications/channel-events.vue`, extend `apps/web/tests/e2e/notifications.spec.ts`, and describe it in `docs/notifications.md`.
   - Depends on: T001. Requirements: FR-002, FR-003, FR-004, FR-006.
   - Acceptance: The tests cover selecting, clearing, the mixed state, kept filters, an existing channel, the space key, and a width of 360 px. Screenshots in light and dark mode at 1280 and 360 pixels are checked.
 

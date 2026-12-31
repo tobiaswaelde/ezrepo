@@ -26,6 +26,9 @@ Each channel subscribes to at least one event:
 - issues and pull requests that need your decision, or whose status changed automatically, with a link to the
   [inbox](./guide/inbox)
 
+The dialog groups the events by area. Select the name of an area to turn all of its events on or off. The filters of its
+events stay.
+
 Every event can be limited to selected repositories. Workflow events also accept workflow patterns such as `deploy-*`.
 Without filters, the subscription applies to every tracked repository and workflow. **Preview matching runs** shows
 recent workflow runs that match the draft.
