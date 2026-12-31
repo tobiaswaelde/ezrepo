@@ -29,7 +29,7 @@ No common blocking tasks.
   - Depends on: None. Requirements: FR-004, FR-005.
   - Acceptance: The tests cover expired subscriptions only, expired and failed devices together, and one reached device. Attempts and retries do not change.
 
-- [ ] T002 [US1] Translate the reason with the hint in `apps/web/app/util/notification-error.ts`, show it for a failed test in `apps/web/app/pages/notifications/index.vue`, add the hint to `apps/web/app/components/modules/notifications/browser-push-card.vue`, and add the texts to `apps/web/i18n/locales/*.json`. Extend `notification-error.spec.ts`, `apps/web/tests/e2e/browser-push.spec.ts`, and `apps/web/tests/e2e/notifications.spec.ts`.
+- [x] T002 [US1] Translate the reason with the hint in `apps/web/app/util/notification-error.ts`, show it for a failed test in `apps/web/app/pages/notifications/index.vue`, add the hint to `apps/web/app/components/modules/notifications/browser-push-card.vue`, and add the texts to `apps/web/i18n/locales/*.json`. Extend `notification-error.spec.ts`, `apps/web/tests/e2e/browser-push.spec.ts`, and `apps/web/tests/e2e/notifications.spec.ts`.
   - Depends on: T001. Requirements: FR-001, FR-002, FR-003, FR-007.
   - Acceptance: The failed test and the details show the hint in English and German. The card shows it only when push can be used. Screenshots in light and dark mode at 1280 and 360 pixels are checked.
 

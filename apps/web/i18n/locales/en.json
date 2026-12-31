@@ -772,6 +772,7 @@
       "recipientNotFound": "The service did not find the recipient. Check the chat ID, topic, or address.",
       "rejected": "The service rejected the message.",
       "serviceError": "The service reported an internal error. Try again later.",
+      "subscriptionsExpired": "All registered browser devices have expired. Enable them again. The operating system may also block notifications from the browser: check its notification settings and the focus mode.",
       "timeout": "The service did not respond in time.",
       "unknown": "The delivery failed for an unknown reason.",
       "unreachable": "The service is not reachable. Check the address and the network connection."
@@ -917,6 +918,7 @@
         "NOT_CONFIGURED_ADMIN": "The API has no keys for browser notifications. Set {variables} and recreate the API container.",
         "UNSUPPORTED_BROWSER": "This browser does not support push notifications. On an iPhone or iPad, add ezRepo to the Home Screen first."
       },
+      "systemHint": "No notifications on this device? Your operating system may block them for the browser.",
       "title": "Browser notifications",
       "unavailable": "Browser push unavailable"
     },

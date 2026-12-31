@@ -772,6 +772,7 @@
       "recipientNotFound": "Der Dienst hat den Empfänger nicht gefunden. Prüfe Chat-ID, Topic oder Adresse.",
       "rejected": "Der Dienst hat die Nachricht abgelehnt.",
       "serviceError": "Der Dienst hat einen internen Fehler gemeldet. Versuche es später erneut.",
+      "subscriptionsExpired": "Alle registrierten Browser-Geräte sind abgelaufen. Aktiviere sie erneut. Möglicherweise blockiert auch das Betriebssystem Benachrichtigungen des Browsers: Prüfe dessen Benachrichtigungseinstellungen und den Fokusmodus.",
       "timeout": "Der Dienst hat nicht rechtzeitig geantwortet.",
       "unknown": "Die Zustellung ist aus einem unbekannten Grund fehlgeschlagen.",
       "unreachable": "Der Dienst ist nicht erreichbar. Prüfe die Adresse und die Netzwerkverbindung."
@@ -917,6 +918,7 @@
         "NOT_CONFIGURED_ADMIN": "Der API fehlen die Schlüssel für Browser-Benachrichtigungen. Setze {variables} und erstelle den API-Container neu.",
         "UNSUPPORTED_BROWSER": "Dieser Browser unterstützt keine Push-Benachrichtigungen. Füge ezRepo auf einem iPhone oder iPad zuerst zum Home-Bildschirm hinzu."
       },
+      "systemHint": "Keine Benachrichtigungen auf diesem Gerät? Möglicherweise blockiert dein Betriebssystem sie für den Browser.",
       "title": "Browser-Benachrichtigungen",
       "unavailable": "Browser-Push nicht verfügbar"
     },

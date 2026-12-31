@@ -772,6 +772,7 @@
       "recipientNotFound": "Le service n’a pas trouvé le destinataire. Vérifiez l’ID de chat, le sujet ou l’adresse.",
       "rejected": "Le service a refusé le message.",
       "serviceError": "Le service a signalé une erreur interne. Réessayez plus tard.",
+      "subscriptionsExpired": "Tous les navigateurs enregistrés ont expiré. Activez-les à nouveau. Le système d’exploitation bloque peut-être aussi les notifications du navigateur : vérifiez ses réglages de notifications et le mode de concentration.",
       "timeout": "Le service n’a pas répondu à temps.",
       "unknown": "L’envoi a échoué pour une raison inconnue.",
       "unreachable": "Le service est injoignable. Vérifiez l’adresse et la connexion réseau."
@@ -883,6 +884,7 @@
         "NOT_CONFIGURED_ADMIN": "L’API n’a pas de clés pour les notifications du navigateur. Définissez {variables} et recréez le conteneur de l’API.",
         "UNSUPPORTED_BROWSER": "Ce navigateur ne prend pas en charge les notifications push. Sur un iPhone ou un iPad, ajoutez d’abord ezRepo à l’écran d’accueil."
       },
+      "systemHint": "Aucune notification sur cet appareil ? Votre système d’exploitation les bloque peut-être pour le navigateur.",
       "title": "Notifications du navigateur",
       "unavailable": "Notifications push indisponibles"
     },

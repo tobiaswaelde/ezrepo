@@ -120,6 +120,7 @@ import { usePendingActions } from '~/composables/use-pending-actions';
 import { useAuthStore } from '~/store/auth';
 import type { NotificationChannel, NotificationChannelType } from '~/types/api/resources';
 import type { ColumnDefinition } from '~/types/table';
+import { parseNotificationError } from '~/util/notification-error';
 
 type ChannelRow = NotificationChannel & Record<string, unknown>;
 type ChannelColumn = ColumnDefinition<ChannelRow> & { header: string; id: string };
@@ -247,9 +248,11 @@ async function testChannel(channel: NotificationChannel): Promise<void> {
     const { data } = await api.notificationChannels.test(channel.id);
     toast.add({
       color: data.status === 'DELIVERED' ? 'success' : 'error',
-      // The reasons of browser push belong to the devices and are part of the delivery history.
+      // Other reasons of browser push belong to the devices and are part of the delivery history.
       description:
-        data.finalError && channel.type !== 'BROWSER_PUSH' ? formatNotificationError(data.finalError) : undefined,
+        data.finalError && (channel.type !== 'BROWSER_PUSH' || parseNotificationError(data.finalError))
+          ? formatNotificationError(data.finalError)
+          : undefined,
       title: t(
         data.status === 'DELIVERED' ? 'notifications.channels.testSuccess' : 'notifications.channels.testFailure',
       ),

@@ -347,21 +347,53 @@ test('selects and clears the events of a group', async ({ page }) => {
   ]);
 });
 
-for (const [locale, button, title, reason] of [
+for (const [locale, button, title, reason, type, finalError] of [
   [
     'en',
     'Send test notification',
     'The test notification failed.',
     'The service rejected the credentials. Check the token or password. (401)',
+    'TELEGRAM',
+    'The notification service rejected the credentials (401).',
   ],
   [
     'de',
     'Testbenachrichtigung senden',
     'Die Testbenachrichtigung ist fehlgeschlagen.',
     'Der Dienst hat die Zugangsdaten abgelehnt. Prüfe das Token oder Passwort. (401)',
+    'TELEGRAM',
+    'The notification service rejected the credentials (401).',
+  ],
+  [
+    'en',
+    'Send test notification',
+    'The test notification failed.',
+    'All registered browser devices have expired. Enable them again. The operating system may also block notifications from the browser: check its notification settings and the focus mode.',
+    'BROWSER_PUSH',
+    'All browser push subscriptions of the recipients have expired.',
+  ],
+  [
+    'de',
+    'Testbenachrichtigung senden',
+    'Die Testbenachrichtigung ist fehlgeschlagen.',
+    'Alle registrierten Browser-Geräte sind abgelaufen. Aktiviere sie erneut. Möglicherweise blockiert auch das Betriebssystem Benachrichtigungen des Browsers: Prüfe dessen Benachrichtigungseinstellungen und den Fokusmodus.',
+    'BROWSER_PUSH',
+    'All browser push subscriptions of the recipients have expired.',
+  ],
+  [
+    'en',
+    'Send test notification',
+    'The test notification failed.',
+    null,
+    'BROWSER_PUSH',
+    'The notification channel failed.',
   ],
 ] as const) {
-  test(`shows why a test notification failed (${locale})`, async ({ context, page, baseURL }) => {
+  test(`shows why a test notification failed (${type}, ${locale}, ${finalError})`, async ({
+    context,
+    page,
+    baseURL,
+  }) => {
     await context.addCookies([{ name: 'ezrepo-locale', url: baseURL!, value: locale }]);
     await mockShell(page);
     await page.route('**/api/v1/notification-channels/query**', (route) =>
@@ -376,7 +408,7 @@ for (const [locale, button, title, reason] of [
               eventSubscriptions: [],
               id: 'channel-1',
               name: 'Phone',
-              type: 'TELEGRAM',
+              type,
               updatedAt: '2026-12-27T10:00:00Z',
               urlScheme: 'tgram',
             },
@@ -387,7 +419,7 @@ for (const [locale, button, title, reason] of [
     );
     await page.route('**/api/v1/notification-channels/channel-1/test', (route) =>
       route.fulfill({
-        json: { finalError: 'The notification service rejected the credentials (401).', status: 'FAILED' },
+        json: { finalError, status: 'FAILED' },
       }),
     );
 
@@ -395,6 +427,7 @@ for (const [locale, button, title, reason] of [
     await page.getByRole('button', { name: button }).click();
 
     await expect(page.getByText(title, { exact: true })).toBeVisible();
-    await expect(page.getByText(reason, { exact: true })).toBeVisible();
+    if (reason) await expect(page.getByText(reason, { exact: true })).toBeVisible();
+    else await expect(page.getByText(finalError)).toHaveCount(0);
   });
 }

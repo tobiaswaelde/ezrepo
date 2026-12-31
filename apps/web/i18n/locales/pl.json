@@ -772,6 +772,7 @@
       "recipientNotFound": "Usługa nie znalazła odbiorcy. Sprawdź identyfikator czatu, temat lub adres.",
       "rejected": "Usługa odrzuciła wiadomość.",
       "serviceError": "Usługa zgłosiła błąd wewnętrzny. Spróbuj ponownie później.",
+      "subscriptionsExpired": "Wszystkie zarejestrowane przeglądarki wygasły. Włącz je ponownie. Być może system operacyjny również blokuje powiadomienia przeglądarki: sprawdź jego ustawienia powiadomień i tryb skupienia.",
       "timeout": "Usługa nie odpowiedziała na czas.",
       "unknown": "Dostarczenie nie powiodło się z nieznanego powodu.",
       "unreachable": "Usługa jest nieosiągalna. Sprawdź adres i połączenie sieciowe."
@@ -883,6 +884,7 @@
         "NOT_CONFIGURED_ADMIN": "API nie ma kluczy do powiadomień przeglądarki. Ustaw {variables} i utwórz ponownie kontener API.",
         "UNSUPPORTED_BROWSER": "Ta przeglądarka nie obsługuje powiadomień push. Na iPhonie lub iPadzie najpierw dodaj ezRepo do ekranu początkowego."
       },
+      "systemHint": "Brak powiadomień na tym urządzeniu? Być może system operacyjny blokuje je dla przeglądarki.",
       "title": "Powiadomienia przeglądarki",
       "unavailable": "Powiadomienia push niedostępne"
     },

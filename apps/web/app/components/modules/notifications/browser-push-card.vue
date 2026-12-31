@@ -13,6 +13,9 @@
       <div class="min-w-0">
         <p class="font-semibold">{{ t('notifications.push.title') }}</p>
         <p class="text-sm wrap-anywhere text-muted" data-browser-push-state>{{ description }}</p>
+        <p v-if="push.state.value === 'READY'" class="text-sm wrap-anywhere text-muted">
+          {{ t('notifications.push.systemHint') }}
+        </p>
         <ULink
           v-if="canConfigure"
           class="text-sm text-primary underline underline-offset-2"
