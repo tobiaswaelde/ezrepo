@@ -52,4 +52,5 @@ and why it failed. Send a test from the channel list. A channel with a digest se
 [later](./notifications#delivery-and-digests).
 
 For the reasons, see [Problems with a destination](./notifications#problems-with-a-destination). For browser push, see
-[Problems with browser push](./notifications#problems-with-browser-push).
+[Problems with browser push](./notifications#problems-with-browser-push). The operating system can also
+[block notifications from the browser](./notifications#notifications-blocked-by-the-operating-system).

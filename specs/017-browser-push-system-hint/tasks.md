@@ -41,7 +41,7 @@ No common blocking tasks.
 
 **Independent Test**: Follow the documentation from the message to the setting on macOS and Windows.
 
-- [ ] T003 [US2] Add the setting to the setup steps and the problems in `docs/notifications.md`, and adapt `docs/troubleshooting.md`.
+- [x] T003 [US2] Add the setting to the setup steps and the problems in `docs/notifications.md`, and adapt `docs/troubleshooting.md`.
   - Depends on: T002. Requirements: FR-003, FR-006.
   - Acceptance: macOS, Windows, Focus, and Do not disturb are named as possible causes, and the documentation check passes.
 
