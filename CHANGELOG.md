@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.8.0
+
+### Minor Changes
+
+- d3a8315: Group the events of a notification channel by area, and turn a whole area on or off with one checkbox.
+- d3a8315: Approve several package updates at once, also across repositories, and follow their progress without leaving the table.
+  Open issues, pull requests, alerts, repositories, and approved updates with a click on their row.
+
+### Patch Changes
+
+- 9c75460: Show and log why a notification through Apprise failed, without exposing tokens or destination URLs.
+- d3a8315: Name expired browser push subscriptions as the reason of a failed test, and hint that the operating system can block
+  notifications from the browser.
+- 54d548f: Open an item with a click on its row even if the column with its link is hidden, highlight such rows, and show an icon for the state of an approved package update.
+
 ## 1.7.0
 
 ### Minor Changes
