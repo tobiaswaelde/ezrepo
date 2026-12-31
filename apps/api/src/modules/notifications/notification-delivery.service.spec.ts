@@ -281,9 +281,10 @@ describe('NotificationDeliveryService', () => {
       recordAttempt: true,
       subscriptionId: 'rejected',
     };
+    const channelError = 'The notification channel failed.';
     const expiredError = 'All browser push subscriptions of the recipients have expired.';
 
-    /** Deliver one test message and return its stored status and the errors of the new attempts. */
+    /** Deliver one test message and return its stored result and the errors of the new attempts. */
     async function deliver(results: object[] | Error, attempts: object[] = []) {
       const createMany = jest.fn().mockResolvedValue(undefined);
       const updateMany = jest.fn().mockResolvedValue(undefined);
@@ -317,33 +318,41 @@ describe('NotificationDeliveryService', () => {
       await service.deliverPending(['delivery-push']);
       return {
         errors: createMany.mock.calls.map(([{ data }]) => data[0].error),
+        finalError: updateMany.mock.calls[0]![0].data.finalError,
         status: updateMany.mock.calls[0]![0].data.status,
       };
     }
 
     it.each([
-      ['an accepted device', [accepted], 'DELIVERED', [null]],
-      ['an accepted and an expired device', [expired, accepted], 'DELIVERED', [null]],
-      ['only expired devices', [expired, expired], 'FAILED', [expiredError]],
-      ['an accepted and a rejected device', [accepted, rejected], 'FAILED', [null, rejected.error]],
-      ['a rejected device', [rejected], 'FAILED', [rejected.error]],
-    ])('stores the result for %s', async (_name, results, status, errors) => {
-      await expect(deliver(results)).resolves.toEqual({ errors, status });
+      ['an accepted device', [accepted], 'DELIVERED', [null], null],
+      ['an accepted and an expired device', [expired, accepted], 'DELIVERED', [null], null],
+      ['only expired devices', [expired, expired], 'FAILED', [expiredError], expiredError],
+      ['an accepted and a rejected device', [accepted, rejected], 'FAILED', [null, rejected.error], channelError],
+      ['a rejected device', [rejected], 'FAILED', [rejected.error], channelError],
+      ['an expired and a rejected device', [expired, rejected], 'FAILED', [rejected.error], channelError],
+    ])('stores the result for %s', async (_name, results, status, errors, finalError) => {
+      await expect(deliver(results)).resolves.toEqual({ errors, finalError, status });
     });
 
     it('counts a device that was reached before, even if its subscription is gone', async () => {
       const reached = { attempt: 1, browserPushSubscriptionId: null, deliveredAt: new Date() };
-      await expect(deliver([expired], [reached])).resolves.toEqual({ errors: [], status: 'DELIVERED' });
+      await expect(deliver([expired], [reached])).resolves.toEqual({
+        errors: [],
+        finalError: null,
+        status: 'DELIVERED',
+      });
     });
 
     it('names a missing registration, but hides unexpected errors', async () => {
       const missing = 'No browser push subscriptions are registered.';
       await expect(deliver(new ServiceUnavailableException(missing))).resolves.toEqual({
         errors: [missing],
+        finalError: channelError,
         status: 'FAILED',
       });
       await expect(deliver(new Error('secret'))).resolves.toEqual({
         errors: ['Browser push delivery failed.'],
+        finalError: channelError,
         status: 'FAILED',
       });
     });

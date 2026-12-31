@@ -25,7 +25,7 @@ No common blocking tasks.
 
 **Independent Test**: Send a test to a channel whose subscriptions have expired, and open the details of the delivery.
 
-- [ ] T001 [US1] Store the specific final error in `apps/api/src/modules/notifications/notification-delivery.service.ts` when expired subscriptions are the only reason, and extend `notification-delivery.service.spec.ts` in the same folder.
+- [x] T001 [US1] Store the specific final error in `apps/api/src/modules/notifications/notification-delivery.service.ts` when expired subscriptions are the only reason, and extend `notification-delivery.service.spec.ts` in the same folder.
   - Depends on: None. Requirements: FR-004, FR-005.
   - Acceptance: The tests cover expired subscriptions only, expired and failed devices together, and one reached device. Attempts and retries do not change.
 
