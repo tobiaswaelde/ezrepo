@@ -27,7 +27,7 @@ No tasks.
 
 **Independent Test**: Select patch, minor, and major updates of two repositories and approve them.
 
-- [ ] T002 [US1] Divide a selection into requests in `apps/web/app/util/update-approval-plan.ts` with `update-approval-plan.spec.ts`.
+- [x] T002 [US1] Divide a selection into requests in `apps/web/app/util/update-approval-plan.ts` with `update-approval-plan.spec.ts`.
   - Depends on: None. Requirements: FR-004.
   - Acceptance: The tests cover several repositories, individual major updates, two versions of one package, the limit of 200, and an empty selection.
 
