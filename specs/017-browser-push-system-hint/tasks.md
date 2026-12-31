@@ -49,7 +49,7 @@ No common blocking tasks.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T004 Run `specs/017-browser-push-system-hint/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/`.
+- [x] T004 Run `specs/017-browser-push-system-hint/quickstart.md` and add one Changeset (`patch` for `ezrepo`) in `.changeset/`.
   - Depends on: T001, T002, T003. Requirements: All.
   - Acceptance: All listed checks pass. The check on a real Mac is reported as open.
 
